@@ -442,17 +442,31 @@ $("craftSearch").addEventListener("input",renderCraftLinks);
  document.body.addEventListener("click",e=>{const b=e.target.closest("[data-jump='1']");if(b)jumpToMap(b.dataset.map,b.hasAttribute("data-x")?{x:Number(b.dataset.x),z:Number(b.dataset.z)}:null,b.dataset.label||"Selected location")});
 }
 async function jumpToMap(key,p,label){
- const index=maps.findIndex(m=>mapNameToKey[m.name]===key||m.name===key);if(index<0){alert("Map data is not available for this entry yet.");return}
+ const index=maps.findIndex(m=>mapNameToKey[m.name]===key||m.name===key||m.normalizedName===key);if(index<0){alert("Map data is not available for this entry yet.");return}
+ if(document.body.dataset.page!=="maps"){
+  const target=new URL("index.html",window.location.href);target.searchParams.set("map",mapNameToKey[maps[index].name]||key);
+  if(p&&Number.isFinite(Number(p.x))&&Number.isFinite(Number(p.z))){target.searchParams.set("x",String(p.x));target.searchParams.set("z",String(p.z))}
+  if(label)target.searchParams.set("label",label);
+  window.location.href=target.href;return;
+ }
  await renderMap(index);if(!tacticalMap)return;if(currentFocusMarker)currentFocusMarker.remove();
- const ll=pointFor(p);if(ll){tacticalMap.flyTo(ll,Math.min((maps[index].config.maxZoom||6)+1,8),{duration:.8});currentFocusMarker=L.circleMarker(ll,{radius:16,color:"#fff",weight:3,fillColor:"#b8e36c",fillOpacity:.24}).addTo(tacticalMap);currentFocusMarker.bindPopup("<strong>"+esc(label)+"</strong><div>Selected database location</div>").openPopup()}else tacticalMap.fitBounds(boundsFor(maps[index].config.bounds));
+ const ll=pointFor(p);if(ll){tacticalMap.flyTo(ll,Math.min((maps[index].config.maxZoom||6)+1,8),{duration:.8});currentFocusMarker=L.circleMarker(ll,{radius:16,color:"#fff",weight:3,fillColor:"#b8e36c",fillOpacity:.24}).addTo(tacticalMap);currentFocusMarker.bindPopup("<strong>"+esc(label||"Selected location")+"</strong><div>Selected database location</div>").openPopup()}else tacticalMap.fitBounds(boundsFor(maps[index].config.bounds));
  $("maps").scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function init(){
+ install();
+ if(document.body.dataset.page!=="maps"){
+  window.TarkovIntel={jumpToMap:jumpToMap,refreshMap:()=>{},getActiveMap:()=>null};
+  return;
+ }
  try{
   await Promise.all([waitLeaflet(),loadConfig()]);
-  install();await renderMap(0);
+  const params=new URLSearchParams(window.location.search),wanted=params.get("map");
+  const selectedIndex=maps.findIndex(m=>mapNameToKey[m.name]===wanted||m.name===wanted||m.normalizedName===wanted);
+  await renderMap(selectedIndex<0?0:selectedIndex);
   window.TarkovIntel={jumpToMap:jumpToMap,refreshMap:()=>renderMap(active),getActiveMap:()=>maps[active]?.name};
   if(live.maps?.length){renderAll();await renderMap(active);}
+  if(params.has("x")&&params.has("z"))await jumpToMap(mapNameToKey[maps[active].name],{x:Number(params.get("x")),z:Number(params.get("z"))},params.get("label")||"Selected database location");
  }catch(error){console.error(error);message("MAP VIEWER ERROR",error.message||"Could not initialise interactive maps")}
 }
 init();
