@@ -1,0 +1,114 @@
+(() => {
+"use strict";
+const mapNameToKey={"Customs":"customs","Woods":"woods","Factory":"factory","Interchange":"interchange","Shoreline":"shoreline","Reserve":"reserve","Lighthouse":"lighthouse","Streets of Tarkov":"streets-of-tarkov","Ground Zero":"ground-zero","The Lab":"the-lab","Terminal":"terminal","Icebreaker":"icebreaker","The Labyrinth":"the-labyrinth"};
+let mapConfig=null,tacticalMap=null,currentFocusMarker=null;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pointFor=p=>p&&Number.isFinite(Number(p.x))&&Number.isFinite(Number(p.z))?[Number(p.z),Number(p.x)]:null;
+const boundsFor=b=>L.latLngBounds([b[0][1],b[0][0]],[b[1][1],b[1][0]]);
+const rotate=(p,d)=>{if(!p.lng&&!p.lat)return L.latLng(0,0);if(!d)return p;const a=d*Math.PI/180,c=Math.cos(a),s=Math.sin(a),x=p.lng,y=p.lat;return L.latLng(x*s+y*c,x*c-y*s)};
+const crsFor=c=>{const t=c.transform||[1,0,1,0],d=c.coordinateRotation??180;return L.extend({},L.CRS.Simple,{transformation:new L.Transformation(t[0],t[1],t[2]*-1,t[3]),projection:L.extend({},L.Projection.LonLat,{project:p=>L.Projection.LonLat.project(rotate(p,d)),unproject:p=>rotate(L.Projection.LonLat.unproject(p),-d)})})};
+function message(h,m){$("mapMessage").style.display="grid";$("mapMessage").innerHTML="<div><b>"+esc(h)+"</b>"+esc(m)+"</div>"}
+function popupMarker(layer,p,color,title,detail,radius){const ll=pointFor(p);if(!ll)return null;const m=L.circleMarker(ll,{radius:radius||7,color:color,weight:2,fillColor:color,fillOpacity:.84});m.bindPopup("<div class=\"intel-popup\"><strong>"+esc(title)+"</strong><div>"+esc(detail||"")+"</div></div>");m.addTo(layer);return m}
+function makeGroup(){return L.layerGroup()}
+function liveMapFor(key){return (live.maps||[]).find(m=>m.normalizedName===key)}
+function addLiveMarkers(record,overlays){
+ const bossGroup=makeGroup(),spawnGroup=makeGroup(),extractGroup=makeGroup(),lockGroup=makeGroup(),lootGroup=makeGroup(),questGroup=makeGroup();
+ const mobs=live.mobs||{};
+ for(const boss of record.bosses||[]){
+  const mobId=boss.mob||boss.id,name=boss.name||mobs[mobId]?.name||boss.normalizedName||"Boss";
+  const keys=new Set((boss.spawnLocations||[]).map(s=>s.spawnKey||s.zoneName||s.name).filter(Boolean));
+  let positions=(record.spawns||[]).filter(s=>(s.categories||[]).includes("boss")&&keys.has(s.zoneName));
+  if(!positions.length)positions=(boss.spawnLocations||[]).filter(s=>s.position);
+  const chance=boss.spawnChance==null?"Chance not listed":Math.round(Number(boss.spawnChance)*(Number(boss.spawnChance)<=1?100:1))+"%";
+  for(const s of positions)popupMarker(bossGroup,s.position,"#f0a34e",name,chance+" · "+(s.zoneName||s.name||"Spawn area"),9);
+ }
+ for(const s of record.spawns||[]){const cats=s.categories||[];if(cats.includes("boss"))continue;if(!cats.length)continue;const pmc=cats.includes("player")||(s.sides||[]).includes("pmc");const scav=(s.sides||[]).includes("scav")||cats.includes("bot");popupMarker(spawnGroup,s.position,pmc?"#5cb7ee":"#a5b5a0",pmc?"PMC spawn":scav?"Scav spawn":"Spawn",s.zoneName||"");}
+ for(const e of record.extracts||[]){const faction=e.faction||"shared",color=faction==="pmc"?"#5de0a2":faction==="scav"?"#f0a34e":"#5bc8d8";const detail=[faction.toUpperCase(),e.switches?.length?"Switch: "+e.switches.map(s=>s.name||s.id||s).join(", "):"",e.transferItem?"Required item":""].filter(Boolean).join(" · ");popupMarker(extractGroup,e.position,color,e.name||"Extract",detail,8)}
+ for(const l of record.locks||[]){const id=typeof l.key==="string"?l.key:l.key?.id,key=live.items?.[id];popupMarker(lockGroup,l.position,"#c28df2",key?.name||"Locked door",key?.name?"Key required":"Key information not loaded",7)}
+ for(const c of record.lootContainers||[]){const ref=c.lootContainer,id=typeof ref==="object"?ref.id:ref,name=(typeof ref==="object"?ref.name:null)||live.lootContainers?.[id]?.name||c.name||"Loot container";popupMarker(lootGroup,c.position,"#ead36d",name,"Container location",7)}
+ for(const l of record.lootLoose||[])popupMarker(lootGroup,l.position,"#e9bd58","Loose loot","Lootable item location",5);
+ const mapId=String(record.id);
+ for(const task of live.tasks||[])for(const obj of task.objectives||[]){
+  for(const loc of obj.possibleLocations||[]){const id=String(loc.map?.id||loc.map||"");if(id!==mapId)continue;for(const p of loc.positions||[])popupMarker(questGroup,p,"#f0e66a",task.name||"Quest objective",obj.description||"",7)}
+  for(const z of obj.zones||[]){const id=String(z.map?.id||z.map||"");if(id===mapId)popupMarker(questGroup,z.position,"#f0e66a",task.name||"Quest objective",obj.description||z.name||"",8)}
+ }
+ const add=(name,g)=>{if(g.getLayers().length)overlays[name]=g};
+ add("Boss spawns",bossGroup);add("PMC / Scav spawns",spawnGroup);add("Extracts",extractGroup);add("Key locks",lockGroup);add("Loot containers",lootGroup);add("Quest objectives",questGroup);
+}
+function clearMap(){if(tacticalMap){tacticalMap.remove();tacticalMap=null}window.currentLeaflet=null;$("mapWrap").innerHTML="";currentFocusMarker=null}
+async function renderMap(index){
+ const selected=maps[index];if(!selected)return;active=index;list($("filter").value);$("mapTitle").textContent=selected.name.toUpperCase();$("mapSub").textContent="INTERACTIVE MAP · CLICKABLE LIVE MARKERS";$("credit").textContent="Map artwork: "+(selected.author||"Tarkov.dev community")+" · marker layers available top-right";
+ message("LOADING "+selected.name.toUpperCase(),"Preparing map artwork and location markers…");clearMap();
+ const key=mapNameToKey[selected.name],cfg=mapConfig?.maps?.[key];if(!cfg||!cfg.bounds){message("MAP DATA NOT FOUND","No coordinate configuration is available for this map.");return}
+ const div=document.createElement("div");div.id="tacticalLeaflet";div.style.cssText="width:100%;height:100%;background:#0b120d";$("mapWrap").appendChild(div);
+ const bounds=boundsFor(cfg.bounds),map=L.map(div,{crs:crsFor(cfg),minZoom:cfg.minZoom??1,maxZoom:Math.max(7,cfg.maxZoom??6),zoomControl:true,attributionControl:false,scrollWheelZoom:true,maxBounds:bounds.pad(.55),maxBoundsViscosity:.72});tacticalMap=map;window.currentLeaflet=map;
+ const bases={};if(cfg.svgPath)bases["Vector map"]=L.imageOverlay(cfg.svgPath,boundsFor(cfg.svgBounds||cfg.bounds),{opacity:1,interactive:false});if(cfg.tilePath)bases["Detailed map"]=L.tileLayer(cfg.tilePath,{tileSize:cfg.tileSize||256,bounds,minZoom:cfg.minZoom??1,maxZoom:Math.max(7,cfg.maxZoom??6),maxNativeZoom:cfg.maxZoom??6,noWrap:true});
+ const base=Object.values(bases)[0];if(base)base.addTo(map);
+ const overlays={},record=liveMapFor(key);if(record)addLiveMarkers(record,overlays);
+ for(const floor of cfg.layers||[])if(floor.tilePath)overlays[floor.name]=L.tileLayer(floor.tilePath,{tileSize:cfg.tileSize||256,bounds,maxZoom:Math.max(7,cfg.maxZoom??6),maxNativeZoom:cfg.maxZoom??6,noWrap:true,opacity:.9});
+ if(Object.keys(bases).length>1||Object.keys(overlays).length)L.control.layers(bases,overlays,{collapsed:true,position:"topright"}).addTo(map);
+ L.control.scale({imperial:false,position:"bottomleft"}).addTo(map);map.fitBounds(bounds);map.whenReady(()=>{ $("mapMessage").style.display="none";setTimeout(()=>map.invalidateSize(),100)});
+}
+async function waitLeaflet(){if(window.L)return;await new Promise((resolve,reject)=>{const s=document.querySelector('script[src*="leaflet.js"]');if(s){s.addEventListener("load",resolve,{once:true});s.addEventListener("error",reject,{once:true})}else{const n=document.createElement("script");n.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";n.onload=resolve;n.onerror=reject;document.head.appendChild(n)}})}
+async function loadConfig(){const r=await fetch("map-config.json",{cache:"no-cache"});if(!r.ok)throw new Error("map-config.json could not be loaded");mapConfig=await r.json();for(const m of maps){const c=mapConfig.maps[mapNameToKey[m.name]];if(c){m.normalizedName=mapNameToKey[m.name];m.config=c;m.author=c.author||m.author}}}
+function posLabel(p){const a=pointFor(p);return a?"X "+Number(p.x).toFixed(1)+" · Z "+Number(p.z).toFixed(1):"Map position not supplied"}
+function jumpButton(key,p,label){const a=pointFor(p),coords=a?' data-x="'+Number(p.x)+'" data-z="'+Number(p.z)+'"':"";return '<button class="map-jump" type="button" data-jump="1" data-map="'+esc(key)+'"'+coords+' data-label="'+esc(label)+'">VIEW ON MAP</button>'}
+function firstBossPos(m,b){const keys=new Set((b.spawnLocations||[]).map(s=>s.spawnKey||s.zoneName||s.name).filter(Boolean));const s=(m.spawns||[]).find(x=>(x.categories||[]).includes("boss")&&keys.has(x.zoneName));return s?.position||(b.spawnLocations||[]).find(x=>x.position)?.position||null}
+function renderBossLinks(){
+ const q=$("bossSearch").value.toLowerCase(),filter=$("bossMap").value,rows=[];
+ for(const m of live.maps){if(filter&&String(m.id)!==filter)continue;for(const b of m.bosses||[]){const name=getBossName(b),zone=getZones(b);if((name+" "+m.name+" "+zone).toLowerCase().includes(q))rows.push({m,b,name,zone,p:firstBossPos(m,b)})}}
+ rows.sort((a,b)=>a.name.localeCompare(b.name)||a.m.name.localeCompare(b.m.name));$("bossCount").textContent=rows.length+" boss/map entries";
+ $("bossRows").innerHTML=rows.length?rows.map(x=>'<div class="data-row jump-row"><div><strong>'+esc(x.name)+'</strong><div class="data-detail">'+esc(x.zone)+' · '+esc(posLabel(x.p))+'</div></div><div class="muted">'+esc(x.m.name)+'</div><div class="right"><span class="chance">'+percent(x.b.spawnChance)+'</span>'+jumpButton(x.m.normalizedName,x.p,x.name)+'</div></div>').join(""):'<div class="data-empty">No boss entries match that search.</div>';
+}
+function renderExtractLinks(){
+ const q=$("extractSearch").value.toLowerCase(),filter=$("extractMap").value,rows=[];
+ for(const m of live.maps){if(filter&&String(m.id)!==filter)continue;for(const e of m.extracts||[]){const faction=e.faction||"Shared",detail=getExtractRequirements(e,m);if((e.name+" "+m.name+" "+faction+" "+detail).toLowerCase().includes(q))rows.push({m,e,faction,detail})}}
+ rows.sort((a,b)=>a.m.name.localeCompare(b.m.name)||a.e.name.localeCompare(b.e.name));$("extractCount").textContent=rows.length+" extraction entries";
+ $("extractRows").innerHTML=rows.length?rows.map(x=>'<div class="data-row jump-row"><div><strong>'+esc(x.e.name||"Unnamed extract")+'</strong><div class="data-detail">'+esc(x.detail)+' · '+esc(posLabel(x.e.position))+'</div></div><div class="muted">'+esc(x.m.name)+'</div><div class="right"><span class="pilltag">'+esc(x.faction.toUpperCase())+'</span>'+jumpButton(x.m.normalizedName,x.e.position,x.e.name||"Extract")+'</div></div>').join(""):'<div class="data-empty">No extraction entries match that search.</div>';
+}
+function renderKeyLinks(){
+ if(!live.keysLoaded||!live.items){$("keyRows").innerHTML='<div class="data-empty">Press LOAD KEYS to retrieve the current key catalogue and match it to map locks.</div>';return}
+ const q=$("keySearch").value.toLowerCase(),type=$("keyFilter").value,locks=buildLocks(),keyed=new Map();
+ for(const r of locks){if(!r.key)continue;const id=r.key.id||r.keyId;if(!keyed.has(id))keyed.set(id,{key:r.key,maps:new Map(),locks:[]});keyed.get(id).maps.set(r.m.normalizedName,r.m.name);keyed.get(id).locks.push({l:r.l,m:r.m})}
+ let records=[];if(type==="marked"){for(const item of Object.values(live.items)){const n=(item.name||"").toLowerCase(),slug=(item.normalizedName||"").toLowerCase();if(n.includes("marked")||slug.includes("marked")){const v=keyed.get(item.id);records.push({key:item,maps:v?[...v.maps.entries()]:[],locks:v?.locks||[]})}}}else for(const v of keyed.values())records.push({key:v.key,maps:[...v.maps.entries()],locks:v.locks});
+ records=records.filter(r=>((r.key.name||"")+" "+r.maps.map(x=>x[1]).join(" ")+" "+(r.key.normalizedName||"")).toLowerCase().includes(q)).sort((a,b)=>(a.key.name||"").localeCompare(b.key.name||""));$("keyCount").textContent=records.length+(type==="marked"?" marked keys":" keyed locks / keys");
+ $("keyRows").innerHTML=records.length?records.map(r=>{const l=r.locks[0],uses=r.key.properties?.uses??r.key.uses;return '<div class="data-row jump-row"><div><strong>'+esc(r.key.name||"Unknown key")+'</strong>'+(type==="marked"?' <span class="pilltag">MARKED</span>':'')+'<div class="data-detail">'+r.locks.length+' mapped lock location(s) · '+esc(posLabel(l?.l.position))+'</div></div><div class="muted">'+esc(r.maps.map(x=>x[1]).join(", ")||"No lock coordinate in current map data")+'</div><div class="right">'+(uses?'<span class="chance">'+esc(uses)+' uses</span>':"")+(l?jumpButton(l.m.normalizedName,l.l.position,r.key.name):"")+'</div></div>'}).join(""):'<div class="data-empty">No keys matched. Try All mapped key locks or a shorter search.</div>';
+}
+function taskLocations(task){
+ const out=[],add=(id,p,label)=>{if(!id||!pointFor(p))return;const m=live.maps.find(x=>String(x.id)===String(id));if(m)out.push({m,p,label})};
+ for(const obj of task.objectives||[]){for(const l of obj.possibleLocations||[]){const id=typeof l.map==="object"?l.map.id:l.map;for(const p of l.positions||[])add(id,p,obj.description||task.name)}for(const z of obj.zones||[]){const id=typeof z.map==="object"?z.map.id:z.map;add(id,z.position,obj.description||z.name||task.name)}}
+ return out;
+}
+function renderQuestLinks(){
+ const q=$("questSearch").value.toLowerCase(),filter=$("questMap").value,map=live.maps.find(m=>String(m.id)===filter);
+ let tasks=live.tasks.filter(t=>{const ms=questMaps(t);if(map&&!ms.includes(map.name))return false;const tr=traderName(t.trader),obj=(t.objectives||[]).map(x=>x.description||x.type||"").join(" ");return (t.name+" "+tr+" "+ms.join(" ")+" "+obj).toLowerCase().includes(q)});
+ tasks.sort((a,b)=>(a.minPlayerLevel||0)-(b.minPlayerLevel||0)||a.name.localeCompare(b.name));$("questCount").textContent=tasks.length+" quests";
+ $("questRows").innerHTML=tasks.length?tasks.slice(0,180).map(t=>{const ms=questMaps(t),tr=traderName(t.trader),objectives=(t.objectives||[]).map(o=>o.description).filter(Boolean),loc=taskLocations(t)[0],jump=loc?jumpButton(loc.m.normalizedName,loc.p,t.name):(t.map?jumpButton(typeof t.map==="object"?t.map.id:t.map,null,t.name):"");return '<div class="data-row jump-row"><div><strong>'+esc(t.name)+'</strong><div class="data-detail">'+esc(tr||"Trader not listed")+' · '+esc(objectives.slice(0,2).join(" / ")||"Objective details unavailable")+'</div></div><div class="muted">'+esc(ms.join(", ")||"No map specified")+' · Lvl '+esc(t.minPlayerLevel??"—")+'</div><div class="right">'+jump+'</div></div>'}).join("")+(tasks.length>180?'<div class="data-note">Showing first 180 matches. Narrow the search to see more.</div>':""):'<div class="data-empty">No quests match that search.</div>';
+}
+function renderLootLinks(){
+ const q=$("lootSearch").value.toLowerCase(),filter=$("lootMap").value,rows=[];
+ for(const m of live.maps){if(filter&&String(m.id)!==filter)continue;const cs=m.lootContainers||[],ls=m.lootLoose||[],names=cs.map(x=>{const ref=x.lootContainer,id=typeof ref==="object"?ref.id:ref;return (typeof ref==="object"?ref.name:undefined)||live.lootContainers?.[id]?.name||x.name||"Loot container"});if((m.name+" "+names.join(" ")).toLowerCase().includes(q))rows.push({m,cs,ls,names})}
+ $("lootCount").textContent=rows.length+" map summaries";$("lootRows").innerHTML=rows.length?rows.map(x=>{const p=x.cs.find(v=>pointFor(v.position))||x.ls.find(v=>pointFor(v.position));return '<div class="data-row jump-row"><div><strong>'+esc(x.m.name)+'</strong><div class="data-detail">'+esc(x.names.slice(0,4).join(", ")||"No named container entries")+'</div></div><div class="muted">'+x.cs.length+' containers · '+x.ls.length+' loose-loot spots</div><div class="right">'+jumpButton(x.m.normalizedName,p?.position||null,"Loot locations")+'</div></div>'}).join(""):'<div class="data-empty">No loot entries match that search.</div>';
+}
+function install(){
+ renderBosses=renderBossLinks;renderExtracts=renderExtractLinks;renderKeys=renderKeyLinks;renderQuests=renderQuestLinks;renderLoot=renderLootLinks;
+ $("plus").onclick=()=>tacticalMap&&tacticalMap.zoomIn();$("minus").onclick=()=>tacticalMap&&tacticalMap.zoomOut();$("reset").onclick=()=>{if(tacticalMap){const c=mapConfig.maps[mapNameToKey[maps[active].name]];tacticalMap.fitBounds(boundsFor(c.bounds))}};
+ document.body.addEventListener("click",e=>{const b=e.target.closest("[data-jump='1']");if(b)jumpToMap(b.dataset.map,b.hasAttribute("data-x")?{x:Number(b.dataset.x),z:Number(b.dataset.z)}:null,b.dataset.label||"Selected location")});
+}
+async function jumpToMap(key,p,label){
+ const index=maps.findIndex(m=>mapNameToKey[m.name]===key||m.name===key);if(index<0){alert("Map data is not available for this entry yet.");return}
+ await renderMap(index);if(!tacticalMap)return;if(currentFocusMarker)currentFocusMarker.remove();
+ const ll=pointFor(p);if(ll){tacticalMap.flyTo(ll,Math.min((maps[index].config.maxZoom||6)+1,8),{duration:.8});currentFocusMarker=L.circleMarker(ll,{radius:16,color:"#fff",weight:3,fillColor:"#b8e36c",fillOpacity:.24}).addTo(tacticalMap);currentFocusMarker.bindPopup("<strong>"+esc(label)+"</strong><div>Selected database location</div>").openPopup()}else tacticalMap.fitBounds(boundsFor(maps[index].config.bounds));
+ $("maps").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function init(){
+ try{
+  await Promise.all([waitLeaflet(),loadConfig()]);
+  install();await renderMap(0);
+  if(live.maps?.length)renderAll();
+  window.TarkovIntel={jumpToMap:jumpToMap,refreshMap:()=>renderMap(active),getActiveMap:()=>maps[active]?.name};
+ }catch(error){console.error(error);message("MAP VIEWER ERROR",error.message||"Could not initialise interactive maps")}
+}
+init();
+})();
