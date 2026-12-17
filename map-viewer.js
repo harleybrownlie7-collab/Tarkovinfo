@@ -132,23 +132,32 @@ function firstBossPos(m,b){
  const s=(m.spawns||[]).find(x=>(x.categories||[]).includes("boss")&&keys.has(x.zoneName));
  return s?.position||locations.find(x=>x.position)?.position||b.position||null;
 }
+function bossLocationRates(boss){
+ const locations=listValues(boss.spawnLocations||boss.locations||[]);
+ return locations.map(location=>({
+  name:location.name||location.spawnName||location.spawnKey||location.zoneName||"Spawn area",
+  chance:location.chance??location.spawnChance??location.BossChance
+ }));
+}
 function renderBossLinks(){
  const q=$("bossSearch").value.toLowerCase(),filter=$("bossMap").value,rows=[];
  for(const m of live.maps){
   if(filter&&String(m.id)!==filter)continue;
   for(const b of bossRecordsForMap(m)){
    const name=getBossName(b),zone=getZones(b),chance=b.spawnChance??b.BossChance??b.chance;
-   const trigger=b.spawnTrigger||b.TriggerName||"";
-   if(!(name+" "+m.name+" "+zone+" "+trigger).toLowerCase().includes(q))continue;
-   rows.push({m,b,name,zone,chance,p:firstBossPos(m,b)});
+   const locations=bossLocationRates(b),trigger=b.spawnTrigger||b.TriggerName||"";
+   const searchable=[name,m.name,zone,trigger,...locations.map(x=>x.name)].join(" ").toLowerCase();
+   if(!searchable.includes(q))continue;
+   rows.push({m,b,name,zone,chance,locations,p:firstBossPos(m,b)});
   }
  }
  rows.sort((a,b)=>a.name.localeCompare(b.name)||a.m.name.localeCompare(b.m.name));
- $("bossCount").textContent=rows.length+" boss/map entries";
+ $("bossCount").textContent=rows.length+" boss/map entries · "+rows.reduce((sum,row)=>sum+row.locations.length,0)+" spawn-location rates";
  $("bossRows").innerHTML=rows.length?rows.map(x=>{
   const time=x.b.spawnTime!=null?Math.floor(x.b.spawnTime/60)+" min":(x.b.Time!=null&&x.b.Time>=0?Math.floor(x.b.Time/60)+" min":"");
-  const detail=[x.zone,time,x.b.spawnTrigger||x.b.TriggerName||""].filter(Boolean).join(" · ");
-  return '<div class="data-row jump-row"><div><strong>'+esc(x.name)+'</strong><div class="data-detail">'+esc(detail||"Spawn zone not listed")+'</div></div><div class="muted">'+esc(x.m.name)+'</div><div class="right"><span class="chance">'+percent(x.chance)+'</span>'+jumpButton(x.m.normalizedName,x.p,x.name)+'</div></div>';
+  const detail=[time,x.b.spawnTrigger||x.b.TriggerName||""].filter(Boolean).join(" · ");
+  const locationRates=x.locations.length?'<div class="boss-location-rates">'+x.locations.map(location=>'<span class="boss-location-rate"><span>'+esc(location.name)+'</span><strong>'+percent(location.chance)+'</strong></span>').join("")+'</div>':'<div class="data-detail">No individual spawn-location rates supplied</div>';
+  return '<article class="boss-rate-row"><div class="boss-rate-main"><div><strong>'+esc(x.name)+'</strong><div class="data-detail">'+esc(detail||"Spawn details")+'</div></div><div class="boss-map-name">'+esc(x.m.name)+'</div><div class="boss-overall-rate"><small>OVERALL</small><strong>'+percent(x.chance)+'</strong>'+jumpButton(x.m.normalizedName,x.p,x.name)+'</div></div>'+locationRates+'</article>';
  }).join(""):'<div class="data-empty">No boss spawn records were returned for this mode. Refresh the database or check the game-mode feed.</div>';
 }
 function renderExtractLinks(){
