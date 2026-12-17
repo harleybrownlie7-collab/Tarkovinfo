@@ -304,6 +304,7 @@ async function loadHideoutData(){
  const button=$("loadHideout");button.disabled=true;button.textContent="LOADING…";
  $("hideoutRows").innerHTML='<div class="data-loading">Loading hideout station requirements…</div>';
  try{
+  if(!live.keysLoaded)await ensureItemsData();
   const response=await apiData(live.mode+"/hideout");
   live.hideout=listValues(response.data).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
   live.hideoutLoaded=true;
@@ -356,6 +357,13 @@ async function loadItemDatabase(){
  try{await ensureItemsData(true);renderItemLinks()}
  catch(error){console.error(error);$("itemRows").innerHTML='<div class="data-empty">Could not load items: '+esc(error.message)+'</div>'}
  finally{button.disabled=false;button.textContent="REFRESH ITEM DATABASE"}
+}
+async function loadAmmoDatabase(){
+ const button=$("loadAmmoData");button.disabled=true;button.textContent="LOADING…";
+ $("ammoRows").innerHTML='<div class="data-loading">Loading ammunition catalogue…</div>';
+ try{await ensureItemsData(true);renderAmmoLinks()}
+ catch(error){console.error(error);$("ammoRows").innerHTML='<div class="data-empty">Could not load ammunition: '+esc(error.message)+'</div>'}
+ finally{button.disabled=false;button.textContent="REFRESH AMMUNITION DATA"}
 }
 function renderAmmoLinks(){
  if(!live.keysLoaded||!live.items){$("ammoCount").textContent="Load item data to begin";$("ammoRows").innerHTML='<div class="data-empty">Load the item catalogue from the Marked Keys panel to unlock ammunition search.</div>';return}
@@ -431,6 +439,7 @@ function install(){
  $("itemCategory").addEventListener("change",renderItemLinks);
  $("itemSort").addEventListener("change",renderItemLinks);
  $("loadItems").addEventListener("click",loadItemDatabase);
+ $("loadAmmoData").addEventListener("click",loadAmmoDatabase);
 $("craftSearch").addEventListener("input",renderCraftLinks);
  $("craftStation").addEventListener("change",renderCraftLinks);
  $("loadCrafts").addEventListener("click",loadCraftData);
