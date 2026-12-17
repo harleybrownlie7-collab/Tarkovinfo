@@ -69,6 +69,23 @@ Map artwork is loaded from `assets.tarkov.dev`. Artwork and map metadata remain 
 
 Expected URL: https://harleybrownlie7-collab.github.io/Tarkovinfo/
 
+## Free hosting with Cloudflare Pages
+
+A Cloudflare Pages project can provide a free `*.pages.dev` address and deploy this static site automatically from GitHub.
+
+To publish it at `https://tarkovinfo.pages.dev` (subject to the project name being available):
+
+1. Sign in to [Cloudflare](https://dash.cloudflare.com/) or create a free account.
+2. Open **Workers & Pages** and choose **Create application → Pages → Connect to Git**.
+3. Connect GitHub and authorise access to this repository: `harleybrownlie7-collab/Tarkovinfo`.
+4. Choose the `Tarkovinfo` repository and set the project name to `tarkovinfo`. Choose the name carefully: Cloudflare says a `pages.dev` subdomain cannot be changed after project creation.
+5. Set production branch to `main`, build command to `exit 0`, and build output directory to `.` (the repository root, where `index.html` and the other page files live).
+6. Save and deploy. Cloudflare will provide the final `pages.dev` URL and automatically deploy future pushes to `main`.
+
+If `tarkovinfo` is unavailable, choose a name such as `tarkovinfo-eft` before creating the project. The GitHub Pages URL can remain available as a backup.
+
+Cloudflare's Free plan includes Git-connected Pages deployments and currently lists up to 500 builds per month. No paid domain is needed for the `pages.dev` address.
+
 ## Disclaimer
 
 TARKOV INTEL is an unofficial fan-made reference and is not affiliated with Battlestate Games. Verify raid conditions and patch-sensitive information in-game.
