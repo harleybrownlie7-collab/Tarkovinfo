@@ -33,7 +33,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
  const groups={boss:makeGroup(),spawn:makeGroup(),extract:makeGroup(),lock:makeGroup(),loot:makeGroup(),quest:makeGroup(),hazard:makeGroup(),switch:makeGroup(),transit:makeGroup(),btr:makeGroup(),weapon:makeGroup(),place:makeGroup()};
  const mobs=live.mobs||{};
  for(const boss of record.bosses||[]){
-  const id=boss.mob||boss.id,name=boss.name||mobs[id]?.name||boss.normalizedName||"Boss";
+  const info=boss.boss||boss.mobInfo||boss,id=typeof info==="string"?info:(info.id||info.normalizedName||boss.mob||boss.id),name=(typeof info==="object"?info.name:null)||boss.name||mobs[id]?.name||(typeof info==="object"?info.normalizedName:null)||boss.normalizedName||boss.BossName||"Boss";
   const keys=new Set((boss.spawnLocations||[]).map(s=>s.spawnKey||s.zoneName||s.name).filter(Boolean));
   let positions=(record.spawns||[]).filter(s=>(s.categories||[]).includes("boss")&&keys.has(s.zoneName));
   if(!positions.length)positions=(boss.spawnLocations||[]).filter(s=>s.position);
@@ -126,12 +126,30 @@ async function waitLeaflet(){if(window.L)return;await new Promise((resolve,rejec
 async function loadConfig(){const r=await fetch("map-config.json",{cache:"no-cache"});if(!r.ok)throw new Error("map-config.json could not be loaded");mapConfig=await r.json();for(const m of maps){const c=mapConfig.maps[mapNameToKey[m.name]];if(c){m.normalizedName=mapNameToKey[m.name];m.config=c;m.author=c.author||m.author}}}
 function posLabel(p){const a=pointFor(p);return a?"X "+Number(p.x).toFixed(1)+" · Z "+Number(p.z).toFixed(1):"Map position not supplied"}
 function jumpButton(key,p,label){const a=pointFor(p),coords=a?' data-x="'+Number(p.x)+'" data-z="'+Number(p.z)+'"':"";return '<button class="map-jump" type="button" data-jump="1" data-map="'+esc(key)+'"'+coords+' data-label="'+esc(label)+'">VIEW ON MAP</button>'}
-function firstBossPos(m,b){const keys=new Set((b.spawnLocations||[]).map(s=>s.spawnKey||s.zoneName||s.name).filter(Boolean));const s=(m.spawns||[]).find(x=>(x.categories||[]).includes("boss")&&keys.has(x.zoneName));return s?.position||(b.spawnLocations||[]).find(x=>x.position)?.position||null}
+function firstBossPos(m,b){
+ const locations=listValues(b.spawnLocations||b.locations||[]);
+ const keys=new Set(locations.map(s=>s.spawnKey||s.zoneName||s.name).filter(Boolean));
+ const s=(m.spawns||[]).find(x=>(x.categories||[]).includes("boss")&&keys.has(x.zoneName));
+ return s?.position||locations.find(x=>x.position)?.position||b.position||null;
+}
 function renderBossLinks(){
  const q=$("bossSearch").value.toLowerCase(),filter=$("bossMap").value,rows=[];
- for(const m of live.maps){if(filter&&String(m.id)!==filter)continue;for(const b of m.bosses||[]){const name=getBossName(b),zone=getZones(b);if((name+" "+m.name+" "+zone).toLowerCase().includes(q))rows.push({m,b,name,zone,p:firstBossPos(m,b)})}}
- rows.sort((a,b)=>a.name.localeCompare(b.name)||a.m.name.localeCompare(b.m.name));$("bossCount").textContent=rows.length+" boss/map entries";
- $("bossRows").innerHTML=rows.length?rows.map(x=>'<div class="data-row jump-row"><div><strong>'+esc(x.name)+'</strong><div class="data-detail">'+esc(x.zone)+' · '+esc(posLabel(x.p))+'</div></div><div class="muted">'+esc(x.m.name)+'</div><div class="right"><span class="chance">'+percent(x.b.spawnChance)+'</span>'+jumpButton(x.m.normalizedName,x.p,x.name)+'</div></div>').join(""):'<div class="data-empty">No boss entries match that search.</div>';
+ for(const m of live.maps){
+  if(filter&&String(m.id)!==filter)continue;
+  for(const b of bossRecordsForMap(m)){
+   const name=getBossName(b),zone=getZones(b),chance=b.spawnChance??b.BossChance??b.chance;
+   const trigger=b.spawnTrigger||b.TriggerName||"";
+   if(!(name+" "+m.name+" "+zone+" "+trigger).toLowerCase().includes(q))continue;
+   rows.push({m,b,name,zone,chance,p:firstBossPos(m,b)});
+  }
+ }
+ rows.sort((a,b)=>a.name.localeCompare(b.name)||a.m.name.localeCompare(b.m.name));
+ $("bossCount").textContent=rows.length+" boss/map entries";
+ $("bossRows").innerHTML=rows.length?rows.map(x=>{
+  const time=x.b.spawnTime!=null?Math.floor(x.b.spawnTime/60)+" min":(x.b.Time!=null&&x.b.Time>=0?Math.floor(x.b.Time/60)+" min":"");
+  const detail=[x.zone,time,x.b.spawnTrigger||x.b.TriggerName||""].filter(Boolean).join(" · ");
+  return '<div class="data-row jump-row"><div><strong>'+esc(x.name)+'</strong><div class="data-detail">'+esc(detail||"Spawn zone not listed")+'</div></div><div class="muted">'+esc(x.m.name)+'</div><div class="right"><span class="chance">'+percent(x.chance)+'</span>'+jumpButton(x.m.normalizedName,x.p,x.name)+'</div></div>';
+ }).join(""):'<div class="data-empty">No boss spawn records were returned for this mode. Refresh the database or check the game-mode feed.</div>';
 }
 function renderExtractLinks(){
  const q=$("extractSearch").value.toLowerCase(),filter=$("extractMap").value,rows=[];
