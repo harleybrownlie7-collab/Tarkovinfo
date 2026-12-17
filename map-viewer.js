@@ -171,6 +171,56 @@ function getAmmoItems(){
   return inAmmo&&item.properties?.caliber;
  });
 }
+function hideoutItemName(requirement){
+ const ref=requirement.item,id=typeof ref==="string"?ref:ref?.id;
+ return live.items?.[id]?.name||(typeof ref==="object"?ref.name:null)||id||"Unknown item";
+}
+function renderHideoutLinks(){
+ if(!live.hideoutLoaded){$("hideoutCount").textContent="Load hideout data to begin";$("hideoutRows").innerHTML='<div class="data-empty">Press LOAD HIDEOUT DATA to retrieve station upgrade requirements.</div>';return}
+ const stationFilter=$("hideoutStation").value,levelFilter=$("hideoutLevel").value,q=$("hideoutSearch").value.toLowerCase(),stations=live.hideout||[];
+ const stationById=Object.fromEntries(stations.map(s=>[s.id,s])),traders=live.traders||{},rows=[];
+ for(const station of stations){
+  if(stationFilter&&station.normalizedName!==stationFilter)continue;
+  for(const level of station.levels||[]){
+   if(levelFilter&&String(level.level)!==levelFilter)continue;
+   const items=(level.itemRequirements||[]).map(req=>({name:hideoutItemName(req),count:req.count??req.quantity??1,raw:req}));
+   const stationReqs=(level.stationLevelRequirements||[]).map(req=>{const id=typeof req.station==="object"?req.station.id:req.station,needed=req.level??req.value??1;return (stationById[id]?.name||req.station?.name||id||"Station")+" L"+needed});
+   const traderReqs=(level.traderRequirements||[]).map(req=>{const id=typeof req.trader==="object"?req.trader.id:req.trader,needed=req.level??req.value??1;return (traders[id]?.name||req.trader?.name||id||"Trader")+" L"+needed});
+   const skills=(level.skillRequirements||[]).map(req=>(req.skill?.name||req.skill||"Skill")+" L"+(req.level??req.value??1));
+   const itemText=items.map(x=>x.name+" x"+x.count).join(" ");
+   const requirementText=[...stationReqs,...traderReqs,...skills].join(" ");
+   const allText=[station.name,level.level,itemText,requirementText].join(" ").toLowerCase();
+   if(q&&!allText.includes(q))continue;
+   rows.push({station,level,items,stationReqs,traderReqs,skills,itemText,requirementText});
+  }
+ }
+ rows.sort((a,b)=>a.station.name.localeCompare(b.station.name)||Number(a.level.level)-Number(b.level.level));
+ $("hideoutCount").textContent=rows.length+" station upgrade levels";
+ $("hideoutRows").innerHTML=rows.length?rows.map(row=>{
+  const requirements=[...row.stationReqs,...row.traderReqs,...row.skills];
+  return '<div class="data-row"><div><strong>'+esc(row.station.name)+' · Level '+esc(row.level.level)+'</strong><div class="data-detail">'+esc(row.items.map(x=>x.name+" ×"+x.count).join(" · ")||"No item requirements listed")+'</div></div><div class="muted">'+esc(requirements.join(" · ")||"No additional requirements listed")+'</div><div class="right">'+(row.station.imageLink?'<img loading="lazy" alt="" src="'+esc(row.station.imageLink)+'" style="width:34px;height:34px;object-fit:contain">':"")+'</div></div>';
+ }).join(""):'<div class="data-empty">No hideout levels match those filters.</div>';
+}
+async function loadHideoutData(){
+ if(live.hideoutLoaded){renderHideoutLinks();return}
+ const button=$("loadHideout");button.disabled=true;button.textContent="LOADING…";
+ $("hideoutRows").innerHTML='<div class="data-loading">Loading hideout station requirements…</div>';
+ try{
+  const response=await apiData(live.mode+"/hideout");
+  live.hideout=listValues(response.data).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+  live.hideoutLoaded=true;
+  const station=$("hideoutStation"),oldStation=station.value;
+  station.innerHTML='<option value="">All stations</option>'+live.hideout.map(s=>'<option value="'+esc(s.normalizedName)+'">'+esc(s.name)+'</option>').join("");
+  if(live.hideout.some(s=>s.normalizedName===oldStation))station.value=oldStation;
+  const levels=[...new Set(live.hideout.flatMap(s=>(s.levels||[]).map(l=>String(l.level))))].sort((a,b)=>Number(a)-Number(b));
+  const level=$("hideoutLevel"),oldLevel=level.value;
+  level.innerHTML='<option value="">All levels</option>'+levels.map(v=>'<option value="'+esc(v)+'">Level '+esc(v)+'</option>').join("");
+  if(levels.includes(oldLevel))level.value=oldLevel;
+  renderHideoutLinks();
+ }catch(error){
+  console.error(error);$("hideoutRows").innerHTML='<div class="data-empty">Could not load hideout data: '+esc(error.message)+'</div>';
+ }finally{button.disabled=false;button.textContent="REFRESH HIDEOUT DATA"}
+}
 function renderAmmoLinks(){
  if(!live.keysLoaded||!live.items){$("ammoCount").textContent="Load item data to begin";$("ammoRows").innerHTML='<div class="data-empty">Load the item catalogue from the Marked Keys panel to unlock ammunition search.</div>';return}
  const all=getAmmoItems(),search=$("ammoSearch").value.toLowerCase(),caliber=$("ammoCaliber").value,minPen=Number($("ammoMinPen").value)||0,minDamage=Number($("ammoMinDamage").value)||0,sort=$("ammoSort").value;
@@ -227,10 +277,14 @@ function renderLootLinks(){
  $("lootRows").innerHTML=rows.length?rows.slice(0,300).map(row=>'<div class="data-row jump-row"><div><strong>'+esc(row.name)+'</strong><div class="data-detail">'+esc(row.type)+' · '+esc(row.detail)+' · '+esc(posLabel(row.position))+'</div></div><div class="muted">'+esc(row.m.name)+'</div><div class="right">'+jumpButton(row.m.normalizedName,row.position,row.name)+'</div></div>').join("")+(rows.length>300?'<div class="data-note">Showing first 300 loot locations. Use the search box or map filter to narrow the list.</div>':""):'<div class="data-empty">No loot locations match that search.</div>';
 }
 function install(){
- renderBosses=renderBossLinks;renderExtracts=renderExtractLinks;renderKeys=renderKeyLinks;renderQuests=renderQuestLinks;renderLoot=renderLootLinks;renderAmmo=renderAmmoLinks;select=renderMap;
+ renderBosses=renderBossLinks;renderExtracts=renderExtractLinks;renderKeys=renderKeyLinks;renderQuests=renderQuestLinks;renderLoot=renderLootLinks;renderAmmo=renderAmmoLinks;renderHideout=renderHideoutLinks;select=renderMap;
  loadQuestProgress();
  $("questStatus")?.addEventListener("change",renderQuestLinks);
  for(const id of ["ammoSearch","ammoCaliber","ammoMinPen","ammoMinDamage","ammoSort"])$(id).addEventListener(id==="ammoSearch"?"input":"change",renderAmmoLinks);
+ $("hideoutSearch").addEventListener("input",renderHideoutLinks);
+ $("hideoutStation").addEventListener("change",renderHideoutLinks);
+ $("hideoutLevel").addEventListener("change",renderHideoutLinks);
+ $("loadHideout").addEventListener("click",loadHideoutData);
  $("questRows").addEventListener("change",event=>{const input=event.target.closest("[data-task-progress]");if(!input)return;setQuestProgress(input.dataset.taskProgress,input.checked);renderQuestLinks();if(tacticalMap)renderMap(active)});
  $("plus").onclick=()=>tacticalMap&&tacticalMap.zoomIn();$("minus").onclick=()=>tacticalMap&&tacticalMap.zoomOut();$("reset").onclick=()=>{if(tacticalMap){const c=mapConfig.maps[mapNameToKey[maps[active].name]];tacticalMap.fitBounds(boundsFor(c.bounds))}};
  document.body.addEventListener("click",e=>{const b=e.target.closest("[data-jump='1']");if(b)jumpToMap(b.dataset.map,b.hasAttribute("data-x")?{x:Number(b.dataset.x),z:Number(b.dataset.z)}:null,b.dataset.label||"Selected location")});
