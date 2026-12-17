@@ -161,6 +161,33 @@ function taskLocations(task){
  for(const obj of task.objectives||[]){for(const l of obj.possibleLocations||[]){const id=typeof l.map==="object"?l.map.id:l.map;for(const p of l.positions||[])add(id,p,obj.description||task.name)}for(const z of obj.zones||[]){const id=typeof z.map==="object"?z.map.id:z.map;add(id,z.position,obj.description||z.name||task.name)}}
  return out;
 }
+const ammoCategoryId="5485a8684bdc2da71d8b4567";
+const caliberNames={Caliber366TKM:".366",Caliber556x45NATO:"5.56x45 mm",Caliber1143x23ACP:".45 ACP",Caliber127x55:"12.7x55 mm",Caliber127x99:".50 BMG",Caliber23x75:"23x75 mm",Caliber46x30:"4.6x30 mm",Caliber545x39:"5.45x39 mm",Caliber57x28:"5.7x28 mm",Caliber762x25TT:"7.62x25 mm TT",Caliber762x35:".300 Blackout",Caliber762x39:"7.62x39 mm",Caliber762x51:"7.62x51 mm",Caliber762x54R:"7.62x54R",Caliber86x70:".338 Lapua Magnum",Caliber9x18PM:"9x18 mm",Caliber9x19PARA:"9x19 mm",Caliber9x21:"9x21 mm",Caliber9x39:"9x39 mm",Caliber20g:"20 Gauge",Caliber12g:"12 Gauge",Caliber9x33R:".357 Magnum",Caliber68x51:"6.8x51 mm",Caliber127x33:".50 AE",Caliber93x64:"9.3x64 mm"};
+function ammoCaliberName(p){let name=caliberNames[p.caliber]||String(p.caliber||"Unknown calibre").replace("Caliber","");if((name==="12 Gauge"||name==="20 Gauge")&&p.ammoType)name+=" "+(p.ammoType==="bullet"?"Slug":"Shot");return name}
+function getAmmoItems(){
+ return Object.values(live.items||{}).filter(item=>{
+  const categories=item.categoryIds||item.categories||[];
+  const inAmmo=categories.some(c=>(typeof c==="string"?c:c?.id)===ammoCategoryId);
+  return inAmmo&&item.properties?.caliber;
+ });
+}
+function renderAmmoLinks(){
+ if(!live.keysLoaded||!live.items){$("ammoCount").textContent="Load item data to begin";$("ammoRows").innerHTML='<div class="data-empty">Load the item catalogue from the Marked Keys panel to unlock ammunition search.</div>';return}
+ const all=getAmmoItems(),search=$("ammoSearch").value.toLowerCase(),caliber=$("ammoCaliber").value,minPen=Number($("ammoMinPen").value)||0,minDamage=Number($("ammoMinDamage").value)||0,sort=$("ammoSort").value;
+ const calibers=[...new Set(all.map(item=>ammoCaliberName(item.properties)))].sort((a,b)=>a.localeCompare(b));
+ const selector=$("ammoCaliber"),previous=selector.value;
+ if(selector.dataset.options!==calibers.join("|")){selector.innerHTML='<option value="">All calibres</option>'+calibers.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");selector.dataset.options=calibers.join("|");if(calibers.includes(previous))selector.value=previous}
+ let rows=all.filter(item=>{
+  const p=item.properties||{},name=item.name||item.shortName||"";
+  return (!search||(name+" "+ammoCaliberName(p)+" "+(p.ammoType||"")).toLowerCase().includes(search))&&(!caliber||ammoCaliberName(p)===caliber)&&Number(p.penetrationPower||0)>=minPen&&Number(p.damage||0)>=minDamage;
+ });
+ rows.sort((a,b)=>sort==="name"?(a.name||"").localeCompare(b.name||""):sort==="damage"?Number(b.properties.damage||0)-Number(a.properties.damage||0):Number(b.properties.penetrationPower||0)-Number(a.properties.penetrationPower||0));
+ $("ammoCount").textContent=rows.length+" ammunition types · "+calibers.length+" calibres";
+ $("ammoRows").innerHTML=rows.length?rows.slice(0,350).map(item=>{
+  const p=item.properties||{},frag=Math.round(Number(p.fragmentationChance||0)*100),proj=Number(p.projectileCount||1),damage=Number(p.damage||0)*(p.ammoType==="buckshot"&&proj>1?proj:1),tracer=p.tracer?' <span class="pilltag">TRACER</span>':"";
+  return '<div class="data-row"><div><strong>'+esc(item.name||item.shortName||"Unknown round")+'</strong>'+tracer+'<div class="data-detail">'+esc(ammoCaliberName(p))+' · '+esc(p.ammoType||"Ammo")+(proj>1?" · "+proj+" projectiles":"")+'</div></div><div class="muted">Damage '+damage+' · Armour '+esc(p.armorDamage??"—")+'<div class="data-detail">Frag '+frag+'% · Pen chance '+Math.round(Number(p.penetrationChance||0)*100)+'%</div></div><div class="right"><span class="chance">'+esc(p.penetrationPower??"—")+' PEN</span></div></div>';
+ }).join("")+(rows.length>350?'<div class="data-note">Showing first 350 rounds. Narrow by calibre or minimum stats for the full filtered list.</div>':""):'<div class="data-empty">No ammunition matches those filters.</div>';
+}
 function renderQuestLinks(){
  const q=$("questSearch").value.toLowerCase(),filter=$("questMap").value,map=live.maps.find(m=>String(m.id)===filter),status=$("questStatus")?.value||"all";
  let tasks=live.tasks.filter(t=>{
@@ -200,9 +227,10 @@ function renderLootLinks(){
  $("lootRows").innerHTML=rows.length?rows.slice(0,300).map(row=>'<div class="data-row jump-row"><div><strong>'+esc(row.name)+'</strong><div class="data-detail">'+esc(row.type)+' · '+esc(row.detail)+' · '+esc(posLabel(row.position))+'</div></div><div class="muted">'+esc(row.m.name)+'</div><div class="right">'+jumpButton(row.m.normalizedName,row.position,row.name)+'</div></div>').join("")+(rows.length>300?'<div class="data-note">Showing first 300 loot locations. Use the search box or map filter to narrow the list.</div>':""):'<div class="data-empty">No loot locations match that search.</div>';
 }
 function install(){
- renderBosses=renderBossLinks;renderExtracts=renderExtractLinks;renderKeys=renderKeyLinks;renderQuests=renderQuestLinks;renderLoot=renderLootLinks;select=renderMap;
+ renderBosses=renderBossLinks;renderExtracts=renderExtractLinks;renderKeys=renderKeyLinks;renderQuests=renderQuestLinks;renderLoot=renderLootLinks;renderAmmo=renderAmmoLinks;select=renderMap;
  loadQuestProgress();
  $("questStatus")?.addEventListener("change",renderQuestLinks);
+ for(const id of ["ammoSearch","ammoCaliber","ammoMinPen","ammoMinDamage","ammoSort"])$(id).addEventListener(id==="ammoSearch"?"input":"change",renderAmmoLinks);
  $("questRows").addEventListener("change",event=>{const input=event.target.closest("[data-task-progress]");if(!input)return;setQuestProgress(input.dataset.taskProgress,input.checked);renderQuestLinks();if(tacticalMap)renderMap(active)});
  $("plus").onclick=()=>tacticalMap&&tacticalMap.zoomIn();$("minus").onclick=()=>tacticalMap&&tacticalMap.zoomOut();$("reset").onclick=()=>{if(tacticalMap){const c=mapConfig.maps[mapNameToKey[maps[active].name]];tacticalMap.fitBounds(boundsFor(c.bounds))}};
  document.body.addEventListener("click",e=>{const b=e.target.closest("[data-jump='1']");if(b)jumpToMap(b.dataset.map,b.hasAttribute("data-x")?{x:Number(b.dataset.x),z:Number(b.dataset.z)}:null,b.dataset.label||"Selected location")});
