@@ -155,5 +155,5 @@ async function loadKeyData(){if(live.keysLoaded){renderKeys();return}const btn=$
 ["keySearch","keyFilter"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderKeys));
 $id("modeSelect").addEventListener("change",loadLiveData);$id("reloadData").addEventListener("click",loadLiveData);$id("loadKeys").addEventListener("click",loadKeyData);
 
-list();select(0);loadLiveData();
+list();loadLiveData();
 </script><script src="map-viewer.js"></script></body></html>
