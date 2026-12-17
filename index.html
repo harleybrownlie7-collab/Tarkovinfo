@@ -29,6 +29,18 @@ main{max-width:1380px;margin:auto;padding:26px 22px 70px}.hero{padding:35px 0 27
 .data-detail{color:var(--muted);font-size:11px;margin-top:3px;line-height:1.4}
 @media(max-width:900px){.data-grid{grid-template-columns:1fr}.data-panel.wide{grid-column:auto}.data-status{margin-left:0;width:100%}}
 @media(max-width:560px){.data-row{grid-template-columns:1fr auto;gap:4px}.data-row .third{grid-column:1/-1}.data-row .right{text-align:left}.intel-filter{flex:1}}
+
+.map-jump{display:inline-block;margin:6px 0 0 6px;padding:5px 8px;background:#263727;border:1px solid #5a7142;border-radius:4px;color:var(--lime);font-size:9px;font-weight:800;letter-spacing:.8px;cursor:pointer;white-space:nowrap}
+.map-jump:hover{background:#344a31;border-color:var(--lime);color:#fff}
+.jump-row{grid-template-columns:minmax(120px,1.2fr) minmax(90px,1fr) minmax(112px,.85fr)}
+.intel-popup{min-width:130px;color:#172116}.intel-popup strong{display:block;margin-bottom:3px}
+#mapWrap,#tacticalLeaflet{width:100%;height:100%;min-height:320px}
+.leaflet-container{background:#0b120d;font:12px/1.4 "Segoe UI",Arial,sans-serif}
+.leaflet-control-layers,.leaflet-control-zoom,.leaflet-control-scale-line{border:1px solid #506443!important;border-radius:4px!important;box-shadow:0 2px 8px #0008!important}
+.leaflet-control-layers{background:#111a12!important;color:#e7eee3!important}
+.leaflet-control-layers label{color:#dbe5d5}
+.leaflet-control-zoom a{background:#172319!important;color:#d5e9bd!important;border-color:#42583a!important}
+.leaflet-control-scale-line{background:#111a12cc!important;color:#e7eee3!important;border-color:#d2e0c5!important}
 </style></head>
 <body><header><div class="nav"><div class="brand">TARKOV<span> INTEL</span></div><nav class="navlinks"><a href="#maps">Maps</a><a href="#bosses">Bosses</a><a href="#extracts">Extracts</a><a href="#keys">Keys</a><a href="#quests">Quests</a><a href="#loot">Loot</a></nav><div class="status">COMMUNITY FIELD DATABASE</div></div></header>
 <main><section class="hero"><div><div class="eyebrow">ESCAPE FROM TARKOV // RAID INTELLIGENCE</div><h1>KNOW THE <em>TERRAIN.</em></h1><p>Your central Tarkov reference for maps, extraction planning, boss information, loot locations, keys and quest routes. Maps open directly in this page with zoom and pan controls.</p></div><div class="hero-note"><strong>13</strong>MAPS & LOCATIONS</div></section>
@@ -144,4 +156,4 @@ async function loadKeyData(){if(live.keysLoaded){renderKeys();return}const btn=$
 $id("modeSelect").addEventListener("change",loadLiveData);$id("reloadData").addEventListener("click",loadLiveData);$id("loadKeys").addEventListener("click",loadKeyData);
 
 list();select(0);loadLiveData();
-</script></body></html>
+</script><script src="map-viewer.js"></script></body></html>
