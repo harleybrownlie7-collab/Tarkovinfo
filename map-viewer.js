@@ -146,27 +146,36 @@ function bossEscortRates(boss){
  });
 }
 function renderBossLinks(){
- const q=$("bossSearch").value.toLowerCase(),filter=$("bossMap").value,rows=[];
+ const q=$("bossSearch").value.toLowerCase(),filter=$("bossMap").value,groups=[];
  for(const m of live.maps){
   if(filter&&String(m.id)!==filter)continue;
+  const bosses=[];
   for(const b of bossRecordsForMap(m)){
    const name=getBossName(b),zone=getZones(b),chance=b.spawnChance??b.BossChance??b.chance;
    const locations=bossLocationRates(b),escorts=bossEscortRates(b),trigger=b.spawnTrigger||b.TriggerName||"";
    const searchable=[name,m.name,zone,trigger,...locations.map(x=>x.name),...escorts.map(x=>x.name)].join(" ").toLowerCase();
    if(!searchable.includes(q))continue;
-   rows.push({m,b,name,zone,chance,locations,escorts,p:firstBossPos(m,b)});
+   bosses.push({m,b,name,zone,chance,locations,escorts,p:firstBossPos(m,b)});
+  }
+  if(bosses.length){
+   bosses.sort((a,b)=>a.name.localeCompare(b.name));
+   groups.push({map:m,bosses});
   }
  }
- rows.sort((a,b)=>a.name.localeCompare(b.name)||a.m.name.localeCompare(b.m.name));
- const locationTotal=rows.reduce((sum,row)=>sum+row.locations.length,0),escortTotal=rows.reduce((sum,row)=>sum+row.escorts.length,0);
- $("bossCount").textContent=rows.length+" boss/map entries · "+locationTotal+" location rates · "+escortTotal+" escort rates";
- $("bossRows").innerHTML=rows.length?rows.map(x=>{
-  const time=x.b.spawnTime!=null?Math.floor(x.b.spawnTime/60)+" min":(x.b.Time!=null&&x.b.Time>=0?Math.floor(x.b.Time/60)+" min":"");
-  const detail=[time,x.b.spawnTrigger||x.b.TriggerName||"",x.b.spawnTimeRandom?"Random spawn time":""].filter(Boolean).join(" · ");
-  const locationRates=x.locations.length?'<div class="boss-rate-subhead">SPAWN LOCATION CHANCES</div><div class="boss-location-rates">'+x.locations.map(location=>'<span class="boss-location-rate"><span>'+esc(location.name)+'</span><strong>'+percent(location.chance)+'</strong></span>').join("")+'</div>':'<div class="data-detail">No individual spawn-location rates supplied</div>';
-  const escortRates=x.escorts.length?'<div class="boss-rate-subhead">ESCORT GROUP CHANCES</div><div class="boss-location-rates">'+x.escorts.map(escort=>'<span class="boss-location-rate"><span>'+esc(escort.name)+' · '+esc(escort.count)+' guards</span><strong>'+percent(escort.chance)+'</strong></span>').join("")+'</div>':'';
-  return '<article class="boss-rate-row"><div class="boss-rate-main"><div><strong>'+esc(x.name)+'</strong><div class="data-detail">'+esc(detail||"Spawn details")+'</div></div><div class="boss-map-name">'+esc(x.m.name)+'</div><div class="boss-overall-rate"><small>OVERALL SPAWN</small><strong>'+percent(x.chance)+'</strong>'+jumpButton(x.m.normalizedName,x.p,x.name)+'</div></div>'+locationRates+escortRates+'</article>';
- }).join(""):'<div class="data-empty">No boss spawn records were returned for this mode. Refresh the database or check the game-mode feed.</div>';
+ const total=groups.reduce((sum,group)=>sum+group.bosses.length,0);
+ const locationTotal=groups.reduce((sum,group)=>sum+group.bosses.reduce((n,row)=>n+row.locations.length,0),0);
+ const escortTotal=groups.reduce((sum,group)=>sum+group.bosses.reduce((n,row)=>n+row.escorts.length,0),0);
+ $("bossCount").textContent=total+" boss/map entries across "+groups.length+" maps · "+locationTotal+" location rates · "+escortTotal+" escort rates";
+ $("bossRows").innerHTML=total?groups.map(group=>{
+  const entries=group.bosses.map(x=>{
+   const time=x.b.spawnTime!=null?Math.floor(x.b.spawnTime/60)+" min":(x.b.Time!=null&&x.b.Time>=0?Math.floor(x.b.Time/60)+" min":"");
+   const detail=[time,x.b.spawnTrigger||x.b.TriggerName||"",x.b.spawnTimeRandom?"Random spawn time":""].filter(Boolean).join(" · ");
+   const locationRates=x.locations.length?'<div class="boss-rate-subhead">SPAWN LOCATION CHANCES</div><div class="boss-location-rates">'+x.locations.map(location=>'<span class="boss-location-rate"><span>'+esc(location.name)+'</span><strong>'+percent(location.chance)+'</strong></span>').join("")+'</div>':'<div class="data-detail">No individual spawn-location rates supplied</div>';
+   const escortRates=x.escorts.length?'<div class="boss-rate-subhead">ESCORT GROUP CHANCES</div><div class="boss-location-rates">'+x.escorts.map(escort=>'<span class="boss-location-rate"><span>'+esc(escort.name)+' · '+esc(escort.count)+' guards</span><strong>'+percent(escort.chance)+'</strong></span>').join("")+'</div>':'';
+   return '<article class="boss-rate-row"><div class="boss-rate-main"><div><strong>'+esc(x.name)+'</strong><div class="data-detail">'+esc(detail||"Spawn details")+'</div></div><div class="boss-overall-rate"><small>OVERALL SPAWN</small><strong>'+percent(x.chance)+'</strong>'+jumpButton(x.m.normalizedName,x.p,x.name)+'</div></div>'+locationRates+escortRates+'</article>';
+  }).join("");
+  return '<section class="boss-map-group"><header class="boss-map-heading"><h4>'+esc(group.map.name)+'</h4><span>'+group.bosses.length+' boss'+(group.bosses.length===1?'':'es')+'</span></header>'+entries+'</section>';
+ }).join(""):'<div class="data-empty">No boss spawn records were returned for this mode and filter. Refresh the database or check the game-mode feed.</div>';
 }
 function renderExtractLinks(){
  const q=$("extractSearch").value.toLowerCase(),filter=$("extractMap").value,rows=[];
