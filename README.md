@@ -23,6 +23,25 @@ Unofficial Escape from Tarkov community database, progression tracker and intera
 - **Pre-raid checklist:** ten deployment checks with browser-saved progress.
 - **Responsive black and military-green theme.**
 
+## Separate pages
+
+The website navigation uses separate GitHub Pages routes rather than one long page:
+
+- `index.html` — Tactical Maps
+- `bosses.html` — Bosses and spawn chances
+- `extracts.html` — Extraction points
+- `keys.html` — Keys and mapped locks
+- `quests.html` — Quest database and progression
+- `loot.html` — Loot locations
+- `items.html` — Item database
+- `ammo.html` — Ammunition database
+- `hideout.html` — Hideout upgrades
+- `crafts.html` — Hideout crafts
+- `barters.html` — Trader barters
+- `guides.html` — Field guides and raid planner
+
+The header navigation is shared across every page. Database pages keep the selected game-mode controls, filters and saved browser progress. Links to map locations open the Maps page with the chosen location and coordinates.
+
 ## Live data
 
 The site uses the public [Tarkov.dev JSON API](https://tarkov.dev/api). The published [endpoint catalogue](https://json.tarkov.dev/endpoints) lists the available endpoints and game modes, including `regular`, `pve` and `pvp-season`.
