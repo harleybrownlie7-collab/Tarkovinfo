@@ -345,7 +345,7 @@ function renderQuestLinks(){
   const ms=questMaps(t);if(map&&!ms.includes(map.name))return false;
   const tr=traderName(t.trader),obj=(t.objectives||[]).map(x=>x.description||x.type||"").join(" ");
   if(!(t.name+" "+tr+" "+ms.join(" ")+" "+obj).toLowerCase().includes(q))return false;
-  const done=taskIsComplete(t);return status==="all"||(status==="done"&&done)||(status==="todo"&&!done);
+  const done=taskIsComplete(t);return status==="all"||(status==="done"&&done)||(status==="todo"&&!done)||(status==="kappa"&&t.kappaRequired)||(status==="lightkeeper"&&t.lightkeeperRequired);
  });
  tasks.sort((a,b)=>(a.minPlayerLevel||0)-(b.minPlayerLevel||0)||a.name.localeCompare(b.name));
  const completed=live.tasks.filter(taskIsComplete).length;
@@ -354,7 +354,8 @@ function renderQuestLinks(){
   const ms=questMaps(t),tr=traderName(t.trader),objectives=(t.objectives||[]).map(o=>o.description).filter(Boolean),loc=taskLocations(t)[0],rawMapId=typeof t.map==="object"?t.map.id:t.map,mapRecord=live.maps.find(m=>String(m.id)===String(rawMapId)),jump=loc?jumpButton(loc.m.normalizedName,loc.p,t.name):(mapRecord?jumpButton(mapRecord.normalizedName,null,t.name):"");
   const id=questId(t),done=taskIsComplete(t);
   const checkbox='<label class="task-check"><input type="checkbox" data-task-progress="'+esc(id)+'" '+(done?"checked":"")+'><span>Done</span></label>';
-  return '<div class="data-row jump-row"><div><div class="'+(done?"task-done":"")+'"><strong>'+esc(t.name)+'</strong></div><div class="data-detail">'+esc(tr||"Trader not listed")+' · '+esc(objectives.slice(0,2).join(" / ")||"Objective details unavailable")+'</div></div><div class="muted">'+esc(ms.join(", ")||"No map specified")+' · Lvl '+esc(t.minPlayerLevel??"—")+'</div><div class="right">'+checkbox+jump+'</div></div>';
+  const badges=(t.kappaRequired?' <span class="pilltag">KAPPA</span>':"")+(t.lightkeeperRequired?' <span class="pilltag">LIGHTKEEPER</span>':"");
+  return '<div class="data-row jump-row"><div><div class="'+(done?"task-done":"")+'"><strong>'+esc(t.name)+'</strong>'+badges+'</div><div class="data-detail">'+esc(tr||"Trader not listed")+' · '+esc(objectives.slice(0,2).join(" / ")||"Objective details unavailable")+'</div></div><div class="muted">'+esc(ms.join(", ")||"No map specified")+' · Lvl '+esc(t.minPlayerLevel??"—")+'</div><div class="right">'+checkbox+jump+'</div></div>';
  }).join("")+(tasks.length>180?'<div class="data-note">Showing first 180 matches. Narrow the search to see more.</div>':""):'<div class="data-empty">No quests match this filter.</div>';
 }
 function renderLootLinks(){
