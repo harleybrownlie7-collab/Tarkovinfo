@@ -71,8 +71,41 @@ main{max-width:1380px;margin:auto;padding:26px 22px 70px}.hero{padding:35px 0 27
 .map-place-label span{display:inline-block;padding:1px 4px;background:#101810c9;border:1px solid #85966a;border-radius:2px;color:#e3edcf;font-size:10px;font-weight:800;letter-spacing:.6px;text-shadow:0 1px 2px #000;white-space:nowrap;transform:translate(-50%,-50%);box-shadow:0 1px 4px #0009}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#172319;color:#e7eee3}
 .leaflet-popup-content{margin:9px 12px}
+.navlinks a.active{color:var(--lime);border-bottom:2px solid var(--lime);padding-bottom:5px}
+body[data-page="maps"] #database,body[data-page="maps"] #guides{display:none!important}
+body[data-page="guides"] #maps,body[data-page="guides"] #database{display:none!important}
+body[data-page="bosses"] #maps,body[data-page="bosses"] #guides,
+body[data-page="extracts"] #maps,body[data-page="extracts"] #guides,
+body[data-page="keys"] #maps,body[data-page="keys"] #guides,
+body[data-page="quests"] #maps,body[data-page="quests"] #guides,
+body[data-page="loot"] #maps,body[data-page="loot"] #guides,
+body[data-page="items"] #maps,body[data-page="items"] #guides,
+body[data-page="ammo"] #maps,body[data-page="ammo"] #guides,
+body[data-page="hideout"] #maps,body[data-page="hideout"] #guides,
+body[data-page="crafts"] #maps,body[data-page="crafts"] #guides,
+body[data-page="barters"] #maps,body[data-page="barters"] #guides{display:none!important}
+body[data-page="bosses"] #database > .data-grid,
+body[data-page="extracts"] #database > .data-grid,
+body[data-page="keys"] #database > .data-grid,
+body[data-page="quests"] #database > .data-grid,
+body[data-page="loot"] #database > .data-grid,
+body[data-page="items"] #database > .data-grid,
+body[data-page="ammo"] #database > .data-grid,
+body[data-page="hideout"] #database > .data-grid,
+body[data-page="crafts"] #database > .data-grid,
+body[data-page="barters"] #database > .data-grid{display:block}
+body[data-page="bosses"] #database > .data-grid > .data-panel:not(#bosses){display:none!important}
+body[data-page="extracts"] #database > .data-grid > .data-panel:not(#extracts){display:none!important}
+body[data-page="keys"] #database > .data-grid > .data-panel:not(#keys){display:none!important}
+body[data-page="quests"] #database > .data-grid > .data-panel:not(#quests){display:none!important}
+body[data-page="loot"] #database > .data-grid > .data-panel:not(#loot){display:none!important}
+body[data-page="items"] #database > .data-grid > .data-panel:not(#items){display:none!important}
+body[data-page="ammo"] #database > .data-grid > .data-panel:not(#ammo){display:none!important}
+body[data-page="hideout"] #database > .data-grid > .data-panel:not(#hideout){display:none!important}
+body[data-page="crafts"] #database > .data-grid > .data-panel:not(#crafts){display:none!important}
+body[data-page="barters"] #database > .data-grid > .data-panel:not(#barters){display:none!important}
 </style></head>
-<body><header><div class="nav"><div class="brand">TARKOV<span> INTEL</span></div><nav class="navlinks"><a href="#maps">Maps</a><a href="#bosses">Bosses</a><a href="#extracts">Extracts</a><a href="#keys">Keys</a><a href="#quests">Quests</a><a href="#loot">Loot</a><a href="#items">Items</a><a href="#ammo">Ammo</a><a href="#hideout">Hideout</a><a href="#crafts">Crafts</a><a href="#barters">Barters</a><a href="#guides">Guides</a></nav><div class="status">COMMUNITY FIELD DATABASE</div></div></header>
+<body data-page="maps"><header><div class="nav"><div class="brand">TARKOV<span> INTEL</span></div><nav class="navlinks"><a href="index.html" data-page-link="maps">Maps</a><a href="bosses.html" data-page-link="bosses">Bosses</a><a href="extracts.html" data-page-link="extracts">Extracts</a><a href="keys.html" data-page-link="keys">Keys</a><a href="quests.html" data-page-link="quests">Quests</a><a href="loot.html" data-page-link="loot">Loot</a><a href="items.html" data-page-link="items">Items</a><a href="ammo.html" data-page-link="ammo">Ammo</a><a href="hideout.html" data-page-link="hideout">Hideout</a><a href="crafts.html" data-page-link="crafts">Crafts</a><a href="barters.html" data-page-link="barters">Barters</a><a href="guides.html" data-page-link="guides">Guides</a></nav><div class="status">COMMUNITY FIELD DATABASE</div></div></header>
 <main><section class="hero"><div><div class="eyebrow">ESCAPE FROM TARKOV // RAID INTELLIGENCE</div><h1>KNOW THE <em>TERRAIN.</em></h1><p>Your central Tarkov reference for maps, extraction planning, boss information, loot locations, keys and quest routes. Maps open directly in this page with zoom and pan controls.</p></div><div class="hero-note"><strong>13</strong>MAPS & LOCATIONS</div></section>
 <section id="maps"><div class="section-head"><div><h2>TACTICAL MAPS</h2><p>Select a location to view its map. Scroll to zoom and drag to move around.</p></div></div>
 <div class="layout"><aside class="panel"><div class="panel-title">SELECT LOCATION</div><input id="filter" class="search" placeholder="Search locations..." autocomplete="off"><div id="mapList" class="map-list"></div></aside>
@@ -312,5 +345,8 @@ function setupFieldGuides(){
  loadRaidPlan();loadRaidChecklist();
 }
 setupFieldGuides();
-list();loadLiveData();
+document.querySelectorAll("[data-page-link]").forEach(link=>{if(link.dataset.pageLink===document.body.dataset.page){link.classList.add("active");link.setAttribute("aria-current","page")}});
+list();
+if(document.body.dataset.page==="guides")setStatus("Raid planner ready · saved plans are stored in this browser.");
+else loadLiveData();
 </script><script src="map-viewer.js"></script></body></html>
