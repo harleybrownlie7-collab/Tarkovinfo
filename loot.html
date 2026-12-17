@@ -321,38 +321,67 @@ async function loadLiveData(){
  const modeLabel=mode==="pve"?"PvE":mode==="pvp-season"?"PvP Season":"PvP";
  $id("bossSearch").value="";
  $id("bossMap").value="";
- setStatus("Loading "+modeLabel+" maps, bosses and quests…");
+ setStatus("Loading "+modeLabel+" boss and map data…");
  for(const id of ["bossRows","extractRows","questRows","lootRows"])$id(id).innerHTML='<div class="data-loading">Loading '+modeLabel+' game data…</div>';
  $id("bossCount").textContent="Loading "+modeLabel+" boss rates…";
  $id("keyRows").innerHTML='<div class="data-empty">Press LOAD KEYS to retrieve the current key catalogue.</div>';
  $id("keyCount").textContent="Load on request";
+
+ // Bosses only depend on the selected mode's maps feed. Do not hide valid
+ // boss data because an unrelated tasks or traders request failed.
  try{
-  const [mapsR,tasksR,tradersR]=await Promise.all([apiData(mode+"/maps"),apiData(mode+"/tasks"),apiData(mode+"/traders")]);
+  const mapsR=await apiData(mode+"/maps");
   if(requestId!==liveRequestId||$id("modeSelect").value!==mode)return;
-  const md=mapsR.data||{},td=tasksR.data||{},tr=tradersR.data||{};
+  const md=mapsR.data||{};
   const mapPayload=Array.isArray(md)?md:(md.maps??md.locations??[]);
   live.maps=listValues(mapPayload).filter(map=>map&&typeof map==="object"&&(map.id||map.name)).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
   live.mobs=md.mobs||md.data?.mobs||{};
   live.lootContainers=md.lootContainers||md.data?.lootContainers||{};
-  live.tasks=listValues(td.tasks??td.data?.tasks??td);
-  live.traders=tr.traders||tr.data?.traders||tr;
-  if(!live.maps.length)throw new Error("The "+modeLabel+" maps feed returned no map records. Check the game-mode feed and try refreshing.");
+  if(!live.maps.length)throw new Error("The "+modeLabel+" maps feed returned no map records.");
   live.loadedAt=new Date();
   for(const id of ["bossMap","extractMap","questMap","lootMap"])selectOptions(id);
-  renderAll();
-  const bossTotal=live.maps.reduce((sum,map)=>sum+listValues(map.bosses??map.bossSpawns??map.BossLocationSpawn).length,0);
+  const bossTotal=live.maps.reduce((sum,map)=>sum+bossRecordsForMap(map).length,0);
+  renderBosses();
   if(!bossTotal){
    $id("bossCount").textContent="No boss records returned";
-   $id("bossRows").innerHTML='<div class="data-empty">The '+modeLabel+' map feed loaded, but it contained no boss spawn records. Try REFRESH DATABASE; if this continues, the source feed may be missing boss data.</div>';
+   $id("bossRows").innerHTML='<div class="data-empty">The '+modeLabel+' maps feed loaded, but it contains no boss spawn records. This is a source-data response, not a quest or trader loading error.</div>';
   }
   if(window.TarkovIntel)window.TarkovIntel.refreshMap();
-  setStatus('<strong>'+safe(modeLabel)+' data loaded</strong> · '+live.maps.length+' maps · '+bossTotal+' boss spawn records · '+live.tasks.length+' quests · '+new Date().toLocaleTimeString());
+  setStatus('<strong>'+safe(modeLabel)+' boss data loaded</strong> · '+live.maps.length+' maps · '+bossTotal+' boss/map entries');
  }catch(error){
   if(requestId!==liveRequestId)return;
-  console.error(error);
-  setStatus("Could not load "+safe(modeLabel)+" game data. "+safe(error.message));
-  for(const id of ["bossRows","extractRows","questRows","lootRows"])$id(id).innerHTML='<div class="data-empty">'+safe(modeLabel)+' data feed unavailable. Check your connection and press REFRESH DATABASE.</div>';
+  console.error("Tarkov.dev "+mode+"/maps feed failed:",error);
+  $id("bossCount").textContent="Boss feed unavailable";
+  $id("bossRows").innerHTML='<div class="data-empty">'+safe(modeLabel)+' boss/map feed unavailable: '+safe(error.message||"Network request failed")+'. Check the connection and retry REFRESH DATABASE.</div>';
+  setStatus('<strong>'+safe(modeLabel)+' boss feed unavailable</strong> · '+safe(error.message||"Network request failed"));
+  return;
  }
+
+ // Tasks and traders are useful to the other panels, but not prerequisites
+ // for showing boss spawn rates.
+ const results=await Promise.allSettled([
+  apiData(mode+"/tasks"),
+  apiData(mode+"/traders")
+ ]);
+ if(requestId!==liveRequestId||$id("modeSelect").value!==mode)return;
+ const warnings=[];
+ if(results[0].status==="fulfilled"){
+  const td=results[0].value.data||{};
+  live.tasks=listValues(td.tasks??td.data?.tasks??td);
+ }else{
+  warnings.push("quests: "+(results[0].reason?.message||"feed unavailable"));
+  console.warn("Tarkov.dev "+mode+"/tasks feed failed:",results[0].reason);
+ }
+ if(results[1].status==="fulfilled"){
+  const tr=results[1].value.data||{};
+  live.traders=tr.traders||tr.data?.traders||tr;
+ }else{
+  warnings.push("traders: "+(results[1].reason?.message||"feed unavailable"));
+  console.warn("Tarkov.dev "+mode+"/traders feed failed:",results[1].reason);
+ }
+ renderAll();
+ if(window.TarkovIntel)window.TarkovIntel.refreshMap();
+ setStatus('<strong>'+safe(modeLabel)+' boss data loaded</strong> · '+live.maps.length+' maps · '+live.maps.reduce((sum,map)=>sum+bossRecordsForMap(map).length,0)+' boss/map entries · '+live.tasks.length+' quests'+(warnings.length?' · Other feeds: '+safe(warnings.join("; ")):"")+' · '+new Date().toLocaleTimeString());
 }
 async function ensureItemsData(force=false){if(live.keysLoaded&&live.items&&!force)return;const r=await apiData(live.mode+"/items");live.items=r.data.items||{};live.itemCategories=r.data.itemCategories||{};live.keysLoaded=true;renderKeys();if(typeof renderItems==="function")renderItems();if(typeof renderAmmo==="function")renderAmmo();if(typeof renderHideout==="function")renderHideout();if(typeof renderCrafts==="function")renderCrafts();if(typeof renderBarters==="function")renderBarters();if(window.TarkovIntel)window.TarkovIntel.refreshMap()}
 async function loadKeyData(){const btn=$id("loadKeys");btn.disabled=true;btn.textContent="LOADING…";$id("keyRows").innerHTML='<div class="data-loading">Loading item catalogue and matching keys to map locks…</div>';try{await ensureItemsData(true);}catch(error){console.error(error);$id("keyRows").innerHTML='<div class="data-empty">Could not load the item catalogue: '+safe(error.message)+'</div>'}finally{btn.disabled=false;btn.textContent="REFRESH KEYS & AMMO DATA"}}
