@@ -11,8 +11,9 @@ Unofficial Escape from Tarkov community database, progression tracker and intera
 - **Bosses:** boss-by-map spawn chances and spawn-zone markers.
 - **Extracts:** faction-specific exits, positions, switches and supplied item requirements.
 - **Keys:** searchable marked keys and mapped lock positions.
-- **Quests:** searchable objectives, map filters and a browser-saved completion checklist. PvE and PvP progress are stored separately.
+- **Quests:** searchable objectives, map filters, Kappa and Lightkeeper filters, plus a browser-saved completion checklist. PvE, regular PvP and PvP Season progress are stored separately.
 - **Loot:** individual container and loose-loot locations with map navigation.
+- **Items:** searchable item catalogue with category filters, item icons, base values and flea-price fields.
 - **Ammunition:** searchable ammo list with calibre, penetration, damage, armour damage and fragmentation information.
 - **Hideout upgrades:** station levels, required items, trader levels and station prerequisites.
 - **Hideout crafts:** searchable recipes by station, materials, rewards and craft duration.
@@ -21,9 +22,11 @@ Unofficial Escape from Tarkov community database, progression tracker and intera
 
 ## Live data
 
-The site uses the public [Tarkov.dev JSON API](https://tarkov.dev/api). The published endpoint catalogue lists these game modes: `regular`, `pve` and `pvp-season`. The website uses the selected mode for the maps, tasks, traders, items, hideout, crafts and barters feeds.
+The site uses the public [Tarkov.dev JSON API](https://tarkov.dev/api). The published [endpoint catalogue](https://json.tarkov.dev/endpoints) lists the available endpoints and game modes, including `regular`, `pve` and `pvp-season`.
 
-The item catalogue is downloaded only when a feature needs item names, such as keys, ammunition, crafts or barters. This avoids downloading the large item dataset on the initial page load.
+The website uses the selected game mode for the maps, tasks, traders, items, hideout, crafts and barters feeds. Where the response has translation keys, the site merges the matching English dictionary endpoint so names display as readable labels.
+
+The item catalogue is downloaded only when a feature needs item names, such as keys, ammunition, the item browser, crafts or barters. This avoids downloading the large item dataset on the initial page load.
 
 Data is community-maintained and may change after game patches. Use the refresh controls to request current feeds. API availability and freshness are outside this website's control.
 
