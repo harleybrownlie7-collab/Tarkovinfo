@@ -26,6 +26,16 @@ main{max-width:1380px;margin:auto;padding:26px 22px 70px}.hero{padding:35px 0 27
 .pilltag{display:inline-block;border:1px solid #556a40;color:var(--lime);font-size:9px;letter-spacing:1px;padding:2px 5px;border-radius:3px;margin-left:4px}
 .data-empty,.data-loading{padding:22px 14px;color:var(--muted);font-size:13px;text-align:center}
 .data-note{padding:10px 14px;border-top:1px solid #29372b;color:#879484;font-size:11px}
+.boss-rate-row{padding:12px 14px;border-bottom:1px solid #263228}
+.boss-rate-main{display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(90px,.8fr) minmax(110px,.6fr);gap:10px;align-items:center;font-size:12px}
+.boss-map-name{color:var(--muted)}
+.boss-overall-rate{text-align:right;display:grid;justify-items:end;gap:2px}
+.boss-overall-rate small{color:#a1b095;font-size:9px;letter-spacing:1px}
+.boss-overall-rate strong{color:var(--lime);font-size:18px;font-variant-numeric:tabular-nums}
+.boss-location-rates{display:flex;flex-wrap:wrap;gap:6px;padding-top:10px}
+.boss-location-rate{display:inline-flex;align-items:center;gap:9px;padding:5px 8px;background:#111a13;border:1px solid #344632;border-radius:4px;color:#cbd8c2;font-size:10px}
+.boss-location-rate strong{color:var(--lime);font-size:11px;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.boss-rate-main{grid-template-columns:1fr auto;gap:5px}.boss-map-name{grid-column:1}.boss-overall-rate{grid-column:2;grid-row:1/3;align-self:center}}
 .quest-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;border-bottom:1px solid #263528}.quest-progress-item{min-width:0;padding:9px 10px;background:#111a13;border:1px solid #2a392c;border-radius:4px}.quest-progress-top{display:flex;justify-content:space-between;gap:8px;color:#d6e4d1;font-size:11px}.quest-progress-top strong{color:var(--lime);font-variant-numeric:tabular-nums}.quest-progress-track{height:5px;background:#263228;border-radius:4px;overflow:hidden;margin-top:7px}.quest-progress-fill{display:block;height:100%;background:var(--lime);border-radius:4px}
 .data-detail{color:var(--muted);font-size:11px;margin-top:3px;line-height:1.4}
 @media(max-width:900px){.data-grid{grid-template-columns:1fr}.data-panel.wide{grid-column:auto}.data-status{margin-left:0;width:100%}}
@@ -260,16 +270,20 @@ function getZones(spawn){
  return raw?String(raw).split(",").map(x=>x.trim()).filter(Boolean).join(", "):"Zone not specified";
 }
 function percent(v){if(v===null||v===undefined||v==="")return "—";const n=Number(v);if(!Number.isFinite(n))return "—";return (n<=1?n*100:n).toFixed(n%1?1:0)+"%"}
+function bossLocationRates(boss){return listValues(boss.spawnLocations||boss.locations||[]).map(location=>({name:location.name||location.spawnName||location.spawnKey||location.zoneName||"Spawn area",chance:location.chance??location.spawnChance??location.BossChance}))}
 function renderBosses(){
  const q=$id("bossSearch").value.toLowerCase(),mapId=$id("bossMap").value,rows=[];
  for(const m of live.maps){if(mapId&&String(m.id)!==mapId)continue;for(const b of bossRecordsForMap(m)){
-  const name=getBossName(b),zone=getZones(b),chance=b.spawnChance??b.BossChance??b.chance;
-  if(!(name+" "+m.name+" "+zone+" "+(b.spawnTrigger||b.TriggerName||"")).toLowerCase().includes(q))continue;
-  rows.push({m,b,name,zone,chance});
+  const name=getBossName(b),zone=getZones(b),chance=b.spawnChance??b.BossChance??b.chance,locations=bossLocationRates(b);
+  if(![name,m.name,zone,b.spawnTrigger||b.TriggerName||"",...locations.map(x=>x.name)].join(" ").toLowerCase().includes(q))continue;
+  rows.push({m,b,name,zone,chance,locations});
  }}
  rows.sort((a,b)=>a.name.localeCompare(b.name)||a.m.name.localeCompare(b.m.name));
- $id("bossCount").textContent=rows.length+" boss/map entries";
- $id("bossRows").innerHTML=rows.length?rows.map(({m,b,name,zone,chance})=>'<div class="data-row"><div><strong>'+safe(name)+'</strong><div class="data-detail">'+safe(zone)+'</div></div><div class="muted">'+safe(m.name)+'</div><div class="right chance">'+percent(chance)+'</div></div>').join(""):'<div class="data-empty">No boss spawn records were returned for this mode. Refresh the database or check the game-mode feed.</div>';
+ $id("bossCount").textContent=rows.length+" boss/map entries · "+rows.reduce((sum,row)=>sum+row.locations.length,0)+" spawn-location rates";
+ $id("bossRows").innerHTML=rows.length?rows.map(({m,b,name,chance,locations})=>{
+  const locationRates=locations.length?'<div class="boss-location-rates">'+locations.map(location=>'<span class="boss-location-rate"><span>'+safe(location.name)+'</span><strong>'+percent(location.chance)+'</strong></span>').join("")+'</div>':'<div class="data-detail">No individual spawn-location rates supplied</div>';
+  return '<article class="boss-rate-row"><div class="boss-rate-main"><div><strong>'+safe(name)+'</strong><div class="data-detail">'+safe(b.spawnTrigger||b.TriggerName||"Spawn chance")+'</div></div><div class="boss-map-name">'+safe(m.name)+'</div><div class="boss-overall-rate"><small>OVERALL</small><strong>'+percent(chance)+'</strong></div></div>'+locationRates+'</article>';
+ }).join(""):'<div class="data-empty">No boss spawn records were returned for this mode. Refresh the database or check the game-mode feed.</div>';
 }
 function getExtractRequirements(e,m){const bits=[];const switchNames=Object.fromEntries((m.switches||[]).map(s=>[s.id,s.name]));if(e.switches?.length)bits.push("Switch: "+e.switches.map(s=>typeof s==="string"?(switchNames[s]||s):(s.name||switchNames[s.id]||s.id)).filter(Boolean).join(", "));if(e.transferItem)bits.push("Required item"+(e.transferItem.count>1?" ×"+e.transferItem.count:""));if(e.needsPower)bits.push("Power required");if(e.requirements?.length)bits.push(...e.requirements.map(r=>r.description||r.name||r.type).filter(Boolean));return bits.join(" · ")||"No extra condition listed"}
 function renderExtracts(){const q=$id("extractSearch").value.toLowerCase(),mapId=$id("extractMap").value;const rows=[];for(const m of live.maps){if(mapId&&String(m.id)!==mapId)continue;for(const e of m.extracts||[]){const faction=e.faction||"Shared",detail=getExtractRequirements(e,m);if((e.name+" "+m.name+" "+faction+" "+detail).toLowerCase().includes(q))rows.push({m,e,faction,detail})}}
