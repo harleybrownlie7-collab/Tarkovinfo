@@ -3,15 +3,15 @@
 const mapNameToKey={"Customs":"customs","Woods":"woods","Factory":"factory","Interchange":"interchange","Shoreline":"shoreline","Reserve":"reserve","Lighthouse":"lighthouse","Streets of Tarkov":"streets-of-tarkov","Ground Zero":"ground-zero","The Lab":"the-lab","Terminal":"terminal","Icebreaker":"icebreaker","The Labyrinth":"the-labyrinth"};
 let mapConfig=null,tacticalMap=null,currentFocusMarker=null;
 const TASK_PROGRESS_KEY="tarkovIntelQuestProgress.v1";
-let completedTasks={pve:new Set(),regular:new Set()};
+let completedTasks={pve:new Set(),regular:new Set(),"pvp-season":new Set()};
 function loadQuestProgress(){
- try{const raw=JSON.parse(localStorage.getItem(TASK_PROGRESS_KEY)||"{}");completedTasks={pve:new Set(raw.pve||[]),regular:new Set(raw.regular||[])}}
- catch(error){completedTasks={pve:new Set(),regular:new Set()}}
+ try{const raw=JSON.parse(localStorage.getItem(TASK_PROGRESS_KEY)||"{}");completedTasks={pve:new Set(raw.pve||[]),regular:new Set(raw.regular||[]),"pvp-season":new Set(raw.pvpSeason||raw["pvp-season"]||[])}}
+ catch(error){completedTasks={pve:new Set(),regular:new Set(),"pvp-season":new Set()}}
 }
 function questId(task){return String(task.id||task.normalizedName||task.name)}
 function taskIsComplete(task){return completedTasks[live.mode]?.has(questId(task))||false}
 function saveQuestProgress(){
- try{localStorage.setItem(TASK_PROGRESS_KEY,JSON.stringify({pve:[...completedTasks.pve],regular:[...completedTasks.regular]}))}
+ try{localStorage.setItem(TASK_PROGRESS_KEY,JSON.stringify({pve:[...completedTasks.pve],regular:[...completedTasks.regular],pvpSeason:[...completedTasks["pvp-season"]]}))}
  catch(error){console.warn("Quest progress could not be saved in this browser",error)}
 }
 function setQuestProgress(id,done){
@@ -215,7 +215,6 @@ function renderBarterLinks(){
  $("barterRows").innerHTML=rows.length?rows.slice(0,300).map(row=>'<div class="data-row"><div><strong>'+esc(row.rewardText||"Unknown reward")+'</strong><div class="data-detail">Requires: '+esc(row.details||"No required items listed")+'</div></div><div class="muted">'+esc(row.trader)+(row.barter.taskUnlock?' · Quest locked':"")+'</div><div class="right"><span class="chance">LL '+esc(row.level)+'</span></div></div>').join("")+(rows.length>300?'<div class="data-note">Showing first 300 exchanges. Narrow the search or trader filter.</div>':""):'<div class="data-empty">No trader exchanges match that search.</div>';
 }
 async function loadBarterData(){
- if(live.bartersLoaded){renderBarterLinks();return}
  const button=$("loadBarters");button.disabled=true;button.textContent="LOADING…";
  $("barterRows").innerHTML='<div class="data-loading">Loading trader exchanges…</div>';
  try{
@@ -257,7 +256,6 @@ function renderCraftLinks(){
  $("craftRows").innerHTML=rows.length?rows.slice(0,300).map(row=>'<div class="data-row"><div><strong>'+esc(row.rewardText||"Unknown reward")+'</strong><div class="data-detail">'+esc(row.detail||"No material requirements listed")+'</div></div><div class="muted">'+esc(row.stationName)+' · Level '+esc(row.craft.level??"—")+'<div class="data-detail">'+esc(row.required.length+" material types")+'</div></div><div class="right chance">'+esc(formatCraftTime(row.craft.duration))+'</div></div>').join("")+(rows.length>300?'<div class="data-note">Showing first 300 recipes. Narrow by station or search term.</div>':""):'<div class="data-empty">No craft recipes match those filters.</div>';
 }
 async function loadCraftData(){
- if(live.craftsLoaded){renderCraftLinks();return}
  const button=$("loadCrafts");button.disabled=true;button.textContent="LOADING…";
  $("craftRows").innerHTML='<div class="data-loading">Loading craft recipes…</div>';
  try{
@@ -303,7 +301,6 @@ function renderHideoutLinks(){
  }).join(""):'<div class="data-empty">No hideout levels match those filters.</div>';
 }
 async function loadHideoutData(){
- if(live.hideoutLoaded){renderHideoutLinks();return}
  const button=$("loadHideout");button.disabled=true;button.textContent="LOADING…";
  $("hideoutRows").innerHTML='<div class="data-loading">Loading hideout station requirements…</div>';
  try{
@@ -356,7 +353,7 @@ function renderItemLinks(){
 async function loadItemDatabase(){
  const button=$("loadItems");button.disabled=true;button.textContent="LOADING…";
  $("itemRows").innerHTML='<div class="data-loading">Loading item catalogue…</div>';
- try{await ensureItemsData();renderItemLinks()}
+ try{await ensureItemsData(true);renderItemLinks()}
  catch(error){console.error(error);$("itemRows").innerHTML='<div class="data-empty">Could not load items: '+esc(error.message)+'</div>'}
  finally{button.disabled=false;button.textContent="REFRESH ITEM DATABASE"}
 }
