@@ -219,6 +219,7 @@ async function loadBarterData(){
  const button=$("loadBarters");button.disabled=true;button.textContent="LOADING…";
  $("barterRows").innerHTML='<div class="data-loading">Loading trader exchanges…</div>';
  try{
+  if(!live.keysLoaded)await ensureItemsData();
   const response=await apiData(live.mode+"/barters");
   live.barters=Array.isArray(response.data)?response.data:listValues(response.data);
   live.bartersLoaded=true;
@@ -261,6 +262,7 @@ async function loadCraftData(){
  $("craftRows").innerHTML='<div class="data-loading">Loading craft recipes…</div>';
  try{
   if(!live.hideoutLoaded)await loadHideoutData();
+  if(!live.keysLoaded)await ensureItemsData();
   const response=await apiData(live.mode+"/crafts");
   live.crafts=Array.isArray(response.data)?response.data:listValues(response.data);
   live.craftsLoaded=true;
