@@ -466,6 +466,7 @@ async function init(){
  install();
  if(document.body.dataset.page!=="maps"){
   window.TarkovIntel={jumpToMap:jumpToMap,refreshMap:()=>{},getActiveMap:()=>null};
+  if(live.maps?.length)renderAll();
   return;
  }
  try{
