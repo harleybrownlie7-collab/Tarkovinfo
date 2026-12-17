@@ -36,7 +36,7 @@ function addLiveMarkers(record,overlays){
  const add=(name,g)=>{if(g.getLayers().length)overlays[name]=g};
  add("Boss spawns",bossGroup);add("PMC / Scav spawns",spawnGroup);add("Extracts",extractGroup);add("Key locks",lockGroup);add("Loot containers",lootGroup);add("Quest objectives",questGroup);
 }
-function clearMap(){if(tacticalMap){tacticalMap.remove();tacticalMap=null}window.currentLeaflet=null;$("mapWrap").innerHTML="";currentFocusMarker=null}
+function clearMap(){if(tacticalMap){tacticalMap.remove();tacticalMap=null}img=null;window.currentLeaflet=null;$("mapWrap").innerHTML="";currentFocusMarker=null}
 async function renderMap(index){
  const selected=maps[index];if(!selected)return;active=index;list($("filter").value);$("mapTitle").textContent=selected.name.toUpperCase();$("mapSub").textContent="INTERACTIVE MAP · CLICKABLE LIVE MARKERS";$("credit").textContent="Map artwork: "+(selected.author||"Tarkov.dev community")+" · marker layers available top-right";
  message("LOADING "+selected.name.toUpperCase(),"Preparing map artwork and location markers…");clearMap();
@@ -92,7 +92,7 @@ function renderLootLinks(){
  $("lootCount").textContent=rows.length+" map summaries";$("lootRows").innerHTML=rows.length?rows.map(x=>{const p=x.cs.find(v=>pointFor(v.position))||x.ls.find(v=>pointFor(v.position));return '<div class="data-row jump-row"><div><strong>'+esc(x.m.name)+'</strong><div class="data-detail">'+esc(x.names.slice(0,4).join(", ")||"No named container entries")+'</div></div><div class="muted">'+x.cs.length+' containers · '+x.ls.length+' loose-loot spots</div><div class="right">'+jumpButton(x.m.normalizedName,p?.position||null,"Loot locations")+'</div></div>'}).join(""):'<div class="data-empty">No loot entries match that search.</div>';
 }
 function install(){
- renderBosses=renderBossLinks;renderExtracts=renderExtractLinks;renderKeys=renderKeyLinks;renderQuests=renderQuestLinks;renderLoot=renderLootLinks;
+ renderBosses=renderBossLinks;renderExtracts=renderExtractLinks;renderKeys=renderKeyLinks;renderQuests=renderQuestLinks;renderLoot=renderLootLinks;select=renderMap;
  $("plus").onclick=()=>tacticalMap&&tacticalMap.zoomIn();$("minus").onclick=()=>tacticalMap&&tacticalMap.zoomOut();$("reset").onclick=()=>{if(tacticalMap){const c=mapConfig.maps[mapNameToKey[maps[active].name]];tacticalMap.fitBounds(boundsFor(c.bounds))}};
  document.body.addEventListener("click",e=>{const b=e.target.closest("[data-jump='1']");if(b)jumpToMap(b.dataset.map,b.hasAttribute("data-x")?{x:Number(b.dataset.x),z:Number(b.dataset.z)}:null,b.dataset.label||"Selected location")});
 }
