@@ -1,30 +1,37 @@
 # TARKOV INTEL
 
-Unofficial Escape from Tarkov community database and map reference.
+Unofficial Escape from Tarkov community database, progression tracker and interactive map reference.
 
 ## Website features
 
-- **Interactive in-page maps:** 13 locations, zoom, pan, vector/tile artwork, layer selectors and map markers.
-- **Database-to-map navigation:** boss, extract, marked-key lock, quest-objective and loot records include **View on Map** actions.
-- **Map marker layers:** toggle boss spawns, PMC/Scav spawns, extracts, key locks, loot containers and quest objectives independently.
-- **PvE / PvP selector:** switches between separate live game-data feeds.
+- **Interactive in-page maps:** 13 locations with zoom, pan, vector/tile artwork, native floor layers, underground levels and map labels.
+- **Clickable map intelligence:** boss, PMC/Scav spawn, extract, key lock, quest objective, loot, hazard, switch, transit, BTR, stationary weapon and landmark overlays.
+- **Database-to-map navigation:** boss, extract, marked-key lock, quest and individual loot entries can jump to a map position and highlight it.
+- **Game modes:** regular PvP, PvE and PvP Season, each using its own game-data endpoints.
 - **Bosses:** boss-by-map spawn chances and spawn-zone markers.
-- **Extracts:** faction-specific exits, positions and supplied switch/item requirements.
+- **Extracts:** faction-specific exits, positions, switches and supplied item requirements.
 - **Keys:** searchable marked keys and mapped lock positions.
-- **Quests:** searchable quest list with trader, map, level and objective details; task markers are shown where position data is available.
-- **Loot:** map container and loose-loot markers.
-- **Responsive dark military-green / black theme.**
+- **Quests:** searchable objectives, map filters and a browser-saved completion checklist. PvE and PvP progress are stored separately.
+- **Loot:** individual container and loose-loot locations with map navigation.
+- **Ammunition:** searchable ammo list with calibre, penetration, damage, armour damage and fragmentation information.
+- **Hideout upgrades:** station levels, required items, trader levels and station prerequisites.
+- **Hideout crafts:** searchable recipes by station, materials, rewards and craft duration.
+- **Trader barters:** searchable trader exchanges, loyalty level, required items and rewards.
+- **Responsive black and military-green theme.**
 
-## Data and map resources
+## Live data
 
-The site reads public game data from the [Tarkov.dev JSON API](https://tarkov.dev/api). PvE and PvP are requested independently:
+The site uses the public [Tarkov.dev JSON API](https://tarkov.dev/api). The published endpoint catalogue lists these game modes: `regular`, `pve` and `pvp-season`. The website uses the selected mode for the maps, tasks, traders, items, hideout, crafts and barters feeds.
 
-- PvE: `https://json.tarkov.dev/pve/maps`, `/pve/tasks`, `/pve/traders`, and, when needed, `/pve/items`.
-- PvP: `https://json.tarkov.dev/regular/maps`, `/regular/tasks`, `/regular/traders`, and, when needed, `/regular/items`.
+The item catalogue is downloaded only when a feature needs item names, such as keys, ammunition, crafts or barters. This avoids downloading the large item dataset on the initial page load.
 
-Current interactive map bounds, transforms, SVG/tile paths and level metadata are stored in `map-config.json`, based on the community-maintained [Tarkov.dev map metadata](https://github.com/the-hideout/tarkov-dev/blob/main/src/data/maps.json). Map viewing and coordinate rendering are implemented in `map-viewer.js`.
+Data is community-maintained and may change after game patches. Use the refresh controls to request current feeds. API availability and freshness are outside this website's control.
 
-Map artwork is loaded from `assets.tarkov.dev`. Artwork and map metadata remain the property of their respective creators and contributors. This site is an unofficial community reference.
+## Map artwork and metadata
+
+Map bounds, transforms, SVG/tile paths and floor metadata are stored in `map-config.json`, based on the community-maintained [Tarkov.dev map metadata](https://github.com/the-hideout/tarkov-dev/blob/main/src/data/maps.json). Map display, floor handling and coordinate rendering are implemented in `map-viewer.js`.
+
+Map artwork is loaded from `assets.tarkov.dev`. Artwork and map metadata remain the property of their respective creators and contributors. This is an unofficial community reference.
 
 ## Deploy with GitHub Pages
 
@@ -34,10 +41,6 @@ Map artwork is loaded from `assets.tarkov.dev`. Artwork and map metadata remain 
 4. Save. GitHub Pages will publish the static site.
 
 Expected URL: https://harleybrownlie7-collab.github.io/Tarkovinfo/
-
-## Data freshness
-
-Use **Refresh Database** after a game update or when you need to request the latest available game data. The API updates data when upstream changes are available. Spawn chances and raid conditions are patch-sensitive and should be checked in-game.
 
 ## Disclaimer
 
