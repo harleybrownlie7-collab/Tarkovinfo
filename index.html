@@ -141,7 +141,25 @@ const listValues=x=>Array.isArray(x)?x:Object.values(x||{});
 const normMapName=m=>m?.name||m?.normalizedName||"Unknown map";
 function mapIdNames(){return new Map(live.maps.flatMap(m=>[[m.id,m.name],[m.normalizedName,m.name]]))}
 function getModeName(){return live.mode==="pve"?"PvE":live.mode==="pvp-season"?"PvP Season":"PvP"}
-async function apiData(path){const r=await fetch(API_ROOT+path,{cache:"no-cache",headers:{Accept:"application/json"}});if(!r.ok)throw new Error(path+" returned "+r.status);const j=await r.json();return {data:unwrap(j),modified:r.headers.get("last-modified")}}
+function applyEnglishTranslations(value,dictionary){
+ if(Array.isArray(value)){for(let i=0;i<value.length;i++)value[i]=applyEnglishTranslations(value[i],dictionary);return value}
+ if(value&&typeof value==="object"){for(const key of Object.keys(value))value[key]=applyEnglishTranslations(value[key],dictionary);return value}
+ if(typeof value==="string"&&Object.prototype.hasOwnProperty.call(dictionary,value))return dictionary[value];
+ return value;
+}
+async function apiData(path){
+ const r=await fetch(API_ROOT+path,{cache:"no-cache",headers:{Accept:"application/json"}});
+ if(!r.ok)throw new Error(path+" returned "+r.status);
+ const j=await r.json();
+ const data=unwrap(j);
+ if(Array.isArray(j.translations)&&j.translations.length){
+  try{
+   const tr=await fetch(API_ROOT+path+"_en",{cache:"no-cache",headers:{Accept:"application/json"}});
+   if(tr.ok){const translated=await tr.json();applyEnglishTranslations(data,unwrap(translated))}
+  }catch(error){console.warn("English translation feed unavailable for "+path,error)}
+ }
+ return {data,modified:r.headers.get("last-modified")};
+}
 function setStatus(s){$id("dataStatus").innerHTML=s}
 function selectOptions(selectId){const sel=$id(selectId);const old=sel.value;sel.innerHTML='<option value="">All maps</option>'+live.maps.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(m=>'<option value="'+safe(m.id)+'">'+safe(m.name)+'</option>').join("");if(old)sel.value=old}
 function getBossName(spawn){const mobId=spawn.mob||spawn.id;return spawn.name||live.mobs[mobId]?.name||spawn.normalizedName||mobId||"Unknown"}
