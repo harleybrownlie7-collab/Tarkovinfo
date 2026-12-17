@@ -106,8 +106,8 @@ async function init(){
  try{
   await Promise.all([waitLeaflet(),loadConfig()]);
   install();await renderMap(0);
-  if(live.maps?.length)renderAll();
   window.TarkovIntel={jumpToMap:jumpToMap,refreshMap:()=>renderMap(active),getActiveMap:()=>maps[active]?.name};
+  if(live.maps?.length){renderAll();await renderMap(active);}
  }catch(error){console.error(error);message("MAP VIEWER ERROR",error.message||"Could not initialise interactive maps")}
 }
 init();
