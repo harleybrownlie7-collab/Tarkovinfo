@@ -290,7 +290,7 @@ function refreshChecklistCount(){
  $id("checklistCount").textContent=done+" / "+boxes.length+" checked";
 }
 function loadRaidChecklist(){
- try{const saved=JSON.parse(localStorage.getItem(RAID_CHECK_KEY)||"{}");document.querySelectorAll("[data-prep-check]").forEach(box=>box.checked===Boolean(saved[box.dataset.prepCheck]))}
+ try{const saved=JSON.parse(localStorage.getItem(RAID_CHECK_KEY)||"{}");document.querySelectorAll("[data-prep-check]").forEach(box=>box.checked=Boolean(saved[box.dataset.prepCheck]))}
  catch(error){}
  refreshChecklistCount();
 }
