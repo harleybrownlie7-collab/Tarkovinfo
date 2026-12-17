@@ -175,6 +175,58 @@ function hideoutItemName(requirement){
  const ref=requirement.item,id=typeof ref==="string"?ref:ref?.id;
  return live.items?.[id]?.name||(typeof ref==="object"?ref.name:null)||id||"Unknown item";
 }
+function craftItemName(ref){
+ const id=typeof ref==="string"?ref:ref?.id;
+ return live.items?.[id]?.name||(typeof ref==="object"?ref.name:null)||id||"Unknown item";
+}
+function formatCraftTime(seconds){
+ const n=Number(seconds||0);if(!n)return "Time not listed";
+ const h=Math.floor(n/3600),m=Math.floor((n%3600)/60),s=Math.floor(n%60);
+ return [h?h+"h":"",m?m+"m":"",(!h&&!m&&s)?s+"s":""].filter(Boolean).join(" ")||"0s";
+}
+function renderCraftLinks(){
+ if(!live.craftsLoaded){$("craftCount").textContent="Load craft data to begin";$("craftRows").innerHTML='<div class="data-empty">Press LOAD CRAFT RECIPES to retrieve station craft recipes.</div>';return}
+ const q=$("craftSearch").value.toLowerCase(),filter=$("craftStation").value,stationById=Object.fromEntries((live.hideout||[]).map(s=>[s.id,s])),taskById=Object.fromEntries((live.tasks||[]).map(t=>[t.id,t]));
+ const rows=[];
+ for(const craft of live.crafts||[]){
+  const stationId=typeof craft.station==="object"?craft.station.id:craft.station;
+  const station=stationById[stationId],stationName=station?.name||craft.station?.name||stationId||"Unknown station";
+  if(filter&&String(stationId)!==filter)continue;
+  const required=(craft.requiredItems||[]).map(req=>({name:craftItemName(req.item),count:req.count??req.quantity??1}));
+  const rewards=(craft.rewardItems|| (craft.productItem?[craft.productItem]:[])).map(req=>({name:craftItemName(req.item||req),count:req.count??req.quantity??1}));
+  const taskId=typeof craft.taskUnlock==="object"?craft.taskUnlock.id:craft.taskUnlock;
+  const task=taskById[taskId];
+  const requiredQuest=(craft.requiredQuestItems||[]).map(x=>x.name||x.shortName||x.id).filter(Boolean);
+  const materialText=required.map(x=>x.name+" x"+x.count).join(" · ");
+  const rewardText=rewards.map(x=>x.name+" x"+x.count).join(" · ");
+  const detail=[materialText,requiredQuest.length?"Quest items: "+requiredQuest.join(", "):"",task?"Unlock: "+task.name:""].filter(Boolean).join(" · ");
+  const searchable=[stationName,craft.level,rewardText,detail].join(" ").toLowerCase();
+  if(q&&!searchable.includes(q))continue;
+  rows.push({craft,stationId,stationName,required,rewards,task,detail,rewardText});
+ }
+ rows.sort((a,b)=>a.stationName.localeCompare(b.stationName)||Number(a.craft.level)-Number(b.craft.level)||a.rewardText.localeCompare(b.rewardText));
+ $("craftCount").textContent=rows.length+" craft recipes";
+ $("craftRows").innerHTML=rows.length?rows.slice(0,300).map(row=>'<div class="data-row"><div><strong>'+esc(row.rewardText||"Unknown reward")+'</strong><div class="data-detail">'+esc(row.detail||"No material requirements listed")+'</div></div><div class="muted">'+esc(row.stationName)+' · Level '+esc(row.craft.level??"—")+'<div class="data-detail">'+esc(row.required.length+" material types")+'</div></div><div class="right chance">'+esc(formatCraftTime(row.craft.duration))+'</div></div>').join("")+(rows.length>300?'<div class="data-note">Showing first 300 recipes. Narrow by station or search term.</div>':""):'<div class="data-empty">No craft recipes match those filters.</div>';
+}
+async function loadCraftData(){
+ if(live.craftsLoaded){renderCraftLinks();return}
+ const button=$("loadCrafts");button.disabled=true;button.textContent="LOADING…";
+ $("craftRows").innerHTML='<div class="data-loading">Loading craft recipes…</div>';
+ try{
+  if(!live.hideoutLoaded)await loadHideoutData();
+  const response=await apiData(live.mode+"/crafts");
+  live.crafts=Array.isArray(response.data)?response.data:listValues(response.data);
+  live.craftsLoaded=true;
+  const stationNames=Object.fromEntries((live.hideout||[]).map(s=>[s.id,s.name]));
+  const choices=[...new Set(live.crafts.map(c=>typeof c.station==="object"?c.station.id:c.station).filter(Boolean))].sort((a,b)=>(stationNames[a]||a).localeCompare(stationNames[b]||b));
+  const select=$("craftStation"),old=select.value;
+  select.innerHTML='<option value="">All stations</option>'+choices.map(id=>'<option value="'+esc(id)+'">'+esc(stationNames[id]||id)+'</option>').join("");
+  if(choices.includes(old))select.value=old;
+  renderCraftLinks();
+ }catch(error){
+  console.error(error);$("craftRows").innerHTML='<div class="data-empty">Could not load craft recipes: '+esc(error.message)+'</div>';
+ }finally{button.disabled=false;button.textContent="REFRESH CRAFT RECIPES"}
+}
 function renderHideoutLinks(){
  if(!live.hideoutLoaded){$("hideoutCount").textContent="Load hideout data to begin";$("hideoutRows").innerHTML='<div class="data-empty">Press LOAD HIDEOUT DATA to retrieve station upgrade requirements.</div>';return}
  const stationFilter=$("hideoutStation").value,levelFilter=$("hideoutLevel").value,q=$("hideoutSearch").value.toLowerCase(),stations=live.hideout||[];
@@ -277,7 +329,7 @@ function renderLootLinks(){
  $("lootRows").innerHTML=rows.length?rows.slice(0,300).map(row=>'<div class="data-row jump-row"><div><strong>'+esc(row.name)+'</strong><div class="data-detail">'+esc(row.type)+' · '+esc(row.detail)+' · '+esc(posLabel(row.position))+'</div></div><div class="muted">'+esc(row.m.name)+'</div><div class="right">'+jumpButton(row.m.normalizedName,row.position,row.name)+'</div></div>').join("")+(rows.length>300?'<div class="data-note">Showing first 300 loot locations. Use the search box or map filter to narrow the list.</div>':""):'<div class="data-empty">No loot locations match that search.</div>';
 }
 function install(){
- renderBosses=renderBossLinks;renderExtracts=renderExtractLinks;renderKeys=renderKeyLinks;renderQuests=renderQuestLinks;renderLoot=renderLootLinks;renderAmmo=renderAmmoLinks;renderHideout=renderHideoutLinks;select=renderMap;
+ renderBosses=renderBossLinks;renderExtracts=renderExtractLinks;renderKeys=renderKeyLinks;renderQuests=renderQuestLinks;renderLoot=renderLootLinks;renderAmmo=renderAmmoLinks;renderHideout=renderHideoutLinks;renderCrafts=renderCraftLinks;select=renderMap;
  loadQuestProgress();
  $("questStatus")?.addEventListener("change",renderQuestLinks);
  for(const id of ["ammoSearch","ammoCaliber","ammoMinPen","ammoMinDamage","ammoSort"])$(id).addEventListener(id==="ammoSearch"?"input":"change",renderAmmoLinks);
@@ -285,6 +337,9 @@ function install(){
  $("hideoutStation").addEventListener("change",renderHideoutLinks);
  $("hideoutLevel").addEventListener("change",renderHideoutLinks);
  $("loadHideout").addEventListener("click",loadHideoutData);
+ $("craftSearch").addEventListener("input",renderCraftLinks);
+ $("craftStation").addEventListener("change",renderCraftLinks);
+ $("loadCrafts").addEventListener("click",loadCraftData);
  $("questRows").addEventListener("change",event=>{const input=event.target.closest("[data-task-progress]");if(!input)return;setQuestProgress(input.dataset.taskProgress,input.checked);renderQuestLinks();if(tacticalMap)renderMap(active)});
  $("plus").onclick=()=>tacticalMap&&tacticalMap.zoomIn();$("minus").onclick=()=>tacticalMap&&tacticalMap.zoomOut();$("reset").onclick=()=>{if(tacticalMap){const c=mapConfig.maps[mapNameToKey[maps[active].name]];tacticalMap.fitBounds(boundsFor(c.bounds))}};
  document.body.addEventListener("click",e=>{const b=e.target.closest("[data-jump='1']");if(b)jumpToMap(b.dataset.map,b.hasAttribute("data-x")?{x:Number(b.dataset.x),z:Number(b.dataset.z)}:null,b.dataset.label||"Selected location")});
