@@ -27,11 +27,11 @@ main{max-width:1380px;margin:auto;padding:26px 22px 70px}.hero{padding:35px 0 27
 .data-empty,.data-loading{padding:22px 14px;color:var(--muted);font-size:13px;text-align:center}
 .data-note{padding:10px 14px;border-top:1px solid #29372b;color:#879484;font-size:11px}
 .boss-rate-row{padding:12px 14px;border-bottom:1px solid #263228}
-.boss-map-group{border-bottom:1px solid #43543b}
-.boss-map-group:last-child{border-bottom:0}
-.boss-map-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 15px;background:linear-gradient(90deg,#253625,#172219);border-bottom:1px solid #43543b}
-.boss-map-heading h4{margin:0;color:var(--lime);font-size:14px;letter-spacing:1.2px;text-transform:uppercase}
-.boss-map-heading span{color:#b6c3ad;font-size:10px;letter-spacing:.6px}
+.boss-map-group{margin:0 12px 14px;border:1px solid #536d44;border-radius:6px;overflow:hidden;background:#101912;box-shadow:0 3px 12px #0004}
+.boss-map-group:last-child{margin-bottom:12px}
+.boss-map-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 17px;background:linear-gradient(100deg,#30482b,#1b2b1d 70%,#152219);border-bottom:1px solid #617a49;border-left:4px solid var(--lime)}
+.boss-map-heading h4{margin:0;color:#e0f5b0;font-size:17px;line-height:1.25;font-weight:900;letter-spacing:1.8px;text-transform:uppercase}
+.boss-map-heading span{padding:5px 9px;border:1px solid #587044;border-radius:4px;background:#111c13;color:#d4e6b8;font-size:10px;font-weight:800;letter-spacing:.7px;white-space:nowrap}
 .boss-map-group .boss-rate-row:last-child{border-bottom:0}
 
 .boss-rate-main{display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(90px,.8fr) minmax(110px,.6fr);gap:10px;align-items:center;font-size:12px}
@@ -461,4 +461,4 @@ $id("modeSelect").addEventListener("change",()=>{for(const id of ["mapModeSelect
 list();
 if(document.body.dataset.page==="guides")setStatus("Raid planner ready · saved plans are stored in this browser.");
 else $id("mapViewerScript").addEventListener("load",loadLiveData,{once:true});
-</script><script id="mapViewerScript" src="map-viewer.js"></script></body></html>
+</script><script id="mapViewerScript" src="map-viewer.js?v=20261217-map-sections"></script></body></html>
