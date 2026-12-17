@@ -34,6 +34,25 @@ main{max-width:1380px;margin:auto;padding:26px 22px 70px}.hero{padding:35px 0 27
 .map-jump{display:inline-block;margin:6px 0 0 6px;padding:5px 8px;background:#263727;border:1px solid #5a7142;border-radius:4px;color:var(--lime);font-size:9px;font-weight:800;letter-spacing:.8px;cursor:pointer;white-space:nowrap}
 .map-jump:hover{background:#344a31;border-color:var(--lime);color:#fff}
 .jump-row{grid-template-columns:minmax(120px,1.2fr) minmax(90px,1fr) minmax(112px,.85fr)}
+.field-plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px}
+.field-plan-field{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:11px;letter-spacing:.4px}
+.field-plan-field select,.field-plan-field textarea{width:100%;background:#0b120d;border:1px solid #485c3d;color:var(--text);padding:10px 11px;border-radius:4px;font:13px/1.5 "Segoe UI",Arial,sans-serif;letter-spacing:0}
+.field-plan-field textarea{min-height:86px;resize:vertical}
+.field-plan-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 14px 14px}
+.field-plan-actions button,.field-check-reset{background:#263727;border:1px solid #4b603d;color:var(--text);padding:8px 11px;border-radius:4px;cursor:pointer;font-size:11px;font-weight:800;letter-spacing:.5px}
+.field-plan-actions button:hover,.field-check-reset:hover{border-color:var(--lime);color:var(--lime)}
+.field-plan-status{font-size:11px;color:var(--muted);margin-left:auto}
+.field-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:14px}
+.field-check{display:flex;align-items:flex-start;gap:8px;padding:8px 9px;background:#111a13;border:1px solid #2a392c;border-radius:4px;color:#dce6d7;font-size:12px;cursor:pointer}
+.field-check input{accent-color:var(--lime);width:16px;height:16px;flex:0 0 auto;margin:1px 0 0}
+.field-check input:checked+span{text-decoration:line-through;color:#879484}
+.field-check-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 14px 14px;color:var(--muted);font-size:11px}
+.guide-copy{padding:14px 16px;color:var(--muted);font-size:12px}
+.guide-copy h4{margin:0 0 7px;color:var(--lime);font-size:13px}
+.guide-copy p{margin:0 0 10px}
+.guide-copy ul{margin:0;padding-left:18px}
+.guide-copy li{margin:5px 0}
+@media(max-width:560px){.field-plan-grid,.field-checks{grid-template-columns:1fr}.field-plan-status{width:100%;margin-left:0}}
 .intel-popup{min-width:130px;color:#172116}.intel-popup strong{display:block;margin-bottom:3px}
 #mapWrap,#tacticalLeaflet{width:100%;height:100%;min-height:320px}
 .leaflet-container{background:#0b120d;font:12px/1.4 "Segoe UI",Arial,sans-serif}
@@ -53,7 +72,7 @@ main{max-width:1380px;margin:auto;padding:26px 22px 70px}.hero{padding:35px 0 27
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#172319;color:#e7eee3}
 .leaflet-popup-content{margin:9px 12px}
 </style></head>
-<body><header><div class="nav"><div class="brand">TARKOV<span> INTEL</span></div><nav class="navlinks"><a href="#maps">Maps</a><a href="#bosses">Bosses</a><a href="#extracts">Extracts</a><a href="#keys">Keys</a><a href="#quests">Quests</a><a href="#loot">Loot</a><a href="#items">Items</a><a href="#ammo">Ammo</a><a href="#hideout">Hideout</a><a href="#crafts">Crafts</a><a href="#barters">Barters</a></nav><div class="status">COMMUNITY FIELD DATABASE</div></div></header>
+<body><header><div class="nav"><div class="brand">TARKOV<span> INTEL</span></div><nav class="navlinks"><a href="#maps">Maps</a><a href="#bosses">Bosses</a><a href="#extracts">Extracts</a><a href="#keys">Keys</a><a href="#quests">Quests</a><a href="#loot">Loot</a><a href="#items">Items</a><a href="#ammo">Ammo</a><a href="#hideout">Hideout</a><a href="#crafts">Crafts</a><a href="#barters">Barters</a><a href="#guides">Guides</a></nav><div class="status">COMMUNITY FIELD DATABASE</div></div></header>
 <main><section class="hero"><div><div class="eyebrow">ESCAPE FROM TARKOV // RAID INTELLIGENCE</div><h1>KNOW THE <em>TERRAIN.</em></h1><p>Your central Tarkov reference for maps, extraction planning, boss information, loot locations, keys and quest routes. Maps open directly in this page with zoom and pan controls.</p></div><div class="hero-note"><strong>13</strong>MAPS & LOCATIONS</div></section>
 <section id="maps"><div class="section-head"><div><h2>TACTICAL MAPS</h2><p>Select a location to view its map. Scroll to zoom and drag to move around.</p></div></div>
 <div class="layout"><aside class="panel"><div class="panel-title">SELECT LOCATION</div><input id="filter" class="search" placeholder="Search locations..." autocomplete="off"><div id="mapList" class="map-list"></div></aside>
@@ -91,10 +110,35 @@ main{max-width:1380px;margin:auto;padding:26px 22px 70px}.hero{padding:35px 0 27
 <section class="data-panel wide" id="quests"><div class="data-head"><h3>QUEST DATABASE</h3><small id="questCount">Waiting for game data</small></div><div class="data-controls"><input class="intel-search" id="questSearch" placeholder="Search quest, trader or objective…"><select class="intel-filter" id="questMap"><option value="">All maps</option></select><select class="intel-filter" id="questStatus"><option value="all">All quests</option><option value="todo">Outstanding</option><option value="done">Completed</option><option value="kappa">Kappa required</option><option value="lightkeeper">Lightkeeper required</option></select></div><div class="quest-progress" id="questProgress" aria-label="Quest completion progress"><div class="data-empty">Progress will appear when quest data loads.</div></div><div class="data-list" id="questRows"><div class="data-loading">Loading quest data…</div></div><div class="data-note">Quest requirements and objectives vary by game mode. Use the map filter to find tasks associated with a location. Completion checks are saved in this browser separately for each game mode.</div></section>
 <section class="data-panel wide" id="loot"><div class="data-head"><h3>LOOT LOCATIONS</h3><small id="lootCount">Waiting for game data</small></div><div class="data-controls"><input class="intel-search" id="lootSearch" placeholder="Search map or loot container…"><select class="intel-filter" id="lootMap"><option value="">All maps</option></select></div><div class="data-list" id="lootRows"><div class="data-loading">Loading loot data…</div></div><div class="data-note">Container and loose-loot markers are summarised from the current map feed. Individual loot contents can vary.</div></section>
 </div><div class="note"><strong>Live data:</strong> Bosses, maps, extracts and quests are loaded from the public <a href="https://tarkov.dev/api" target="_blank" rel="noopener" style="color:var(--lime)">Tarkov.dev JSON API</a>. PvE and PvP are requested separately. The item feed is loaded only when you open the key database to avoid downloading the large item catalogue unnecessarily.</div>
-</section><section id="guides"><div class="section-head"><div><h2>FIELD GUIDES</h2><p>Quick-reference material for planning your next raid.</p></div></div><div class="grid">
-<article class="panel info"><div class="num">RAID PREPARATION</div><h3>Map Knowledge</h3><p>Landmarks, rotations, chokepoints and safer routes through each location.</p></article>
-<article class="panel info"><div class="num">PROGRESSION</div><h3>Quest Planning</h3><p>Organise objectives by map and identify efficient multi-quest raid routes.</p></article>
-<article class="panel info"><div class="num">SURVIVAL</div><h3>Raid Checklist</h3><p>Prepare keys, meds, equipment and extraction plans before deploying.</p></article></div></section></main>
+</section><section id="guides"><div class="section-head"><div><h2>FIELD GUIDES & RAID PLANNER</h2><p>Build a raid plan, save your checklist and use the database to prepare each deployment.</p></div></div>
+<div class="data-grid">
+<section class="data-panel wide" id="raidPlanner"><div class="data-head"><h3>RAID PLANNER</h3><small>Saved separately for PvE, PvP and PvP Season</small></div>
+<div class="field-plan-grid">
+<label class="field-plan-field" for="planMap">TARGET MAP<select id="planMap"><option value="">Choose a map…</option></select></label>
+<label class="field-plan-field" for="planObjective">PRIMARY OBJECTIVE<textarea id="planObjective" placeholder="Quest, boss, loot target or other reason for the raid…"></textarea></label>
+<label class="field-plan-field" for="planKeys">KEYS & LOADOUT NOTES<textarea id="planKeys" placeholder="Keys to bring, weapon/ammo notes, medical supplies or gear…"></textarea></label>
+<label class="field-plan-field" for="planExtract">EXTRACTION PLAN<textarea id="planExtract" placeholder="Preferred extraction, backup exit and route considerations…"></textarea></label>
+<label class="field-plan-field" for="planSquad">SQUAD / EXTRA NOTES<textarea id="planSquad" placeholder="Team roles, callouts, secondary objectives or reminders…"></textarea></label>
+</div>
+<div class="field-plan-actions"><button type="button" id="saveRaidPlan">SAVE RAID PLAN</button><button type="button" id="copyRaidPlan">COPY PLAN</button><button type="button" id="clearRaidPlan">CLEAR PLAN</button><span class="field-plan-status" id="raidPlanStatus" aria-live="polite">No saved plan loaded.</span></div></section>
+<section class="data-panel wide" id="preRaidChecklist"><div class="data-head"><h3>PRE-RAID CHECKLIST</h3><small id="checklistCount">0 / 10 checked</small></div>
+<div class="field-checks">
+<label class="field-check"><input type="checkbox" data-prep-check="weapon"><span>Weapon inspected and configured</span></label>
+<label class="field-check"><input type="checkbox" data-prep-check="ammo"><span>Correct ammunition loaded for the weapon</span></label>
+<label class="field-check"><input type="checkbox" data-prep-check="magazines"><span>Magazines loaded and spare ammo packed</span></label>
+<label class="field-check"><input type="checkbox" data-prep-check="armour"><span>Armour, headset and backpack equipped</span></label>
+<label class="field-check"><input type="checkbox" data-prep-check="medical"><span>Medical supplies and status effects covered</span></label>
+<label class="field-check"><input type="checkbox" data-prep-check="quest"><span>Quest objectives and required items checked</span></label>
+<label class="field-check"><input type="checkbox" data-prep-check="keys"><span>Required keys and access items packed</span></label>
+<label class="field-check"><input type="checkbox" data-prep-check="map"><span>Spawn area, route and map landmarks reviewed</span></label>
+<label class="field-check"><input type="checkbox" data-prep-check="extract"><span>Primary and backup extraction considered</span></label>
+<label class="field-check"><input type="checkbox" data-prep-check="secure"><span>Secure container and carried equipment checked</span></label>
+</div><div class="field-check-footer"><span>Checklist progress is saved in this browser.</span><button type="button" class="field-check-reset" id="resetRaidChecklist">RESET CHECKLIST</button></div></section>
+<section class="data-panel"><div class="data-head"><h3>MAP INTELLIGENCE</h3><small>PLAN YOUR ROUTE</small></div><div class="guide-copy"><h4>Use the map before deploying</h4><p>Choose your destination in Tactical Maps, then review the available layers before committing to a route.</p><ul><li>Check your spawn area and identify more than one route across the map.</li><li>Review extracts and their faction, switch or item requirements.</li><li>Use boss, spawn, key-lock, loot and quest markers as points of interest, not guaranteed outcomes.</li><li>On multi-level locations, check the floor selector before following a marker.</li></ul><p><a href="#maps" style="color:var(--lime)">OPEN TACTICAL MAPS</a></p></div></section>
+<section class="data-panel"><div class="data-head"><h3>QUEST ROUTING</h3><small>PLAN PROGRESSION</small></div><div class="guide-copy"><h4>Combine objectives by location</h4><p>Use the quest database to identify tasks that share a map, then prepare the items and access you need before loading in.</p><ul><li>Filter quests by map and search the objective text.</li><li>Use the completion checklist to keep progression up to date.</li><li>Check Kappa and Lightkeeper requirements separately.</li><li>Keep a primary objective and a realistic backup objective for the raid.</li></ul><p><a href="#quests" style="color:var(--lime)">OPEN QUEST DATABASE</a></p></div></section>
+<section class="data-panel"><div class="data-head"><h3>KEYS, LOOT & VALUE</h3><small>CHECK BEFORE YOU GO</small></div><div class="guide-copy"><h4>Prepare access and targets</h4><p>Use the key and item tools to check what you can access and what you intend to collect.</p><ul><li>Search marked keys first, then switch to all mapped locks for other doors.</li><li>Use map-jump buttons to inspect a lock or loot location on the relevant map.</li><li>Compare displayed item values as a guide; prices and availability can change.</li><li>Leave room in your inventory for the objective and a flexible backup pickup.</li></ul><p><a href="#keys" style="color:var(--lime)">OPEN KEY DATABASE</a> · <a href="#items" style="color:var(--lime)">ITEMS</a></p></div></section>
+<section class="data-panel"><div class="data-head"><h3>AMMUNITION & GEAR</h3><small>CHECK YOUR BUILD</small></div><div class="guide-copy"><h4>Match ammunition to your weapon</h4><p>Use the ammunition database to compare rounds within the calibre your weapon accepts.</p><ul><li>Confirm the calibre before comparing penetration or damage.</li><li>Check the weapon's chamber and magazine compatibility.</li><li>Compare penetration and damage together rather than relying on one number.</li><li>Review current game-mode data after patches; armour interactions and balance can change.</li></ul><p><a href="#ammo" style="color:var(--lime)">OPEN AMMUNITION DATABASE</a> · <a href="#hideout" style="color:var(--lime)">HIDEOUT</a></p></div></section>
+</div></section></main>
 <footer>TARKOV INTEL · UNOFFICIAL COMMUNITY RESOURCE · NOT AFFILIATED WITH BATTLESTATE GAMES</footer>
 <script>
 const maps=[
@@ -212,5 +256,59 @@ async function loadKeyData(){const btn=$id("loadKeys");btn.disabled=true;btn.tex
 ["keySearch","keyFilter"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderKeys));
 $id("modeSelect").addEventListener("change",loadLiveData);$id("reloadData").addEventListener("click",loadLiveData);$id("loadKeys").addEventListener("click",loadKeyData);
 
+function guideMode(){return $id("modeSelect")?.value||"pve"}
+const RAID_PLAN_KEY="tarkovIntelRaidPlans.v1",RAID_CHECK_KEY="tarkovIntelPreRaidChecklist.v1";
+function readRaidPlans(){try{return JSON.parse(localStorage.getItem(RAID_PLAN_KEY)||"{}")}catch(error){return {}}}
+function setRaidPlanStatus(message){$id("raidPlanStatus").textContent=message}
+function loadRaidPlan(){
+ const plan=readRaidPlans()[guideMode()]||{};
+ $id("planMap").value=plan.map||"";
+ $id("planObjective").value=plan.objective||"";
+ $id("planKeys").value=plan.keys||"";
+ $id("planExtract").value=plan.extract||"";
+ $id("planSquad").value=plan.squad||"";
+ setRaidPlanStatus(plan.savedAt?"Loaded saved plan · "+new Date(plan.savedAt).toLocaleString():"No saved plan for "+(guideMode()==="pve"?"PvE":guideMode()==="pvp-season"?"PvP Season":"PvP")+".");
+}
+function currentRaidPlan(){return {map:$id("planMap").value,objective:$id("planObjective").value.trim(),keys:$id("planKeys").value.trim(),extract:$id("planExtract").value.trim(),squad:$id("planSquad").value.trim(),savedAt:new Date().toISOString()}}
+function saveRaidPlan(){
+ try{const plans=readRaidPlans();plans[guideMode()]=currentRaidPlan();localStorage.setItem(RAID_PLAN_KEY,JSON.stringify(plans));setRaidPlanStatus("Plan saved · "+new Date().toLocaleTimeString())}
+ catch(error){setRaidPlanStatus("Could not save plan in this browser.")}
+}
+function clearRaidPlan(){
+ const plans=readRaidPlans();delete plans[guideMode()];
+ try{localStorage.setItem(RAID_PLAN_KEY,JSON.stringify(plans))}catch(error){}
+ ["planMap","planObjective","planKeys","planExtract","planSquad"].forEach(id=>$id(id).value="");
+ setRaidPlanStatus("Plan cleared for this game mode.");
+}
+async function copyRaidPlan(){
+ const p=currentRaidPlan(),lines=["TARKOV INTEL RAID PLAN","Mode: "+(guideMode()==="pve"?"PvE":guideMode()==="pvp-season"?"PvP Season":"PvP"),"Map: "+(p.map||"Not selected"),"Primary objective: "+(p.objective||"—"),"Keys & loadout: "+(p.keys||"—"),"Extraction plan: "+(p.extract||"—"),"Squad / notes: "+(p.squad||"—")];
+ try{await navigator.clipboard.writeText(lines.join("\n"));setRaidPlanStatus("Raid plan copied to clipboard.")}
+ catch(error){setRaidPlanStatus("Clipboard unavailable. Save the plan and copy the fields manually.")}
+}
+function refreshChecklistCount(){
+ const boxes=[...document.querySelectorAll("[data-prep-check]")],done=boxes.filter(box=>box.checked).length;
+ $id("checklistCount").textContent=done+" / "+boxes.length+" checked";
+}
+function loadRaidChecklist(){
+ try{const saved=JSON.parse(localStorage.getItem(RAID_CHECK_KEY)||"{}");document.querySelectorAll("[data-prep-check]").forEach(box=>box.checked===Boolean(saved[box.dataset.prepCheck]))}
+ catch(error){}
+ refreshChecklistCount();
+}
+function saveRaidChecklist(){
+ const saved={};document.querySelectorAll("[data-prep-check]").forEach(box=>saved[box.dataset.prepCheck]=box.checked);
+ try{localStorage.setItem(RAID_CHECK_KEY,JSON.stringify(saved))}catch(error){}
+ refreshChecklistCount();
+}
+function setupFieldGuides(){
+ const selector=$id("planMap");selector.innerHTML='<option value="">Choose a map…</option>'+maps.map(map=>'<option value="'+safe(map.name)+'">'+safe(map.name)+'</option>').join("");
+ $id("saveRaidPlan").addEventListener("click",saveRaidPlan);
+ $id("copyRaidPlan").addEventListener("click",copyRaidPlan);
+ $id("clearRaidPlan").addEventListener("click",clearRaidPlan);
+ $id("modeSelect").addEventListener("change",loadRaidPlan);
+ document.querySelectorAll("[data-prep-check]").forEach(box=>box.addEventListener("change",saveRaidChecklist));
+ $id("resetRaidChecklist").addEventListener("click",()=>{document.querySelectorAll("[data-prep-check]").forEach(box=>box.checked=false);saveRaidChecklist()});
+ loadRaidPlan();loadRaidChecklist();
+}
+setupFieldGuides();
 list();loadLiveData();
 </script><script src="map-viewer.js"></script></body></html>
