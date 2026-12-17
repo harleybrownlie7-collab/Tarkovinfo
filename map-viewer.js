@@ -384,7 +384,11 @@ function renderQuestLinks(){
  });
  tasks.sort((a,b)=>(a.minPlayerLevel||0)-(b.minPlayerLevel||0)||a.name.localeCompare(b.name));
  const completed=live.tasks.filter(taskIsComplete).length;
+ const kappaTasks=live.tasks.filter(task=>task.kappaRequired),kappaDone=kappaTasks.filter(taskIsComplete).length;
+ const lightkeeperTasks=live.tasks.filter(task=>task.lightkeeperRequired),lightkeeperDone=lightkeeperTasks.filter(taskIsComplete).length;
  $("questCount").textContent=tasks.length+" shown · "+completed+"/"+live.tasks.length+" completed";
+ const progressCard=(label,done,total)=>{const percent=total?Math.round(done/total*100):0;return '<div class="quest-progress-item"><div class="quest-progress-top"><span>'+esc(label)+'</span><strong>'+done+'/'+total+' · '+percent+'%</strong></div><div class="quest-progress-track"><span class="quest-progress-fill" style="width:'+percent+'%"></span></div></div>'};
+ $("questProgress").innerHTML=progressCard("ALL QUESTS",completed,live.tasks.length)+progressCard("KAPPA REQUIRED",kappaDone,kappaTasks.length)+progressCard("LIGHTKEEPER REQUIRED",lightkeeperDone,lightkeeperTasks.length);
  $("questRows").innerHTML=tasks.length?tasks.slice(0,180).map(t=>{
   const ms=questMaps(t),tr=traderName(t.trader),objectives=(t.objectives||[]).map(o=>o.description).filter(Boolean),loc=taskLocations(t)[0],rawMapId=typeof t.map==="object"?t.map.id:t.map,mapRecord=live.maps.find(m=>String(m.id)===String(rawMapId)),jump=loc?jumpButton(loc.m.normalizedName,loc.p,t.name):(mapRecord?jumpButton(mapRecord.normalizedName,null,t.name):"");
   const id=questId(t),done=taskIsComplete(t);
