@@ -135,9 +135,18 @@ function renderKeyLinks(){
  if(!live.keysLoaded||!live.items){$("keyRows").innerHTML='<div class="data-empty">Press LOAD KEYS to retrieve the current key catalogue and match it to map locks.</div>';return}
  const q=$("keySearch").value.toLowerCase(),type=$("keyFilter").value,locks=buildLocks(),keyed=new Map();
  for(const r of locks){if(!r.key)continue;const id=r.key.id||r.keyId;if(!keyed.has(id))keyed.set(id,{key:r.key,maps:new Map(),locks:[]});keyed.get(id).maps.set(r.m.normalizedName,r.m.name);keyed.get(id).locks.push({l:r.l,m:r.m})}
- let records=[];if(type==="marked"){for(const item of Object.values(live.items)){const n=(item.name||"").toLowerCase(),slug=(item.normalizedName||"").toLowerCase();if(n.includes("marked")||slug.includes("marked")){const v=keyed.get(item.id);records.push({key:item,maps:v?[...v.maps.entries()]:[],locks:v?.locks||[]})}}}else for(const v of keyed.values())records.push({key:v.key,maps:[...v.maps.entries()],locks:v.locks});
- records=records.filter(r=>((r.key.name||"")+" "+r.maps.map(x=>x[1]).join(" ")+" "+(r.key.normalizedName||"")).toLowerCase().includes(q)).sort((a,b)=>(a.key.name||"").localeCompare(b.key.name||""));$("keyCount").textContent=records.length+(type==="marked"?" marked keys":" keyed locks / keys");
- $("keyRows").innerHTML=records.length?records.map(r=>{const l=r.locks[0],uses=r.key.properties?.uses??r.key.uses;return '<div class="data-row jump-row"><div><strong>'+esc(r.key.name||"Unknown key")+'</strong>'+(type==="marked"?' <span class="pilltag">MARKED</span>':'')+'<div class="data-detail">'+r.locks.length+' mapped lock location(s) · '+esc(posLabel(l?.l.position))+'</div></div><div class="muted">'+esc(r.maps.map(x=>x[1]).join(", ")||"No lock coordinate in current map data")+'</div><div class="right">'+(uses?'<span class="chance">'+esc(uses)+' uses</span>':"")+(l?jumpButton(l.m.normalizedName,l.l.position,r.key.name):"")+'</div></div>'}).join(""):'<div class="data-empty">No keys matched. Try All mapped key locks or a shorter search.</div>';
+ let records=[];
+ if(type==="marked"){
+  for(const item of Object.values(live.items)){const n=(item.name||"").toLowerCase(),slug=(item.normalizedName||"").toLowerCase();if(n.includes("marked")||slug.includes("marked")){const v=keyed.get(item.id);records.push({key:item,maps:v?[...v.maps.entries()]:[],locks:v?.locks||[]})}}
+ }else for(const v of keyed.values())records.push({key:v.key,maps:[...v.maps.entries()],locks:v.locks});
+ records=records.filter(r=>((r.key.name||"")+" "+r.maps.map(x=>x[1]).join(" ")+" "+(r.key.normalizedName||"")).toLowerCase().includes(q)).sort((a,b)=>(a.key.name||"").localeCompare(b.key.name||""));
+ $("keyCount").textContent=records.length+(type==="marked"?" marked keys":" keyed locks / keys");
+ $("keyRows").innerHTML=records.length?records.map(r=>{
+  const uses=r.key.properties?.uses??r.key.uses;
+  const buttons=r.locks.slice(0,5).map((l,i)=>jumpButton(l.m.normalizedName,l.l.position,l.m.name+" · "+r.key.name+" · Lock "+(i+1))).join("");
+  const positions=r.locks.length?r.locks.map(l=>l.m.name+" ("+posLabel(l.l.position)+")").join(" · "):"No mapped lock coordinate found";
+  return '<div class="data-row jump-row"><div><strong>'+esc(r.key.name||"Unknown key")+'</strong>'+(type==="marked"?' <span class="pilltag">MARKED</span>':'')+'<div class="data-detail">'+esc(r.locks.length+" mapped lock location(s)")+'</div><div class="data-detail">'+esc(positions)+'</div></div><div class="muted">'+esc(r.maps.map(x=>x[1]).join(", ")||"No lock coordinate in current map data")+'</div><div class="right">'+(uses?'<span class="chance">'+esc(uses)+' uses</span>':"")+buttons+'</div></div>';
+ }).join(""):'<div class="data-empty">No keys matched. Try All mapped key locks or a shorter search.</div>';
 }
 function taskLocations(task){
  const out=[],add=(id,p,label)=>{if(!id||!pointFor(p))return;const m=live.maps.find(x=>String(x.id)===String(id));if(m)out.push({m,p,label})};
@@ -164,8 +173,23 @@ function renderQuestLinks(){
 }
 function renderLootLinks(){
  const q=$("lootSearch").value.toLowerCase(),filter=$("lootMap").value,rows=[];
- for(const m of live.maps){if(filter&&String(m.id)!==filter)continue;const cs=m.lootContainers||[],ls=m.lootLoose||[],names=cs.map(x=>{const ref=x.lootContainer,id=typeof ref==="object"?ref.id:ref;return (typeof ref==="object"?ref.name:undefined)||live.lootContainers?.[id]?.name||x.name||"Loot container"});if((m.name+" "+names.join(" ")).toLowerCase().includes(q))rows.push({m,cs,ls,names})}
- $("lootCount").textContent=rows.length+" map summaries";$("lootRows").innerHTML=rows.length?rows.map(x=>{const p=x.cs.find(v=>pointFor(v.position))||x.ls.find(v=>pointFor(v.position));return '<div class="data-row jump-row"><div><strong>'+esc(x.m.name)+'</strong><div class="data-detail">'+esc(x.names.slice(0,4).join(", ")||"No named container entries")+'</div></div><div class="muted">'+x.cs.length+' containers · '+x.ls.length+' loose-loot spots</div><div class="right">'+jumpButton(x.m.normalizedName,p?.position||null,"Loot locations")+'</div></div>'}).join(""):'<div class="data-empty">No loot entries match that search.</div>';
+ for(const m of live.maps){
+  if(filter&&String(m.id)!==filter)continue;
+  for(const container of m.lootContainers||[]){
+   const ref=container.lootContainer,id=typeof ref==="object"?ref.id:ref;
+   const name=(typeof ref==="object"?ref.name:undefined)||live.lootContainers?.[id]?.name||container.name||"Loot container";
+   if((m.name+" "+name+" container").toLowerCase().includes(q))rows.push({m,name,type:"CONTAINER",position:container.position,detail:"Container location"});
+  }
+  for(const loose of m.lootLoose||[]){
+   const refs=loose.items||[];
+   const names=refs.map(ref=>{const id=typeof ref==="object"?ref.id:ref;return live.items?.[id]?.name||live.items?.[id]?.shortName||""}).filter(Boolean);
+   const name=names.length?names.join(", "):"Loose loot";
+   if((m.name+" "+name+" loose loot").toLowerCase().includes(q))rows.push({m,name,type:"LOOSE LOOT",position:loose.position,detail:refs.length?refs.length+" item reference(s)":"Item details not supplied"});
+  }
+ }
+ rows.sort((a,b)=>a.m.name.localeCompare(b.m.name)||a.name.localeCompare(b.name));
+ $("lootCount").textContent=rows.length+" individual loot locations";
+ $("lootRows").innerHTML=rows.length?rows.slice(0,300).map(row=>'<div class="data-row jump-row"><div><strong>'+esc(row.name)+'</strong><div class="data-detail">'+esc(row.type)+' · '+esc(row.detail)+' · '+esc(posLabel(row.position))+'</div></div><div class="muted">'+esc(row.m.name)+'</div><div class="right">'+jumpButton(row.m.normalizedName,row.position,row.name)+'</div></div>').join("")+(rows.length>300?'<div class="data-note">Showing first 300 loot locations. Use the search box or map filter to narrow the list.</div>':""):'<div class="data-empty">No loot locations match that search.</div>';
 }
 function install(){
  renderBosses=renderBossLinks;renderExtracts=renderExtractLinks;renderKeys=renderKeyLinks;renderQuests=renderQuestLinks;renderLoot=renderLootLinks;select=renderMap;
