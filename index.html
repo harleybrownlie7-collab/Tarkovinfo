@@ -246,12 +246,31 @@ async function apiData(path){
 }
 function setStatus(s){$id("dataStatus").innerHTML=s}
 function selectOptions(selectId){const sel=$id(selectId);const old=sel.value;sel.innerHTML='<option value="">All maps</option>'+live.maps.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(m=>'<option value="'+safe(m.id)+'">'+safe(m.name)+'</option>').join("");if(old)sel.value=old}
-function getBossName(spawn){const mobId=spawn.mob||spawn.id;return spawn.name||live.mobs[mobId]?.name||spawn.normalizedName||mobId||"Unknown"}
-function getZones(spawn){return (spawn.spawnLocations||[]).map(x=>x.name||x.spawnName||x.spawnKey||x.zoneName||"Spawn area").filter(Boolean).join(", ")||"Zone not specified"}
-function percent(v){if(v===null||v===undefined||v==="")return "—";const n=Number(v);return (n<=1?n*100:n).toFixed(n%1?1:0)+"%"}
-function renderBosses(){const q=$id("bossSearch").value.toLowerCase(),mapId=$id("bossMap").value;const rows=[];for(const m of live.maps){if(mapId&&String(m.id)!==mapId)continue;for(const b of m.bosses||[]){const name=getBossName(b),zone=getZones(b);if((name+" "+m.name+" "+zone).toLowerCase().includes(q))rows.push({m,b,name,zone})}}
-rows.sort((a,b)=>a.name.localeCompare(b.name)||a.m.name.localeCompare(b.m.name));$id("bossCount").textContent=rows.length+" boss/map entries";
-$id("bossRows").innerHTML=rows.length?rows.map(({m,b,name,zone})=>'<div class="data-row"><div><strong>'+safe(name)+'</strong><div class="data-detail">'+safe(zone)+'</div></div><div class="muted">'+safe(m.name)+'</div><div class="right chance">'+percent(b.spawnChance)+'</div></div>').join(""):'<div class="data-empty">No boss entries match that search.</div>'}
+function bossRecordsForMap(map){return listValues(map.bosses??map.bossSpawns??map.BossLocationSpawn)}
+function getBossName(spawn){
+ const boss=spawn.boss||spawn.mobInfo||spawn.mob||spawn;
+ const id=typeof boss==="string"?boss:(boss.id||boss.normalizedName||spawn.mob||spawn.id);
+ return (typeof boss==="object"?boss.name:null)||spawn.name||live.mobs[id]?.name||(typeof boss==="object"?boss.normalizedName:null)||spawn.normalizedName||spawn.BossName||spawn.bossName||id||"Unknown";
+}
+function getZones(spawn){
+ const places=listValues(spawn.spawnLocations||spawn.locations||[]);
+ const names=places.map(x=>x.name||x.spawnName||x.spawnKey||x.zoneName||"Spawn area").filter(Boolean);
+ if(names.length)return [...new Set(names)].join(", ");
+ const raw=spawn.BossZone||spawn.bossZone||spawn.zone||spawn.zoneName;
+ return raw?String(raw).split(",").map(x=>x.trim()).filter(Boolean).join(", "):"Zone not specified";
+}
+function percent(v){if(v===null||v===undefined||v==="")return "—";const n=Number(v);if(!Number.isFinite(n))return "—";return (n<=1?n*100:n).toFixed(n%1?1:0)+"%"}
+function renderBosses(){
+ const q=$id("bossSearch").value.toLowerCase(),mapId=$id("bossMap").value,rows=[];
+ for(const m of live.maps){if(mapId&&String(m.id)!==mapId)continue;for(const b of bossRecordsForMap(m)){
+  const name=getBossName(b),zone=getZones(b),chance=b.spawnChance??b.BossChance??b.chance;
+  if(!(name+" "+m.name+" "+zone+" "+(b.spawnTrigger||b.TriggerName||"")).toLowerCase().includes(q))continue;
+  rows.push({m,b,name,zone,chance});
+ }}
+ rows.sort((a,b)=>a.name.localeCompare(b.name)||a.m.name.localeCompare(b.m.name));
+ $id("bossCount").textContent=rows.length+" boss/map entries";
+ $id("bossRows").innerHTML=rows.length?rows.map(({m,b,name,zone,chance})=>'<div class="data-row"><div><strong>'+safe(name)+'</strong><div class="data-detail">'+safe(zone)+'</div></div><div class="muted">'+safe(m.name)+'</div><div class="right chance">'+percent(chance)+'</div></div>').join(""):'<div class="data-empty">No boss spawn records were returned for this mode. Refresh the database or check the game-mode feed.</div>';
+}
 function getExtractRequirements(e,m){const bits=[];const switchNames=Object.fromEntries((m.switches||[]).map(s=>[s.id,s.name]));if(e.switches?.length)bits.push("Switch: "+e.switches.map(s=>typeof s==="string"?(switchNames[s]||s):(s.name||switchNames[s.id]||s.id)).filter(Boolean).join(", "));if(e.transferItem)bits.push("Required item"+(e.transferItem.count>1?" ×"+e.transferItem.count:""));if(e.needsPower)bits.push("Power required");if(e.requirements?.length)bits.push(...e.requirements.map(r=>r.description||r.name||r.type).filter(Boolean));return bits.join(" · ")||"No extra condition listed"}
 function renderExtracts(){const q=$id("extractSearch").value.toLowerCase(),mapId=$id("extractMap").value;const rows=[];for(const m of live.maps){if(mapId&&String(m.id)!==mapId)continue;for(const e of m.extracts||[]){const faction=e.faction||"Shared",detail=getExtractRequirements(e,m);if((e.name+" "+m.name+" "+faction+" "+detail).toLowerCase().includes(q))rows.push({m,e,faction,detail})}}
 rows.sort((a,b)=>a.m.name.localeCompare(b.m.name)||a.e.name.localeCompare(b.e.name));$id("extractCount").textContent=rows.length+" extraction entries";
