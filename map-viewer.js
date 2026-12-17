@@ -184,6 +184,53 @@ function formatCraftTime(seconds){
  const h=Math.floor(n/3600),m=Math.floor((n%3600)/60),s=Math.floor(n%60);
  return [h?h+"h":"",m?m+"m":"",(!h&&!m&&s)?s+"s":""].filter(Boolean).join(" ")||"0s";
 }
+function barterItemName(ref){
+ const id=typeof ref==="string"?ref:ref?.id;
+ return live.items?.[id]?.name||(typeof ref==="object"?ref.name:null)||id||"Unknown item";
+}
+function traderLabel(ref){
+ const id=typeof ref==="object"?ref.id:ref;
+ return live.traders?.[id]?.name||live.traders?.[id]?.normalizedName||(typeof ref==="object"?ref.name:null)||id||"Unknown trader";
+}
+function renderBarterLinks(){
+ if(!live.bartersLoaded){$("barterCount").textContent="Load barter data to begin";$("barterRows").innerHTML='<div class="data-empty">Press LOAD TRADER BARTERS to retrieve current exchanges.</div>';return}
+ const q=$("barterSearch").value.toLowerCase(),traderFilter=$("barterTrader").value,rows=[];
+ for(const barter of live.barters||[]){
+  const traderId=typeof barter.trader==="object"?barter.trader.id:barter.trader;
+  const trader=traderLabel(barter.trader);
+  if(traderFilter&&String(traderId)!==traderFilter)continue;
+  const required=(barter.requiredItems||[]).map(req=>({name:barterItemName(req.item),count:req.count??req.quantity??1}));
+  const rewards=(barter.rewardItems|| (barter.offeredItem?[barter.offeredItem]:[])).map(req=>({name:barterItemName(req.item||req),count:req.count??req.quantity??1}));
+  const taskId=typeof barter.taskUnlock==="object"?barter.taskUnlock.id:barter.taskUnlock;
+  const task=(live.tasks||[]).find(t=>t.id===taskId);
+  const requiredText=required.map(x=>x.name+" ×"+x.count).join(" · ");
+  const rewardText=rewards.map(x=>x.name+" ×"+x.count).join(" · ");
+  const level=barter.minTraderLevel??barter.level??"—";
+  const details=[requiredText,task?"Quest: "+task.name:""].filter(Boolean).join(" · ");
+  if(!(trader+" "+requiredText+" "+rewardText+" "+level+" "+(task?.name||"")).toLowerCase().includes(q))continue;
+  rows.push({barter,trader,required,rewards,details,level,rewardText});
+ }
+ rows.sort((a,b)=>a.trader.localeCompare(b.trader)||a.rewardText.localeCompare(b.rewardText));
+ $("barterCount").textContent=rows.length+" trader exchanges";
+ $("barterRows").innerHTML=rows.length?rows.slice(0,300).map(row=>'<div class="data-row"><div><strong>'+esc(row.rewardText||"Unknown reward")+'</strong><div class="data-detail">Requires: '+esc(row.details||"No required items listed")+'</div></div><div class="muted">'+esc(row.trader)+(row.barter.taskUnlock?' · Quest locked':"")+'</div><div class="right"><span class="chance">LL '+esc(row.level)+'</span></div></div>').join("")+(rows.length>300?'<div class="data-note">Showing first 300 exchanges. Narrow the search or trader filter.</div>':""):'<div class="data-empty">No trader exchanges match that search.</div>';
+}
+async function loadBarterData(){
+ if(live.bartersLoaded){renderBarterLinks();return}
+ const button=$("loadBarters");button.disabled=true;button.textContent="LOADING…";
+ $("barterRows").innerHTML='<div class="data-loading">Loading trader exchanges…</div>';
+ try{
+  const response=await apiData(live.mode+"/barters");
+  live.barters=Array.isArray(response.data)?response.data:listValues(response.data);
+  live.bartersLoaded=true;
+  const traders=[...new Set(live.barters.map(b=>typeof b.trader==="object"?b.trader.id:b.trader).filter(Boolean))].sort((a,b)=>traderLabel(a).localeCompare(traderLabel(b)));
+  const select=$("barterTrader"),old=select.value;
+  select.innerHTML='<option value="">All traders</option>'+traders.map(id=>'<option value="'+esc(id)+'">'+esc(traderLabel(id))+'</option>').join("");
+  if(traders.includes(old))select.value=old;
+  renderBarterLinks();
+ }catch(error){
+  console.error(error);$("barterRows").innerHTML='<div class="data-empty">Could not load trader barters: '+esc(error.message)+'</div>';
+ }finally{button.disabled=false;button.textContent="REFRESH TRADER BARTERS"}
+}
 function renderCraftLinks(){
  if(!live.craftsLoaded){$("craftCount").textContent="Load craft data to begin";$("craftRows").innerHTML='<div class="data-empty">Press LOAD CRAFT RECIPES to retrieve station craft recipes.</div>';return}
  const q=$("craftSearch").value.toLowerCase(),filter=$("craftStation").value,stationById=Object.fromEntries((live.hideout||[]).map(s=>[s.id,s])),taskById=Object.fromEntries((live.tasks||[]).map(t=>[t.id,t]));
@@ -329,7 +376,7 @@ function renderLootLinks(){
  $("lootRows").innerHTML=rows.length?rows.slice(0,300).map(row=>'<div class="data-row jump-row"><div><strong>'+esc(row.name)+'</strong><div class="data-detail">'+esc(row.type)+' · '+esc(row.detail)+' · '+esc(posLabel(row.position))+'</div></div><div class="muted">'+esc(row.m.name)+'</div><div class="right">'+jumpButton(row.m.normalizedName,row.position,row.name)+'</div></div>').join("")+(rows.length>300?'<div class="data-note">Showing first 300 loot locations. Use the search box or map filter to narrow the list.</div>':""):'<div class="data-empty">No loot locations match that search.</div>';
 }
 function install(){
- renderBosses=renderBossLinks;renderExtracts=renderExtractLinks;renderKeys=renderKeyLinks;renderQuests=renderQuestLinks;renderLoot=renderLootLinks;renderAmmo=renderAmmoLinks;renderHideout=renderHideoutLinks;renderCrafts=renderCraftLinks;select=renderMap;
+ renderBosses=renderBossLinks;renderExtracts=renderExtractLinks;renderKeys=renderKeyLinks;renderQuests=renderQuestLinks;renderLoot=renderLootLinks;renderAmmo=renderAmmoLinks;renderHideout=renderHideoutLinks;renderCrafts=renderCraftLinks;renderBarters=renderBarterLinks;select=renderMap;
  loadQuestProgress();
  $("questStatus")?.addEventListener("change",renderQuestLinks);
  for(const id of ["ammoSearch","ammoCaliber","ammoMinPen","ammoMinDamage","ammoSort"])$(id).addEventListener(id==="ammoSearch"?"input":"change",renderAmmoLinks);
@@ -340,6 +387,9 @@ function install(){
  $("craftSearch").addEventListener("input",renderCraftLinks);
  $("craftStation").addEventListener("change",renderCraftLinks);
  $("loadCrafts").addEventListener("click",loadCraftData);
+ $("barterSearch").addEventListener("input",renderBarterLinks);
+ $("barterTrader").addEventListener("change",renderBarterLinks);
+ $("loadBarters").addEventListener("click",loadBarterData);
  $("questRows").addEventListener("change",event=>{const input=event.target.closest("[data-task-progress]");if(!input)return;setQuestProgress(input.dataset.taskProgress,input.checked);renderQuestLinks();if(tacticalMap)renderMap(active)});
  $("plus").onclick=()=>tacticalMap&&tacticalMap.zoomIn();$("minus").onclick=()=>tacticalMap&&tacticalMap.zoomOut();$("reset").onclick=()=>{if(tacticalMap){const c=mapConfig.maps[mapNameToKey[maps[active].name]];tacticalMap.fitBounds(boundsFor(c.bounds))}};
  document.body.addEventListener("click",e=>{const b=e.target.closest("[data-jump='1']");if(b)jumpToMap(b.dataset.map,b.hasAttribute("data-x")?{x:Number(b.dataset.x),z:Number(b.dataset.z)}:null,b.dataset.label||"Selected location")});
