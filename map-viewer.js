@@ -37,18 +37,65 @@ function addLiveMarkers(record,overlays){
  add("Boss spawns",bossGroup);add("PMC / Scav spawns",spawnGroup);add("Extracts",extractGroup);add("Key locks",lockGroup);add("Loot containers",lootGroup);add("Quest objectives",questGroup);
 }
 function clearMap(){if(tacticalMap){tacticalMap.remove();tacticalMap=null}img=null;window.currentLeaflet=null;$("mapWrap").innerHTML="";currentFocusMarker=null}
+function svgForFloor(svgText, layerId) {
+ const ns="http://www.w3.org/2000/svg";
+ const outer=document.createElementNS(ns,"svg");
+ outer.setAttribute("xmlns",ns);
+ outer.innerHTML=svgText;
+ const inner=outer.children[0];
+ if(!inner) throw new Error("SVG map did not contain a root element");
+ const viewBox=inner.getAttribute("viewBox");
+ if(viewBox) outer.setAttribute("viewBox",viewBox);
+ const groups=[...inner.children].filter(node=>node.nodeName.toLowerCase()==="g"&&node.id);
+ for(const group of groups){
+  const visible=group.id===layerId||group.dataset.keepWithGroup===layerId;
+  group.style.display=visible?"":"none";
+ }
+ return outer;
+}
 async function renderMap(index){
- const selected=maps[index];if(!selected)return;active=index;list($("filter").value);$("mapTitle").textContent=selected.name.toUpperCase();$("mapSub").textContent="INTERACTIVE MAP · CLICKABLE LIVE MARKERS";$("credit").textContent="Map artwork: "+(selected.author||"Tarkov.dev community")+" · marker layers available top-right";
- message("LOADING "+selected.name.toUpperCase(),"Preparing map artwork and location markers…");clearMap();
- const key=mapNameToKey[selected.name],cfg=mapConfig?.maps?.[key];if(!cfg||!cfg.bounds){message("MAP DATA NOT FOUND","No coordinate configuration is available for this map.");return}
+ const selected=maps[index];if(!selected)return;active=index;list($("filter").value);
+ $("mapTitle").textContent=selected.name.toUpperCase();
+ $("mapSub").textContent="INTERACTIVE MAP · CLICKABLE LIVE MARKERS";
+ $("credit").textContent="Map artwork: "+(selected.author||"Tarkov.dev community")+" · floor and marker layers available top-right";
+ message("LOADING "+selected.name.toUpperCase(),"Preparing map artwork, floors and location markers…");clearMap();
+ const key=mapNameToKey[selected.name],cfg=mapConfig?.maps?.[key];
+ if(!cfg||!cfg.bounds){message("MAP DATA NOT FOUND","No coordinate configuration is available for this map.");return}
  const div=document.createElement("div");div.id="tacticalLeaflet";div.style.cssText="width:100%;height:100%;background:#0b120d";$("mapWrap").appendChild(div);
- const bounds=boundsFor(cfg.bounds),map=L.map(div,{crs:crsFor(cfg),minZoom:cfg.minZoom??1,maxZoom:Math.max(7,cfg.maxZoom??6),zoomControl:true,attributionControl:false,scrollWheelZoom:true,maxBounds:bounds.pad(.55),maxBoundsViscosity:.72});tacticalMap=map;window.currentLeaflet=map;
- const bases={};if(cfg.svgPath)bases["Vector map"]=L.imageOverlay(cfg.svgPath,boundsFor(cfg.svgBounds||cfg.bounds),{opacity:1,interactive:false});if(cfg.tilePath)bases["Detailed map"]=L.tileLayer(cfg.tilePath,{tileSize:cfg.tileSize||256,bounds,minZoom:cfg.minZoom??1,maxZoom:Math.max(7,cfg.maxZoom??6),maxNativeZoom:cfg.maxZoom??6,noWrap:true});
- const base=Object.values(bases)[0];if(base)base.addTo(map);
+ const bounds=boundsFor(cfg.bounds);
+ const map=L.map(div,{crs:crsFor(cfg),minZoom:cfg.minZoom??1,maxZoom:Math.max(7,cfg.maxZoom??6),zoomControl:true,attributionControl:false,scrollWheelZoom:true,maxBounds:bounds.pad(.55),maxBoundsViscosity:.72});
+ tacticalMap=map;window.currentLeaflet=map;
+ const bases={};let svgText=null;let svgError=null;
+ if(cfg.svgPath){
+  try{const response=await fetch(cfg.svgPath,{cache:"no-cache"});if(!response.ok)throw new Error("SVG returned "+response.status);svgText=await response.text()}
+  catch(error){svgError=error;console.warn("Vector map unavailable",error)}
+ }
+ if(cfg.svgPath&&svgText){
+  try{bases["Vector map · "+(cfg.svgLayer||"Ground level")]=L.svgOverlay(svgForFloor(svgText,cfg.svgLayer),boundsFor(cfg.svgBounds||cfg.bounds),{opacity:1,interactive:false}).addTo(map)}
+  catch(error){console.warn("Vector floor could not be prepared",error)}
+ }
+ if(cfg.tilePath){
+  bases["Detailed map"]=L.tileLayer(cfg.tilePath,{tileSize:cfg.tileSize||256,bounds,minZoom:cfg.minZoom??1,maxZoom:Math.max(7,cfg.maxZoom??6),maxNativeZoom:cfg.maxZoom??6,noWrap:true});
+  if(!Object.keys(bases).length) bases["Detailed map"].addTo(map);
+ }
  const overlays={},record=liveMapFor(key);if(record)addLiveMarkers(record,overlays);
- for(const floor of cfg.layers||[])if(floor.tilePath)overlays[floor.name]=L.tileLayer(floor.tilePath,{tileSize:cfg.tileSize||256,bounds,maxZoom:Math.max(7,cfg.maxZoom??6),maxNativeZoom:cfg.maxZoom??6,noWrap:true,opacity:.9});
+ for(const floor of cfg.layers||[]){
+  if(floor.svgLayer&&svgText){
+   try{
+    const overlay=L.svgOverlay(svgForFloor(svgText,floor.svgLayer),boundsFor(cfg.svgBounds||cfg.bounds),{opacity:1,interactive:false});
+    overlays[floor.name]=overlay;
+    if(floor.show)overlay.addTo(map);
+   }catch(error){console.warn("Could not prepare SVG floor "+floor.name,error)}
+  }else if(floor.tilePath){
+   const tile=L.tileLayer(floor.tilePath,{tileSize:cfg.tileSize||256,bounds,maxZoom:Math.max(7,cfg.maxZoom??6),maxNativeZoom:cfg.maxZoom??6,noWrap:true,opacity:1});
+   overlays[floor.name]=tile;
+   if(floor.show)tile.addTo(map);
+  }
+ }
  if(Object.keys(bases).length>1||Object.keys(overlays).length)L.control.layers(bases,overlays,{collapsed:true,position:"topright"}).addTo(map);
- L.control.scale({imperial:false,position:"bottomleft"}).addTo(map);map.fitBounds(bounds);map.whenReady(()=>{ $("mapMessage").style.display="none";setTimeout(()=>map.invalidateSize(),100)});
+ L.control.scale({imperial:false,position:"bottomleft"}).addTo(map);map.fitBounds(bounds);
+ map.whenReady(()=>{$("mapMessage").style.display="none";setTimeout(()=>map.invalidateSize(),100)});
+ if(cfg.svgPath&&!svgText&&cfg.tilePath)console.warn("Using tile map fallback for "+selected.name,svgError);
 }
 async function waitLeaflet(){if(window.L)return;await new Promise((resolve,reject)=>{const s=document.querySelector('script[src*="leaflet.js"]');if(s){s.addEventListener("load",resolve,{once:true});s.addEventListener("error",reject,{once:true})}else{const n=document.createElement("script");n.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";n.onload=resolve;n.onerror=reject;document.head.appendChild(n)}})}
 async function loadConfig(){const r=await fetch("map-config.json",{cache:"no-cache"});if(!r.ok)throw new Error("map-config.json could not be loaded");mapConfig=await r.json();for(const m of maps){const c=mapConfig.maps[mapNameToKey[m.name]];if(c){m.normalizedName=mapNameToKey[m.name];m.config=c;m.author=c.author||m.author}}}
