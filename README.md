@@ -46,6 +46,8 @@ The header navigation is shared across every page. Database pages keep the selec
 
 The site uses the public [Tarkov.dev JSON API](https://tarkov.dev/api). The published [endpoint catalogue](https://json.tarkov.dev/endpoints) lists the available endpoints and game modes, including `regular`, `pve` and `pvp-season`.
 
+The boss database loads the selected mode's maps feed independently from tasks and traders, so a quest or trader feed outage does not hide valid boss spawn rates. Tasks and traders load separately and show their own warning if unavailable.
+
 The website uses the selected game mode for the maps, tasks, traders, items, hideout, crafts and barters feeds. Where the response has translation keys, the site merges the matching English dictionary endpoint so names display as readable labels.
 
 The item catalogue is downloaded only when a feature needs item names, such as keys, ammunition, the item browser, crafts or barters. This avoids downloading the large item dataset on the initial page load.
