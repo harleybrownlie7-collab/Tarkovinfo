@@ -319,6 +319,8 @@ async function loadLiveData(){
  const mode=$id("modeSelect").value,requestId=++liveRequestId;
  live={mode,maps:[],mobs:{},lootContainers:{},tasks:[],traders:{},items:null,itemCategories:{},hideout:[],hideoutLoaded:false,crafts:[],craftsLoaded:false,barters:[],bartersLoaded:false,loadedAt:null,keysLoaded:false};
  const modeLabel=mode==="pve"?"PvE":mode==="pvp-season"?"PvP Season":"PvP";
+ $id("bossSearch").value="";
+ $id("bossMap").value="";
  setStatus("Loading "+modeLabel+" maps, bosses and quests…");
  for(const id of ["bossRows","extractRows","questRows","lootRows"])$id(id).innerHTML='<div class="data-loading">Loading '+modeLabel+' game data…</div>';
  $id("bossCount").textContent="Loading "+modeLabel+" boss rates…";
