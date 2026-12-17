@@ -8,7 +8,7 @@ Unofficial Escape from Tarkov community database, progression tracker and intera
 - **Clickable map intelligence:** boss, PMC/Scav spawn, extract, key lock, quest objective, loot, hazard, switch, transit, BTR, stationary weapon and landmark overlays.
 - **Database-to-map navigation:** boss, extract, marked-key lock, quest and individual loot entries can jump to a map position and highlight it.
 - **Game modes:** regular PvP, PvE and PvP Season, each using its own game-data endpoints.
-- **Bosses:** mode-specific boss-by-map spawn chances and spawn zones, with current and legacy API field support. The database status reports the number of boss records returned for the selected mode.
+- **Bosses:** mode-specific overall boss spawn chances plus every listed spawn-location chance and zone, with current and legacy API field support. The database count reports both boss/map entries and individual location-rate entries.
 - **Extracts:** faction-specific exits, positions, switches and supplied item requirements.
 - **Keys:** searchable marked keys and mapped lock positions.
 - **Quests:** searchable objectives, map filters, Kappa and Lightkeeper filters, a browser-saved completion checklist, and live overall/Kappa/Lightkeeper progress bars. PvE, regular PvP and PvP Season progress are stored separately.
