@@ -2,6 +2,23 @@
 "use strict";
 const mapNameToKey={"Customs":"customs","Woods":"woods","Factory":"factory","Interchange":"interchange","Shoreline":"shoreline","Reserve":"reserve","Lighthouse":"lighthouse","Streets of Tarkov":"streets-of-tarkov","Ground Zero":"ground-zero","The Lab":"the-lab","Terminal":"terminal","Icebreaker":"icebreaker","The Labyrinth":"the-labyrinth"};
 let mapConfig=null,tacticalMap=null,currentFocusMarker=null;
+const TASK_PROGRESS_KEY="tarkovIntelQuestProgress.v1";
+let completedTasks={pve:new Set(),regular:new Set()};
+function loadQuestProgress(){
+ try{const raw=JSON.parse(localStorage.getItem(TASK_PROGRESS_KEY)||"{}");completedTasks={pve:new Set(raw.pve||[]),regular:new Set(raw.regular||[])}}
+ catch(error){completedTasks={pve:new Set(),regular:new Set()}}
+}
+function questId(task){return String(task.id||task.normalizedName||task.name)}
+function taskIsComplete(task){return completedTasks[live.mode]?.has(questId(task))||false}
+function saveQuestProgress(){
+ try{localStorage.setItem(TASK_PROGRESS_KEY,JSON.stringify({pve:[...completedTasks.pve],regular:[...completedTasks.regular]}))}
+ catch(error){console.warn("Quest progress could not be saved in this browser",error)}
+}
+function setQuestProgress(id,done){
+ const set=completedTasks[live.mode]||(completedTasks[live.mode]=new Set());
+ if(done)set.add(id);else set.delete(id);
+ saveQuestProgress();
+}
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pointFor=p=>p&&Number.isFinite(Number(p.x))&&Number.isFinite(Number(p.z))?[Number(p.z),Number(p.x)]:null;
@@ -30,8 +47,8 @@ function addLiveMarkers(record,overlays){
  for(const l of record.lootLoose||[])popupMarker(lootGroup,l.position,"#e9bd58","Loose loot","Lootable item location",5);
  const mapId=String(record.id);
  for(const task of live.tasks||[])for(const obj of task.objectives||[]){
-  for(const loc of obj.possibleLocations||[]){const id=String(loc.map?.id||loc.map||"");if(id!==mapId)continue;for(const p of loc.positions||[])popupMarker(questGroup,p,"#f0e66a",task.name||"Quest objective",obj.description||"",7)}
-  for(const z of obj.zones||[]){const id=String(z.map?.id||z.map||"");if(id===mapId)popupMarker(questGroup,z.position,"#f0e66a",task.name||"Quest objective",obj.description||z.name||"",8)}
+  for(const loc of obj.possibleLocations||[]){const id=String(loc.map?.id||loc.map||"");if(id!==mapId)continue;for(const p of loc.positions||[])popupMarker(questGroup,p,taskIsComplete(task)?"#7e8b79":"#f0e66a",task.name||"Quest objective",(taskIsComplete(task)?"COMPLETED · ":"")+ (obj.description||""),7)}
+  for(const z of obj.zones||[]){const id=String(z.map?.id||z.map||"");if(id===mapId)popupMarker(questGroup,z.position,taskIsComplete(task)?"#7e8b79":"#f0e66a",task.name||"Quest objective",(taskIsComplete(task)?"COMPLETED · ":"")+(obj.description||z.name||""),8)}
  }
  const add=(name,g)=>{if(g.getLayers().length)overlays[name]=g};
  add("Boss spawns",bossGroup);add("PMC / Scav spawns",spawnGroup);add("Extracts",extractGroup);add("Key locks",lockGroup);add("Loot containers",lootGroup);add("Quest objectives",questGroup);
@@ -128,10 +145,22 @@ function taskLocations(task){
  return out;
 }
 function renderQuestLinks(){
- const q=$("questSearch").value.toLowerCase(),filter=$("questMap").value,map=live.maps.find(m=>String(m.id)===filter);
- let tasks=live.tasks.filter(t=>{const ms=questMaps(t);if(map&&!ms.includes(map.name))return false;const tr=traderName(t.trader),obj=(t.objectives||[]).map(x=>x.description||x.type||"").join(" ");return (t.name+" "+tr+" "+ms.join(" ")+" "+obj).toLowerCase().includes(q)});
- tasks.sort((a,b)=>(a.minPlayerLevel||0)-(b.minPlayerLevel||0)||a.name.localeCompare(b.name));$("questCount").textContent=tasks.length+" quests";
- $("questRows").innerHTML=tasks.length?tasks.slice(0,180).map(t=>{const ms=questMaps(t),tr=traderName(t.trader),objectives=(t.objectives||[]).map(o=>o.description).filter(Boolean),loc=taskLocations(t)[0],jump=loc?jumpButton(loc.m.normalizedName,loc.p,t.name):(t.map?jumpButton(typeof t.map==="object"?t.map.id:t.map,null,t.name):"");return '<div class="data-row jump-row"><div><strong>'+esc(t.name)+'</strong><div class="data-detail">'+esc(tr||"Trader not listed")+' · '+esc(objectives.slice(0,2).join(" / ")||"Objective details unavailable")+'</div></div><div class="muted">'+esc(ms.join(", ")||"No map specified")+' · Lvl '+esc(t.minPlayerLevel??"—")+'</div><div class="right">'+jump+'</div></div>'}).join("")+(tasks.length>180?'<div class="data-note">Showing first 180 matches. Narrow the search to see more.</div>':""):'<div class="data-empty">No quests match that search.</div>';
+ const q=$("questSearch").value.toLowerCase(),filter=$("questMap").value,map=live.maps.find(m=>String(m.id)===filter),status=$("questStatus")?.value||"all";
+ let tasks=live.tasks.filter(t=>{
+  const ms=questMaps(t);if(map&&!ms.includes(map.name))return false;
+  const tr=traderName(t.trader),obj=(t.objectives||[]).map(x=>x.description||x.type||"").join(" ");
+  if(!(t.name+" "+tr+" "+ms.join(" ")+" "+obj).toLowerCase().includes(q))return false;
+  const done=taskIsComplete(t);return status==="all"||(status==="done"&&done)||(status==="todo"&&!done);
+ });
+ tasks.sort((a,b)=>(a.minPlayerLevel||0)-(b.minPlayerLevel||0)||a.name.localeCompare(b.name));
+ const completed=live.tasks.filter(taskIsComplete).length;
+ $("questCount").textContent=tasks.length+" shown · "+completed+"/"+live.tasks.length+" completed";
+ $("questRows").innerHTML=tasks.length?tasks.slice(0,180).map(t=>{
+  const ms=questMaps(t),tr=traderName(t.trader),objectives=(t.objectives||[]).map(o=>o.description).filter(Boolean),loc=taskLocations(t)[0],rawMapId=typeof t.map==="object"?t.map.id:t.map,mapRecord=live.maps.find(m=>String(m.id)===String(rawMapId)),jump=loc?jumpButton(loc.m.normalizedName,loc.p,t.name):(mapRecord?jumpButton(mapRecord.normalizedName,null,t.name):"");
+  const id=questId(t),done=taskIsComplete(t);
+  const checkbox='<label class="task-check"><input type="checkbox" data-task-progress="'+esc(id)+'" '+(done?"checked":"")+'><span>Done</span></label>';
+  return '<div class="data-row jump-row"><div><div class="'+(done?"task-done":"")+'"><strong>'+esc(t.name)+'</strong></div><div class="data-detail">'+esc(tr||"Trader not listed")+' · '+esc(objectives.slice(0,2).join(" / ")||"Objective details unavailable")+'</div></div><div class="muted">'+esc(ms.join(", ")||"No map specified")+' · Lvl '+esc(t.minPlayerLevel??"—")+'</div><div class="right">'+checkbox+jump+'</div></div>';
+ }).join("")+(tasks.length>180?'<div class="data-note">Showing first 180 matches. Narrow the search to see more.</div>':""):'<div class="data-empty">No quests match this filter.</div>';
 }
 function renderLootLinks(){
  const q=$("lootSearch").value.toLowerCase(),filter=$("lootMap").value,rows=[];
@@ -140,6 +169,9 @@ function renderLootLinks(){
 }
 function install(){
  renderBosses=renderBossLinks;renderExtracts=renderExtractLinks;renderKeys=renderKeyLinks;renderQuests=renderQuestLinks;renderLoot=renderLootLinks;select=renderMap;
+ loadQuestProgress();
+ $("questStatus")?.addEventListener("change",renderQuestLinks);
+ $("questRows").addEventListener("change",event=>{const input=event.target.closest("[data-task-progress]");if(!input)return;setQuestProgress(input.dataset.taskProgress,input.checked);renderQuestLinks();if(tacticalMap)renderMap(active)});
  $("plus").onclick=()=>tacticalMap&&tacticalMap.zoomIn();$("minus").onclick=()=>tacticalMap&&tacticalMap.zoomOut();$("reset").onclick=()=>{if(tacticalMap){const c=mapConfig.maps[mapNameToKey[maps[active].name]];tacticalMap.fitBounds(boundsFor(c.bounds))}};
  document.body.addEventListener("click",e=>{const b=e.target.closest("[data-jump='1']");if(b)jumpToMap(b.dataset.map,b.hasAttribute("data-x")?{x:Number(b.dataset.x),z:Number(b.dataset.z)}:null,b.dataset.label||"Selected location")});
 }
