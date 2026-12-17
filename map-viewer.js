@@ -322,6 +322,44 @@ async function loadHideoutData(){
   console.error(error);$("hideoutRows").innerHTML='<div class="data-empty">Could not load hideout data: '+esc(error.message)+'</div>';
  }finally{button.disabled=false;button.textContent="REFRESH HIDEOUT DATA"}
 }
+function itemCategoryNames(item){
+ const raw=item.categories||item.categoryIds||[];
+ return [...new Set(raw.map(ref=>{
+  const id=typeof ref==="object"?(ref.id||ref.normalizedName):ref;
+  return (typeof ref==="object"?ref.name:null)||live.itemCategories?.[id]?.name||live.itemCategories?.[id]?.normalizedName||id||"Other";
+ }).filter(Boolean))];
+}
+function renderItemLinks(){
+ if(!live.keysLoaded||!live.items){$("itemCount").textContent="Load item data to begin";$("itemRows").innerHTML='<div class="data-empty">Press LOAD ITEM DATABASE to retrieve current items.</div>';return}
+ const items=Object.values(live.items),q=$("itemSearch").value.toLowerCase(),category=$("itemCategory").value,sort=$("itemSort").value;
+ const categories=[...new Set(items.flatMap(itemCategoryNames))].sort((a,b)=>a.localeCompare(b));
+ const select=$("itemCategory"),previous=select.value;
+ if(select.dataset.options!==categories.join("|")){select.innerHTML='<option value="">All categories</option>'+categories.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");select.dataset.options=categories.join("|");if(categories.includes(previous))select.value=previous}
+ let rows=items.filter(item=>{
+  const cats=itemCategoryNames(item),types=item.types||[],name=item.name||item.shortName||"";
+  return (!q||(name+" "+cats.join(" ")+" "+types.join(" ")).toLowerCase().includes(q))&&(!category||cats.includes(category));
+ });
+ rows.sort((a,b)=>{
+  if(sort==="price")return Number(b.avg24hPrice||b.lastLowPrice||0)-Number(a.avg24hPrice||a.lastLowPrice||0);
+  if(sort==="base")return Number(b.basePrice||0)-Number(a.basePrice||0);
+  if(sort==="weight")return Number(a.properties?.weight||a.weight||0)-Number(b.properties?.weight||b.weight||0);
+  return (a.name||"").localeCompare(b.name||"");
+ });
+ $("itemCount").textContent=rows.length.toLocaleString()+" items · "+categories.length+" categories";
+ $("itemRows").innerHTML=rows.length?rows.slice(0,300).map(item=>{
+  const cats=itemCategoryNames(item),types=(item.types||[]).slice(0,3).join(", "),price=item.avg24hPrice??item.lastLowPrice,base=item.basePrice,weight=item.properties?.weight??item.weight,slots=item.width&&item.height?item.width*item.height:null,img=item.iconLink||item.baseImageLink||item.image512pxLink||"";
+  const imgHtml=img?'<img loading="lazy" alt="" src="'+esc(img)+'" style="width:34px;height:34px;object-fit:contain;vertical-align:middle;margin-right:8px">':"";
+  const stats=[weight!=null?Number(weight).toFixed(2)+" kg":"",slots!=null?slots+" slots":"",types].filter(Boolean).join(" · ");
+  return '<div class="data-row"><div>'+imgHtml+'<strong>'+esc(item.name||item.shortName||"Unknown item")+'</strong><div class="data-detail">'+esc(cats.slice(0,2).join(" · ")||"Uncategorised")+' · '+esc(stats)+'</div></div><div class="muted">Flea '+(price!=null?Number(price).toLocaleString("en-GB")+" ₽":"—")+'<div class="data-detail">Base '+(base!=null?Number(base).toLocaleString("en-GB")+" ₽":"—")+'</div></div><div class="right chance">'+(item.properties?.uses??"")+'</div></div>';
+ }).join("")+(rows.length>300?'<div class="data-note">Showing first 300 matches. Narrow by name or category to find the item you need.</div>':""):'<div class="data-empty">No items match those filters.</div>';
+}
+async function loadItemDatabase(){
+ const button=$("loadItems");button.disabled=true;button.textContent="LOADING…";
+ $("itemRows").innerHTML='<div class="data-loading">Loading item catalogue…</div>';
+ try{await ensureItemsData();renderItemLinks()}
+ catch(error){console.error(error);$("itemRows").innerHTML='<div class="data-empty">Could not load items: '+esc(error.message)+'</div>'}
+ finally{button.disabled=false;button.textContent="REFRESH ITEM DATABASE"}
+}
 function renderAmmoLinks(){
  if(!live.keysLoaded||!live.items){$("ammoCount").textContent="Load item data to begin";$("ammoRows").innerHTML='<div class="data-empty">Load the item catalogue from the Marked Keys panel to unlock ammunition search.</div>';return}
  const all=getAmmoItems(),search=$("ammoSearch").value.toLowerCase(),caliber=$("ammoCaliber").value,minPen=Number($("ammoMinPen").value)||0,minDamage=Number($("ammoMinDamage").value)||0,sort=$("ammoSort").value;
@@ -379,7 +417,7 @@ function renderLootLinks(){
  $("lootRows").innerHTML=rows.length?rows.slice(0,300).map(row=>'<div class="data-row jump-row"><div><strong>'+esc(row.name)+'</strong><div class="data-detail">'+esc(row.type)+' · '+esc(row.detail)+' · '+esc(posLabel(row.position))+'</div></div><div class="muted">'+esc(row.m.name)+'</div><div class="right">'+jumpButton(row.m.normalizedName,row.position,row.name)+'</div></div>').join("")+(rows.length>300?'<div class="data-note">Showing first 300 loot locations. Use the search box or map filter to narrow the list.</div>':""):'<div class="data-empty">No loot locations match that search.</div>';
 }
 function install(){
- renderBosses=renderBossLinks;renderExtracts=renderExtractLinks;renderKeys=renderKeyLinks;renderQuests=renderQuestLinks;renderLoot=renderLootLinks;renderAmmo=renderAmmoLinks;renderHideout=renderHideoutLinks;renderCrafts=renderCraftLinks;renderBarters=renderBarterLinks;select=renderMap;
+ renderBosses=renderBossLinks;renderExtracts=renderExtractLinks;renderKeys=renderKeyLinks;renderQuests=renderQuestLinks;renderLoot=renderLootLinks;renderItems=renderItemLinks;renderAmmo=renderAmmoLinks;renderHideout=renderHideoutLinks;renderCrafts=renderCraftLinks;renderBarters=renderBarterLinks;select=renderMap;
  loadQuestProgress();
  $("questStatus")?.addEventListener("change",renderQuestLinks);
  for(const id of ["ammoSearch","ammoCaliber","ammoMinPen","ammoMinDamage","ammoSort"])$(id).addEventListener(id==="ammoSearch"?"input":"change",renderAmmoLinks);
@@ -387,7 +425,12 @@ function install(){
  $("hideoutStation").addEventListener("change",renderHideoutLinks);
  $("hideoutLevel").addEventListener("change",renderHideoutLinks);
  $("loadHideout").addEventListener("click",loadHideoutData);
- $("craftSearch").addEventListener("input",renderCraftLinks);
+ 
+ $("itemSearch").addEventListener("input",renderItemLinks);
+ $("itemCategory").addEventListener("change",renderItemLinks);
+ $("itemSort").addEventListener("change",renderItemLinks);
+ $("loadItems").addEventListener("click",loadItemDatabase);
+$("craftSearch").addEventListener("input",renderCraftLinks);
  $("craftStation").addEventListener("change",renderCraftLinks);
  $("loadCrafts").addEventListener("click",loadCraftData);
  $("barterSearch").addEventListener("input",renderBarterLinks);
