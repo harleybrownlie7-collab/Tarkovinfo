@@ -120,7 +120,7 @@ main{max-width:1380px;margin:auto;padding:26px 22px 70px}.hero{padding:35px 0 27
 <label class="field-plan-field" for="planExtract">EXTRACTION PLAN<textarea id="planExtract" placeholder="Preferred extraction, backup exit and route considerations…"></textarea></label>
 <label class="field-plan-field" for="planSquad">SQUAD / EXTRA NOTES<textarea id="planSquad" placeholder="Team roles, callouts, secondary objectives or reminders…"></textarea></label>
 </div>
-<div class="field-plan-actions"><button type="button" id="saveRaidPlan">SAVE RAID PLAN</button><button type="button" id="copyRaidPlan">COPY PLAN</button><button type="button" id="clearRaidPlan">CLEAR PLAN</button><span class="field-plan-status" id="raidPlanStatus" aria-live="polite">No saved plan loaded.</span></div></section>
+<div class="field-plan-actions"><button type="button" id="saveRaidPlan">SAVE RAID PLAN</button><button type="button" id="viewPlanMap">VIEW SELECTED MAP</button><button type="button" id="copyRaidPlan">COPY PLAN</button><button type="button" id="clearRaidPlan">CLEAR PLAN</button><span class="field-plan-status" id="raidPlanStatus" aria-live="polite">No saved plan loaded.</span></div></section>
 <section class="data-panel wide" id="preRaidChecklist"><div class="data-head"><h3>PRE-RAID CHECKLIST</h3><small id="checklistCount">0 / 10 checked</small></div>
 <div class="field-checks">
 <label class="field-check"><input type="checkbox" data-prep-check="weapon"><span>Weapon inspected and configured</span></label>
@@ -302,6 +302,8 @@ function saveRaidChecklist(){
 function setupFieldGuides(){
  const selector=$id("planMap");selector.innerHTML='<option value="">Choose a map…</option>'+maps.map(map=>'<option value="'+safe(map.name)+'">'+safe(map.name)+'</option>').join("");
  $id("saveRaidPlan").addEventListener("click",saveRaidPlan);
+ $id("viewPlanMap").addEventListener("click",()=>{const name=$id("planMap").value;if(!name){setRaidPlanStatus("Choose a map first.");return}if(!window.TarkovIntel?.jumpToMap){setRaidPlanStatus("Map viewer is not ready yet.");return}window.TarkovIntel.jumpToMap(name,null,"Raid plan · "+name)});
+ ["planMap","planObjective","planKeys","planExtract","planSquad"].forEach(id=>$id(id).addEventListener("change",saveRaidPlan));
  $id("copyRaidPlan").addEventListener("click",copyRaidPlan);
  $id("clearRaidPlan").addEventListener("click",clearRaidPlan);
  $id("modeSelect").addEventListener("change",loadRaidPlan);
