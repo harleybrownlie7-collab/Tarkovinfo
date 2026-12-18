@@ -89,7 +89,7 @@ const BOSS_NAME_ALIASES={
  bosskojaniy:"Shturman",
  bosskolontay:"Kollontay",
  bossboar:"Kaban",
- bossknight:"Knight",
+ bossknight:"The Goons",
  bossbirdeye:"Birdeye",
  bossbigpipe:"Big Pipe",
  bosspartisan:"Partisan",
@@ -164,6 +164,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
    const entries=bossesByZone.get(spawnKey);
    if(entries.some(entry=>entry.name===bossName))continue;
    entries.push({
+    id:bossIdFor(boss),
     name:bossName,
     location:readableMapLabel([location.name,location.locationName,location.spawnName,location.label],"Boss spawn area"),
     chance:location.chance??location.spawnChance??boss.spawnChance??boss.BossChance
@@ -185,8 +186,14 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
      const markerKey=ll[0].toFixed(3)+":"+ll[1].toFixed(3)+":"+bossEntries.map(entry=>entry.name).sort().join("|");
      if(!seenBossMarkers.has(markerKey)){
       seenBossMarkers.add(markerKey);
-      const names=[...new Set(bossEntries.map(entry=>entry.name))];
-      const details=[...new Set(bossEntries.map(entry=>{
+      const isCustoms=String(record.normalizedName||record.name||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-")==="customs";
+      const isStronghold=zone==="zonescavbase";
+      const displayedBossEntries=isCustoms&&isStronghold
+       ? bossEntries.filter(entry=>/knight|goon|cultist/i.test(String(entry.id||"")+" "+String(entry.name||"")))
+       : bossEntries;
+      if(!displayedBossEntries.length)continue;
+      const names=[...new Set(displayedBossEntries.map(entry=>entry.name))];
+      const details=[...new Set(displayedBossEntries.map(entry=>{
        const chance=entry.chance===null||entry.chance===undefined||entry.chance===""?"":(()=>{const n=Number(entry.chance);return Number.isFinite(n)?" · "+Math.round(n*(n<=1?100:1))+"%":""})() ;
        return entry.location+chance;
       }))];
