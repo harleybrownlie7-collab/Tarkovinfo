@@ -510,11 +510,23 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
    {x:333,z:-67,area:"Warehouse 4",bosses:["The Goons","Cultists"]},
    {x:83,z:-153,area:"Crackhouse",bosses:["The Goons","Cultists"]}
   ];
+  const bossRateForName=name=>{
+   const matches=recordsOf(record.bosses||record.bossSpawns||record.BossLocationSpawn)
+    .filter(boss=>isDisplayableBossEntry(boss)&&mapDataToken(bossDisplayName(boss))===mapDataToken(name));
+   const values=[...new Set(matches.map(boss=>boss.spawnChance??boss.BossChance)
+    .filter(value=>value!==null&&value!==undefined&&value!=="")
+    .map(value=>{
+     const n=Number(value);
+     return Number.isFinite(n)?Math.round(n*(n<=1?100:1))+"%":String(value);
+    }))];
+   return values.length?values.join(" / ")+" raid spawn":"Rate unavailable";
+  };
   for(const area of customsBossAreas){
    const position={x:area.x,z:area.z};
    const names=area.bosses.join(" / ");
+   const rates=area.bosses.map(name=>name+": "+bossRateForName(name));
    popupMarker(groups.boss,position,"#ff4d6d",names,
-    area.area+" · Boss spawn area",11);
+    area.area+" · Boss spawn area · "+rates.join(" · "),11);
   }
  }
 
