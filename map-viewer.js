@@ -374,7 +374,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
   const key=positionKey(position);if(!key||!isWithinMarkerArea(position))return;
   if(!bossPoints.has(key))bossPoints.set(key,{position,entries:[]});
   const entries=bossPoints.get(key).entries;
-  const identity=[entry.id,entry.name,entry.location,String(entry.chance??"")].join("|");
+  const identity=[entry.id,entry.name,entry.location,String(entry.locationShare??"")+"|"+String(entry.raidChance??"")].join("|");
   if(!entries.some(existing=>existing.identity===identity))entries.push({...entry,identity});
  };
 
@@ -422,11 +422,14 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
     id:bossId,
     name:bossName,
     location:[readableMapLabel([location.name,location.locationName,location.spawnName,location.label],"Boss spawn area"),variantLabel(boss)?"Map variant: "+variantLabel(boss):""].filter(Boolean).join(" · "),
-    chance:location.chance??location.spawnChance??boss.spawnChance??boss.BossChance
+    // BossSpawnLocation.chance is the share of this boss's possible
+    // locations, not the boss's overall raid spawn probability.
+    locationShare:location.chance??location.spawnChance??null,
+    raidChance:boss.spawnChance??boss.BossChance??null
    };
    // Customs Stronghold is reserved for Cultists and the complete Goons group.
    if(isCustoms&&isCustomsStrongholdZone(spawnKey)&&!isCustomsStrongholdBoss(entry))continue;
-   const identity=[entry.id,entry.name,entry.location,String(entry.chance??"")].join("|");
+   const identity=[entry.id,entry.name,entry.location,String(entry.locationShare??"")+"|"+String(entry.raidChance??"")].join("|");
    entry.identity=identity;
    addBossZoneEntry(spawnKey,entry);
    // BossSpawnLocation has no coordinates in the API schema.
@@ -480,11 +483,15 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
   const entries=point.entries;
   const names=[...new Set(entries.map(entry=>entry.name))];
   const details=[...new Set(entries.map(entry=>{
-   const chance=entry.chance===null||entry.chance===undefined||entry.chance===""?"":(()=>{
-    const n=Number(entry.chance);
-    return Number.isFinite(n)?" · "+Math.round(n*(n<=1?100:1))+"%":"";
+   const share=entry.locationShare===null||entry.locationShare===undefined||entry.locationShare===""?"":(()=>{
+    const n=Number(entry.locationShare);
+    return Number.isFinite(n)?" · "+Math.round(n*(n<=1?100:1))+"% location share":"";
    })();
-   return entry.location+chance;
+   const raid=entry.raidChance===null||entry.raidChance===undefined||entry.raidChance===""?"":(()=>{
+    const n=Number(entry.raidChance);
+    return Number.isFinite(n)?" · "+Math.round(n*(n<=1?100:1))+"% raid chance":"";
+   })();
+   return entry.location+share+raid;
   }))];
   popupMarker(markerGroup("boss",point.position,entries),point.position,"#ff4d6d",names.join(" / "),details.join(" · "),10);
  }
