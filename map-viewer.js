@@ -44,7 +44,7 @@ function liveMapFor(key){
 function addLiveMarkers(record,overlays,mapConfigRecord){
  const groups={boss:makeGroup(),spawn:makeGroup(),extract:makeGroup(),lock:makeGroup(),loot:makeGroup(),quest:makeGroup(),hazard:makeGroup(),switch:makeGroup(),transit:makeGroup(),btr:makeGroup(),weapon:makeGroup(),place:makeGroup()};
  const mobs=live.mobs||{},spawns=recordsOf(record.spawns||record.spawnLocations);
- for(const boss of recordsOf(record.bosses||record.bossSpawns)){
+ for(const boss of recordsOf(record.bosses||record.bossSpawns||record.BossLocationSpawn)){
   if(!boss||typeof boss!=="object")continue;
   const info=boss.boss||boss.mobInfo||boss,id=typeof info==="string"?info:(info.id||info.normalizedName||boss.mob||boss.id),name=(typeof info==="object"?info.name:null)||boss.name||mobs[id]?.name||(typeof info==="object"?info.normalizedName:null)||boss.normalizedName||boss.BossName||"Boss";
   const locations=recordsOf(boss.spawnLocations||boss.locations);
