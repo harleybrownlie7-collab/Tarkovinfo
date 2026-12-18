@@ -334,6 +334,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
  const skippedSpawnRecords=rawSpawns.length-spawns.length;
  const bossPoints=new Map();
  const roamingBossNotices=new Set();
+ const unmappedBossNotices=new Set();
  const floorMarkerGroups=new Map();
  const positionKey=mapMarkerPositionKey;
  const mapName=String(record.normalizedName||record.name||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-");
@@ -404,7 +405,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
    const identity=[entry.id,entry.name,entry.location,String(entry.chance??"")].join("|");
    entry.identity=identity;
    addBossZoneEntry(spawnKey,entry);
-   const precisePositions=recordsOf(location.positions).filter(position=>pointFor(position));
+   const precisePositions=recordsOf(location.positions).filter(position=>pointFor(position)&&isWithinMarkerArea(position));
    if(precisePositions.length){
     for(const position of precisePositions){
      addBossPoint(position,entry);
@@ -438,9 +439,15 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
  for(const [zoneKey,zone] of bossZones){
   if(zone.hasPosition)continue;
   const fallback=spawns.find(spawn=>spawn&&typeof spawn==="object"&&spawnZonesMatch(zone.spawnKey,spawn.zoneName||spawn.spawnKey));
-  if(!fallback)continue;
-  for(const entry of zone.entries)addBossPoint(fallback.position,entry);
-  zone.hasPosition=true;
+  if(fallback){
+   for(const entry of zone.entries)addBossPoint(fallback.position,entry);
+   zone.hasPosition=true;
+  }
+  if(!zone.hasPosition){
+   const names=[...new Set(zone.entries.map(entry=>entry.name).filter(Boolean))];
+   const readableNames=names.length?names.join(" / "):"Unknown boss";
+   unmappedBossNotices.add(readableNames+" ("+zone.spawnKey+")");
+  }
  }
 
  // Render one boss marker per distinct map position, retaining all matching
@@ -589,6 +596,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
  }
  Object.defineProperty(overlays,"__markerFloorLayers",{value:markerFloorLayers,enumerable:false,configurable:true});
  Object.defineProperty(counts,"__roamingBossNotices",{value:[...roamingBossNotices],enumerable:false});
+ Object.defineProperty(counts,"__unmappedBossNotices",{value:[...unmappedBossNotices],enumerable:false});
  if(skippedSpawnRecords)console.warn("Ignored "+skippedSpawnRecords+" spawn records outside the configured map area:",record.name||record.normalizedName||record.id);
  console.info("Tarkov Intel map marker counts:",record.name||record.normalizedName||record.id,counts);
  return counts;
@@ -648,8 +656,9 @@ async function renderMap(index){
  if(markerCounts){
   const total=Object.values(markerCounts).reduce((sum,count)=>sum+count,0);
   const roamingNotice=markerCounts.__roamingBossNotices?.length?" · ROAMING BOSS: "+markerCounts.__roamingBossNotices.join(", "):"";
-  $("mapSub").textContent="LIVE INTEL · "+markerCounts.boss+" BOSS · "+markerCounts.extract+" EXTRACTS · "+markerCounts.spawn+" SPAWN POINTS"+roamingNotice;
-  if(!total)$("mapSub").textContent="LIVE INTEL · NO FIXED MARKER POSITIONS RETURNED FOR THIS MAP"+roamingNotice;
+  const unmappedNotice=markerCounts.__unmappedBossNotices?.length?" · BOSS ZONE NOT PINNED: "+markerCounts.__unmappedBossNotices.join("; "):"";
+  $( "mapSub" ).textContent="LIVE INTEL · "+markerCounts.boss+" BOSS · "+markerCounts.extract+" EXTRACTS · "+markerCounts.spawn+" SPAWN POINTS"+roamingNotice+unmappedNotice;
+  if(!total)$( "mapSub" ).textContent="LIVE INTEL · NO FIXED MARKER POSITIONS RETURNED FOR THIS MAP"+roamingNotice+unmappedNotice;
  }else{
   $("mapSub").textContent="LIVE INTEL · MAP RECORD NOT MATCHED";
   console.warn("No live Tarkov map record matched the selected map key:",key,"Available maps:",(live.maps||[]).map(map=>({name:map?.name,normalizedName:map?.normalizedName})));
