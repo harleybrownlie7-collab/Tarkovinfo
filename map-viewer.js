@@ -288,6 +288,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
  const groups={boss:makeGroup(),spawn:makeGroup(),extract:makeGroup(),lock:makeGroup(),loot:makeGroup(),quest:makeGroup(),hazard:makeGroup(),switch:makeGroup(),transit:makeGroup(),btr:makeGroup(),weapon:makeGroup(),place:makeGroup()};
  const spawns=recordsOf(record.spawns||record.spawnLocations);
  const bossPoints=new Map();
+ const roamingBossNotices=new Set();
  const floorMarkerGroups=new Map();
  const positionKey=mapMarkerPositionKey;
  const mapName=String(record.normalizedName||record.name||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-");
@@ -324,7 +325,13 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
   }
  };
  for(const boss of recordsOf(record.bosses||record.bossSpawns||record.BossLocationSpawn)){
-  if(!isDisplayableBossEntry(boss))continue;
+  if(!isDisplayableBossEntry(boss)){
+   const compactBossId=String(bossIdFor(boss)||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+   // Partisan roams the map and has no fixed coordinate to pin accurately.
+   // Surface the notice in the map header instead of inventing a spawn point.
+   if(compactBossId==="bosspartisan"||compactBossId==="partisan")roamingBossNotices.add("Partisan");
+   continue;
+  }
   const bossName=bossDisplayName(boss),bossId=bossIdFor(boss);
   const locations=recordsOf(boss.spawnLocations||boss.locations);
   const legacyZones=String(boss.BossZone||boss.bossZone||"").split(",").map(value=>value.trim()).filter(Boolean);
@@ -523,6 +530,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
   markerFloorLayers.set(floorName,L.layerGroup(floorGroups));
  }
  Object.defineProperty(overlays,"__markerFloorLayers",{value:markerFloorLayers,enumerable:false,configurable:true});
+ Object.defineProperty(counts,"__roamingBossNotices",{value:[...roamingBossNotices],enumerable:false});
  console.info("Tarkov Intel map marker counts:",record.name||record.normalizedName||record.id,counts);
  return counts;
 }
@@ -580,8 +588,9 @@ async function renderMap(index){
  const markerFloorLayers=overlays.__markerFloorLayers||new Map();
  if(markerCounts){
   const total=Object.values(markerCounts).reduce((sum,count)=>sum+count,0);
-  $("mapSub").textContent="LIVE INTEL · "+markerCounts.boss+" BOSS · "+markerCounts.extract+" EXTRACTS · "+markerCounts.spawn+" SPAWN POINTS";
-  if(!total)$("mapSub").textContent="LIVE INTEL · NO MARKER POSITIONS RETURNED FOR THIS MAP";
+  const roamingNotice=markerCounts.__roamingBossNotices?.length?" · ROAMING BOSS: "+markerCounts.__roamingBossNotices.join(", "):"";
+  $("mapSub").textContent="LIVE INTEL · "+markerCounts.boss+" BOSS · "+markerCounts.extract+" EXTRACTS · "+markerCounts.spawn+" SPAWN POINTS"+roamingNotice;
+  if(!total)$("mapSub").textContent="LIVE INTEL · NO FIXED MARKER POSITIONS RETURNED FOR THIS MAP"+roamingNotice;
  }else{
   $("mapSub").textContent="LIVE INTEL · MAP RECORD NOT MATCHED";
   console.warn("No live Tarkov map record matched the selected map key:",key,"Available maps:",(live.maps||[]).map(map=>({name:map?.name,normalizedName:map?.normalizedName})));
