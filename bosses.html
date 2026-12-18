@@ -288,7 +288,7 @@ function percent(v){if(v===null||v===undefined||v==="")return "—";const n=Numb
 function bossLocationRates(boss){return listValues(boss.spawnLocations||boss.locations||[]).map(location=>({name:location.name||location.spawnName||location.spawnKey||location.zoneName||"Spawn area",chance:location.chance??location.spawnChance??location.BossChance}))}
 function bossPortraitUrl(spawn,name){
  const rawBoss=spawn.boss||spawn.mobInfo||spawn.mob||spawn;
- const bossId=typeof rawBoss==="string" ? rawBoss : (rawBoss.id||rawBoss.normalizedName||spawn.mob||spawn.id);
+ const bossId=typeof rawBoss==="string" ? rawBoss : (rawBoss.id||rawBoss.normalizedName||spawn.mob||spawn.id||spawn.BossName||spawn.bossName);
  const norm=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]+/g,"");
  const indexed=live.mobs?.[bossId]||Object.values(live.mobs||{}).find(mob=>mob&&(
   norm(mob.id)===norm(bossId)||norm(mob.name)===norm(name)||norm(mob.normalizedName)===norm(name)
@@ -363,7 +363,7 @@ async function loadLiveData(){
   const md=mapsR.data||{};
   const mapPayload=Array.isArray(md)?md:(md.maps??md.locations??[]);
   live.maps=listValues(mapPayload).filter(map=>map&&typeof map==="object"&&(map.id||map.name)).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
-  live.mobs=md.mobs||md.data?.mobs||{};
+  live.mobs=md.mobs||md.MobInfo||md.mobInfo||md.mobInfos||md.data?.mobs||md.data?.MobInfo||md.data?.mobInfo||{};
   live.lootContainers=md.lootContainers||md.data?.lootContainers||{};
   if(!live.maps.length)throw new Error("The "+modeLabel+" maps feed returned no map records.");
   live.loadedAt=new Date();
