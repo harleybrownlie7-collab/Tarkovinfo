@@ -256,16 +256,51 @@ function bossMarkerFloorName(record,position,entries){
  }
  return "";
 }
+function mapMarkerPositionKey(position){
+ const ll=pointFor(position);if(!ll)return "";
+ const vertical=position.y===null||position.y===undefined||position.y===""?"unknown":Number.isFinite(Number(position.y))?Number(position.y).toFixed(2):"unknown";
+ return ll[0].toFixed(3)+":"+ll[1].toFixed(3)+":"+vertical;
+}
+function mapMarkerFloorName(record,position,mapConfigRecord,entries=[],type=""){
+ const x=Number(position?.x),z=Number(position?.z),y=Number(position?.y);
+ if(Number.isFinite(x)&&Number.isFinite(z)&&Number.isFinite(y)){
+  const candidates=[];
+  recordsOf(mapConfigRecord?.layers).forEach((layer,layerIndex)=>{
+   recordsOf(layer.extents).forEach((extent,extentIndex)=>{
+    const height=extent.height;
+    if(!Array.isArray(height)||height.length<2||y<Number(height[0])||y>=Number(height[1]))return;
+    const bounds=recordsOf(extent.bounds);
+    const matchesBounds=!bounds.length||bounds.some(box=>{
+     if(!Array.isArray(box)||!Array.isArray(box[0])||!Array.isArray(box[1]))return false;
+     const a=box[0],b=box[1];
+     return x>=Math.min(Number(a[0]),Number(b[0]))&&x<=Math.max(Number(a[0]),Number(b[0]))&&
+      z>=Math.min(Number(a[1]),Number(b[1]))&&z<=Math.max(Number(a[1]),Number(b[1]));
+    });
+    if(matchesBounds)candidates.push({name:layer.name,minHeight:Number(height[0]),layerIndex,extentIndex});
+   });
+  });
+  candidates.sort((a,b)=>b.minHeight-a.minHeight||a.layerIndex-b.layerIndex||a.extentIndex-b.extentIndex);
+  if(candidates.length)return candidates[0].name;
+ }
+ return type==="boss"?bossMarkerFloorName(record,position,entries):"";
+}
 function addLiveMarkers(record,overlays,mapConfigRecord){
  const groups={boss:makeGroup(),spawn:makeGroup(),extract:makeGroup(),lock:makeGroup(),loot:makeGroup(),quest:makeGroup(),hazard:makeGroup(),switch:makeGroup(),transit:makeGroup(),btr:makeGroup(),weapon:makeGroup(),place:makeGroup()};
  const spawns=recordsOf(record.spawns||record.spawnLocations);
- const bossPoints=new Map(),bossSpawnZones=new Set(),bossFloorGroups=new Map();
+ const bossPoints=new Map(),floorMarkerGroups=new Map();
+ const positionKey=mapMarkerPositionKey;
+ const floorMarkerGroup=(type,position,entries=[])=>{
+  const floorName=mapMarkerFloorName(record,position,mapConfigRecord,entries,type);
+  if(!floorName)return groups[type];
+  if(!floorMarkerGroups.has(floorName)){
+   floorMarkerGroups.set(floorName,{boss:makeGroup(),spawn:makeGroup(),extract:makeGroup(),transit:makeGroup()});
+  }
+  return floorMarkerGroups.get(floorName)[type]||groups[type];
+ };
  const mapName=String(record.normalizedName||record.name||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-");
  const isCustoms=mapName==="customs";
  const addBossPoint=(position,entry)=>{
-  const ll=pointFor(position);if(!ll)return;
-  const vertical=position.y===null||position.y===undefined||position.y===""?"unknown":Number.isFinite(Number(position.y))?Number(position.y).toFixed(2):"unknown";
-  const key=ll[0].toFixed(3)+":"+ll[1].toFixed(3)+":"+vertical;
+  const key=positionKey(position);if(!key)return;
   if(!bossPoints.has(key))bossPoints.set(key,{position,entries:[]});
   const entries=bossPoints.get(key).entries;
   const identity=[entry.id,entry.name,entry.location,String(entry.chance??"")].join("|");
@@ -283,7 +318,6 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
    if(!spawnZoneKey(spawnKey))continue;
    // Keep boss-associated zones out of the generic PMC/Scav layer, even
    // when a particular boss entry is intentionally excluded from a special area.
-   for(const key of spawnZoneKeyVariants(spawnKey))bossSpawnZones.add(key);
    const entry={id:bossId,name:bossName,location:readableMapLabel([location.name,location.locationName,location.spawnName,location.label],"Boss spawn area"),chance:location.chance??location.spawnChance??boss.spawnChance??boss.BossChance};
    const stronghold=isCustoms&&isCustomsStrongholdZone(spawnKey);
    // The Customs Scav Base/Stronghold marker is reserved for the Cultists
