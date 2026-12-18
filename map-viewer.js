@@ -476,7 +476,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
 
  // Render one boss marker per distinct map position, retaining all matching
  // boss names and chances in its popup.
- for(const point of []){ // Boss map markers intentionally disabled site-wide.
+ for(const point of bossPoints.values()){
   const entries=point.entries;
   const names=[...new Set(entries.map(entry=>entry.name))];
   const details=[...new Set(entries.map(entry=>{
@@ -495,7 +495,9 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
  for(const spawn of spawns){
   if(!spawn||typeof spawn!=="object")continue;
   const categories=(Array.isArray(spawn.categories)?spawn.categories:(spawn.category?[spawn.category]:[])).map(value=>String(value).toLowerCase());
-  if(categories.includes("boss"))continue; // Hide all boss/special spawn markers.
+  // Boss-category MapSpawn records are handled only by the exact boss-zone
+  // join above. Unmatched special spawns are not boss pins and are omitted.
+  if(categories.includes("boss"))continue;
   const sides=(Array.isArray(spawn.sides)?spawn.sides:[]).map(value=>String(value).toLowerCase());
   const key=positionKey(spawn.position);
   const zone=readableMapLabel([spawn.zoneName,spawn.name,spawn.spawnName,spawn.locationName,spawn.label,spawn.description],"Spawn location");
