@@ -26,13 +26,36 @@ const boundsFor=b=>L.latLngBounds([b[0][1],b[0][0]],[b[1][1],b[1][0]]);
 const rotate=(p,d)=>{if(!p.lng&&!p.lat)return L.latLng(0,0);if(!d)return p;const a=d*Math.PI/180,c=Math.cos(a),s=Math.sin(a),x=p.lng,y=p.lat;return L.latLng(x*s+y*c,x*c-y*s)};
 const crsFor=c=>{const t=c.transform||[1,0,1,0],d=c.coordinateRotation??180;return L.extend({},L.CRS.Simple,{transformation:new L.Transformation(t[0],t[1],t[2]*-1,t[3]),projection:L.extend({},L.Projection.LonLat,{project:p=>L.Projection.LonLat.project(rotate(p,d)),unproject:p=>rotate(L.Projection.LonLat.unproject(p),-d)})})};
 function message(h,m){$("mapMessage").style.display="grid";$("mapMessage").innerHTML="<div><b>"+esc(h)+"</b>"+esc(m)+"</div>"}
+const UUID_PATTERN=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const OBJECT_ID_PATTERN=/^[0-9a-f]{24}$/i;
+function isOpaqueIdentifier(value){
+ const text=String(value??"").trim();
+ return UUID_PATTERN.test(text)||OBJECT_ID_PATTERN.test(text)||/^[0-9a-f]{32}$/i.test(text);
+}
+function readableMapLabel(values,fallback=""){
+ for(const value of values){
+  if(value===null||value===undefined)continue;
+  const label=typeof value==="object"?(value.displayName||value.name||value.shortName||value.description||value.label||""):value;
+  const text=String(label??"").trim();
+  if(text&&!isOpaqueIdentifier(text))return text;
+ }
+ return fallback;
+}
+function popupText(value,fallback){
+ let text=String(value??"").trim();
+ if(!text)return fallback;
+ text=text.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/ig,"");
+ text=text.replace(/\b[0-9a-f]{24}\b/ig,"").replace(/\b[0-9a-f]{32}\b/ig,"");
+ text=text.replace(/\s*[·|,]\s*/g," · ").replace(/^(?:\s*[·|,]\s*)+|(?:\s*[·|,]\s*)+$/g,"").trim();
+ return text||fallback;
+}
 function popupMarker(layer,p,color,title,detail,radius){
  const ll=pointFor(p);
  if(!ll)return null;
  const x=Number(p.x),z=Number(p.z);
  const coords=Number.isFinite(x)&&Number.isFinite(z)?'<small class="intel-popup-coords">MAP COORDINATES · X '+x.toFixed(1)+' / Z '+z.toFixed(1)+'</small>':"";
- const heading=title||"Map marker";
- const description=detail||"Location marker · No additional details supplied by the game data.";
+ const heading=popupText(title,"Map marker");
+ const description=popupText(detail,"Location details are not supplied by the game data.");
  const html='<div class="intel-popup"><strong>'+esc(heading)+'</strong><div class="intel-popup-detail">'+esc(description)+'</div>'+coords+'</div>';
  const marker=L.circleMarker(ll,{radius:radius||7,color:color,weight:2,fillColor:color,fillOpacity:.9});
  marker.bindPopup(html,{maxWidth:260,minWidth:180,closeButton:true,autoPan:true});
@@ -71,20 +94,28 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
   if(!positions.length&&boss.position)positions=[{position:boss.position,name}];
   const rawChance=boss.spawnChance??boss.BossChance;
   const chance=rawChance==null?"Chance not listed":Math.round(Number(rawChance)*(Number(rawChance)<=1?100:1))+"%";
-  for(const s of positions)popupMarker(groups.boss,s.position,"#f0a34e",name,chance+" · "+(s.zoneName||s.name||"Spawn area"),10);
+  for(const s of positions){
+   const zoneLabel=readableMapLabel([s.zoneName,s.name,s.spawnName,s.locationName,s.label,s.description,s.zone?.name,s.area?.name],"Boss spawn area");
+   popupMarker(groups.boss,s.position,"#f0a34e",name,chance+" · "+zoneLabel,10);
+  }
  }
  for(const s of spawns){
   const cats=Array.isArray(s.categories)?s.categories:(s.category?[s.category]:[]);
   if(cats.includes("boss")||!cats.length)continue;
   const sides=Array.isArray(s.sides)?s.sides:[];
   const pmc=cats.includes("player")||sides.includes("pmc"),scav=sides.includes("scav")||cats.includes("bot");
-  popupMarker(groups.spawn,s.position,pmc?"#5cb7ee":"#a5b5a0",pmc?"PMC spawn":scav?"Scav spawn":"Spawn",s.zoneName||s.name||"");
+  const zoneLabel=readableMapLabel([s.zoneName,s.name,s.spawnName,s.locationName,s.label,s.description,s.zone?.name,s.area?.name],
+   pmc?"PMC spawn location · named area not supplied":scav?"Scav spawn location · named area not supplied":"Spawn location · named area not supplied");
+  popupMarker(groups.spawn,s.position,pmc?"#5cb7ee":"#a5b5a0",pmc?"PMC spawn":scav?"Scav spawn":"Spawn",zoneLabel);
  }
  for(const e of recordsOf(record.extracts||record.extractions)){
   const f=e.faction||"shared",color=f==="pmc"?"#5de0a2":f==="scav"?"#f0a34e":"#5bc8d8";
   const switches=recordsOf(e.switches);
-  const detail=[f.toUpperCase(),switches.length?"Switch: "+switches.map(s=>s.name||s.id||s).join(", "):"",e.transferItem?"Required item":""].filter(Boolean).join(" · ");
-  popupMarker(groups.extract,e.position,color,e.name||"Extract",detail,9);
+  const extractName=readableMapLabel([e.name,e.shortName,e.description,e.label,e.normalizedName],"Extract");
+  const switchNames=switches.map(s=>readableMapLabel([s?.name,s?.shortName,s?.label,s?.id],"")).filter(Boolean);
+  const locationName=readableMapLabel([e.zoneName,e.locationName,e.area?.name,e.zone?.name,e.description],"");
+  const detail=[f.toUpperCase(),locationName,switchNames.length?"Switch: "+switchNames.join(", "):"",e.transferItem?"Required item":""].filter(Boolean).join(" · ");
+  popupMarker(groups.extract,e.position,color,extractName,detail,9);
  }
  for(const l of recordsOf(record.locks)){
   const id=typeof l.key==="string"?l.key:l.key?.id,keyItem=live.items?.[id];
