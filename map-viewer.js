@@ -287,24 +287,41 @@ function mapMarkerFloorName(record,position,mapConfigRecord,entries=[],type=""){
 function addLiveMarkers(record,overlays,mapConfigRecord){
  const groups={boss:makeGroup(),spawn:makeGroup(),extract:makeGroup(),lock:makeGroup(),loot:makeGroup(),quest:makeGroup(),hazard:makeGroup(),switch:makeGroup(),transit:makeGroup(),btr:makeGroup(),weapon:makeGroup(),place:makeGroup()};
  const spawns=recordsOf(record.spawns||record.spawnLocations);
- const bossPoints=new Map(),floorMarkerGroups=new Map();
+ const bossPoints=new Map();
+ const floorMarkerGroups=new Map();
  const positionKey=mapMarkerPositionKey;
- const floorMarkerGroup=(type,position,entries=[])=>{
-  const floorName=mapMarkerFloorName(record,position,mapConfigRecord,entries,type);
-  if(!floorName)return groups[type];
+ const mapName=String(record.normalizedName||record.name||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-");
+ const isCustoms=mapName==="customs";
+
+ const getFloorGroups=floorName=>{
   if(!floorMarkerGroups.has(floorName)){
    floorMarkerGroups.set(floorName,{boss:makeGroup(),spawn:makeGroup(),extract:makeGroup(),transit:makeGroup()});
   }
-  return floorMarkerGroups.get(floorName)[type]||groups[type];
+  return floorMarkerGroups.get(floorName);
  };
- const mapName=String(record.normalizedName||record.name||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-");
- const isCustoms=mapName==="customs";
+ const markerGroup=(type,position,entries=[])=>{
+  const floorName=mapMarkerFloorName(record,position,mapConfigRecord,entries,type);
+  if(!floorName)return groups[type];
+  return getFloorGroups(floorName)[type]||groups[type];
+ };
+
  const addBossPoint=(position,entry)=>{
   const key=positionKey(position);if(!key)return;
   if(!bossPoints.has(key))bossPoints.set(key,{position,entries:[]});
   const entries=bossPoints.get(key).entries;
   const identity=[entry.id,entry.name,entry.location,String(entry.chance??"")].join("|");
   if(!entries.some(existing=>existing.identity===identity))entries.push({...entry,identity});
+ };
+
+ // Index boss records by their exact spawn-zone keys. This follows the
+ // Tarkov.dev marker logic and avoids assigning one boss to unrelated zones.
+ const bossZones=new Map();
+ const addBossZoneEntry=(spawnKey,entry)=>{
+  for(const key of spawnZoneKeyVariants(spawnKey)){
+   if(!bossZones.has(key))bossZones.set(key,{entries:[],hasPosition:false,spawnKey});
+   const zone=bossZones.get(key);
+   if(!zone.entries.some(existing=>existing.identity===entry.identity))zone.entries.push(entry);
+  }
  };
  for(const boss of recordsOf(record.bosses||record.bossSpawns||record.BossLocationSpawn)){
   if(!isDisplayableBossEntry(boss))continue;
@@ -316,34 +333,58 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
    if(!location||typeof location!=="object")continue;
    const spawnKey=location.spawnKey||location.zoneName;
    if(!spawnZoneKey(spawnKey))continue;
-   // Keep boss-associated zones out of the generic PMC/Scav layer, even
-   // when a particular boss entry is intentionally excluded from a special area.
-   const entry={id:bossId,name:bossName,location:readableMapLabel([location.name,location.locationName,location.spawnName,location.label],"Boss spawn area"),chance:location.chance??location.spawnChance??boss.spawnChance??boss.BossChance};
-   const stronghold=isCustoms&&isCustomsStrongholdZone(spawnKey);
-   // The Customs Scav Base/Stronghold marker is reserved for the Cultists
-   // and the complete Goons group (Knight, Big Pipe and Birdeye).
-   if(stronghold&&!isCustomsStrongholdBoss(entry))continue;
-
+   const entry={
+    id:bossId,
+    name:bossName,
+    location:readableMapLabel([location.name,location.locationName,location.spawnName,location.label],"Boss spawn area"),
+    chance:location.chance??location.spawnChance??boss.spawnChance??boss.BossChance
+   };
+   // Customs Stronghold is reserved for Cultists and the complete Goons group.
+   if(isCustoms&&isCustomsStrongholdZone(spawnKey)&&!isCustomsStrongholdBoss(entry))continue;
+   const identity=[entry.id,entry.name,entry.location,String(entry.chance??"")].join("|");
+   entry.identity=identity;
+   addBossZoneEntry(spawnKey,entry);
    const precisePositions=recordsOf(location.positions).filter(position=>pointFor(position));
    if(precisePositions.length){
-    for(const position of precisePositions)addBossPoint(position,entry);
-    continue;
+    for(const position of precisePositions){
+     addBossPoint(position,entry);
+     for(const key of spawnZoneKeyVariants(spawnKey)){
+      const zone=bossZones.get(key);if(zone)zone.hasPosition=true;
+     }
+    }
    }
-
-   // Prefer explicit boss-tagged spawn points. If this exact boss zone has
-   // no tagged point, use its first exact-zone spawn as a compatibility fallback.
-   let matchedSpawns=spawns.filter(spawn=>{
-    if(!spawn||typeof spawn!=="object")return false;
-    const categories=(Array.isArray(spawn.categories)?spawn.categories:(spawn.category?[spawn.category]:[])).map(value=>String(value).toLowerCase());
-    return categories.includes("boss")&&spawnZonesMatch(spawnKey,spawn.zoneName||spawn.spawnKey);
-   });
-   if(!matchedSpawns.length){
-    const fallback=spawns.find(spawn=>spawn&&typeof spawn==="object"&&spawnZonesMatch(spawnKey,spawn.zoneName||spawn.spawnKey));
-    if(fallback)matchedSpawns=[fallback];
-   }
-   for(const spawn of matchedSpawns)addBossPoint(spawn.position,entry);
   }
  }
+
+ // Use explicit boss-category spawn positions. If the map feed has only a
+ // zone record and no tagged point, use the first matching spawn as fallback.
+ for(const spawn of spawns){
+  if(!spawn||typeof spawn!=="object")continue;
+  const categories=(Array.isArray(spawn.categories)?spawn.categories:(spawn.category?[spawn.category]:[])).map(value=>String(value).toLowerCase());
+  if(!categories.includes("boss"))continue;
+  const spawnKey=spawn.zoneName||spawn.spawnKey;
+  const zoneKeys=spawnZoneKeyVariants(spawnKey);
+  const entries=[];
+  for(const key of zoneKeys){
+   for(const entry of bossZones.get(key)?.entries||[]){
+    if(!entries.some(existing=>existing.identity===entry.identity))entries.push(entry);
+   }
+  }
+  if(entries.length){
+   for(const entry of entries)addBossPoint(spawn.position,entry);
+   for(const key of zoneKeys){const zone=bossZones.get(key);if(zone)zone.hasPosition=true;}
+  }
+ }
+ for(const [zoneKey,zone] of bossZones){
+  if(zone.hasPosition)continue;
+  const fallback=spawns.find(spawn=>spawn&&typeof spawn==="object"&&spawnZonesMatch(zone.spawnKey,spawn.zoneName||spawn.spawnKey));
+  if(!fallback)continue;
+  for(const entry of zone.entries)addBossPoint(fallback.position,entry);
+  zone.hasPosition=true;
+ }
+
+ // Render one boss marker per distinct map position, retaining all matching
+ // boss names and chances in its popup.
  for(const point of bossPoints.values()){
   const entries=point.entries;
   const names=[...new Set(entries.map(entry=>entry.name))];
@@ -354,79 +395,103 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
    })();
    return entry.location+chance;
   }))];
-  const floorName=bossMarkerFloorName(record,point.position,entries);
-  let target=groups.boss;
-  if(floorName){
-   if(!bossFloorGroups.has(floorName))bossFloorGroups.set(floorName,makeGroup());
-   target=bossFloorGroups.get(floorName);
-  }
-  popupMarker(target,point.position,"#ff4d6d",names.join(" / "),details.join(" · "),10);
+  popupMarker(markerGroup("boss",point.position,entries),point.position,"#ff4d6d",names.join(" / "),details.join(" · "),10);
  }
- for(const s of spawns){
-  if(!s||typeof s!=="object")continue;
-  const categories=(Array.isArray(s.categories)?s.categories:(s.category?[s.category]:[])).map(value=>String(value).toLowerCase());
-  const sides=(Array.isArray(s.sides)?s.sides:[]).map(value=>String(value).toLowerCase());
-  const zone=s.zoneName||s.spawnKey;
-  const belongsToBoss=categories.includes("boss")||spawnZoneKeyVariants(zone).some(key=>bossSpawnZones.has(key));
-  if(belongsToBoss)continue;
 
-  // Follow Tarkov.dev's faction interpretation: side determines PMC/Scav.
-  // "all" counts as a PMC spawn; records with no recognised side are not
-  // presented as generic spawns.
-  const isPmc=sides.includes("pmc")||sides.includes("all");
-  const isScav=sides.includes("scav");
-  const zoneLabel=readableMapLabel([s.zoneName,s.name,s.spawnName,s.locationName,s.label,s.description],"Spawn location · named area not supplied");
-  if(isPmc&&!isScav){
-   popupMarker(groups.spawn,s.position,"#3b82f6","PMC spawn",zoneLabel);
-  }else if(isScav){
-   popupMarker(groups.spawn,s.position,"#a5b5a0","Scav spawn",zoneLabel);
+ // Ordinary PMC, Scav, sniper and special spawn markers. A boss marker
+ // replaces only the same coordinate; a shared zone does not hide other pins.
+ const ordinarySpawnPoints=new Set();
+ for(const spawn of spawns){
+  if(!spawn||typeof spawn!=="object")continue;
+  const categories=(Array.isArray(spawn.categories)?spawn.categories:(spawn.category?[spawn.category]:[])).map(value=>String(value).toLowerCase());
+  const sides=(Array.isArray(spawn.sides)?spawn.sides:[]).map(value=>String(value).toLowerCase());
+  const key=positionKey(spawn.position);
+  const zone=readableMapLabel([spawn.zoneName,spawn.name,spawn.spawnName,spawn.locationName,spawn.label,spawn.description],"Spawn location");
+  if(!key)continue;
+  if(bossPoints.has(key))continue;
+
+  const bossTagged=categories.includes("boss");
+  const bossEntries=(bossZones.get(spawnZoneKeyVariants(spawn.zoneName||spawn.spawnKey)[0])?.entries)||[];
+  if(bossTagged&&bossEntries.length){
+   for(const entry of bossEntries)addBossPoint(spawn.position,entry);
+   continue;
   }
+
+  let type="",title="",color="";
+  if(bossTagged){
+   // Keep unmatched special/boss points visible rather than silently dropping them.
+   type="boss";title="Unmapped boss / special spawn";color="#ff4d6d";
+  }else if(categories.includes("sniper")){
+   type="spawn";title="Sniper Scav spawn";color="#eab308";
+  }else if(sides.includes("pmc")&&categories.includes("player")){
+   type="spawn";title="PMC spawn";color="#3b82f6";
+  }else if(sides.includes("scav")){
+   if(categories.includes("player")){
+    type="spawn";title="Scav spawn";color="#22c55e";
+   }else if(categories.includes("bot")||categories.includes("all")){
+    type="spawn";title="Scav AI spawn";color="#16a34a";
+   }
+  }else if(sides.includes("all")){
+   type="spawn";title="Shared spawn";color="#94a3b8";
+  }else if(sides.includes("none")||categories.includes("player")||categories.includes("bot")||categories.includes("botpmc")){
+   type="spawn";title="Unclassified spawn";color="#94a3b8";
+  }
+  if(!type)continue;
+  const markerKey=key+"|"+title;
+  if(ordinarySpawnPoints.has(markerKey))continue;
+  ordinarySpawnPoints.add(markerKey);
+  popupMarker(markerGroup(type,spawn.position),spawn.position,color,title,zone+(sides.length?" · "+sides.join(", "):" · faction not supplied"),8);
  }
- for(const e of recordsOf(record.extracts||record.extractions)){
-  const f=String(e.faction||"shared").toLowerCase(),color=f==="pmc"?"#2dd4bf":f==="scav"?"#f59e0b":"#ec4899";
-  const switches=recordsOf(e.switches);
-  const extractName=readableMapLabel([e.name,e.shortName,e.description,e.label,e.normalizedName],"Extract");
-  const switchNames=switches.map(s=>readableMapLabel([s?.name,s?.shortName,s?.label,s?.id],"")).filter(Boolean);
-  const locationName=readableMapLabel([e.zoneName,e.locationName,e.area?.name,e.zone?.name,e.description],"");
-  const detail=[f.toUpperCase(),locationName,switchNames.length?"Switch: "+switchNames.join(", "):"",e.transferItem?"Required item":""].filter(Boolean).join(" · ");
-  popupMarker(groups.extract,e.position,color,extractName,detail,9);
+
+ for(const extract of recordsOf(record.extracts||record.extractions)){
+  const faction=String(extract.faction||"shared").toLowerCase();
+  const color=faction==="pmc"?"#2dd4bf":faction==="scav"?"#f59e0b":"#ec4899";
+  const switches=recordsOf(extract.switches);
+  const extractName=readableMapLabel([extract.name,extract.shortName,extract.description,extract.label,extract.normalizedName],"Extract");
+  const switchNames=switches.map(item=>readableMapLabel([item?.name,item?.shortName,item?.label,item?.id],"")).filter(Boolean);
+  const locationName=readableMapLabel([extract.zoneName,extract.locationName,extract.area?.name,extract.zone?.name,extract.description],"");
+  const detail=[faction.toUpperCase(),locationName,switchNames.length?"Switch: "+switchNames.join(", "):"",extract.transferItem?"Required item":""].filter(Boolean).join(" · ");
+  popupMarker(markerGroup("extract",extract.position),extract.position,color,extractName,detail,9);
  }
- for(const l of recordsOf(record.locks)){
-  const id=typeof l.key==="string"?l.key:l.key?.id,keyItem=live.items?.[id];
-  popupMarker(groups.lock,l.position,"#a78bfa",keyItem?.name||"Locked door",keyItem?.name?"Key required":"Key information not loaded",7);
+
+ for(const lock of recordsOf(record.locks)){
+  const id=typeof lock.key==="string"?lock.key:lock.key?.id,keyItem=live.items?.[id];
+  popupMarker(groups.lock,lock.position,"#a78bfa",keyItem?.name||"Locked door",keyItem?.name?"Key required":"Key information not loaded",7);
  }
  for(const item of recordsOf(record.lootContainers)){
-  const ref=item.lootContainer,id=typeof ref==="object"?ref?.id:ref,name=(typeof ref==="object"?ref?.name:null)||live.lootContainers?.[id]?.name||item.name||"Loot container";
+  const ref=item.lootContainer,id=typeof ref==="object"?ref?.id:ref;
+  const name=(typeof ref==="object"?ref?.name:null)||live.lootContainers?.[id]?.name||item.name||"Loot container";
   popupMarker(groups.loot,item.position,"#facc15",name,"Container location",7);
  }
  for(const item of recordsOf(record.lootLoose))popupMarker(groups.loot,item.position,"#d6a84f","Loose loot","Lootable item location",5);
+
  const mapId=String(record.id);
- for(const task of recordsOf(live.tasks))for(const obj of recordsOf(task.objectives)){
-  for(const loc of recordsOf(obj.possibleLocations)){
-   if(String(loc.map?.id||loc.map||"")!==mapId)continue;
-   for(const p of recordsOf(loc.positions))popupMarker(groups.quest,p,taskIsComplete(task)?"#94a3b8":"#8b5cf6",task.name||"Quest objective",(taskIsComplete(task)?"COMPLETED · ":"")+(obj.description||""),7);
+ for(const task of recordsOf(live.tasks))for(const objective of recordsOf(task.objectives)){
+  for(const location of recordsOf(objective.possibleLocations)){
+   if(String(location.map?.id||location.map||"")!==mapId)continue;
+   for(const position of recordsOf(location.positions))popupMarker(groups.quest,position,taskIsComplete(task)?"#94a3b8":"#8b5cf6",task.name||"Quest objective",(taskIsComplete(task)?"COMPLETED · ":"")+(objective.description||""),7);
   }
-  for(const z of recordsOf(obj.zones)){
-   if(String(z.map?.id||z.map||"")===mapId)popupMarker(groups.quest,z.position,taskIsComplete(task)?"#7e8b79":"#f0e66a",task.name||"Quest objective",(taskIsComplete(task)?"COMPLETED · ":"")+(obj.description||z.name||""),8);
+  for(const zone of recordsOf(objective.zones)){
+   if(String(zone.map?.id||zone.map||"")===mapId)popupMarker(groups.quest,zone.position,taskIsComplete(task)?"#7e8b79":"#f0e66a",task.name||"Quest objective",(taskIsComplete(task)?"COMPLETED · ":"")+(objective.description||zone.name||""),8);
   }
  }
  const addOutline=(group,item,color,title,detail)=>{
-  const pts=recordsOf(item.outline).map(pointFor).filter(Boolean);
-  if(pts.length>=3)L.polygon(pts,{pane:"intelMarkerPane",color,weight:2,fillColor:color,fillOpacity:.14,dashArray:"5 4"}).bindPopup("<strong>"+esc(title)+"</strong><div>"+esc(detail||"")+"</div>").addTo(group);
+  const points=recordsOf(item.outline).map(pointFor).filter(Boolean);
+  if(points.length>=3)L.polygon(points,{pane:"intelMarkerPane",color,weight:2,fillColor:color,fillOpacity:.14,dashArray:"5 4"}).bindPopup("<strong>"+esc(title)+"</strong><div>"+esc(detail||"")+"</div>").addTo(group);
  };
- for(const h of recordsOf(record.hazards)){
-  const name=h.name||h.hazardType||"Hazard";
-  addOutline(groups.hazard,h,"#f97316",name,h.hazardType||"Danger zone");
-  popupMarker(groups.hazard,h.position,"#f97316",name,h.hazardType||"Hazard zone",8);
+ for(const hazard of recordsOf(record.hazards)){
+  const name=hazard.name||hazard.hazardType||"Hazard";
+  addOutline(groups.hazard,hazard,"#f97316",name,hazard.hazardType||"Danger zone");
+  popupMarker(groups.hazard,hazard.position,"#f97316",name,hazard.hazardType||"Hazard zone",8);
  }
- for(const h of recordsOf(record.artillery?.zones)){
-  addOutline(groups.hazard,h,"#ea580c","Mortar / artillery zone","Artillery danger area");
-  popupMarker(groups.hazard,h.position,"#ea580c","Mortar / artillery zone","Danger area",8);
+ for(const hazard of recordsOf(record.artillery?.zones)){
+  addOutline(groups.hazard,hazard,"#ea580c","Mortar / artillery zone","Artillery danger area");
+  popupMarker(groups.hazard,hazard.position,"#ea580c","Mortar / artillery zone","Danger area",8);
  }
  for(const sw of recordsOf(record.switches))popupMarker(groups.switch,sw.position,"#06b6d4",sw.name||"Switch",sw.switchType||"Usable switch",8);
- for(const t of recordsOf(record.transits)){
-  addOutline(groups.transit,t,"#fb923c",t.description||"Transit",t.conditions||"Transit point");
-  popupMarker(groups.transit,t.position,"#fb923c",t.description||"Transit",t.conditions||"Transit point",9);
+ for(const transit of recordsOf(record.transits)){
+  addOutline(groups.transit,transit,"#fb923c",transit.description||"Transit",transit.conditions||"Transit point");
+  popupMarker(markerGroup("transit",transit.position),transit.position,"#fb923c",transit.description||"Transit",transit.conditions||"Transit point",9);
  }
  for(const stop of recordsOf(record.btrStops))popupMarker(groups.btr,stop,"#a3e635",stop.name||"BTR stop","Armoured vehicle stop",9);
  for(const weapon of recordsOf(record.stationaryWeapons)){
@@ -438,7 +503,8 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
   const icon=L.divIcon({className:"map-place-label",html:"<span>"+esc(label.text||"")+"</span>",iconSize:null});
   L.marker([Number(p[1]),Number(p[0])],{pane:"intelMarkerPane",icon,interactive:false,keyboard:false}).addTo(groups.place);
  }
- const names={boss:"Boss locations",spawn:"PMC / Scav spawns",extract:"Extraction points",lock:"Locked doors / keys",loot:"Loot containers",quest:"Quest objectives",hazard:"Hazards / artillery",switch:"Switches",transit:"Transits",btr:"BTR stops",weapon:"Stationary weapons",place:"Place names"};
+
+ const names={boss:"Boss locations",spawn:"PMC / Scav / special spawns",extract:"Extraction points",lock:"Locked doors / keys",loot:"Loot containers",quest:"Quest objectives",hazard:"Hazards / artillery",switch:"Switches",transit:"Transits",btr:"BTR stops",weapon:"Stationary weapons",place:"Place names"};
  const defaultVisible=new Set(["boss","spawn","extract"]);
  const counts={};
  for(const [key,group] of Object.entries(groups)){
@@ -449,8 +515,14 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
    if(defaultVisible.has(key))group.addTo(tacticalMap);
   }
  }
- counts.boss+=[...bossFloorGroups.values()].reduce((sum,group)=>sum+group.getLayers().length,0);
- Object.defineProperty(overlays,"__bossFloorLayers",{value:bossFloorGroups,enumerable:false,configurable:true});
+ const markerFloorLayers=new Map();
+ for(const [floorName,typeGroups] of floorMarkerGroups){
+  const floorGroups=Object.values(typeGroups).filter(group=>group.getLayers().length);
+  if(!floorGroups.length)continue;
+  for(const type of ["boss","spawn","extract","transit"])counts[type]+=(typeGroups[type]?.getLayers().length||0);
+  markerFloorLayers.set(floorName,L.layerGroup(floorGroups));
+ }
+ Object.defineProperty(overlays,"__markerFloorLayers",{value:markerFloorLayers,enumerable:false,configurable:true});
  console.info("Tarkov Intel map marker counts:",record.name||record.normalizedName||record.id,counts);
  return counts;
 }
