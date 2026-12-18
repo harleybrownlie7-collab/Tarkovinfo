@@ -125,12 +125,39 @@ body[data-page="ammo"] #database > .data-grid > .data-panel:not(#ammo){display:n
 body[data-page="hideout"] #database > .data-grid > .data-panel:not(#hideout){display:none!important}
 body[data-page="crafts"] #database > .data-grid > .data-panel:not(#crafts){display:none!important}
 body[data-page="barters"] #database > .data-grid > .data-panel:not(#barters){display:none!important}
+
+.map-legend{position:absolute;z-index:900;left:12px;bottom:42px;width:min(350px,calc(100% - 24px));max-height:min(48%,270px);overflow:auto;padding:10px 12px;background:rgba(18,13,23,.94);border:1px solid #554364;border-radius:7px;box-shadow:0 4px 16px #0009;color:#eee6f4;backdrop-filter:blur(7px)}
+.map-legend>strong{display:block;margin-bottom:7px;color:#c99af0;font-size:10px;letter-spacing:1.4px}
+.map-legend-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.map-legend-grid span{display:flex;align-items:center;gap:7px;min-width:0;color:#e9e3ee;font-size:10px;line-height:1.25;white-space:nowrap}
+.map-legend-grid i{display:inline-block;flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:var(--swatch);border:1px solid rgba(255,255,255,.72);box-shadow:0 0 5px var(--swatch)}
+@media(max-width:540px){.map-legend{left:8px;bottom:38px;width:220px;max-height:42%;padding:8px}.map-legend-grid{grid-template-columns:1fr;gap:5px}.map-legend-grid span{font-size:9px}}
 </style></head>
 <body data-page="maps"><header><div class="nav"><div class="brand">TARKOV<span> INTEL</span></div><nav class="navlinks"><a href="index.html" data-page-link="maps">Maps</a><a href="bosses.html" data-page-link="bosses">Bosses</a><a href="extracts.html" data-page-link="extracts">Extracts</a><a href="keys.html" data-page-link="keys">Keys</a><a href="quests.html" data-page-link="quests">Quests</a><a href="loot.html" data-page-link="loot">Loot</a><a href="items.html" data-page-link="items">Items</a><a href="ammo.html" data-page-link="ammo">Ammo</a><a href="hideout.html" data-page-link="hideout">Hideout</a><a href="crafts.html" data-page-link="crafts">Crafts</a><a href="barters.html" data-page-link="barters">Barters</a><a href="guides.html" data-page-link="guides">Guides</a></nav><div class="status">COMMUNITY FIELD DATABASE</div></div></header>
 <main><section class="hero"><div><div class="eyebrow">ESCAPE FROM TARKOV // RAID INTELLIGENCE</div><h1>KNOW THE <em>TERRAIN.</em></h1><p>Your central Tarkov reference for maps, extraction planning, boss information, loot locations, keys and quest routes. Maps open directly in this page with zoom and pan controls.</p></div><div class="hero-note"><strong>13</strong>MAPS & LOCATIONS</div></section>
 <section id="maps"><div class="section-head"><div><h2>TACTICAL MAPS</h2><p>Select a location to view its map. Scroll to zoom and drag to move around.</p></div><label class="page-mode-control">GAME MODE<select id="mapModeSelect"><option value="pve" selected>PvE</option><option value="regular">PvP</option><option value="pvp-season">PvP Season</option></select></label></div>
 <div class="layout"><aside class="panel"><div class="panel-title">SELECT LOCATION</div><input id="filter" class="search" placeholder="Search locations..." autocomplete="off"><div id="mapList" class="map-list"></div></aside>
-<section class="panel viewer"><div class="viewer-top"><div><h3 id="mapTitle">CUSTOMS</h3><span id="mapSub">INTERACTIVE MAP · COMMUNITY CARTOGRAPHY</span></div><div class="tools"><button class="tool" id="minus">− ZOOM</button><button class="tool" id="plus">+ ZOOM</button><button class="tool" id="reset">RESET</button><button class="tool" id="fullscreen">FULL SCREEN</button></div></div><div id="mapStage"><div class="map-img-wrap" id="mapWrap"></div><div class="map-message" id="mapMessage"><div><b>LOADING MAP DATA</b>Fetching map artwork…</div></div></div><div class="map-meta"><span id="zoomText">ZOOM 100%</span><span id="credit">Map artwork by community contributors · tarkov.dev</span></div></section></div>
+<section class="panel viewer"><div class="viewer-top"><div><h3 id="mapTitle">CUSTOMS</h3><span id="mapSub">INTERACTIVE MAP · COMMUNITY CARTOGRAPHY</span></div><div class="tools"><button class="tool" id="minus">− ZOOM</button><button class="tool" id="plus">+ ZOOM</button><button class="tool" id="reset">RESET</button><button class="tool" id="fullscreen">FULL SCREEN</button></div></div><div id="mapStage"><div class="map-img-wrap" id="mapWrap"></div><div class="map-message" id="mapMessage"><div><b>LOADING MAP DATA</b>Fetching map artwork…</div></div><div class="map-legend" id="mapLegend" aria-label="Map marker colour key">
+ <strong>MAP KEY</strong>
+ <div class="map-legend-grid">
+  <span><i style="--swatch:#ff4d6d"></i>Boss spawns</span>
+  <span><i style="--swatch:#3b82f6"></i>PMC spawns</span>
+  <span><i style="--swatch:#22c55e"></i>Scav spawns</span>
+  <span><i style="--swatch:#2dd4bf"></i>PMC extracts</span>
+  <span><i style="--swatch:#f59e0b"></i>Scav extracts</span>
+  <span><i style="--swatch:#ec4899"></i>Shared extracts</span>
+  <span><i style="--swatch:#a78bfa"></i>Locked doors / keys</span>
+  <span><i style="--swatch:#facc15"></i>Loot containers</span>
+  <span><i style="--swatch:#d6a84f"></i>Loose loot</span>
+  <span><i style="--swatch:#8b5cf6"></i>Quest objectives</span>
+  <span><i style="--swatch:#94a3b8"></i>Completed quests</span>
+  <span><i style="--swatch:#f97316"></i>Hazards</span>
+  <span><i style="--swatch:#06b6d4"></i>Switches</span>
+  <span><i style="--swatch:#fb923c"></i>Transits</span>
+  <span><i style="--swatch:#a3e635"></i>BTR stops</span>
+  <span><i style="--swatch:#cbd5e1"></i>Stationary weapons</span>
+ </div>
+</div></div><div class="map-meta"><span id="zoomText">ZOOM 100%</span><span id="credit">Map artwork by community contributors · tarkov.dev</span></div></section></div>
 <div class="note"><strong>Map credits:</strong> Interactive SVG maps are provided by the tarkov.dev community map project and its contributors. Map artwork remains the property of its respective creators. This is an unofficial community resource.</div></section>
 
 <section id="database"><div class="section-head"><div><h2>LIVE RAID DATABASE</h2><p>Search the live game data for bosses, extracts, keys, quests and loot by mode.</p></div></div>
