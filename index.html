@@ -640,7 +640,7 @@ if(document.body.dataset.page==="guides")setStatus("Raid planner ready · saved 
 else {
  const viewer=document.createElement("script");
  viewer.id="mapViewerScript";
- viewer.src="map-viewer.js?v=20261218-shared-spawn-faction-fix-v3";
+ viewer.src="map-viewer.js?v=20261218-boss-coordinates-no-fallback-v4";
  viewer.addEventListener("load",loadLiveData,{once:true});
  document.body.appendChild(viewer);
 }
