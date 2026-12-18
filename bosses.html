@@ -290,16 +290,15 @@ function bossPortraitUrl(spawn,name){
  const rawBoss=spawn.boss||spawn.mobInfo||spawn.mob||spawn;
  const bossId=typeof rawBoss==="string" ? rawBoss : (rawBoss.id||rawBoss.normalizedName||spawn.mob||spawn.id);
  const norm=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]+/g,"");
- const matches=Object.values(live.mobs||{}).find(mob=>mob&&(
+ const indexed=live.mobs?.[bossId]||Object.values(live.mobs||{}).find(mob=>mob&&(
   norm(mob.id)===norm(bossId)||norm(mob.name)===norm(name)||norm(mob.normalizedName)===norm(name)
- ));
- const mob=(rawBoss&&typeof rawBoss==="object"?rawBoss:null)||live.mobs?.[bossId]||matches||{};
- const supplied=[mob.imagePortraitLink,mob.portraitLink,mob.imageLink,mob.imagePortrait,mob.image].find(url=>typeof url==="string"&&/^https?:\/\//i.test(url));
- if(supplied)return supplied;
- const key=String(name||"").toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9]+/g," ").trim();
- const aliases={"big pipe":"bigpipe","cultist priest":"cultist-priest","cultist warrior":"cultist-warrior","shadow of tagilla":"shadow-of-tagilla","the wedge":"the-wedge","the wedge labs":"the-wedge","black div":"black-div","black div.":"black-div","vengeful killa":"killa","vengful killa":"killa"};
- const slug=aliases[key]||key.replace(/\s+/g,"-");
- return slug?"https://assets.tarkov.dev/"+slug+"-portrait.png":"";
+ ))||{};
+ const supplied=[
+  typeof rawBoss==="object"?rawBoss.imagePortraitLink:null,
+  spawn.imagePortraitLink,
+  indexed.imagePortraitLink
+ ].find(url=>typeof url==="string"&&/^https?:\/\//i.test(url));
+ return supplied||"";
 }
 function renderBosses(){
  const q=$id("bossSearch").value.toLowerCase(),mapId=$id("bossMap").value,rows=[];
