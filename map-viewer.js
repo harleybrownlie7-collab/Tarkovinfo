@@ -234,7 +234,8 @@ function barterItemName(ref){
 }
 function traderLabel(ref){
  const id=typeof ref==="object"?ref.id:ref;
- return live.traders?.[id]?.name||live.traders?.[id]?.normalizedName||(typeof ref==="object"?ref.name:null)||id||"Unknown trader";
+ const trader=live.traders?.[id]||listValues(live.traders).find(t=>String(t?.id||"")===String(id||""));
+ return trader?.name||trader?.normalizedName||(typeof ref==="object"?ref.name:null)||id||"Unknown trader";
 }
 function renderBarterLinks(){
  if(!live.bartersLoaded){$("barterCount").textContent="Load barter data to begin";$("barterRows").innerHTML='<div class="data-empty">Press LOAD TRADER BARTERS to retrieve current exchanges.</div>';return}
@@ -261,18 +262,25 @@ function renderBarterLinks(){
 async function loadBarterData(){
  const button=$("loadBarters");button.disabled=true;button.textContent="LOADING…";
  $("barterRows").innerHTML='<div class="data-loading">Loading trader exchanges…</div>';
+ $("barterCount").textContent="Connecting to barter feed…";
  try{
-  if(!live.keysLoaded)await ensureItemsData();
   const response=await apiData(live.mode+"/barters");
-  live.barters=Array.isArray(response.data)?response.data:listValues(response.data);
+  const payload=response.data?.barters??response.data?.data?.barters??response.data;
+  live.barters=listValues(payload).filter(entry=>entry&&typeof entry==="object");
   live.bartersLoaded=true;
   const traders=[...new Set(live.barters.map(b=>typeof b.trader==="object"?b.trader.id:b.trader).filter(Boolean))].sort((a,b)=>traderLabel(a).localeCompare(traderLabel(b)));
   const select=$("barterTrader"),old=select.value;
   select.innerHTML='<option value="">All traders</option>'+traders.map(id=>'<option value="'+esc(id)+'">'+esc(traderLabel(id))+'</option>').join("");
   if(traders.includes(old))select.value=old;
   renderBarterLinks();
+  if(!live.keysLoaded){
+   try{await ensureItemsData();renderBarterLinks()}
+   catch(itemError){console.warn("Barters loaded, but item-name lookup was unavailable:",itemError);$("barterRows").insertAdjacentHTML("afterbegin",'<div class="data-note">Barter offers loaded, but some item names may appear as IDs because the item catalogue could not be retrieved.</div>')}
+  }
+  if(!live.barters.length)$("barterRows").innerHTML='<div class="data-empty">The barter feed returned successfully but contained no offers for '+esc(getModeName())+'.</div>';
  }catch(error){
-  console.error(error);$("barterRows").innerHTML='<div class="data-empty">Could not load trader barters: '+esc(error.message)+'</div>';
+  console.error(error);$("barterCount").textContent="Barter data unavailable";
+  $("barterRows").innerHTML='<div class="data-empty">Could not load trader barters: '+esc(error.message||"Network request failed")+'. Check your connection and press RETRY TRADER BARTERS.</div>';
  }finally{button.disabled=false;button.textContent="REFRESH TRADER BARTERS"}
 }
 function renderCraftLinks(){
@@ -509,7 +517,7 @@ async function jumpToMap(key,p,label){
 async function init(){
  install();
  if(document.body.dataset.page!=="maps"){
-  window.TarkovIntel={jumpToMap:jumpToMap,refreshMap:()=>{},getActiveMap:()=>null};
+  window.TarkovIntel={jumpToMap:jumpToMap,refreshMap:()=>{},getActiveMap:()=>null,loadBarters:loadBarterData};
   if(live.maps?.length)renderAll();
   return;
  }
@@ -518,7 +526,7 @@ async function init(){
   const params=new URLSearchParams(window.location.search),wanted=params.get("map");
   const selectedIndex=maps.findIndex(m=>mapNameToKey[m.name]===wanted||m.name===wanted||m.normalizedName===wanted);
   await renderMap(selectedIndex<0?0:selectedIndex);
-  window.TarkovIntel={jumpToMap:jumpToMap,refreshMap:()=>renderMap(active),getActiveMap:()=>maps[active]?.name};
+  window.TarkovIntel={jumpToMap:jumpToMap,refreshMap:()=>renderMap(active),getActiveMap:()=>maps[active]?.name,loadBarters:loadBarterData};
   if(live.maps?.length){renderAll();await renderMap(active);}
   if(params.has("x")&&params.has("z"))await jumpToMap(mapNameToKey[maps[active].name],{x:Number(params.get("x")),z:Number(params.get("z"))},params.get("label")||"Selected database location");
  }catch(error){console.error(error);message("MAP VIEWER ERROR",error.message||"Could not initialise interactive maps")}
