@@ -370,10 +370,12 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
   return getFloorGroups(floorName)[type]||groups[type];
  };
 
- const addBossPoint=(position,entry)=>{
-  const key=positionKey(position);if(!key||!isWithinMarkerArea(position))return;
-  if(!bossPoints.has(key))bossPoints.set(key,{position,entries:[]});
-  const entries=bossPoints.get(key).entries;
+ const addBossPoint=(position,entry,spawnKey)=>{
+  if(!position||!isWithinMarkerArea(position))return;
+  // One pin per named spawn area, not one pin per raw coordinate.
+  const areaKey=spawnZoneKey(spawnKey)||positionKey(position);
+  if(!bossPoints.has(areaKey))bossPoints.set(areaKey,{position,spawnKey:spawnKey||"",entries:[]});
+  const area=bossPoints.get(areaKey),entries=area.entries;
   const identity=[entry.id,entry.name,entry.location,String(entry.locationShare??"")+"|"+String(entry.raidChance??"")].join("|");
   if(!entries.some(existing=>existing.identity===identity))entries.push({...entry,identity});
  };
@@ -464,7 +466,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
    }
   }
   if(entries.length){
-   for(const entry of entries)addBossPoint(spawn.position,entry);
+   for(const entry of entries)addBossPoint(spawn.position,entry,spawnKey);
    for(const key of zoneKeys){const zone=bossZones.get(key);if(zone)zone.hasPosition=true;}
   }
  }
