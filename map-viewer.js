@@ -255,6 +255,10 @@ function spawnZoneKeyVariants(value){
  else variants.push("zone"+key);
  return [...new Set(variants)];
 }
+function isAnyScavSpawnKey(value){
+ const key=String(value??"").toLowerCase().replace(/[^a-z0-9]/g,"");
+ return key==="anyscavspawn"||key==="anyscavspawns"||key==="anyscavspawnlocation"||key==="anyscav";
+}
 function spawnZonesMatch(a,b){
  const keys=new Set(spawnZoneKeyVariants(a));
  return spawnZoneKeyVariants(b).some(key=>keys.has(key));
@@ -442,6 +446,18 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
   for(const key of zoneKeys){
    for(const entry of bossZones.get(key)?.entries||[]){
     if(!entries.some(existing=>existing.identity===entry.identity))entries.push(entry);
+   }
+  }
+  // Some bosses (notably Tagilla on Factory) are published with the
+  // special location "Any scav spawn", not a concrete zone key. Match that
+  // entry to each explicitly boss-tagged MapSpawn that is a Scav spawn.
+  const spawnSides=(Array.isArray(spawn.sides)?spawn.sides:[]).map(value=>String(value).toLowerCase());
+  if(spawnSides.includes("scav")){
+   for(const zone of bossZones.values()){
+    if(!isAnyScavSpawnKey(zone.spawnKey))continue;
+    for(const entry of zone.entries){
+     if(!entries.some(existing=>existing.identity===entry.identity))entries.push(entry);
+    }
    }
   }
   if(entries.length){
