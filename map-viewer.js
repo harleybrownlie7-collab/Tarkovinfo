@@ -48,11 +48,16 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
   if(!boss||typeof boss!=="object")continue;
   const info=boss.boss||boss.mobInfo||boss,id=typeof info==="string"?info:(info.id||info.normalizedName||boss.mob||boss.id),name=(typeof info==="object"?info.name:null)||boss.name||mobs[id]?.name||(typeof info==="object"?info.normalizedName:null)||boss.normalizedName||boss.BossName||"Boss";
   const locations=recordsOf(boss.spawnLocations||boss.locations);
-  const keys=new Set(locations.map(s=>s.spawnKey||s.zoneName||s.name).filter(Boolean));
-  let positions=spawns.filter(s=>(Array.isArray(s.categories)?s.categories:[]).includes("boss")&&keys.has(s.zoneName||s.spawnKey||s.name));
+  const zoneNames=String(boss.BossZone||boss.bossZone||"").split(",").map(value=>value.trim()).filter(Boolean);
+  const keys=new Set([...locations.map(s=>s.spawnKey||s.zoneName||s.name),...zoneNames].filter(Boolean));
+  let positions=spawns.filter(s=>{
+   const categories=Array.isArray(s.categories)?s.categories:[];
+   const zone=s.zoneName||s.spawnKey||s.name;
+   return keys.has(zone)&&(!categories.length||categories.includes("boss"));
+  });
   if(!positions.length)positions=locations.filter(s=>s.position);
   if(!positions.length&&boss.position)positions=[{position:boss.position,name}];
-  const rawChance=boss.spawnChance;
+  const rawChance=boss.spawnChance??boss.BossChance;
   const chance=rawChance==null?"Chance not listed":Math.round(Number(rawChance)*(Number(rawChance)<=1?100:1))+"%";
   for(const s of positions)popupMarker(groups.boss,s.position,"#f0a34e",name,chance+" · "+(s.zoneName||s.name||"Spawn area"),10);
  }
