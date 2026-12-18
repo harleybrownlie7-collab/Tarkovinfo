@@ -228,31 +228,57 @@ function formatCraftTime(seconds){
  const h=Math.floor(n/3600),m=Math.floor((n%3600)/60),s=Math.floor(n%60);
  return [h?h+"h":"",m?m+"m":"",(!h&&!m&&s)?s+"s":""].filter(Boolean).join(" ")||"0s";
 }
+const TRADER_NAMES={
+ "54cb50c76803fa8b248b4571":"Prapor",
+ "54cb57776803fa99248b456e":"Therapist",
+ "579dc571d53a0658a154fbec":"Fence",
+ "58330581ace78e27b8b10cee":"Skier",
+ "5935c25fb3acc3127c3d8cd9":"Peacekeeper",
+ "5a7c2eca46aef81a7ca2145d":"Mechanic",
+ "5ac3b934156ae10c4430e83c":"Ragman",
+ "5c0647fdd443bc2504c2d371":"Jaeger",
+ "638f541a29ffd1183d187f57":"Lightkeeper",
+ "6617beeaa9cfa777ca915b7c":"Ref"
+};
+function referenceId(ref){
+ if(ref===null||ref===undefined||ref==="")return "";
+ if(typeof ref==="object")return String(ref.id||ref.normalizedName||ref.name||"");
+ return String(ref);
+}
 function barterItemName(ref){
- const id=typeof ref==="string"?ref:ref?.id;
- return live.items?.[id]?.name||(typeof ref==="object"?ref.name:null)||id||"Unknown item";
+ const id=referenceId(ref);
+ const directName=ref&&typeof ref==="object"?(ref.name||ref.shortName):"";
+ return directName||live.items?.[id]?.name||id||"Unknown item";
 }
 function traderLabel(ref){
- const id=typeof ref==="object"?ref.id:ref;
- const trader=live.traders?.[id]||listValues(live.traders).find(t=>String(t?.id||"")===String(id||""));
- return trader?.name||trader?.normalizedName||(typeof ref==="object"?ref.name:null)||id||"Unknown trader";
+ const id=referenceId(ref);
+ const directName=ref&&typeof ref==="object"?(ref.name||ref.normalizedName):"";
+ const records=listValues(live.traders).flatMap(value=>Array.isArray(value)?value:[value]).filter(Boolean);
+ const trader=(id&&(live.traders?.[id]||records.find(t=>String(t?.id||t?.normalizedName||"")===id)))||null;
+ const label=directName||trader?.name||trader?.normalizedName||TRADER_NAMES[id]||"";
+ if(label)return label;
+ return id&&!/^[a-f0-9]{24}$/i.test(id)?id:"Unknown trader";
 }
 function renderBarterLinks(){
  if(!live.bartersLoaded){$("barterCount").textContent="Load barter data to begin";$("barterRows").innerHTML='<div class="data-empty">Press LOAD TRADER BARTERS to retrieve current exchanges.</div>';return}
  const q=$("barterSearch").value.toLowerCase(),traderFilter=$("barterTrader").value,rows=[];
  for(const barter of live.barters||[]){
-  const traderId=typeof barter.trader==="object"?barter.trader.id:barter.trader;
+  if(!barter||typeof barter!=="object")continue;
+  const traderId=referenceId(barter.trader);
   const trader=traderLabel(barter.trader);
   if(traderFilter&&String(traderId)!==traderFilter)continue;
-  const required=(barter.requiredItems||[]).map(req=>({name:barterItemName(req.item),count:req.count??req.quantity??1}));
-  const rewards=(barter.rewardItems|| (barter.offeredItem?[barter.offeredItem]:[])).map(req=>({name:barterItemName(req.item||req),count:req.count??req.quantity??1}));
-  const taskId=typeof barter.taskUnlock==="object"?barter.taskUnlock.id:barter.taskUnlock;
-  const task=(live.tasks||[]).find(t=>t.id===taskId);
+  const required=(Array.isArray(barter.requiredItems)?barter.requiredItems:[]).filter(req=>req!==null&&req!==undefined).map(req=>({name:barterItemName(req?.item??req),count:req?.count??req?.quantity??1}));
+  const rewardRefs=Array.isArray(barter.rewardItems)?barter.rewardItems:(barter.offeredItem?[barter.offeredItem]:[]);
+  const rewards=rewardRefs.filter(req=>req!==null&&req!==undefined).map(req=>({name:barterItemName(req?.item??req),count:req?.count??req?.quantity??1}));
+  const taskRef=barter.taskUnlock;
+  const taskId=referenceId(taskRef);
+  const task=(live.tasks||[]).find(t=>t&&String(t.id||"")===String(taskId))||null;
+  const taskName=task?.name||(taskRef&&typeof taskRef==="object"?taskRef.name:"");
   const requiredText=required.map(x=>x.name+" ×"+x.count).join(" · ");
   const rewardText=rewards.map(x=>x.name+" ×"+x.count).join(" · ");
   const level=barter.minTraderLevel??barter.level??"—";
-  const details=[requiredText,task?"Quest: "+task.name:""].filter(Boolean).join(" · ");
-  if(!(trader+" "+requiredText+" "+rewardText+" "+level+" "+(task?.name||"")).toLowerCase().includes(q))continue;
+  const details=[requiredText,taskName?"Quest: "+taskName:""].filter(Boolean).join(" · ");
+  if(!(trader+" "+requiredText+" "+rewardText+" "+level+" "+taskName).toLowerCase().includes(q))continue;
   rows.push({barter,trader,required,rewards,details,level,rewardText});
  }
  rows.sort((a,b)=>a.trader.localeCompare(b.trader)||a.rewardText.localeCompare(b.rewardText));
@@ -263,12 +289,13 @@ async function loadBarterData(){
  const button=$("loadBarters");button.disabled=true;button.textContent="LOADING…";
  $("barterRows").innerHTML='<div class="data-loading">Loading trader exchanges…</div>';
  $("barterCount").textContent="Connecting to barter feed…";
+ live.bartersLoaded=false;
  try{
   const response=await apiData(live.mode+"/barters");
   const payload=response.data?.barters??response.data?.data?.barters??response.data;
   live.barters=listValues(payload).filter(entry=>entry&&typeof entry==="object");
   live.bartersLoaded=true;
-  const traders=[...new Set(live.barters.map(b=>typeof b.trader==="object"?b.trader.id:b.trader).filter(Boolean))].sort((a,b)=>traderLabel(a).localeCompare(traderLabel(b)));
+  const traders=[...new Set(live.barters.map(barter=>referenceId(barter?.trader)).filter(Boolean))].sort((a,b)=>traderLabel(a).localeCompare(traderLabel(b)));
   const select=$("barterTrader"),old=select.value;
   select.innerHTML='<option value="">All traders</option>'+traders.map(id=>'<option value="'+esc(id)+'">'+esc(traderLabel(id))+'</option>').join("");
   if(traders.includes(old))select.value=old;
@@ -279,7 +306,8 @@ async function loadBarterData(){
   }
   if(!live.barters.length)$("barterRows").innerHTML='<div class="data-empty">The barter feed returned successfully but contained no offers for '+esc(getModeName())+'.</div>';
  }catch(error){
-  console.error(error);$("barterCount").textContent="Barter data unavailable";
+  console.error(error);live.bartersLoaded=false;
+  $("barterCount").textContent="Barter data unavailable";
   $("barterRows").innerHTML='<div class="data-empty">Could not load trader barters: '+esc(error.message||"Network request failed")+'. Check your connection and press RETRY TRADER BARTERS.</div>';
  }finally{button.disabled=false;button.textContent="REFRESH TRADER BARTERS"}
 }
