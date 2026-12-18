@@ -245,9 +245,10 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
   if(isPmc&&!isScav){
    popupMarker(groups.spawn,s.position,"#3b82f6","PMC spawn",zoneLabel);
   }else if(isScav){
-   popupMarker(groups.spawn,s.position,"#22c55e","Scav spawn",zoneLabel);
+   popupMarker(groups.spawn,s.position,"#a5b5a0","Scav spawn",zoneLabel);
   }
  }
+}
 function clearMap(){if(tacticalMap){tacticalMap.remove();tacticalMap=null}img=null;window.currentLeaflet=null;$("mapWrap").innerHTML="";currentFocusMarker=null}
 function svgForFloor(svgText, layerId) {
  const ns="http://www.w3.org/2000/svg";
