@@ -577,7 +577,7 @@ async function renderMap(index){
  const overlays={},record=liveMapDataForViewer(key);
  let markerCounts=null;
  if(record)markerCounts=addLiveMarkers(record,overlays,cfg);
- const bossFloorLayers=overlays.__bossFloorLayers||new Map();
+ const markerFloorLayers=overlays.__markerFloorLayers||new Map();
  if(markerCounts){
   const total=Object.values(markerCounts).reduce((sum,count)=>sum+count,0);
   $("mapSub").textContent="LIVE INTEL · "+markerCounts.boss+" BOSS · "+markerCounts.extract+" EXTRACTS · "+markerCounts.spawn+" SPAWN POINTS";
@@ -586,7 +586,7 @@ async function renderMap(index){
   $("mapSub").textContent="LIVE INTEL · MAP RECORD NOT MATCHED";
   console.warn("No live Tarkov map record matched the selected map key:",key,"Available maps:",(live.maps||[]).map(map=>({name:map?.name,normalizedName:map?.normalizedName})));
  }
- const handledBossFloors=new Set();
+ const handledMarkerFloors=new Set();
  for(const floor of cfg.layers||[]){
   let floorLayer=null;
   if(floor.svgLayer&&svgText){
@@ -596,18 +596,18 @@ async function renderMap(index){
   }else if(floor.tilePath){
    floorLayer=L.tileLayer(floor.tilePath,{tileSize:cfg.tileSize||256,bounds,maxZoom:Math.max(7,cfg.maxZoom??6),maxNativeZoom:cfg.maxZoom??6,noWrap:true,opacity:1});
   }
-  const bossLayer=bossFloorLayers.get(floor.name);
-  if(bossLayer){
-   floorLayer=floorLayer?L.layerGroup([floorLayer,bossLayer]):bossLayer;
-   handledBossFloors.add(floor.name);
+  const markerLayer=markerFloorLayers.get(floor.name);
+  if(markerLayer){
+   floorLayer=floorLayer?L.layerGroup([floorLayer,markerLayer]):markerLayer;
+   handledMarkerFloors.add(floor.name);
   }
   if(floorLayer){
    overlays[floor.name]=floorLayer;
    if(floor.show)floorLayer.addTo(map);
   }
  }
- for(const [floorName,bossLayer] of bossFloorLayers){
-  if(!handledBossFloors.has(floorName))overlays["Boss locations · "+floorName]=bossLayer;
+ for(const [floorName,markerLayer] of markerFloorLayers){
+  if(!handledMarkerFloors.has(floorName))overlays["Markers · "+floorName]=markerLayer;
  }
  if(Object.keys(bases).length>1||Object.keys(overlays).length)L.control.layers(bases,overlays,{collapsed:true,position:"topright"}).addTo(map);
  L.control.scale({imperial:false,position:"bottomleft"}).addTo(map);map.fitBounds(bounds);
