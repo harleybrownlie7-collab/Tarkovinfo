@@ -629,7 +629,26 @@ async function renderMap(index){
   if(!handledMarkerFloors.has(floorName))overlays["Markers · "+floorName]=markerLayer;
  }
  if(Object.keys(bases).length>1||Object.keys(overlays).length)L.control.layers(bases,overlays,{collapsed:true,position:"topright"}).addTo(map);
- L.control.scale({imperial:false,position:"bottomleft"}).addTo(map);map.fitBounds(bounds);
+ L.control.scale({imperial:false,position:"bottomleft"}).addTo(map);
+ // Keep the artwork's true bounds intact, but include valid edge markers in
+ // the initial view so exits just beyond the SVG/tile edge are not clipped.
+ const viewBounds=L.latLngBounds(bounds.getSouthWest(),bounds.getNorthEast());
+ const allowedMarkerView=bounds.pad(.55);
+ const extendViewForPosition=position=>{
+  const point=pointFor(position);
+  if(point&&allowedMarkerView.contains(point))viewBounds.extend(point);
+ };
+ for(const spawn of recordsOf(record?.spawns||record?.spawnLocations))extendViewForPosition(spawn.position);
+ const viewExtracts=recordsOf(record?.extracts).length?recordsOf(record.extracts):recordsOf(record?.extractions);
+ for(const extract of viewExtracts)extendViewForPosition(extract.position);
+ for(const transit of recordsOf(record?.transits))extendViewForPosition(transit.position);
+ for(const boss of recordsOf(record?.bosses||record?.bossSpawns||record?.BossLocationSpawn)){
+  for(const location of recordsOf(boss.spawnLocations||boss.locations)){
+   extendViewForPosition(location.position);
+   for(const position of recordsOf(location.positions))extendViewForPosition(position);
+  }
+ }
+ map.fitBounds(viewBounds.pad(.02));
  map.whenReady(()=>{$("mapMessage").style.display="none";setTimeout(()=>map.invalidateSize(),100)});
  if(cfg.svgPath&&!svgText&&cfg.tilePath)console.warn("Using tile map fallback for "+selected.name,svgError);
 }
