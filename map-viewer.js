@@ -499,20 +499,24 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
   }
 
   let type="",title="",color="";
+  const sharedSides=sides.includes("all")||(sides.includes("pmc")&&sides.includes("scav"));
   if(bossTagged){
    // Keep unmatched special/boss points visible rather than silently dropping them.
    type="boss";title="Unmapped boss / special spawn";color="#ff4d6d";
   }else if(categories.includes("sniper")){
    type="spawn";title="Sniper Scav spawn";color="#eab308";
+  }else if(sharedSides&&categories.includes("player")){
+   // A spawn available to both factions must not be coloured as PMC or Scav.
+   type="spawn";title="Shared spawn";color="#94a3b8";
   }else if(sides.includes("pmc")&&categories.includes("player")){
    type="spawn";title="PMC spawn";color="#3b82f6";
   }else if(sides.includes("scav")){
    if(categories.includes("player")){
     type="spawn";title="Scav spawn";color="#22c55e";
-   }else if(categories.includes("bot")||categories.includes("all")){
+   }else if(categories.includes("bot")){
     type="spawn";title="Scav AI spawn";color="#16a34a";
    }
-  }else if(sides.includes("all")){
+  }else if(sharedSides){
    type="spawn";title="Shared spawn";color="#94a3b8";
   }else if(sides.includes("none")||categories.includes("player")||categories.includes("bot")||categories.includes("botpmc")){
    type="spawn";title="Unclassified spawn";color="#94a3b8";
