@@ -21,7 +21,11 @@ function setQuestProgress(id,done){
 }
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const pointFor=p=>p&&Number.isFinite(Number(p.x))&&Number.isFinite(Number(p.z))?[Number(p.z),Number(p.x)]:null;
+const pointFor=p=>{
+ if(!p||typeof p!=="object"||p.x===null||p.x===undefined||p.z===null||p.z===undefined||p.x===""||p.z==="")return null;
+ const x=Number(p.x),z=Number(p.z);
+ return Number.isFinite(x)&&Number.isFinite(z)?[z,x]:null;
+};
 const boundsFor=b=>L.latLngBounds([b[0][1],b[0][0]],[b[1][1],b[1][0]]);
 const rotate=(p,d)=>{if(!p.lng&&!p.lat)return L.latLng(0,0);if(!d)return p;const a=d*Math.PI/180,c=Math.cos(a),s=Math.sin(a),x=p.lng,y=p.lat;return L.latLng(x*s+y*c,x*c-y*s)};
 const crsFor=c=>{const t=c.transform||[1,0,1,0],d=c.coordinateRotation??180;return L.extend({},L.CRS.Simple,{transformation:new L.Transformation(t[0],t[1],t[2]*-1,t[3]),projection:L.extend({},L.Projection.LonLat,{project:p=>L.Projection.LonLat.project(rotate(p,d)),unproject:p=>rotate(L.Projection.LonLat.unproject(p),-d)})})};
@@ -133,83 +137,82 @@ function isDisplayableBossEntry(boss){
  if(!boss||typeof boss!=="object")return false;
  const id=bossIdFor(boss),compact=id.toLowerCase().replace(/[^a-z0-9]/g,"");
  if(!compact||isOpaqueIdentifier(id))return false;
- // Exclude AI followers/supports and scripted non-boss actors, not the
- // primary boss entries. The API may not include a resolved human-readable name.
- if(/^(follower|exusec|assault|assaulttutorial|tagillahelperagro|bosskillagro|civilian|pmcusec|pmcbear|gifter|arenaFighter)/i.test(compact))return false;
+ // These are scripted actors/helpers, not independent boss leaders.
+ if(/^(follower|exusec|assault|assaulttutorial|tagillahelperagro|bosskillagro|civilian|pmcusec|pmcbear|gifterhelper)/i.test(compact))return false;
  const locations=recordsOf(boss.spawnLocations||boss.locations);
- const hasZone=Boolean(boss.BossZone||boss.bossZone||boss.zone||boss.zoneName);
- if(!locations.length&&!hasZone)return false;
- const rawChance=boss.spawnChance??boss.BossChance;
- const chance=Number(rawChance);
- // Zero-chance entries are normally disabled; retain Partisan's triggered
- // spawn because its trigger can legitimately use a zero random chance.
- if(rawChance!==null&&rawChance!==undefined&&rawChance!==""&&Number.isFinite(chance)&&chance<=0&&!/partisan/i.test(compact))return false;
- return true;
+ const legacyZones=String(boss.BossZone||boss.bossZone||"").split(",").map(value=>value.trim()).filter(Boolean);
+ return locations.some(location=>location&&typeof location==="object"&&String(location.spawnKey||"").trim())||legacyZones.length>0;
+}
+function spawnZoneKey(value){
+ return String(value??"").trim().toLowerCase();
 }
 function addLiveMarkers(record,overlays,mapConfigRecord){
  const groups={boss:makeGroup(),spawn:makeGroup(),extract:makeGroup(),lock:makeGroup(),loot:makeGroup(),quest:makeGroup(),hazard:makeGroup(),switch:makeGroup(),transit:makeGroup(),btr:makeGroup(),weapon:makeGroup(),place:makeGroup()};
  const mobs=live.mobs||{},spawns=recordsOf(record.spawns||record.spawnLocations);
+ const bossesByZone=new Map();
  for(const boss of recordsOf(record.bosses||record.bossSpawns||record.BossLocationSpawn)){
   if(!isDisplayableBossEntry(boss))continue;
-  const name=bossDisplayName(boss);
+  const bossName=bossDisplayName(boss);
   const locations=recordsOf(boss.spawnLocations||boss.locations);
-  const zoneNames=String(boss.BossZone||boss.bossZone||"").split(",").map(value=>value.trim()).filter(Boolean);
-  const normalizeZone=value=>String(value??"").trim().toLowerCase();
-  const locationKeys=new Set([...locations.map(location=>location.spawnKey||location.zoneName||location.name),...zoneNames].filter(Boolean).map(normalizeZone));
-  const bossChance=boss.spawnChance??boss.BossChance;
-  const chanceFor=value=>{
-   const raw=value??bossChance;
-   if(raw===null||raw===undefined||raw==="")return "Chance not listed";
-   const number=Number(raw);
-   return Number.isFinite(number)?Math.round(number*(number<=1?100:1))+"%":"Chance not listed";
-  };
-  const emitted=new Set();
-  for(const location of locations){
-   const zoneKey=normalizeZone(location.spawnKey||location.zoneName||location.name);
-   const zoneLabel=readableMapLabel([location.name,location.locationName,location.spawnName,location.label], "Boss spawn area");
-   const positions=recordsOf(location.positions);
-   // The API publishes the precise coordinates alongside each boss-specific
-   // spawn location. Prefer these over re-matching broad map zones.
-   for(const position of positions){
-    const ll=pointFor(position);
-    if(!ll)continue;
-    const key=ll[0].toFixed(2)+":"+ll[1].toFixed(2)+":"+zoneKey;
-    if(emitted.has(key))continue;
-    emitted.add(key);
-    popupMarker(groups.boss,position,"#f0a34e",name,chanceFor(location.chance)+" · "+zoneLabel,10);
-   }
-  }
-  // Compatibility fallback for map feeds that don't include location.positions:
-  // only match an explicitly boss-tagged spawn with the exact boss spawn key.
-  if(!emitted.size){
-   const positions=spawns.filter(spawn=>{
-    const categories=Array.isArray(spawn.categories)?spawn.categories:[];
-    const zone=normalizeZone(spawn.zoneName||spawn.spawnKey);
-    return categories.some(category=>String(category).toLowerCase()==="boss")&&locationKeys.has(zone);
+  const legacyZones=String(boss.BossZone||boss.bossZone||"").split(",").map(value=>value.trim()).filter(Boolean);
+  const locationRecords=locations.length?locations:legacyZones.map(spawnKey=>({spawnKey,name:spawnKey,chance:boss.spawnChance??boss.BossChance}));
+  for(const location of locationRecords){
+   if(!location||typeof location!=="object")continue;
+   const spawnKey=spawnZoneKey(location.spawnKey);
+   if(!spawnKey)continue;
+   if(!bossesByZone.has(spawnKey))bossesByZone.set(spawnKey,[]);
+   const entries=bossesByZone.get(spawnKey);
+   if(entries.some(entry=>entry.name===bossName))continue;
+   entries.push({
+    name:bossName,
+    location:readableMapLabel([location.name,location.locationName,location.spawnName,location.label],"Boss spawn area"),
+    chance:location.chance??location.spawnChance??boss.spawnChance??boss.BossChance
    });
-   for(const spawn of positions){
-    const ll=pointFor(spawn.position);
-    if(!ll)continue;
-    const key=ll[0].toFixed(2)+":"+ll[1].toFixed(2)+":"+normalizeZone(spawn.zoneName||spawn.spawnKey);
-    if(emitted.has(key))continue;
-    emitted.add(key);
-    const matchedLocation=locations.find(location=>normalizeZone(location.spawnKey||location.zoneName||location.name)===normalizeZone(spawn.zoneName||spawn.spawnKey));
-    const zoneLabel=readableMapLabel([matchedLocation?.name,spawn.name,spawn.zoneName,spawn.spawnName],"Boss spawn area");
-    popupMarker(groups.boss,spawn.position,"#f0a34e",name,chanceFor(matchedLocation?.chance)+" · "+zoneLabel,10);
-   }
   }
  }
+ const seenBossMarkers=new Set();
  for(const s of spawns){
-  const cats=Array.isArray(s.categories)?s.categories:(s.category?[s.category]:[]);
-  if(cats.includes("boss")||!cats.length)continue;
-  const sides=Array.isArray(s.sides)?s.sides:[];
-  const pmc=cats.includes("player")||sides.includes("pmc"),scav=sides.includes("scav")||cats.includes("bot");
-  const zoneLabel=readableMapLabel([s.zoneName,s.name,s.spawnName,s.locationName,s.label,s.description,s.zone?.name,s.area?.name],
-   pmc?"PMC spawn location · named area not supplied":scav?"Scav spawn location · named area not supplied":"Spawn location · named area not supplied");
-  popupMarker(groups.spawn,s.position,pmc?"#5cb7ee":"#a5b5a0",pmc?"PMC spawn":scav?"Scav spawn":"Spawn",zoneLabel);
+  if(!s||typeof s!=="object")continue;
+  const categories=(Array.isArray(s.categories)?s.categories:(s.category?[s.category]:[])).map(value=>String(value).toLowerCase());
+  const sides=(Array.isArray(s.sides)?s.sides:[]).map(value=>String(value).toLowerCase());
+  const zone=spawnZoneKey(s.zoneName||s.spawnKey);
+  const bossEntries=zone?bossesByZone.get(zone)||[]:[];
+  const isBossPoint=categories.includes("boss")||bossEntries.length>0;
+  if(isBossPoint){
+   if(bossEntries.length){
+    const ll=pointFor(s.position);
+    if(ll){
+     const markerKey=ll[0].toFixed(3)+":"+ll[1].toFixed(3)+":"+bossEntries.map(entry=>entry.name).sort().join("|");
+     if(!seenBossMarkers.has(markerKey)){
+      seenBossMarkers.add(markerKey);
+      const names=[...new Set(bossEntries.map(entry=>entry.name))];
+      const details=[...new Set(bossEntries.map(entry=>{
+       const chance=entry.chance===null||entry.chance===undefined||entry.chance===""?"":(()=>{const n=Number(entry.chance);return Number.isFinite(n)?" · "+Math.round(n*(n<=1?100:1))+"%":""})() ;
+       return entry.location+chance;
+      }))];
+      popupMarker(groups.boss,s.position,"#f0a34e",names.join(" / "),details.join(" · "),10);
+     }
+    }
+   }else if(sides.includes("scav")&&(categories.includes("bot")||categories.includes("all"))){
+    const label=readableMapLabel([s.zoneName,s.name,s.spawnName,s.locationName],"Scav spawn area");
+    popupMarker(groups.spawn,s.position,"#a5b5a0","Scav spawn",label);
+   }
+   continue;
+  }
+  // Follow Tarkov.dev's faction interpretation: side determines PMC/Scav.
+  // "all" counts as a PMC spawn; records with no recognised side are not
+  // presented as generic spawns.
+  const isPmc=sides.includes("pmc")||sides.includes("all");
+  const isScav=sides.includes("scav");
+  const zoneLabel=readableMapLabel([s.zoneName,s.name,s.spawnName,s.locationName,s.label,s.description],"Spawn location · named area not supplied");
+  if(isPmc&&!isScav){
+   popupMarker(groups.spawn,s.position,"#5cb7ee","PMC spawn",zoneLabel);
+  }else if(isScav){
+   popupMarker(groups.spawn,s.position,"#a5b5a0","Scav spawn",zoneLabel);
+  }
  }
  for(const e of recordsOf(record.extracts||record.extractions)){
-  const f=e.faction||"shared",color=f==="pmc"?"#5de0a2":f==="scav"?"#f0a34e":"#5bc8d8";
+  const f=String(e.faction||"shared").toLowerCase(),color=f==="pmc"?"#5de0a2":f==="scav"?"#f0a34e":"#5bc8d8";
   const switches=recordsOf(e.switches);
   const extractName=readableMapLabel([e.name,e.shortName,e.description,e.label,e.normalizedName],"Extract");
   const switchNames=switches.map(s=>readableMapLabel([s?.name,s?.shortName,s?.label,s?.id],"")).filter(Boolean);
