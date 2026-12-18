@@ -76,12 +76,39 @@ function liveMapFor(key){
   return normalized===wanted||name===wanted||mapNameToKey[map?.name]===key;
  })||null;
 }
+function bossIdentity(boss){
+ const info=boss?.boss||boss?.mobInfo||null;
+ const raw=readableMapLabel([
+  info?.normalizedName,info?.id,typeof info==="string"?info:null,
+  boss?.normalizedName,boss?.id,boss?.BossName,boss?.name
+ ],"");
+ return {info,raw,compact:raw.toLowerCase().replace(/[^a-z0-9]/g,"")};
+}
+function isDisplayableBossEntry(boss){
+ if(!boss||typeof boss!=="object")return false;
+ const identity=bossIdentity(boss);
+ // The API also returns internal AI helpers/followers as BossSpawn records.
+ // These entries are not independent map bosses (many have ShowOnTarkovMap=false
+ // in the underlying game files, but that flag is not exposed by the JSON schema).
+ if(/^(follower|exusec|assault|assaulttutorial|tagillahelperagro|bosskillagro|civilian|pmcusec|pmcbear|gifterhelper)/i.test(identity.compact))return false;
+ const rawChance=boss.spawnChance??boss.BossChance;
+ const chance=Number(rawChance);
+ if(!Number.isFinite(chance)||chance<=0)return false;
+ const info=identity.info;
+ const mobs=live.mobs||{};
+ const mobId=typeof info==="string"?info:(info?.id||info?.normalizedName||boss.mob||boss.id);
+ const displayName=readableMapLabel([
+  info?.name,boss.name,mobs[mobId]?.name,info?.normalizedName,boss.normalizedName,boss.BossName
+ ],"");
+ if(!displayName||/^boss$/i.test(displayName)||isOpaqueIdentifier(displayName))return false;
+ return true;
+}
 function addLiveMarkers(record,overlays,mapConfigRecord){
  const groups={boss:makeGroup(),spawn:makeGroup(),extract:makeGroup(),lock:makeGroup(),loot:makeGroup(),quest:makeGroup(),hazard:makeGroup(),switch:makeGroup(),transit:makeGroup(),btr:makeGroup(),weapon:makeGroup(),place:makeGroup()};
  const mobs=live.mobs||{},spawns=recordsOf(record.spawns||record.spawnLocations);
  for(const boss of recordsOf(record.bosses||record.bossSpawns||record.BossLocationSpawn)){
-  if(!boss||typeof boss!=="object")continue;
-  const info=boss.boss||boss.mobInfo||boss,id=typeof info==="string"?info:(info.id||info.normalizedName||boss.mob||boss.id),name=(typeof info==="object"?info.name:null)||boss.name||mobs[id]?.name||(typeof info==="object"?info.normalizedName:null)||boss.normalizedName||boss.BossName||"Boss";
+  if(!isDisplayableBossEntry(boss))continue;
+  const info=boss.boss||boss.mobInfo||boss,id=typeof info==="string"?info:(info.id||info.normalizedName||boss.mob||boss.id),name=readableMapLabel([info?.name,boss.name,mobs[id]?.name,info?.normalizedName,boss.normalizedName,boss.BossName],"");
   const locations=recordsOf(boss.spawnLocations||boss.locations);
   const zoneNames=String(boss.BossZone||boss.bossZone||"").split(",").map(value=>value.trim()).filter(Boolean);
   const normalizeZone=value=>String(value??"").trim().toLowerCase();
