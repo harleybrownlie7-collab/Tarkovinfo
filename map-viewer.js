@@ -94,10 +94,10 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
    const zone=normalizeZone(s.zoneName||s.spawnKey);
    return categories.some(category=>String(category).toLowerCase()==="boss")&&keys.has(zone);
   });
-  // Keep direct boss-specific coordinates when the API supplies them, but
-  // never turn an ordinary/uncategorised map spawn into a boss marker.
-  if(!positions.length)positions=locations.filter(s=>s&&s.position);
-  if(!positions.length&&boss.position)positions=[{position:boss.position,name}];
+  // Do not fall back to generic boss-zone coordinates. A marker is shown
+  // only when it matches a map spawn explicitly tagged with category "boss".
+  // This prevents generic areas (for example FactorySide) from being plotted
+  // as boss locations when their actual boss spawn coordinate is unavailable.
   const rawChance=boss.spawnChance??boss.BossChance;
   const chance=rawChance==null?"Chance not listed":Math.round(Number(rawChance)*(Number(rawChance)<=1?100:1))+"%";
   for(const s of positions){
