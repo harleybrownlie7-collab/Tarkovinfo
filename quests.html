@@ -29,7 +29,7 @@ h1 em{font-style:normal;color:var(--accent)}
 select,input,button{font:inherit}
 .mode-box select,.control-input,.control-select{background:#100c13;border:1px solid #4e3d5c;color:var(--text);padding:10px 12px;border-radius:4px;outline:none}
 .mode-box select:focus,.control-input:focus,.control-select:focus{border-color:var(--accent)}
-.toolbar{display:grid;grid-template-columns:minmax(200px,1fr) 220px 205px auto;gap:8px;padding:12px;background:linear-gradient(145deg,#1d1722,#141017);border:1px solid var(--line);border-radius:7px}
+.toolbar{display:grid;grid-template-columns:minmax(200px,1fr) 180px 180px 190px auto;gap:8px;padding:12px;background:linear-gradient(145deg,#1d1722,#141017);border:1px solid var(--line);border-radius:7px}
 .control-input{width:100%;min-width:0}
 .control-select{width:100%;min-width:0}
 .action-button{padding:10px 13px;border:1px solid #654a7c;border-radius:4px;background:#30263a;color:var(--text);font-size:11px;font-weight:850;letter-spacing:.45px;cursor:pointer}
@@ -76,7 +76,7 @@ select,input,button{font:inherit}
 .empty strong{display:block;margin-bottom:6px;color:var(--accent);letter-spacing:1px}
 .error-detail{margin-top:7px;color:#d9a0a0;font-size:11px;overflow-wrap:anywhere}
 footer{padding:23px 18px;text-align:center;border-top:1px solid var(--line);color:#7d7485;font-size:10px}
-@media(max-width:900px){.nav{gap:15px}.navlinks{gap:11px}.toolbar{grid-template-columns:1fr 1fr}.control-input{grid-column:1/-1}.action-button{grid-column:1/-1}.hero{align-items:flex-start;flex-direction:column}.progress-grid{grid-template-columns:1fr}}
+@media(max-width:1050px){.toolbar{grid-template-columns:1fr 1fr}.control-input{grid-column:1/-1}.action-button{grid-column:1/-1}}\n@media(max-width:900px){.nav{gap:15px}.navlinks{gap:11px}.hero{align-items:flex-start;flex-direction:column}.progress-grid{grid-template-columns:1fr}}
 @media(max-width:580px){.nav{padding:11px 13px}.navlinks{display:none}.status{margin-left:auto}main{padding:17px 12px 45px}.hero{padding-top:10px}.toolbar{grid-template-columns:1fr}.control-input,.action-button{grid-column:auto}.status-line{align-items:flex-start;flex-direction:column}.quest-card{grid-template-columns:minmax(0,1fr) auto;gap:6px}.quest-level{grid-column:1;text-align:left}.quest-check{grid-column:2;grid-row:1/3;align-self:center}.map-heading{padding:10px 12px}.quest-card{padding:11px 12px}}
 </style>
 </head>
@@ -104,6 +104,7 @@ footer{padding:23px 18px;text-align:center;border-top:1px solid var(--line);colo
  <section class="toolbar" aria-label="Quest filters">
   <input class="control-input" id="questSearch" type="search" placeholder="Search quest, trader, map or objective…">
   <select class="control-select" id="questMap"><option value="">All maps</option></select>
+  <select class="control-select" id="questTrader"><option value="">All traders</option></select>
   <select class="control-select" id="questFilter">
    <option value="all">All quests</option><option value="kappa">Kappa required</option><option value="lightkeeper">Lightkeeper required</option><option value="outstanding">Outstanding</option><option value="completed">Completed</option>
   </select>
@@ -127,12 +128,12 @@ footer{padding:23px 18px;text-align:center;border-top:1px solid var(--line);colo
 <script>
 "use strict";
 (function(){
- const API_ROOT="https://api.tarkov.dev/";
+ const API_ROOT="https://json.tarkov.dev/";
  const STORAGE_KEY="tarkovIntelQuestCompletions.v3";
  const el=id=>document.getElementById(id);
  const safe=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
  const asList=value=>Array.isArray(value)?value:(value&&typeof value==="object"?Object.values(value):[]);
- const state={mode:"pve",tasks:[],maps:[],traders:{},completed:new Set(),loaded:false};
+ const state={mode:"pve",tasks:[],maps:[],traders:{},traderIndex:{},completed:new Set(),loaded:false};
  function unwrap(value){return value&&Object.prototype.hasOwnProperty.call(value,"data")?value.data:value}
  function applyTranslations(value,dictionary){
   if(Array.isArray(value)){for(let i=0;i<value.length;i++)value[i]=applyTranslations(value[i],dictionary);return value}
@@ -199,11 +200,47 @@ footer{padding:23px 18px;text-align:center;border-top:1px solid var(--line);colo
   }
   return [...names];
  }
+ function traderReference(task){
+  return task?.trader??task?.trader_id??task?.traderId??task?.traderName??"";
+ }
+ function traderId(task){
+  const trader=traderReference(task);
+  if(trader&&typeof trader==="object")return String(trader.id||trader.normalizedName||trader.name||"");
+  return String(trader||"");
+ }
  function traderName(task){
-  const trader=task?.trader;
-  const id=typeof trader==="object"?(trader?.id||trader?.normalizedName):trader;
-  const known=state.traders?.[id];
-  return task?.traderName||known?.name||known?.normalizedName||(typeof trader==="object"?(trader?.name||trader?.normalizedName):"")||"Trader not listed";
+  const trader=traderReference(task),id=traderId(task);
+  const known=state.traderIndex[id.toLowerCase()]||state.traders?.[id]||null;
+  const label=task?.traderName||
+   (trader&&typeof trader==="object"?(trader.nickname||trader.name||trader.normalizedName):"")||
+   known?.nickname||known?.name||known?.normalizedName||
+   (id&&!/^[0-9a-f]{24}$/i.test(id)?id:"");
+  return String(label||"Trader not listed");
+ }
+ function buildTraderIndex(){
+  const index={};
+  const traders=asList(state.traders?.traders??state.traders?.data?.traders??state.traders);
+  for(const trader of traders){
+   if(!trader||typeof trader!=="object")continue;
+   const name=trader.nickname||trader.name||trader.normalizedName||"";
+   for(const key of [trader.id,trader.normalizedName,trader.name,trader.nickname]){
+    if(key!==null&&key!==undefined&&String(key)!=="")index[String(key).toLowerCase()]=trader;
+   }
+   if(name&&trader.id)index[String(trader.id).toLowerCase()]=trader;
+  }
+  state.traderIndex=index;
+ }
+ function populateTraderFilter(){
+  const selector=el("questTrader"),previous=selector.value,options=new Map();
+  for(const task of state.tasks){
+   const id=traderId(task),name=traderName(task);
+   if(!id&&!name)continue;
+   const value=id||name;
+   options.set(value,name);
+  }
+  const sorted=[...options.entries()].sort((a,b)=>a[1].localeCompare(b[1]));
+  selector.innerHTML='<option value="">All traders</option>'+sorted.map(([id,name])=>'<option value="'+safe(id)+'">'+safe(name)+'</option>').join("");
+  if(options.has(previous))selector.value=previous;
  }
  function taskKey(task){return String(task.id||task.normalizedName||task.name||"")}
  function isKappa(task){return task.kappaRequired===true||task.kappaRequired===1||String(task.kappaRequired).toLowerCase()==="true"}
@@ -242,10 +279,12 @@ footer{padding:23px 18px;text-align:center;border-top:1px solid var(--line);colo
  function render(){
   const query=el("questSearch").value.trim().toLowerCase();
   const selectedMap=el("questMap").value;
+  const selectedTrader=el("questTrader").value;
   const filter=el("questFilter").value;
   const tasks=state.tasks.filter(task=>{
    const maps=questMaps(task),key=taskKey(task),done=state.completed.has(key);
    if(selectedMap&&!maps.includes(selectedMap))return false;
+   if(selectedTrader&&traderId(task)!==selectedTrader&&traderName(task)!==selectedTrader)return false;
    if(filter==="kappa"&&!isKappa(task))return false;
    if(filter==="lightkeeper"&&!isLightkeeper(task))return false;
    if(filter==="outstanding"&&done)return false;
@@ -298,6 +337,7 @@ footer{padding:23px 18px;text-align:center;border-top:1px solid var(--line);colo
   el("resultCount").textContent="Loading…";
   el("questResults").innerHTML='<div class="empty"><strong>LOADING QUESTS</strong>Fetching the selected game-mode task feed…</div>';
   el("questMap").innerHTML='<option value="">All maps</option>';
+  el("questTrader").innerHTML='<option value="">All traders</option>';
   updateProgress();
   const endpoints=[mode+"/tasks",mode+"/maps",mode+"/traders"];
   const responses=await Promise.allSettled(endpoints.map(fetchFeed));
@@ -307,6 +347,7 @@ footer{padding:23px 18px;text-align:center;border-top:1px solid var(--line);colo
    const payload=responses[0].value||{};
    const list=payload.tasks??payload.data?.tasks??payload;
    state.tasks=asList(list).filter(task=>task&&typeof task==="object"&&(task.id||task.name));
+   state.tasks.sort((a,b)=>(Number(a.minPlayerLevel)||0)-(Number(b.minPlayerLevel)||0)||String(a.name||"").localeCompare(String(b.name||"")));
   }else errors.push("Tasks: "+(responses[0].reason?.message||"request failed"));
   if(responses[1].status==="fulfilled"){
    const payload=responses[1].value||{};
@@ -316,7 +357,11 @@ footer{padding:23px 18px;text-align:center;border-top:1px solid var(--line);colo
   if(responses[2].status==="fulfilled"){
    const payload=responses[2].value||{};
    state.traders=payload.traders??payload.data?.traders??payload;
-  }else console.warn("Trader names unavailable:",responses[2].reason);
+   buildTraderIndex();
+  }else{
+   console.warn("Trader names unavailable:",responses[2].reason);
+   state.traders={};state.traderIndex={};
+  }
   if(responses[0].status==="rejected"){
    state.loaded=false;
    el("loadStatus").innerHTML='<strong>QUEST DATA UNAVAILABLE</strong> · '+safe(errors.join(" · "));
@@ -329,13 +374,15 @@ footer{padding:23px 18px;text-align:center;border-top:1px solid var(--line);colo
   const previous=el("questMap").value;
   el("questMap").innerHTML='<option value="">All maps</option>'+state.maps.map(map=>'<option value="'+safe(map.name)+'">'+safe(map.name)+'</option>').join("");
   if(state.maps.some(map=>map.name===previous))el("questMap").value=previous;
+  populateTraderFilter();
   state.loaded=true;
-  el("loadStatus").innerHTML="<strong>"+(mode==="pve"?"PvE":mode==="pvp-season"?"PvP Season":"PvP")+" QUEST DATA LOADED</strong> · "+state.tasks.length+" tasks"+(errors.length?" · "+safe(errors.join(" · ")):"");
+  el("loadStatus").innerHTML="<strong>"+(mode==="pve"?"PvE":mode==="pvp-season"?"PvP Season":"PvP")+" QUEST DATA LOADED</strong> · "+state.tasks.length+" tasks · "+new Set(state.tasks.map(traderName).filter(name=>name!=="Trader not listed")).size+" traders"+(errors.length?" · "+safe(errors.join(" · ")):"");
   render();
   el("refreshButton").disabled=false;el("refreshButton").textContent="REFRESH QUEST DATABASE";
  }
  el("questSearch").addEventListener("input",render);
  el("questMap").addEventListener("change",render);
+ el("questTrader").addEventListener("change",render);
  el("questFilter").addEventListener("change",render);
  el("questResults").addEventListener("change",event=>{
   const checkbox=event.target.closest("[data-quest-id]");
