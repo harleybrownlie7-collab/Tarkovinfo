@@ -1,616 +1,357 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f0c12"><title>TARKOV INTEL | Quests</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f0c12">
+<title>TARKOV INTEL | Quest Database</title>
 <style>
-:root{--bg:#0d0a10;--panel:#18131c;--panel2:#221b28;--line:#3e3446;--green:#9c6bc6;--lime:#bf8bed;--text:#e9e3ee;--muted:#9e94a6}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#392d43 0,#0d0a10 58%);color:var(--text);font:15px/1.5 "Segoe UI",Arial,sans-serif}header{position:sticky;top:0;z-index:10;background:#0f0b12eF;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}.nav{max-width:1380px;margin:auto;padding:14px 22px;display:flex;align-items:center;gap:28px}.brand{font-weight:950;letter-spacing:2px;font-size:20px;color:var(--lime);white-space:nowrap}.brand span{color:#efe9f4}.navlinks{display:flex;gap:22px;flex:1}.nav a{color:var(--muted);text-decoration:none}.nav a:hover{color:var(--lime)}.status{font-size:10px;letter-spacing:1.5px;color:var(--lime);border:1px solid #62467a;padding:5px 9px}
-main{max-width:1380px;margin:auto;padding:26px 22px 70px}.hero{padding:35px 0 27px;display:flex;justify-content:space-between;align-items:end;gap:24px}.eyebrow{color:var(--green);font-size:11px;letter-spacing:3px;font-weight:800}.hero h1{font-size:clamp(34px,5vw,62px);line-height:.98;margin:10px 0 14px;letter-spacing:1px}.hero h1 em{font-style:normal;color:var(--lime)}.hero p{max-width:680px;color:var(--muted);margin:0}.hero-note{border-left:2px solid var(--green);padding:8px 0 8px 17px;color:var(--muted);font-size:12px;min-width:145px}.hero-note strong{display:block;color:var(--lime);font-size:24px}
-.section-head{display:flex;justify-content:space-between;align-items:end;margin:28px 0 14px;gap:15px}.section-head h2{margin:0;font-size:21px;letter-spacing:1.5px}.section-head p{margin:3px 0 0;color:var(--muted);font-size:13px}
-.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:15px}.panel{background:linear-gradient(145deg,#1d1722,#141017);border:1px solid var(--line);border-radius:7px;overflow:hidden}.panel-title{padding:13px 15px;border-bottom:1px solid var(--line);font-size:11px;font-weight:850;letter-spacing:1.5px;color:var(--green)}.search{margin:11px;width:calc(100% - 22px);padding:10px;background:#0d0a10;border:1px solid var(--line);border-radius:4px;color:var(--text);outline:none}.map-list{padding:0 8px 10px;display:grid;gap:3px;max-height:630px;overflow:auto}.map-btn{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;padding:9px 10px;border:1px solid transparent;border-radius:4px;background:transparent;color:#d6cedd;cursor:pointer}.map-btn:hover{background:#27202e}.map-btn.active{background:#32273b;border-color:#6d4e88;color:var(--lime)}.map-btn small{font-size:10px;color:var(--muted)}
-.viewer{min-width:0}.viewer-top{padding:12px 15px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line)}.viewer-top h3{margin:0;font-size:18px;letter-spacing:1px}.viewer-top span{font-size:10px;color:var(--muted);letter-spacing:1px}.tools{display:flex;gap:6px;flex-wrap:wrap}.tool{background:#2e2535;border:1px solid #503d60;color:var(--text);padding:7px 10px;border-radius:4px;cursor:pointer;font-size:12px}.tool:hover{border-color:var(--lime);color:var(--lime)}#mapStage{height:min(69vh,760px);min-height:410px;background:#0b080d;position:relative;overflow:hidden}.map-img-wrap{width:100%;height:100%;display:grid;place-items:center;overflow:hidden;touch-action:none;cursor:grab}.map-img-wrap:active{cursor:grabbing}.map-img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;user-select:none;-webkit-user-drag:none}.map-message{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:var(--muted);pointer-events:none}.map-message b{display:block;color:var(--lime);letter-spacing:2px;font-size:18px;margin-bottom:8px}.map-message code{color:#d6c5e4}.map-meta{padding:10px 14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:11px}.map-meta a{color:var(--green)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.info{padding:17px}.info .num{font-size:10px;letter-spacing:1.5px;color:#8a7998;margin-bottom:7px}.info h3{margin:0 0 6px;color:var(--lime);font-size:15px}.info p{margin:0;color:var(--muted);font-size:13px}.note{margin-top:14px;padding:14px 16px;background:#1e1823;border:1px solid #503d60;border-radius:5px;color:var(--muted);font-size:12px}.note strong{color:var(--lime)}footer{border-top:1px solid var(--line);padding:24px 18px;text-align:center;color:#7d7485;font-size:11px}
-@media(max-width:850px){.layout{grid-template-columns:1fr}.map-list{grid-template-columns:repeat(2,1fr);max-height:230px}.grid{grid-template-columns:1fr 1fr}.hero-note{display:none}.navlinks{gap:12px;font-size:12px}}@media(max-width:540px){.nav{padding:12px;gap:10px}.navlinks{display:none}.hero{padding-top:23px}.grid{grid-template-columns:1fr}.map-list{grid-template-columns:1fr 1fr}.viewer-top{align-items:flex-start;flex-direction:column}#mapStage{height:55vh;min-height:330px}}
-
-/* DATABASE MODULE */
-.intel-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}
-.intel-toolbar select,.intel-toolbar button,.intel-search,.intel-filter{background:#0f0b12;border:1px solid #4e3d5c;color:var(--text);padding:10px 12px;border-radius:4px}
-.intel-toolbar button{cursor:pointer;background:#2f2637}.intel-toolbar button:hover{border-color:var(--lime);color:var(--lime)}
-.data-status{color:var(--muted);font-size:12px;margin-left:auto}.data-status strong{color:var(--lime)}
-.data-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
-.data-panel{background:linear-gradient(145deg,#1d1722,#141017);border:1px solid var(--line);border-radius:7px;overflow:hidden;min-width:0}
-.data-panel.wide{grid-column:1/-1}.data-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}
-.data-head h3{margin:0;color:var(--lime);font-size:15px;letter-spacing:1px}.data-head small{color:var(--muted);font-size:11px}
-.data-controls{display:flex;gap:7px;padding:10px 12px;border-bottom:1px solid #2e2635;flex-wrap:wrap}.intel-search{flex:1;min-width:140px}.intel-filter{min-width:140px}
-.data-list{max-height:440px;overflow:auto}.data-row{padding:11px 14px;border-bottom:1px solid #2c2632;display:grid;grid-template-columns:minmax(100px,1.2fr) minmax(90px,1fr) minmax(80px,.7fr);gap:10px;align-items:center;font-size:12px}
-.data-row:last-child{border-bottom:0}.data-row:hover{background:#241d2b}.data-row strong{font-size:13px;color:#e6dfed}.data-row .muted{color:var(--muted)}.data-row .right{text-align:right}.chance{color:var(--lime);font-weight:800;font-variant-numeric:tabular-nums}
-.pilltag{display:inline-block;border:1px solid #56406a;color:var(--lime);font-size:9px;letter-spacing:1px;padding:2px 5px;border-radius:3px;margin-left:4px}
-.data-empty,.data-loading{padding:22px 14px;color:var(--muted);font-size:13px;text-align:center}
-.data-note{padding:10px 14px;border-top:1px solid #302937;color:#8d8494;font-size:11px}
-.boss-rate-row{padding:12px 14px;border-bottom:1px solid #2c2632}
-.boss-map-group{margin:0 12px 14px;border:1px solid #5a446d;border-radius:6px;overflow:hidden;background:#151019;box-shadow:0 3px 12px #0004}
-.boss-map-group:last-child{margin-bottom:12px}
-.boss-map-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 17px;background:linear-gradient(100deg,#3a2b48,#241b2b 70%,#1c1522);border-bottom:1px solid #63497a;border-left:4px solid var(--lime)}
-.boss-map-heading h4{margin:0;color:#d5b0f5;font-size:17px;line-height:1.25;font-weight:900;letter-spacing:1.8px;text-transform:uppercase}
-.boss-map-heading span{padding:5px 9px;border:1px solid #5b4470;border-radius:4px;background:#17111c;color:#d1b8e6;font-size:10px;font-weight:800;letter-spacing:.7px;white-space:nowrap}
-.boss-map-group .boss-rate-row:last-child{border-bottom:0}
-
-.boss-rate-main{display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(90px,.8fr) minmax(110px,.6fr);gap:10px;align-items:center;font-size:12px}
-.boss-map-name{color:var(--muted)}
-.boss-overall-rate{text-align:right;display:grid;justify-items:end;gap:2px}
-.boss-overall-rate small{color:#a395b0;font-size:9px;letter-spacing:1px}
-.boss-overall-rate strong{color:var(--lime);font-size:18px;font-variant-numeric:tabular-nums}
-.boss-location-rates{display:flex;flex-wrap:wrap;gap:6px;padding-top:10px}
-.boss-rate-subhead{padding-top:10px;color:#9a8da6;font-size:9px;font-weight:800;letter-spacing:1.2px}
-#bossRows{max-height:none;overflow:visible}
-
-.boss-location-rate{display:inline-flex;align-items:center;gap:9px;padding:5px 8px;background:#16111a;border:1px solid #3d3246;border-radius:4px;color:#cec2d8;font-size:10px}
-.boss-location-rate strong{color:var(--lime);font-size:11px;font-variant-numeric:tabular-nums}
-@media(max-width:560px){.boss-rate-main{grid-template-columns:1fr auto;gap:5px}.boss-map-name{grid-column:1}.boss-overall-rate{grid-column:2;grid-row:1/3;align-self:center}}
-.quest-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;border-bottom:1px solid #2e2635}.quest-progress-item{min-width:0;padding:9px 10px;background:#16111a;border:1px solid #322a39;border-radius:4px}.quest-progress-top{display:flex;justify-content:space-between;gap:8px;color:#dbd1e4;font-size:11px}.quest-progress-top strong{color:var(--lime);font-variant-numeric:tabular-nums}.quest-progress-track{height:5px;background:#2c2632;border-radius:4px;overflow:hidden;margin-top:7px}.quest-progress-fill{display:block;height:100%;background:var(--lime);border-radius:4px}
-.data-detail{color:var(--muted);font-size:11px;margin-top:3px;line-height:1.4}
-@media(max-width:900px){.data-grid{grid-template-columns:1fr}.data-panel.wide{grid-column:auto}.data-status{margin-left:0;width:100%}}
-@media(max-width:560px){.data-row{grid-template-columns:1fr auto;gap:4px}.quest-progress{grid-template-columns:1fr}.data-row .third{grid-column:1/-1}.data-row .right{text-align:left}.intel-filter{flex:1}}
-
-.map-jump{display:inline-block;margin:6px 0 0 6px;padding:5px 8px;background:#2f2637;border:1px solid #5b4271;border-radius:4px;color:var(--lime);font-size:9px;font-weight:800;letter-spacing:.8px;cursor:pointer;white-space:nowrap}
-.map-jump:hover{background:#3e314a;border-color:var(--lime);color:#fff}
-.jump-row{grid-template-columns:minmax(120px,1.2fr) minmax(90px,1fr) minmax(112px,.85fr)}
-.field-plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px}
-.field-plan-field{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:11px;letter-spacing:.4px}
-.field-plan-field select,.field-plan-field textarea{width:100%;background:#0f0b12;border:1px solid #4e3d5c;color:var(--text);padding:10px 11px;border-radius:4px;font:13px/1.5 "Segoe UI",Arial,sans-serif;letter-spacing:0}
-.field-plan-field textarea{min-height:86px;resize:vertical}
-.field-plan-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 14px 14px}
-.field-plan-actions button,.field-check-reset{background:#2f2637;border:1px solid #503d60;color:var(--text);padding:8px 11px;border-radius:4px;cursor:pointer;font-size:11px;font-weight:800;letter-spacing:.5px}
-.field-plan-actions button:hover,.field-check-reset:hover{border-color:var(--lime);color:var(--lime)}
-.field-plan-status{font-size:11px;color:var(--muted);margin-left:auto}
-.field-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:14px}
-.field-check{display:flex;align-items:flex-start;gap:8px;padding:8px 9px;background:#16111a;border:1px solid #322a39;border-radius:4px;color:#dfd7e6;font-size:12px;cursor:pointer}
-.field-check input{accent-color:var(--lime);width:16px;height:16px;flex:0 0 auto;margin:1px 0 0}
-.field-check input:checked+span{text-decoration:line-through;color:#8d8494}
-.field-check-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 14px 14px;color:var(--muted);font-size:11px}
-.guide-copy{padding:14px 16px;color:var(--muted);font-size:12px}
-.guide-copy h4{margin:0 0 7px;color:var(--lime);font-size:13px}
-.guide-copy p{margin:0 0 10px}
-.guide-copy ul{margin:0;padding-left:18px}
-.guide-copy li{margin:5px 0}
-@media(max-width:560px){.field-plan-grid,.field-checks{grid-template-columns:1fr}.field-plan-status{width:100%;margin-left:0}}
-.intel-popup{min-width:150px;color:#f4edf9;font-size:12px;line-height:1.5}.intel-popup strong{display:block;margin-bottom:5px;color:#c99af0;font-size:14px}.intel-popup-detail{color:#f4edf9;overflow-wrap:anywhere}.intel-popup-coords{display:block;margin-top:7px;padding-top:5px;border-top:1px solid #51445d;color:#c3b3d0;font-size:9px;letter-spacing:.35px}
-#mapWrap,#tacticalLeaflet{width:100%;height:100%;min-height:320px}
-.leaflet-container{background:#0f0b12;font:12px/1.4 "Segoe UI",Arial,sans-serif}
-.leaflet-control-layers,.leaflet-control-zoom,.leaflet-control-scale-line{border:1px solid #554364!important;border-radius:4px!important;box-shadow:0 2px 8px #0008!important}
-.leaflet-control-layers{background:#16111a!important;color:#e9e3ee!important}
-.leaflet-control-layers label{color:#ded5e5}
-.leaflet-control-zoom a{background:#1d1723!important;color:#d4bde9!important;border-color:#4a3a58!important}
-.leaflet-control-scale-line{background:#16111acc!important;color:#e9e3ee!important;border-color:#d3c5e0!important}
-
-.task-check{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:10px;cursor:pointer;white-space:nowrap}
-.task-check input{accent-color:var(--lime);width:16px;height:16px;cursor:pointer}
-.task-done strong{text-decoration:line-through;opacity:.62}
-.task-progress{font-size:10px;color:var(--lime);letter-spacing:.5px}
-
-.map-place-label{background:transparent;border:0;pointer-events:none}
-.map-place-label span{display:inline-block;padding:1px 4px;background:#141018c9;border:1px solid #816a96;border-radius:2px;color:#dfcfed;font-size:10px;font-weight:800;letter-spacing:.6px;text-shadow:0 1px 2px #000;white-space:nowrap;transform:translate(-50%,-50%);box-shadow:0 1px 4px #0009}
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#1d1723;color:#e9e3ee}
-.leaflet-popup-content{margin:9px 12px}
-.navlinks a.active{color:var(--lime);border-bottom:2px solid var(--lime);padding-bottom:5px}
-.page-mode-control{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1px;white-space:nowrap}.page-mode-control select{background:#0f0b12;border:1px solid #4e3d5c;color:var(--text);padding:9px;border-radius:4px}
-body[data-page="maps"] #database,body[data-page="maps"] #guides{display:none!important}
-body[data-page="guides"] #maps,body[data-page="guides"] #database{display:none!important}
-body[data-page="bosses"] #maps,body[data-page="bosses"] #guides,
-body[data-page="extracts"] #maps,body[data-page="extracts"] #guides,
-body[data-page="keys"] #maps,body[data-page="keys"] #guides,
-body[data-page="quests"] #maps,body[data-page="quests"] #guides,
-body[data-page="loot"] #maps,body[data-page="loot"] #guides,
-body[data-page="items"] #maps,body[data-page="items"] #guides,
-body[data-page="ammo"] #maps,body[data-page="ammo"] #guides,
-body[data-page="hideout"] #maps,body[data-page="hideout"] #guides,
-body[data-page="crafts"] #maps,body[data-page="crafts"] #guides,
-body[data-page="barters"] #maps,body[data-page="barters"] #guides{display:none!important}
-body[data-page="bosses"] #database > .data-grid,
-body[data-page="extracts"] #database > .data-grid,
-body[data-page="keys"] #database > .data-grid,
-body[data-page="quests"] #database > .data-grid,
-body[data-page="loot"] #database > .data-grid,
-body[data-page="items"] #database > .data-grid,
-body[data-page="ammo"] #database > .data-grid,
-body[data-page="hideout"] #database > .data-grid,
-body[data-page="crafts"] #database > .data-grid,
-body[data-page="barters"] #database > .data-grid{display:block}
-body[data-page="bosses"] #database > .data-grid > .data-panel:not(#bosses){display:none!important}
-body[data-page="extracts"] #database > .data-grid > .data-panel:not(#extracts){display:none!important}
-body[data-page="keys"] #database > .data-grid > .data-panel:not(#keys){display:none!important}
-body[data-page="quests"] #database > .data-grid > .data-panel:not(#quests){display:none!important}
-body[data-page="loot"] #database > .data-grid > .data-panel:not(#loot){display:none!important}
-body[data-page="items"] #database > .data-grid > .data-panel:not(#items){display:none!important}
-body[data-page="ammo"] #database > .data-grid > .data-panel:not(#ammo){display:none!important}
-body[data-page="hideout"] #database > .data-grid > .data-panel:not(#hideout){display:none!important}
-body[data-page="crafts"] #database > .data-grid > .data-panel:not(#crafts){display:none!important}
-body[data-page="barters"] #database > .data-grid > .data-panel:not(#barters){display:none!important}
-.quest-map-group{border-bottom:1px solid #493a54}.quest-map-group-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#211929;border-bottom:1px solid #594468}.quest-map-group-head strong{color:#c99af0;font-size:13px;letter-spacing:1px;text-transform:uppercase}.quest-map-group-head small{color:#b8a9c5;font-size:10px}.quest-title-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.quest-tag{display:inline-flex;align-items:center;padding:2px 6px;border-radius:3px;font-size:9px;font-weight:900;letter-spacing:.45px;white-space:nowrap}.quest-tag-kappa{background:#4b2c14;color:#ffc46b;border:1px solid #9e672c}.quest-tag-lightkeeper{background:#183c41;color:#7de4e1;border:1px solid #327d80}.quest-row{grid-template-columns:minmax(140px,1.5fr) minmax(60px,.3fr) minmax(65px,.3fr)}.quest-row-done{opacity:.66}.quest-row-done .quest-main>div:first-child strong{text-decoration:line-through}.quest-complete{display:inline-flex;align-items:center;justify-content:flex-end;gap:5px;color:#b9abc5;font-size:10px;cursor:pointer;white-space:nowrap}.quest-complete input{accent-color:#a879d7;width:14px;height:14px;margin:0}.quest-other-maps{color:#a997b7}
-@media(max-width:560px){.quest-row{grid-template-columns:1fr auto}.quest-row .quest-level{grid-column:1}.quest-row .right{grid-column:2;grid-row:1/3}.quest-map-group-head{top:0}}
-</style></head>
-<body data-page="quests"><header><div class="nav"><div class="brand">TARKOV<span> INTEL</span></div><nav class="navlinks"><a href="index.html" data-page-link="maps">Maps</a><a href="bosses.html" data-page-link="bosses">Bosses</a><a href="extracts.html" data-page-link="extracts">Extracts</a><a href="keys.html" data-page-link="keys">Keys</a><a href="quests.html" data-page-link="quests">Quests</a><a href="loot.html" data-page-link="loot">Loot</a><a href="items.html" data-page-link="items">Items</a><a href="ammo.html" data-page-link="ammo">Ammo</a><a href="hideout.html" data-page-link="hideout">Hideout</a><a href="crafts.html" data-page-link="crafts">Crafts</a><a href="barters.html" data-page-link="barters">Barters</a><a href="guides.html" data-page-link="guides">Guides</a></nav><div class="status">COMMUNITY FIELD DATABASE</div></div></header>
-<main><section class="hero"><div><div class="eyebrow">ESCAPE FROM TARKOV // RAID INTELLIGENCE</div><h1>KNOW THE <em>TERRAIN.</em></h1><p>Your central Tarkov reference for maps, extraction planning, boss information, loot locations, keys and quest routes. Maps open directly in this page with zoom and pan controls.</p></div><div class="hero-note"><strong>13</strong>MAPS & LOCATIONS</div></section>
-<section id="maps"><div class="section-head"><div><h2>TACTICAL MAPS</h2><p>Select a location to view its map. Scroll to zoom and drag to move around.</p></div><label class="page-mode-control">GAME MODE<select id="mapModeSelect"><option value="pve" selected>PvE</option><option value="regular">PvP</option><option value="pvp-season">PvP Season</option></select></label></div>
-<div class="layout"><aside class="panel"><div class="panel-title">SELECT LOCATION</div><input id="filter" class="search" placeholder="Search locations..." autocomplete="off"><div id="mapList" class="map-list"></div></aside>
-<section class="panel viewer"><div class="viewer-top"><div><h3 id="mapTitle">CUSTOMS</h3><span id="mapSub">INTERACTIVE MAP · COMMUNITY CARTOGRAPHY</span></div><div class="tools"><button class="tool" id="minus">− ZOOM</button><button class="tool" id="plus">+ ZOOM</button><button class="tool" id="reset">RESET</button><button class="tool" id="fullscreen">FULL SCREEN</button></div></div><div id="mapStage"><div class="map-img-wrap" id="mapWrap"></div><div class="map-message" id="mapMessage"><div><b>LOADING MAP DATA</b>Fetching map artwork…</div></div></div><div class="map-meta"><span id="zoomText">ZOOM 100%</span><span id="credit">Map artwork by community contributors · tarkov.dev</span></div></section></div>
-<div class="note"><strong>Map credits:</strong> Interactive SVG maps are provided by the tarkov.dev community map project and its contributors. Map artwork remains the property of its respective creators. This is an unofficial community resource.</div></section>
-
-<section id="database"><div class="section-head"><div><h2>LIVE RAID DATABASE</h2><p>Search the live game data for bosses, extracts, keys, quests and loot by mode.</p></div></div>
-<div class="intel-toolbar"><label for="modeSelect" style="color:var(--muted);font-size:12px">GAME MODE</label><select id="modeSelect"><option value="pve" selected>PvE</option><option value="regular">PvP</option><option value="pvp-season">PvP Season</option></select><button id="reloadData">REFRESH DATABASE</button><span class="data-status" id="dataStatus">Connecting to Tarkov.dev data…</span></div>
-<div class="data-grid">
-<section class="data-panel wide" id="bosses"><div class="data-head"><h3>BOSSES & SPAWN CHANCES</h3><small id="bossCount">Waiting for game data</small></div><div class="data-controls"><input class="intel-search" id="bossSearch" placeholder="Search boss or map…"><select class="intel-filter" id="bossMap"><option value="">All maps</option></select></div><div class="data-list" id="bossRows"><div class="data-loading">Loading boss spawns…</div></div><div class="data-note">Shows overall chance per raid, each estimated spawn-location split, and escort group-size chances where supplied. Location splits are rough estimates and may be inaccurate. Data comes from the selected PvE, PvP or PvP Season feed.</div></section>
-<section class="data-panel" id="extracts"><div class="data-head"><h3>EXTRACTION POINTS</h3><small id="extractCount">Waiting for game data</small></div><div class="data-controls"><input class="intel-search" id="extractSearch" placeholder="Search extract or map…"><select class="intel-filter" id="extractMap"><option value="">All maps</option></select></div><div class="data-list" id="extractRows"><div class="data-loading">Loading extracts…</div></div><div class="data-note">Faction, switch and item requirements are shown when supplied by the game data.</div></section>
-<section class="data-panel" id="keys"><div class="data-head"><h3>MARKED KEYS & LOCKS</h3><small id="keyCount">Loaded on request</small></div><div class="data-controls"><input class="intel-search" id="keySearch" placeholder="Search key or map…"><select class="intel-filter" id="keyFilter"><option value="marked">Marked keys</option><option value="all">All mapped key locks</option></select><button id="loadKeys">LOAD KEYS & AMMO DATA</button></div><div class="data-list" id="keyRows"><div class="data-empty">Load the key database to retrieve current key names and map locks.</div></div><div class="data-note">Key-to-map links are built from the map lock records. Marked keys are identified from item names in the item database.</div></section>
-
-<section class="data-panel wide" id="items"><div class="data-head"><h3>ITEM DATABASE</h3><small id="itemCount">Load item data to begin</small></div>
-<div class="data-controls"><input class="intel-search" id="itemSearch" placeholder="Search item name…"><select class="intel-filter" id="itemCategory"><option value="">All categories</option></select><select class="intel-filter" id="itemSort"><option value="name">Name A–Z</option><option value="price">Highest flea price</option><option value="base">Highest base value</option><option value="weight">Lowest weight</option></select><button id="loadItems">LOAD ITEM DATABASE</button></div>
-<div class="data-list" id="itemRows"><div class="data-empty">Load the item catalogue to browse keys, barter items, weapons, armour, provisions and equipment.</div></div>
-<div class="data-note">Prices are the values supplied by the selected game-mode item feed. Flea-market availability and real sale prices can change.</div></section>
-<section class="data-panel wide" id="ammo"><div class="data-head"><h3>AMMUNITION DATABASE</h3><small id="ammoCount">Load item data in the keys panel</small></div>
-<div class="data-controls"><input class="intel-search" id="ammoSearch" placeholder="Search ammunition name…"><select class="intel-filter" id="ammoCaliber"><option value="">All calibres</option></select><input class="intel-filter" id="ammoMinPen" type="number" min="0" max="100" placeholder="Min penetration"><input class="intel-filter" id="ammoMinDamage" type="number" min="0" max="200" placeholder="Min damage"><select class="intel-filter" id="ammoSort"><option value="pen">Highest penetration</option><option value="damage">Highest damage</option><option value="name">Name A–Z</option></select><button id="loadAmmoData" type="button">LOAD AMMUNITION DATA</button></div>
-<div class="data-list" id="ammoRows"><div class="data-empty">Load the item catalogue from the Marked Keys panel to unlock ammunition search.</div></div>
-<div class="data-note">Penetration power, damage, armour damage and fragmentation values are shown from the selected mode’s current item data. Performance in-game also depends on armour, hit zones and other combat factors.</div></section>
-
-<section class="data-panel wide" id="hideout"><div class="data-head"><h3>HIDEOUT UPGRADES</h3><small id="hideoutCount">Load hideout data to begin</small></div>
-<div class="data-controls"><input class="intel-search" id="hideoutSearch" placeholder="Search station or required item…"><select class="intel-filter" id="hideoutStation"><option value="">All stations</option></select><select class="intel-filter" id="hideoutLevel"><option value="">All levels</option></select><button id="loadHideout">LOAD HIDEOUT DATA</button></div>
-<div class="data-list" id="hideoutRows"><div class="data-empty">Load the hideout database to view station levels, required items, trader levels and station prerequisites.</div></div>
-<div class="data-note">Upgrade requirements are selected by PvE/PvP mode. Item names are resolved when the item catalogue has also been loaded.</div></section>
-<section class="data-panel wide" id="crafts"><div class="data-head"><h3>HIDEOUT CRAFTS</h3><small id="craftCount">Load craft data to begin</small></div>
-<div class="data-controls"><input class="intel-search" id="craftSearch" placeholder="Search craft or required item…"><select class="intel-filter" id="craftStation"><option value="">All stations</option></select><button id="loadCrafts">LOAD CRAFT RECIPES</button></div>
-<div class="data-list" id="craftRows"><div class="data-empty">Load craft data to search station recipes, materials, craft time and rewards.</div></div>
-<div class="data-note">Recipes are mode-specific. Material prices and flea availability are not included in this first recipe view.</div></section>
-<section class="data-panel wide" id="barters"><div class="data-head"><h3>TRADER BARTERS</h3><small id="barterCount">Load barter data to begin</small></div>
-<div class="data-controls"><input class="intel-search" id="barterSearch" placeholder="Search reward, required item or trader…"><select class="intel-filter" id="barterTrader"><option value="">All traders</option></select><button id="loadBarters">LOAD TRADER BARTERS</button></div>
-<div class="data-list" id="barterRows"><div class="data-empty">Load the barter database to search trader exchanges, required items and rewards.</div></div>
-<div class="data-note">Trader availability, loyalty level and task unlocks are taken from the selected PvE/PvP game-data feed.</div></section>
-<section class="data-panel wide" id="quests"><div class="data-head"><h3>QUEST DATABASE</h3><small id="questCount">Waiting for game data</small></div><div class="data-controls"><input class="intel-search" id="questSearch" placeholder="Search quest, trader or objective…"><select class="intel-filter" id="questMap"><option value="">All maps</option></select><select class="intel-filter" id="questStatus"><option value="all">All quests</option><option value="todo">Outstanding</option><option value="done">Completed</option><option value="kappa">Kappa required</option><option value="lightkeeper">Lightkeeper required</option></select></div><div class="quest-progress" id="questProgress" aria-label="Quest completion progress"><div class="data-empty">Progress will appear when quest data loads.</div></div><div class="data-list" id="questRows"><div class="data-loading">Loading quest data…</div></div><div class="data-note">Quest requirements and objectives vary by game mode. Use the map filter to find tasks associated with a location. Completion checks are saved in this browser separately for each game mode.</div></section>
-<section class="data-panel wide" id="loot"><div class="data-head"><h3>LOOT LOCATIONS</h3><small id="lootCount">Waiting for game data</small></div><div class="data-controls"><input class="intel-search" id="lootSearch" placeholder="Search map or loot container…"><select class="intel-filter" id="lootMap"><option value="">All maps</option></select></div><div class="data-list" id="lootRows"><div class="data-loading">Loading loot data…</div></div><div class="data-note">Container and loose-loot markers are summarised from the current map feed. Individual loot contents can vary.</div></section>
-</div>
-</section><section id="guides"><div class="section-head"><div><h2>FIELD GUIDES & RAID PLANNER</h2><p>Build a raid plan, save your checklist and use the database to prepare each deployment.</p></div><label class="page-mode-control">GAME MODE<select id="guideModeSelect"><option value="pve" selected>PvE</option><option value="regular">PvP</option><option value="pvp-season">PvP Season</option></select></label></div>
-<div class="data-grid">
-<section class="data-panel wide" id="raidPlanner"><div class="data-head"><h3>RAID PLANNER</h3><small>Saved separately for PvE, PvP and PvP Season</small></div>
-<div class="field-plan-grid">
-<label class="field-plan-field" for="planMap">TARGET MAP<select id="planMap"><option value="">Choose a map…</option></select></label>
-<label class="field-plan-field" for="planObjective">PRIMARY OBJECTIVE<textarea id="planObjective" placeholder="Quest, boss, loot target or other reason for the raid…"></textarea></label>
-<label class="field-plan-field" for="planKeys">KEYS & LOADOUT NOTES<textarea id="planKeys" placeholder="Keys to bring, weapon/ammo notes, medical supplies or gear…"></textarea></label>
-<label class="field-plan-field" for="planExtract">EXTRACTION PLAN<textarea id="planExtract" placeholder="Preferred extraction, backup exit and route considerations…"></textarea></label>
-<label class="field-plan-field" for="planSquad">SQUAD / EXTRA NOTES<textarea id="planSquad" placeholder="Team roles, callouts, secondary objectives or reminders…"></textarea></label>
-</div>
-<div class="field-plan-actions"><button type="button" id="saveRaidPlan">SAVE RAID PLAN</button><button type="button" id="viewPlanMap">VIEW SELECTED MAP</button><button type="button" id="copyRaidPlan">COPY PLAN</button><button type="button" id="clearRaidPlan">CLEAR PLAN</button><span class="field-plan-status" id="raidPlanStatus" aria-live="polite">No saved plan loaded.</span></div></section>
-<section class="data-panel wide" id="preRaidChecklist"><div class="data-head"><h3>PRE-RAID CHECKLIST</h3><small id="checklistCount">0 / 10 checked</small></div>
-<div class="field-checks">
-<label class="field-check"><input type="checkbox" data-prep-check="weapon"><span>Weapon inspected and configured</span></label>
-<label class="field-check"><input type="checkbox" data-prep-check="ammo"><span>Correct ammunition loaded for the weapon</span></label>
-<label class="field-check"><input type="checkbox" data-prep-check="magazines"><span>Magazines loaded and spare ammo packed</span></label>
-<label class="field-check"><input type="checkbox" data-prep-check="armour"><span>Armour, headset and backpack equipped</span></label>
-<label class="field-check"><input type="checkbox" data-prep-check="medical"><span>Medical supplies and status effects covered</span></label>
-<label class="field-check"><input type="checkbox" data-prep-check="quest"><span>Quest objectives and required items checked</span></label>
-<label class="field-check"><input type="checkbox" data-prep-check="keys"><span>Required keys and access items packed</span></label>
-<label class="field-check"><input type="checkbox" data-prep-check="map"><span>Spawn area, route and map landmarks reviewed</span></label>
-<label class="field-check"><input type="checkbox" data-prep-check="extract"><span>Primary and backup extraction considered</span></label>
-<label class="field-check"><input type="checkbox" data-prep-check="secure"><span>Secure container and carried equipment checked</span></label>
-</div><div class="field-check-footer"><span>Checklist progress is saved in this browser.</span><button type="button" class="field-check-reset" id="resetRaidChecklist">RESET CHECKLIST</button></div></section>
-<section class="data-panel"><div class="data-head"><h3>MAP INTELLIGENCE</h3><small>PLAN YOUR ROUTE</small></div><div class="guide-copy"><h4>Use the map before deploying</h4><p>Choose your destination in Tactical Maps, then review the available layers before committing to a route.</p><ul><li>Check your spawn area and identify more than one route across the map.</li><li>Review extracts and their faction, switch or item requirements.</li><li>Use boss, spawn, key-lock, loot and quest markers as points of interest, not guaranteed outcomes.</li><li>On multi-level locations, check the floor selector before following a marker.</li></ul><p><a href="#maps" style="color:var(--lime)">OPEN TACTICAL MAPS</a></p></div></section>
-<section class="data-panel"><div class="data-head"><h3>QUEST ROUTING</h3><small>PLAN PROGRESSION</small></div><div class="guide-copy"><h4>Combine objectives by location</h4><p>Use the quest database to identify tasks that share a map, then prepare the items and access you need before loading in.</p><ul><li>Filter quests by map and search the objective text.</li><li>Use the completion checklist to keep progression up to date.</li><li>Check Kappa and Lightkeeper requirements separately.</li><li>Keep a primary objective and a realistic backup objective for the raid.</li></ul><p><a href="#quests" style="color:var(--lime)">OPEN QUEST DATABASE</a></p></div></section>
-<section class="data-panel"><div class="data-head"><h3>KEYS, LOOT & VALUE</h3><small>CHECK BEFORE YOU GO</small></div><div class="guide-copy"><h4>Prepare access and targets</h4><p>Use the key and item tools to check what you can access and what you intend to collect.</p><ul><li>Search marked keys first, then switch to all mapped locks for other doors.</li><li>Use map-jump buttons to inspect a lock or loot location on the relevant map.</li><li>Compare displayed item values as a guide; prices and availability can change.</li><li>Leave room in your inventory for the objective and a flexible backup pickup.</li></ul><p><a href="#keys" style="color:var(--lime)">OPEN KEY DATABASE</a> · <a href="#items" style="color:var(--lime)">ITEMS</a></p></div></section>
-<section class="data-panel"><div class="data-head"><h3>AMMUNITION & GEAR</h3><small>CHECK YOUR BUILD</small></div><div class="guide-copy"><h4>Match ammunition to your weapon</h4><p>Use the ammunition database to compare rounds within the calibre your weapon accepts.</p><ul><li>Confirm the calibre before comparing penetration or damage.</li><li>Check the weapon's chamber and magazine compatibility.</li><li>Compare penetration and damage together rather than relying on one number.</li><li>Review current game-mode data after patches; armour interactions and balance can change.</li></ul><p><a href="#ammo" style="color:var(--lime)">OPEN AMMUNITION DATABASE</a> · <a href="#hideout" style="color:var(--lime)">HIDEOUT</a></p></div></section>
-</div></section></main>
+:root{--bg:#0d0a10;--panel:#18131c;--panel2:#211927;--line:#3e3446;--purple:#9c6bc6;--accent:#bf8bed;--text:#e9e3ee;--muted:#9e94a6;--gold:#ffc46b;--teal:#7de4e1;--green:#81d6a5}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#392d43 0,#0d0a10 58%);color:var(--text);font:14px/1.5 "Segoe UI",Arial,sans-serif}
+header{position:sticky;top:0;z-index:20;background:#0f0b12ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+.nav{max-width:1380px;margin:auto;padding:13px 22px;display:flex;align-items:center;gap:26px}
+.brand{font-weight:950;letter-spacing:2px;font-size:20px;color:var(--accent);white-space:nowrap}
+.brand span{color:#efe9f4}
+.navlinks{display:flex;gap:19px;flex:1;flex-wrap:wrap}
+.nav a{color:var(--muted);text-decoration:none;font-size:12px}
+.nav a:hover,.nav a.active{color:var(--accent)}
+.nav a.active{border-bottom:2px solid var(--accent);padding-bottom:5px}
+.status{font-size:9px;letter-spacing:1.3px;color:var(--accent);border:1px solid #62467a;padding:5px 8px;white-space:nowrap}
+main{max-width:1380px;margin:auto;padding:25px 22px 70px}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:22px;padding:20px 0 25px}
+.eyebrow{font-size:10px;letter-spacing:2.8px;font-weight:850;color:var(--purple)}
+h1{font-size:clamp(32px,5vw,54px);line-height:1;margin:9px 0 12px;letter-spacing:.8px}
+h1 em{font-style:normal;color:var(--accent)}
+.hero p{max-width:680px;margin:0;color:var(--muted);font-size:13px}
+.mode-box{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:10px;font-weight:850;letter-spacing:1px;white-space:nowrap}
+select,input,button{font:inherit}
+.mode-box select,.control-input,.control-select{background:#100c13;border:1px solid #4e3d5c;color:var(--text);padding:10px 12px;border-radius:4px;outline:none}
+.mode-box select:focus,.control-input:focus,.control-select:focus{border-color:var(--accent)}
+.toolbar{display:grid;grid-template-columns:minmax(200px,1fr) 220px 205px auto;gap:8px;padding:12px;background:linear-gradient(145deg,#1d1722,#141017);border:1px solid var(--line);border-radius:7px}
+.control-input{width:100%;min-width:0}
+.control-select{width:100%;min-width:0}
+.action-button{padding:10px 13px;border:1px solid #654a7c;border-radius:4px;background:#30263a;color:var(--text);font-size:11px;font-weight:850;letter-spacing:.45px;cursor:pointer}
+.action-button:hover{border-color:var(--accent);color:var(--accent)}
+.action-button:disabled{opacity:.55;cursor:wait}
+.status-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 2px 14px;color:var(--muted);font-size:11px}
+.status-line strong{color:var(--accent)}
+.progress-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.progress-card{padding:12px 13px;border:1px solid #3a3042;border-radius:6px;background:linear-gradient(145deg,#1b1520,#151019)}
+.progress-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;color:#d9d0e1;letter-spacing:.65px;font-weight:800}
+.progress-top strong{font-size:12px;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.progress-track{height:5px;margin-top:9px;border-radius:5px;background:#352b3d;overflow:hidden}
+.progress-fill{display:block;height:100%;width:0;background:linear-gradient(90deg,#9064ba,#c99af0);border-radius:5px;transition:width .2s}
+.key{display:flex;gap:12px;flex-wrap:wrap;padding:10px 13px;margin-bottom:15px;border:1px solid #342a3d;border-radius:6px;background:#17121a;color:var(--muted);font-size:10px}
+.key-item{display:inline-flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dot-kappa{background:var(--gold)}.dot-lightkeeper{background:var(--teal)}.dot-done{background:var(--green)}
+.results-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:17px 2px 9px}
+.results-head h2{font-size:14px;letter-spacing:1.4px;margin:0;color:var(--accent)}
+.results-head span{font-size:11px;color:var(--muted)}
+#questResults{display:grid;gap:12px}
+.map-section{border:1px solid #44364f;border-radius:7px;overflow:hidden;background:#151019;box-shadow:0 3px 12px #0003}
+.map-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 15px;background:linear-gradient(100deg,#33263f,#211927 75%);border-left:4px solid var(--accent);border-bottom:1px solid #51405f}
+.map-heading h3{margin:0;font-size:14px;letter-spacing:1.2px;color:#dfc3f5;text-transform:uppercase}
+.map-heading small{font-size:10px;color:#b8a9c5;white-space:nowrap}
+.quest-list{display:grid}
+.quest-card{display:grid;grid-template-columns:minmax(0,1fr) 84px 76px;gap:12px;align-items:center;padding:12px 15px;border-bottom:1px solid #302837}
+.quest-card:last-child{border-bottom:0}
+.quest-card:hover{background:#201927}
+.quest-card.is-done{background:#171d1a}
+.quest-main{min-width:0}
+.quest-title{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.quest-title strong{font-size:13px;color:#f0eaf5}
+.quest-card.is-done .quest-title strong{text-decoration:line-through;color:#a79eaa}
+.badge{display:inline-flex;align-items:center;padding:3px 6px;border-radius:3px;font-size:8px;line-height:1.2;letter-spacing:.55px;font-weight:950;white-space:nowrap}
+.badge-kappa{background:#4a3019;border:1px solid #9e672c;color:var(--gold)}
+.badge-lightkeeper{background:#17373b;border:1px solid #327d80;color:var(--teal)}
+.quest-meta{margin-top:4px;color:var(--muted);font-size:10px;line-height:1.45}
+.quest-other-maps{margin-top:3px;color:#867991;font-size:9px}
+.quest-level{text-align:right;color:#c6b8d0;font-size:10px;white-space:nowrap}
+.quest-check{display:flex;align-items:center;justify-content:flex-end;gap:6px;color:#b9adbf;font-size:10px;white-space:nowrap;cursor:pointer}
+.quest-check input{width:14px;height:14px;margin:0;accent-color:var(--accent);cursor:pointer}
+.empty{padding:38px 16px;text-align:center;color:var(--muted);border:1px dashed #483a52;border-radius:6px;background:#151019}
+.empty strong{display:block;margin-bottom:6px;color:var(--accent);letter-spacing:1px}
+.error-detail{margin-top:7px;color:#d9a0a0;font-size:11px;overflow-wrap:anywhere}
+footer{padding:23px 18px;text-align:center;border-top:1px solid var(--line);color:#7d7485;font-size:10px}
+@media(max-width:900px){.nav{gap:15px}.navlinks{gap:11px}.toolbar{grid-template-columns:1fr 1fr}.control-input{grid-column:1/-1}.action-button{grid-column:1/-1}.hero{align-items:flex-start;flex-direction:column}.progress-grid{grid-template-columns:1fr}}
+@media(max-width:580px){.nav{padding:11px 13px}.navlinks{display:none}.status{margin-left:auto}main{padding:17px 12px 45px}.hero{padding-top:10px}.toolbar{grid-template-columns:1fr}.control-input,.action-button{grid-column:auto}.status-line{align-items:flex-start;flex-direction:column}.quest-card{grid-template-columns:minmax(0,1fr) auto;gap:6px}.quest-level{grid-column:1;text-align:left}.quest-check{grid-column:2;grid-row:1/3;align-self:center}.map-heading{padding:10px 12px}.quest-card{padding:11px 12px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="nav">
+  <div class="brand">TARKOV<span> INTEL</span></div>
+  <nav class="navlinks">
+   <a href="index.html">Maps</a><a href="bosses.html">Bosses</a><a href="extracts.html">Extracts</a><a href="keys.html">Keys</a><a class="active" href="quests.html" aria-current="page">Quests</a><a href="loot.html">Loot</a><a href="items.html">Items</a><a href="ammo.html">Ammo</a><a href="hideout.html">Hideout</a><a href="crafts.html">Crafts</a><a href="barters.html">Barters</a><a href="guides.html">Guides</a>
+  </nav>
+  <div class="status">COMMUNITY FIELD DATABASE</div>
+ </div>
+</header>
+<main>
+ <section class="hero">
+  <div>
+   <div class="eyebrow">ESCAPE FROM TARKOV // PROGRESSION</div>
+   <h1>QUEST <em>DATABASE.</em></h1>
+   <p>Browse quests by map, track your progress and quickly identify Kappa and Lightkeeper requirements. Completion is saved separately for each game mode in this browser.</p>
+  </div>
+  <label class="mode-box">GAME MODE
+   <select id="modeSelect" aria-label="Game mode"><option value="pve" selected>PvE</option><option value="regular">PvP</option><option value="pvp-season">PvP Season</option></select>
+  </label>
+ </section>
+ <section class="toolbar" aria-label="Quest filters">
+  <input class="control-input" id="questSearch" type="search" placeholder="Search quest, trader, map or objective…">
+  <select class="control-select" id="questMap"><option value="">All maps</option></select>
+  <select class="control-select" id="questFilter">
+   <option value="all">All quests</option><option value="kappa">Kappa required</option><option value="lightkeeper">Lightkeeper required</option><option value="outstanding">Outstanding</option><option value="completed">Completed</option>
+  </select>
+  <button class="action-button" id="refreshButton" type="button">REFRESH QUEST DATABASE</button>
+ </section>
+ <div class="status-line"><span id="loadStatus"><strong>CONNECTING</strong> · Loading live Tarkov task data…</span><span id="resultCount">—</span></div>
+ <section class="progress-grid" id="progressGrid" aria-label="Quest completion progress">
+  <div class="progress-card"><div class="progress-top"><span>ALL QUESTS</span><strong id="allProgressText">0 / 0 · 0%</strong></div><div class="progress-track"><span class="progress-fill" id="allProgressBar"></span></div></div>
+  <div class="progress-card"><div class="progress-top"><span>KAPPA REQUIRED</span><strong id="kappaProgressText">0 / 0 · 0%</strong></div><div class="progress-track"><span class="progress-fill" id="kappaProgressBar"></span></div></div>
+  <div class="progress-card"><div class="progress-top"><span>LIGHTKEEPER REQUIRED</span><strong id="lightkeeperProgressText">0 / 0 · 0%</strong></div><div class="progress-track"><span class="progress-fill" id="lightkeeperProgressBar"></span></div></div>
+ </section>
+ <div class="key" aria-label="Quest labels">
+  <span class="key-item"><i class="dot dot-kappa"></i>Kappa required</span>
+  <span class="key-item"><i class="dot dot-lightkeeper"></i>Lightkeeper required</span>
+  <span class="key-item"><i class="dot dot-done"></i>Completed by you</span>
+ </div>
+ <div class="results-head"><h2>QUESTS BY MAP</h2><span id="groupCount">Waiting for data</span></div>
+ <section id="questResults" aria-live="polite"><div class="empty"><strong>LOADING QUESTS</strong>Connecting to the Tarkov game-data feed…</div></section>
+</main>
 <footer>TARKOV INTEL · UNOFFICIAL COMMUNITY RESOURCE · NOT AFFILIATED WITH BATTLESTATE GAMES</footer>
 <script>
-const maps=[
-{name:"Customs",kind:"SVG",src:"https://assets.tarkov.dev/maps/svg/Customs.svg",author:"Shebuka"},
-{name:"Woods",kind:"SVG",src:"https://assets.tarkov.dev/maps/svg/Woods.svg",author:"Shebuka"},
-{name:"Factory",kind:"SVG",src:"https://assets.tarkov.dev/maps/svg/Factory.svg",author:"Shebuka"},
-{name:"Interchange",kind:"SVG",src:"https://assets.tarkov.dev/maps/svg/Interchange.svg",author:"Shebuka"},
-{name:"Shoreline",kind:"SVG",src:"https://assets.tarkov.dev/maps/svg/Shoreline.svg",author:"Shebuka"},
-{name:"Reserve",kind:"SVG",src:"https://assets.tarkov.dev/maps/svg/Reserve.svg",author:"Shebuka"},
-{name:"Lighthouse",kind:"SVG",src:"https://assets.tarkov.dev/maps/svg/Lighthouse.svg",author:"Shebuka"},
-{name:"Streets of Tarkov",kind:"SVG",src:"https://assets.tarkov.dev/maps/svg/StreetsOfTarkov.svg",author:"Shebuka"},
-{name:"Ground Zero",kind:"SVG",src:"https://assets.tarkov.dev/maps/svg/GroundZero.svg",author:"Shebuka"},
-{name:"The Lab",kind:"TILE",src:"https://assets.tarkov.dev/maps/labs_v4/1st/{z}/{x}/{y}.png",author:"tarkov.dev",tileSize:175,minZoom:2,maxZoom:6,bounds:[[-80,-477],[-287,-193]],transform:[0.575,281.2,0.575,193.7]},
-{name:"Terminal",kind:"SVG",src:"https://assets.tarkov.dev/maps/svg/Terminal.svg",author:"Shebuka"},
-{name:"Icebreaker",kind:"TILE",src:"https://assets.tarkov.dev/maps/icebreaker/06_infirmary/{z}/{x}/{y}.png",author:"TarkovBOT.eu",tileSize:256,minZoom:1,maxZoom:5,bounds:[[77,-64.5],[-65.5,67.4]],transform:[2,125,3.5,91]},
-{name:"The Labyrinth",kind:"TILE",src:"https://assets.tarkov.dev/maps/labyrinth/main/{z}/{x}/{y}.png",author:"tarkov.dev",tileSize:256,minZoom:1,maxZoom:6,bounds:[[-52,-37],[53,76]],transform:[2.115,85.5,2.115,128]}
-];
-let active=0,scale=1,dx=0,dy=0,drag=false,sx=0,sy=0,ox=0,oy=0,img=null;
-const el=id=>document.getElementById(id),wrap=el("mapWrap"),stage=el("mapStage");
-function list(q=""){el("mapList").innerHTML="";maps.forEach((m,i)=>{if(!m.name.toLowerCase().includes(q.toLowerCase()))return;const b=document.createElement("button");b.className="map-btn"+(i===active?" active":"");b.innerHTML="<span>"+m.name+"</span><small>"+String(i+1).padStart(2,"0")+"</small>";b.onclick=()=>select(i);el("mapList").appendChild(b)})}
-function showMessage(title,body){el("mapMessage").style.display="grid";el("mapMessage").innerHTML="<div><b>"+title+"</b>"+body+"</div>"}
-function select(i){active=i;scale=1;dx=dy=0;list(el("filter").value);el("mapTitle").textContent=maps[i].name.toUpperCase();el("mapSub").textContent=maps[i].kind==="SVG"?"INTERACTIVE VECTOR MAP":"INTERACTIVE MAP TILES";el("credit").textContent="Map artwork: "+maps[i].author+" · assets.tarkov.dev";wrap.innerHTML="";img=null;showMessage("LOADING "+maps[i].name.toUpperCase(),"Fetching map artwork…");
-if(maps[i].kind==="SVG"){const image=new Image();image.className="map-img";image.alt=maps[i].name+" map";image.onload=()=>{img=image;wrap.appendChild(image);el("mapMessage").style.display="none";fit()};image.onerror=()=>showMessage("MAP COULD NOT LOAD","The map asset host did not return the artwork. Try refreshing the page.");image.src=maps[i].src}
-else {showMessage("TILED MAP VIEW","This location is supplied as map tiles. Loading the tiled map viewer…");loadTiles(maps[i])}
-}
-function fit(){if(!img)return;const r=wrap.getBoundingClientRect(),f=Math.min((r.width-20)/img.naturalWidth,(r.height-20)/img.naturalHeight,1);img.dataset.fit=f;scale=1;dx=dy=0;transform()}
-function transform(){if(img){img.style.width=(img.naturalWidth*Number(img.dataset.fit))+"px";img.style.height=(img.naturalHeight*Number(img.dataset.fit))+"px";img.style.transform="translate("+dx+"px,"+dy+"px) scale("+scale+")"}el("zoomText").textContent="ZOOM "+Math.round(scale*100)+"%"}
-function zoom(f){scale=Math.max(.35,Math.min(6,scale*f));transform()}
-function rotateMapPoint(point,degrees){if(!point.lng&&!point.lat)return L.latLng(0,0);if(!degrees)return point;const a=degrees*Math.PI/180,c=Math.cos(a),s=Math.sin(a),x=point.lng,y=point.lat;return L.latLng(x*s+y*c,x*c-y*s)}
-function tarkovMapCrs(m){const t=m.transform||[1,0,1,0];return L.extend({},L.CRS.Simple,{transformation:new L.Transformation(t[0],t[1],t[2]*-1,t[3]),projection:L.extend({},L.Projection.LonLat,{project:p=>L.Projection.LonLat.project(rotateMapPoint(p,180)),unproject:p=>rotateMapPoint(L.Projection.LonLat.unproject(p),-180)})})}
-function loadTiles(m){if(window.currentLeaflet){window.currentLeaflet.remove();window.currentLeaflet=null}const old=document.getElementById("tileMap");if(old)old.remove();const div=document.createElement("div");div.id="tileMap";div.style.cssText="height:100%;width:100%;background:#0f0b12";wrap.appendChild(div);if(!window.L){showMessage("MAP LIBRARY UNAVAILABLE","Reload the page to retry loading the map viewer.");return}if(!m.bounds){showMessage("MAP DATA INCOMPLETE","Bounds for this tile map are not available.");return}const bounds=L.latLngBounds([m.bounds[0][1],m.bounds[0][0]],[m.bounds[1][1],m.bounds[1][0]]);const map=L.map(div,{crs:tarkovMapCrs(m),minZoom:m.minZoom||1,maxZoom:Math.max(7,m.maxZoom||6),zoomControl:true,attributionControl:false,scrollWheelZoom:true,maxBounds:bounds.pad(0.5)});const layer=L.tileLayer(m.src,{tileSize:m.tileSize||256,bounds,maxZoom:Math.max(7,m.maxZoom||6),maxNativeZoom:m.maxZoom||6,noWrap:true});layer.addTo(map);map._tarkovBounds=bounds;layer.once("load",()=>{el("mapMessage").style.display="none"});map.fitBounds(bounds);setTimeout(()=>{map.invalidateSize();},180);window.currentLeaflet=map;setTimeout(()=>{if(el("mapMessage").style.display!=="none")showMessage("MAP TILES NOT RESPONDING","The map tile service did not return the tiles. Refresh and try again.");},7000)}
-el("plus").onclick=()=>{if(window.currentLeaflet&&maps[active].kind==="TILE")window.currentLeaflet.zoomIn();else zoom(1.25)};el("minus").onclick=()=>{if(window.currentLeaflet&&maps[active].kind==="TILE")window.currentLeaflet.zoomOut();else zoom(.8)};el("reset").onclick=()=>{if(window.currentLeaflet&&maps[active].kind==="TILE"){window.currentLeaflet.fitBounds(window.currentLeaflet._tarkovBounds)}else{scale=1;dx=dy=0;transform()}};
-el("fullscreen").onclick=()=>{if(stage.requestFullscreen)stage.requestFullscreen()};
-el("filter").addEventListener("input",e=>list(e.target.value));
-wrap.addEventListener("wheel",e=>{if(!img)return;e.preventDefault();zoom(e.deltaY<0?1.12:.89)},{passive:false});
-wrap.addEventListener("pointerdown",e=>{if(!img)return;drag=true;sx=e.clientX;sy=e.clientY;ox=dx;oy=dy;wrap.setPointerCapture(e.pointerId)});
-wrap.addEventListener("pointermove",e=>{if(!drag)return;dx=ox+e.clientX-sx;dy=oy+e.clientY-sy;transform()});
-wrap.addEventListener("pointerup",()=>drag=false);wrap.addEventListener("pointercancel",()=>drag=false);
-window.addEventListener("resize",()=>{if(img)fit();if(window.currentLeaflet)window.currentLeaflet.invalidateSize()});
-if(document.body.dataset.page==="maps"){const leaflet=document.createElement("script");leaflet.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";leaflet.onload=()=>{if(maps[active].kind==="TILE")select(active)};document.head.appendChild(leaflet);}
-
-/* LIVE TARKOV DATABASE */
-const API_ROOT="https://json.tarkov.dev/";
-let live={mode:"pve",maps:[],mobs:{},lootContainers:{},tasks:[],traders:{},items:null,itemCategories:{},hideout:[],hideoutLoaded:false,crafts:[],craftsLoaded:false,barters:[],bartersLoaded:false,loadedAt:null,keysLoaded:false};
-let liveRequestId=0;
-const $id=id=>document.getElementById(id);
-const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const unwrap=x=>x&&x.data?x.data:x;
-const listValues=x=>Array.isArray(x)?x:Object.values(x||{});
-const normMapName=m=>m?.name||m?.normalizedName||"Unknown map";
-function mapIdNames(){return new Map(live.maps.flatMap(m=>[[m.id,m.name],[m.normalizedName,m.name]]))}
-function getModeName(){return live.mode==="pve"?"PvE":live.mode==="pvp-season"?"PvP Season":"PvP"}
-function applyEnglishTranslations(value,dictionary){
- if(Array.isArray(value)){for(let i=0;i<value.length;i++)value[i]=applyEnglishTranslations(value[i],dictionary);return value}
- if(value&&typeof value==="object"){for(const key of Object.keys(value))value[key]=applyEnglishTranslations(value[key],dictionary);return value}
- if(typeof value==="string"&&Object.prototype.hasOwnProperty.call(dictionary,value))return dictionary[value];
- return value;
-}
-async function apiData(path){
- const r=await fetch(API_ROOT+path,{cache:"no-cache",headers:{Accept:"application/json"}});
- if(!r.ok)throw new Error(path+" returned "+r.status);
- const j=await r.json();
- const data=unwrap(j);
- if(Array.isArray(j.translations)&&j.translations.length){
+"use strict";
+(function(){
+ const API_ROOT="https://api.tarkov.dev/";
+ const STORAGE_KEY="tarkovIntelQuestCompletions.v3";
+ const el=id=>document.getElementById(id);
+ const safe=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+ const asList=value=>Array.isArray(value)?value:(value&&typeof value==="object"?Object.values(value):[]);
+ const state={mode:"pve",tasks:[],maps:[],traders:{},completed:new Set(),loaded:false};
+ function unwrap(value){return value&&Object.prototype.hasOwnProperty.call(value,"data")?value.data:value}
+ function applyTranslations(value,dictionary){
+  if(Array.isArray(value)){for(let i=0;i<value.length;i++)value[i]=applyTranslations(value[i],dictionary);return value}
+  if(value&&typeof value==="object"){for(const key of Object.keys(value))value[key]=applyTranslations(value[key],dictionary);return value}
+  if(typeof value==="string"&&dictionary&&Object.prototype.hasOwnProperty.call(dictionary,value))return dictionary[value];
+  return value;
+ }
+ async function fetchFeed(path){
+  const response=await fetch(API_ROOT+path,{cache:"no-store",headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error(path+" returned HTTP "+response.status);
+  const payload=await response.json();
+  let data=unwrap(payload);
+  if(Array.isArray(payload.translations)&&payload.translations.length){
+   try{
+    const translationResponse=await fetch(API_ROOT+path+"_en",{cache:"no-store",headers:{Accept:"application/json"}});
+    if(translationResponse.ok)applyTranslations(data,unwrap(await translationResponse.json()));
+   }catch(error){console.warn("English translation lookup unavailable for "+path,error)}
+  }
+  return data;
+ }
+ function mapLookups(){
+  const byId=new Map(),byName=new Map();
+  for(const map of state.maps){
+   const name=String(map.name||map.normalizedName||"").trim();
+   if(!name)continue;
+   for(const key of [map.id,map.normalizedName,map.name]){
+    if(key!==null&&key!==undefined&&String(key)!==""){
+     byId.set(String(key).toLowerCase(),name);
+     byName.set(String(key).toLowerCase(),name);
+     byName.set(String(key).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),name);
+    }
+   }
+  }
+  return {byId,byName};
+ }
+ function resolveMap(reference,lookups){
+  if(reference===null||reference===undefined||reference==="")return "";
+  if(Array.isArray(reference))return "";
+  let value=reference;
+  if(typeof value==="object"){
+   if(value.map!==undefined&&value.id===undefined&&value.name===undefined&&value.normalizedName===undefined)return resolveMap(value.map,lookups);
+   value=value.id??value.map_id??value.mapId??value.normalizedName??value.name??"";
+  }
+  if(value===null||value===undefined||value==="")return "";
+  const key=String(value).toLowerCase();
+  return lookups.byId.get(key)||lookups.byName.get(key)||lookups.byName.get(key.replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""))||"";
+ }
+ function questMaps(task){
+  const lookups=mapLookups(),names=new Set();
+  const add=reference=>{
+   if(reference===null||reference===undefined||reference==="")return;
+   if(Array.isArray(reference)){for(const item of reference)add(item);return}
+   const name=resolveMap(reference,lookups);
+   if(name)names.add(name);
+  };
+  add(task.location_id);add(task.locationId);add(task.locationName);
+  add(task.map_id);add(task.mapId);add(task.map_ids);add(task.mapIds);add(task.map);
+  for(const objective of asList(task.objectives)){
+   if(!objective||typeof objective!=="object")continue;
+   add(objective.map_id);add(objective.mapId);add(objective.map_ids);add(objective.mapIds);add(objective.map);add(objective.maps);
+   add(objective.targetLocations);add(objective.target_locations);
+   for(const location of asList(objective.possibleLocations)){add(location?.map);add(location?.map_id);add(location?.mapId)}
+   for(const zone of asList(objective.zones)){add(zone?.map);add(zone?.map_id);add(zone?.mapId)}
+  }
+  return [...names];
+ }
+ function traderName(task){
+  const trader=task?.trader;
+  const id=typeof trader==="object"?(trader?.id||trader?.normalizedName):trader;
+  const known=state.traders?.[id];
+  return task?.traderName||known?.name||known?.normalizedName||(typeof trader==="object"?(trader?.name||trader?.normalizedName):"")||"Trader not listed";
+ }
+ function taskKey(task){return String(task.id||task.normalizedName||task.name||"")}
+ function isKappa(task){return task.kappaRequired===true||task.kappaRequired===1||String(task.kappaRequired).toLowerCase()==="true"}
+ function isLightkeeper(task){return task.lightkeeperRequired===true||task.lightkeeperRequired===1||String(task.lightkeeperRequired).toLowerCase()==="true"}
+ function loadCompletion(){
   try{
-   const tr=await fetch(API_ROOT+path+"_en",{cache:"no-cache",headers:{Accept:"application/json"}});
-   if(tr.ok){const translated=await tr.json();applyEnglishTranslations(data,unwrap(translated))}
-  }catch(error){console.warn("English translation feed unavailable for "+path,error)}
+   const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");
+   state.completed=new Set(Array.isArray(saved[state.mode])?saved[state.mode]:[]);
+  }catch(error){state.completed=new Set()}
  }
- return {data,modified:r.headers.get("last-modified")};
-}
-function setStatus(s){$id("dataStatus").innerHTML=s}
-function selectOptions(selectId){const sel=$id(selectId);const old=sel.value;sel.innerHTML='<option value="">All maps</option>'+live.maps.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(m=>'<option value="'+safe(m.id)+'">'+safe(m.name)+'</option>').join("");if(old)sel.value=old}
-function bossRecordsForMap(map){return listValues(map.bosses??map.bossSpawns??map.BossLocationSpawn)}
-function getBossName(spawn){
- const boss=spawn.boss||spawn.mobInfo||spawn.mob||spawn;
- const id=typeof boss==="string"?boss:(boss.id||boss.normalizedName||spawn.mob||spawn.id);
- return (typeof boss==="object"?boss.name:null)||spawn.name||live.mobs[id]?.name||(typeof boss==="object"?boss.normalizedName:null)||spawn.normalizedName||spawn.BossName||spawn.bossName||id||"Unknown";
-}
-function getZones(spawn){
- const places=listValues(spawn.spawnLocations||spawn.locations||[]);
- const names=places.map(x=>x.name||x.spawnName||x.spawnKey||x.zoneName||"Spawn area").filter(Boolean);
- if(names.length)return [...new Set(names)].join(", ");
- const raw=spawn.BossZone||spawn.bossZone||spawn.zone||spawn.zoneName;
- return raw?String(raw).split(",").map(x=>x.trim()).filter(Boolean).join(", "):"Zone not specified";
-}
-function percent(v){if(v===null||v===undefined||v==="")return "—";const n=Number(v);if(!Number.isFinite(n))return "—";return (n<=1?n*100:n).toFixed(n%1?1:0)+"%"}
-function bossLocationRates(boss){return listValues(boss.spawnLocations||boss.locations||[]).map(location=>({name:location.name||location.spawnName||location.spawnKey||location.zoneName||"Spawn area",chance:location.chance??location.spawnChance??location.BossChance}))}
-function renderBosses(){
- const q=$id("bossSearch").value.toLowerCase(),mapId=$id("bossMap").value,rows=[];
- for(const m of live.maps){if(mapId&&String(m.id)!==mapId)continue;for(const b of bossRecordsForMap(m)){
-  const name=getBossName(b),zone=getZones(b),chance=b.spawnChance??b.BossChance??b.chance,locations=bossLocationRates(b);
-  if(![name,m.name,zone,b.spawnTrigger||b.TriggerName||"",...locations.map(x=>x.name)].join(" ").toLowerCase().includes(q))continue;
-  rows.push({m,b,name,zone,chance,locations});
- }}
- rows.sort((a,b)=>a.name.localeCompare(b.name)||a.m.name.localeCompare(b.m.name));
- $id("bossCount").textContent=rows.length+" boss/map entries · "+rows.reduce((sum,row)=>sum+row.locations.length,0)+" spawn-location rates";
- $id("bossRows").innerHTML=rows.length?rows.map(({m,b,name,chance,locations})=>{
-  const locationRates=locations.length?'<div class="boss-location-rates">'+locations.map(location=>'<span class="boss-location-rate"><span>'+safe(location.name)+'</span><strong>'+percent(location.chance)+'</strong></span>').join("")+'</div>':'<div class="data-detail">No individual spawn-location rates supplied</div>';
-  return '<article class="boss-rate-row"><div class="boss-rate-main"><div><strong>'+safe(name)+'</strong><div class="data-detail">'+safe(b.spawnTrigger||b.TriggerName||"Spawn chance")+'</div></div><div class="boss-map-name">'+safe(m.name)+'</div><div class="boss-overall-rate"><small>OVERALL</small><strong>'+percent(chance)+'</strong></div></div>'+locationRates+'</article>';
- }).join(""):'<div class="data-empty">No boss spawn records were returned for this mode. Refresh the database or check the game-mode feed.</div>';
-}
-function getExtractRequirements(e,m){const bits=[];const switchNames=Object.fromEntries((m.switches||[]).map(s=>[s.id,s.name]));if(e.switches?.length)bits.push("Switch: "+e.switches.map(s=>typeof s==="string"?(switchNames[s]||s):(s.name||switchNames[s.id]||s.id)).filter(Boolean).join(", "));if(e.transferItem)bits.push("Required item"+(e.transferItem.count>1?" ×"+e.transferItem.count:""));if(e.needsPower)bits.push("Power required");if(e.requirements?.length)bits.push(...e.requirements.map(r=>r.description||r.name||r.type).filter(Boolean));return bits.join(" · ")||"No extra condition listed"}
-function renderExtracts(){const q=$id("extractSearch").value.toLowerCase(),mapId=$id("extractMap").value;const rows=[];for(const m of live.maps){if(mapId&&String(m.id)!==mapId)continue;for(const e of m.extracts||[]){const faction=e.faction||"Shared",detail=getExtractRequirements(e,m);if((e.name+" "+m.name+" "+faction+" "+detail).toLowerCase().includes(q))rows.push({m,e,faction,detail})}}
-rows.sort((a,b)=>a.m.name.localeCompare(b.m.name)||a.e.name.localeCompare(b.e.name));$id("extractCount").textContent=rows.length+" extraction entries";
-$id("extractRows").innerHTML=rows.length?rows.map(({m,e,faction,detail})=>'<div class="data-row"><div><strong>'+safe(e.name||"Unnamed extract")+'</strong><div class="data-detail">'+safe(detail)+'</div></div><div class="muted">'+safe(m.name)+'</div><div class="right"><span class="pilltag">'+safe(faction.toUpperCase())+'</span></div></div>').join(""):'<div class="data-empty">No extraction entries match that search.</div>'}
-function objectById(items,id){return items?.[id]||null}
-function buildLocks(){const rows=[];for(const m of live.maps)for(const l of m.locks||[]){const keyId=typeof l.key==="string"?l.key:l.key?.id;const key=objectById(live.items,keyId);rows.push({m,l,key,keyId})}return rows}
-function renderKeys(){if(!live.keysLoaded||!live.items){$id("keyRows").innerHTML='<div class="data-empty">Press LOAD KEYS to retrieve the current key catalogue and match it to map locks.</div>';return}
-const q=$id("keySearch").value.toLowerCase(),type=$id("keyFilter").value,locks=buildLocks();const keyed=new Map();for(const row of locks){if(!row.key)continue;const id=row.key.id||row.keyId;if(!keyed.has(id))keyed.set(id,{key:row.key,maps:new Set(),locks:[]});keyed.get(id).maps.add(row.m.name);keyed.get(id).locks.push(row.l)}
-let records=[];
-if(type==="marked"){for(const item of Object.values(live.items)){const name=(item.name||"").toLowerCase(),slug=(item.normalizedName||"").toLowerCase();if(!name.includes("marked")&&!slug.includes("marked"))continue;const hit=keyed.get(item.id);records.push({key:item,maps:hit?[...hit.maps]:[],locks:hit?.locks||[]})}}
-else{for(const item of keyed.values())records.push({key:item.key,maps:[...item.maps],locks:item.locks})}
-records=records.filter(r=>((r.key.name||"")+" "+r.maps.join(" ")+" "+(r.key.normalizedName||"")).toLowerCase().includes(q)).sort((a,b)=>(a.key.name||"").localeCompare(b.key.name||""));
-$id("keyCount").textContent=records.length+" "+(type==="marked"?"marked keys":"keyed locks / keys");
-$id("keyRows").innerHTML=records.length?records.map(r=>{const uses=r.key.properties?.uses??r.key.uses;const mapText=r.maps.length?r.maps.join(", "):"No lock coordinate in current map data";const locksText=r.locks.length?r.locks.length+" lock location"+(r.locks.length===1?"":"s"):"";return '<div class="data-row"><div><strong>'+safe(r.key.name||"Unknown key")+'</strong>'+(type==="marked"?' <span class="pilltag">MARKED</span>':'')+'<div class="data-detail">'+safe(locksText)+'</div></div><div class="muted">'+safe(mapText)+'</div><div class="right chance">'+(uses?safe(uses)+" uses":"—")+'</div></div>'}).join(""):'<div class="data-empty">No keys matched. Try All mapped key locks or a shorter search.</div>'}
-function renderAmmo(){if(!$id("ammoRows"))return;$id("ammoRows").innerHTML='<div class="data-empty">Load the item catalogue from the Marked Keys panel to unlock ammunition search.</div>'}
-function renderItems(){if(!$id("itemRows"))return;$id("itemRows").innerHTML='<div class="data-empty">Press LOAD ITEM DATABASE to retrieve items.</div>'}
-function renderHideout(){if(!$id("hideoutRows"))return;$id("hideoutRows").innerHTML='<div class="data-empty">Press LOAD HIDEOUT DATA to retrieve station upgrade requirements.</div>'}
-function renderCrafts(){if(!$id("craftRows"))return;$id("craftRows").innerHTML='<div class="data-empty">Press LOAD CRAFT RECIPES to retrieve current station crafts.</div>'}
-function renderBarters(){if(!$id("barterRows"))return;$id("barterRows").innerHTML='<div class="data-empty">Press LOAD TRADER BARTERS to retrieve current exchanges.</div>'}
-function mapNameForQuestRef(ref){
- if(ref===null||ref===undefined||ref==="")return "";
- if(Array.isArray(ref))return "";
- let value=ref;
- if(typeof ref==="object"){
-  value=ref.id??ref.map_id??ref.mapId??ref.normalizedName??ref.name??"";
+ function saveCompletion(){
+  try{
+   const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");
+   saved[state.mode]=[...state.completed];
+   localStorage.setItem(STORAGE_KEY,JSON.stringify(saved));
+  }catch(error){console.warn("Could not save quest completion state",error)}
  }
- if(value===null||value===undefined||value==="")return "";
- const key=String(value);
- const byId=mapIdNames().get(key);
- if(byId)return byId;
- const normalized=key.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
- const match=live.maps.find(map=>
-  String(map.name||"").toLowerCase()===key.toLowerCase()||
-  String(map.normalizedName||"").toLowerCase()===key.toLowerCase()||
-  String(map.normalizedName||"").toLowerCase()===normalized||
-  String(map.name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")===normalized
- );
- return match?.name||"";
-}
-function questMaps(task){
- const names=new Set();
- const add=ref=>{
-  if(ref===null||ref===undefined||ref==="")return;
-  if(Array.isArray(ref)){for(const item of ref)add(item);return}
-  if(typeof ref==="object"&&ref.map!==undefined&&ref.id===undefined&&ref.name===undefined&&ref.normalizedName===undefined){add(ref.map);return}
-  const name=mapNameForQuestRef(ref);
-  if(name)names.add(name);
- };
- add(task.map);add(task.map_id);add(task.mapId);add(task.location_id);add(task.locationId);add(task.location);add(task.locationName);
- for(const objective of task.objectives||[]){
-  add(objective.map);add(objective.map_id);add(objective.mapId);
-  add(objective.map_ids);add(objective.mapIds);add(objective.maps);
-  add(objective.targetLocations);add(objective.target_locations);
-  for(const location of objective.possibleLocations||[]){
-   add(location.map);add(location.map_id);add(location.mapId);
-  }
-  for(const zone of objective.zones||[]){
-   add(zone.map);add(zone.map_id);add(zone.mapId);
+ function updateProgress(){
+  const groups=[
+   ["all",state.tasks],
+   ["kappa",state.tasks.filter(isKappa)],
+   ["lightkeeper",state.tasks.filter(isLightkeeper)]
+  ];
+  for(const [key,tasks] of groups){
+   const total=tasks.length,done=tasks.filter(task=>state.completed.has(taskKey(task))).length;
+   const percentage=total?Math.round(done/total*100):0;
+   el(key+"ProgressText").textContent=done+" / "+total+" · "+percentage+"%";
+   el(key+"ProgressBar").style.width=percentage+"%";
   }
  }
- return [...names];
-}
-function traderName(t){
- const id=typeof t==="object"?t?.id:t;
- const trader=live.traders?.[id];
- return trader?.name||trader?.normalizedName||(typeof t==="object"?(t?.name||t?.normalizedName):"")||"";
-}
-const QUEST_COMPLETION_KEY="tarkovIntelQuestCompletions.v1";
-let questCompletionMode="pve";
-let completedQuestIds=new Set();
-function questKey(task){return String(task?.id||task?.normalizedName||task?.name||"")}
-function loadQuestCompletions(mode){
- questCompletionMode=mode||"pve";
- try{
-  const stored=JSON.parse(localStorage.getItem(QUEST_COMPLETION_KEY)||"{}");
-  completedQuestIds=new Set(Array.isArray(stored[questCompletionMode])?stored[questCompletionMode]:[]);
- }catch(error){completedQuestIds=new Set()}
-}
-function saveQuestCompletions(){
- try{
-  const stored=JSON.parse(localStorage.getItem(QUEST_COMPLETION_KEY)||"{}");
-  stored[questCompletionMode]=[...completedQuestIds];
-  localStorage.setItem(QUEST_COMPLETION_KEY,JSON.stringify(stored));
- }catch(error){console.warn("Quest completion progress could not be saved",error)}
-}
-function isKappaQuest(task){return task?.kappaRequired===true||task?.kappaRequired===1||String(task?.kappaRequired).toLowerCase()==="true"}
-function isLightkeeperQuest(task){return task?.lightkeeperRequired===true||task?.lightkeeperRequired===1||String(task?.lightkeeperRequired).toLowerCase()==="true"}
-function renderQuestProgress(){
- const all=live.tasks||[];
- const groups=[
-  {label:"ALL QUESTS",tasks:all},
-  {label:"KAPPA REQUIRED",tasks:all.filter(isKappaQuest)},
-  {label:"LIGHTKEEPER REQUIRED",tasks:all.filter(isLightkeeperQuest)}
- ];
- $id("questProgress").innerHTML=groups.map(group=>{
-  const total=group.tasks.length;
-  const done=group.tasks.filter(task=>completedQuestIds.has(questKey(task))).length;
-  const percent=total?Math.round(done/total*100):0;
-  return '<div class="quest-progress-item"><div class="quest-progress-top"><span>'+group.label+'</span><strong>'+done+'/'+total+' · '+percent+'%</strong></div><div class="quest-progress-track"><span class="quest-progress-fill" style="width:'+percent+'%"></span></div></div>';
- }).join("");
-}
-function renderQuests(){
- const query=$id("questSearch").value.trim().toLowerCase();
- const mapId=$id("questMap").value;
- const mapName=live.maps.find(map=>String(map.id)===mapId)?.name||"";
- const status=$id("questStatus").value;
- const tasks=(live.tasks||[]).filter(task=>{
-  const taskMaps=questMaps(task);
-  if(mapName&&!taskMaps.includes(mapName))return false;
-  const kappa=isKappaQuest(task),lightkeeper=isLightkeeperQuest(task),done=completedQuestIds.has(questKey(task));
-  if(status==="kappa"&&!kappa)return false;
-  if(status==="lightkeeper"&&!lightkeeper)return false;
-  if(status==="todo"&&done)return false;
-  if(status==="done"&&!done)return false;
-  const trader=traderName(task);
-  const objectives=(task.objectives||[]).map(objective=>objective.description||objective.type||"").filter(Boolean).join(" ");
-  return (String(task.name||"")+" "+trader+" "+taskMaps.join(" ")+" "+objectives).toLowerCase().includes(query);
- });
- tasks.sort((a,b)=>(a.minPlayerLevel||0)-(b.minPlayerLevel||0)||String(a.name||"").localeCompare(String(b.name||"")));
- $id("questCount").textContent=tasks.length+" quests"+(mapName?" · "+mapName:"")+(tasks.some(isKappaQuest)?" · "+tasks.filter(isKappaQuest).length+" Kappa required":"");
- renderQuestProgress();
- if(!tasks.length){
-  $id("questRows").innerHTML='<div class="data-empty">No quests match those filters.</div>';
-  return;
+ function taskSearchText(task){
+  const maps=questMaps(task),trader=traderName(task);
+  const objectives=asList(task.objectives).map(objective=>objective?.description||objective?.type||"").join(" ");
+  return [task.name,trader,maps.join(" "),objectives].join(" ").toLowerCase();
  }
- const groups=new Map();
- for(const task of tasks){
-  const taskMaps=questMaps(task);
-  const assigned=mapName?[mapName]:(taskMaps.length?taskMaps:["No map specified"]);
-  for(const name of assigned){
-   if(!groups.has(name))groups.set(name,[]);
-   groups.get(name).push(task);
+ function render(){
+  const query=el("questSearch").value.trim().toLowerCase();
+  const selectedMap=el("questMap").value;
+  const filter=el("questFilter").value;
+  const tasks=state.tasks.filter(task=>{
+   const maps=questMaps(task),key=taskKey(task),done=state.completed.has(key);
+   if(selectedMap&&!maps.includes(selectedMap))return false;
+   if(filter==="kappa"&&!isKappa(task))return false;
+   if(filter==="lightkeeper"&&!isLightkeeper(task))return false;
+   if(filter==="outstanding"&&done)return false;
+   if(filter==="completed"&&!done)return false;
+   return !query||taskSearchText(task).includes(query);
+  });
+  tasks.sort((a,b)=>(Number(a.minPlayerLevel)||0)-(Number(b.minPlayerLevel)||0)||String(a.name||"").localeCompare(String(b.name||"")));
+  el("resultCount").textContent=tasks.length+" matching quests";
+  updateProgress();
+  if(!tasks.length){
+   el("questResults").innerHTML='<div class="empty"><strong>NO QUESTS FOUND</strong>'+(state.loaded?"No quests match these filters. Try clearing the search or choosing All quests.":"The task feed is not loaded.")+'</div>';
+   el("groupCount").textContent="0 map groups";
+   return;
   }
- }
- const orderedMapNames=live.maps.map(map=>map.name).filter(name=>groups.has(name));
- if(groups.has("No map specified"))orderedMapNames.push("No map specified");
- const html=orderedMapNames.map(name=>{
-  const entries=groups.get(name)||[];
-  const rows=entries.map(task=>{
-   const trader=traderName(task);
-   const objectives=(task.objectives||[]).map(objective=>objective.description).filter(Boolean);
-   const badges=[
-    isKappaQuest(task)?'<span class="quest-tag quest-tag-kappa">KAPPA REQUIRED</span>':"",
-    isLightkeeperQuest(task)?'<span class="quest-tag quest-tag-lightkeeper">LIGHTKEEPER REQUIRED</span>':""
-   ].filter(Boolean).join("");
-   const key=questKey(task),done=completedQuestIds.has(key);
-   const level=task.minPlayerLevel??"—";
-   const objectiveText=objectives.slice(0,2).join(" / ")||"Objective details unavailable";
-   const otherMaps=questMaps(task).filter(map=>map!==name);
-   const mapNote=otherMaps.length?'<div class="data-detail quest-other-maps">Also: '+safe(otherMaps.join(", "))+'</div>':"";
-   return '<div class="data-row quest-row'+(done?' quest-row-done':'')+'"><div class="quest-main"><div class="quest-title-line"><strong>'+safe(task.name||"Unnamed quest")+'</strong>'+badges+'</div><div class="data-detail">'+safe(trader||"Trader not listed")+' · '+safe(objectiveText)+'</div>'+mapNote+'</div><div class="muted quest-level">Lvl '+safe(level)+'</div><div class="right"><label class="quest-complete"><input type="checkbox" data-quest-check="'+safe(key)+'"'+(done?" checked":"")+'><span>Done</span></label></div></div>';
+  const groups=new Map();
+  for(const task of tasks){
+   const names=questMaps(task);
+   const destinations=selectedMap?[selectedMap]:(names.length?names:["No map specified"]);
+   for(const name of destinations){
+    if(!groups.has(name))groups.set(name,[]);
+    if(!groups.get(name).some(existing=>taskKey(existing)===taskKey(task)))groups.get(name).push(task);
+   }
+  }
+  const mapOrder=state.maps.map(map=>map.name).filter(name=>groups.has(name));
+  if(groups.has("No map specified"))mapOrder.push("No map specified");
+  const groupHtml=mapOrder.map(mapName=>{
+   const rows=groups.get(mapName);
+   rows.sort((a,b)=>(Number(a.minPlayerLevel)||0)-(Number(b.minPlayerLevel)||0)||String(a.name||"").localeCompare(String(b.name||"")));
+   const cards=rows.map(task=>{
+    const key=taskKey(task),done=state.completed.has(key);
+    const trader=traderName(task);
+    const objectives=asList(task.objectives).map(objective=>objective?.description).filter(Boolean);
+    const objectiveText=objectives.slice(0,2).join(" · ")||"Objective information unavailable";
+    const badges=(isKappa(task)?'<span class="badge badge-kappa">KAPPA REQUIRED</span>':"")+(isLightkeeper(task)?'<span class="badge badge-lightkeeper">LIGHTKEEPER REQUIRED</span>':"");
+    const allMaps=questMaps(task),otherMaps=allMaps.filter(name=>name!==mapName);
+    const otherMapText=otherMaps.length?'<div class="quest-other-maps">Also appears on: '+safe(otherMaps.join(", "))+'</div>':"";
+    return '<article class="quest-card'+(done?" is-done":"")+'"><div class="quest-main"><div class="quest-title"><strong>'+safe(task.name||"Unnamed quest")+'</strong>'+badges+'</div><div class="quest-meta">'+safe(trader)+' · '+safe(objectiveText)+'</div>'+otherMapText+'</div><div class="quest-level">LEVEL '+safe(task.minPlayerLevel??"—")+'</div><label class="quest-check"><input type="checkbox" data-quest-id="'+safe(key)+'"'+(done?" checked":"")+'><span>Done</span></label></article>';
+   }).join("");
+   return '<section class="map-section"><header class="map-heading"><h3>'+safe(mapName)+'</h3><small>'+rows.length+' QUEST'+(rows.length===1?"":"S")+'</small></header><div class="quest-list">'+cards+'</div></section>';
   }).join("");
-  return '<section class="quest-map-group"><div class="quest-map-group-head"><strong>'+safe(name)+'</strong><small>'+entries.length+' quest'+(entries.length===1?"":"s")+'</small></div>'+rows+'</section>';
- }).join("");
- $id("questRows").innerHTML=html;
-}
-function renderLoot(){const q=$id("lootSearch").value.toLowerCase(),mapId=$id("lootMap").value;const rows=[];for(const m of live.maps){if(mapId&&String(m.id)!==mapId)continue;const containers=m.lootContainers||[],loose=m.lootLoose||[];const names=containers.map(x=>{const ref=x.lootContainer,id=typeof ref==="object"?ref.id:ref;return (typeof ref==="object"?ref.name:undefined)||live.lootContainers[id]?.name||x.name||"Loot container"});const text=names.join(" ");if((m.name+" "+text).toLowerCase().includes(q))rows.push({m,containers,loose,names})}
-$id("lootCount").textContent=rows.length+" map summaries";
-$id("lootRows").innerHTML=rows.length?rows.map(({m,containers,loose,names})=>'<div class="data-row"><div><strong>'+safe(m.name)+'</strong><div class="data-detail">'+safe(names.slice(0,4).join(", ")||"No named container entries")+'</div></div><div class="muted">'+containers.length+' containers</div><div class="right chance">'+loose.length+' loose-loot spots</div></div>').join(""):'<div class="data-empty">No loot entries match that search.</div>'}
-function renderAll(){renderBosses();renderExtracts();renderQuests();renderLoot();if(live.keysLoaded){renderKeys();if(typeof renderAmmo==="function")renderAmmo()}if(typeof renderItems==="function")renderItems();if(typeof renderHideout==="function")renderHideout();if(typeof renderCrafts==="function")renderCrafts();if(typeof renderBarters==="function")renderBarters()}
-async function loadLiveData(){
- const mode=$id("modeSelect").value,requestId=++liveRequestId;
- loadQuestCompletions(mode);
- live={mode,maps:[],mobs:{},lootContainers:{},tasks:[],traders:{},items:null,itemCategories:{},hideout:[],hideoutLoaded:false,crafts:[],craftsLoaded:false,barters:[],bartersLoaded:false,loadedAt:null,keysLoaded:false};
- const modeLabel=mode==="pve"?"PvE":mode==="pvp-season"?"PvP Season":"PvP";
- $id("bossSearch").value="";
- $id("bossMap").value="";
- setStatus("Loading "+modeLabel+" boss and map data…");
- for(const id of ["bossRows","extractRows","questRows","lootRows"])$id(id).innerHTML='<div class="data-loading">Loading '+modeLabel+' game data…</div>';
- $id("bossCount").textContent="Loading "+modeLabel+" boss rates…";
- $id("keyRows").innerHTML='<div class="data-empty">Press LOAD KEYS to retrieve the current key catalogue.</div>';
- $id("keyCount").textContent="Load on request";
-
- // Bosses only depend on the selected mode's maps feed. Do not hide valid
- // boss data because an unrelated tasks or traders request failed.
- try{
-  const mapsR=await apiData(mode+"/maps");
-  if(requestId!==liveRequestId||$id("modeSelect").value!==mode)return;
-  const md=mapsR.data||{};
-  const mapPayload=Array.isArray(md)?md:(md.maps??md.locations??[]);
-  live.maps=listValues(mapPayload).filter(map=>map&&typeof map==="object"&&(map.id||map.name)).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
-  live.mobs=md.mobs||md.data?.mobs||{};
-  live.lootContainers=md.lootContainers||md.data?.lootContainers||{};
-  if(!live.maps.length)throw new Error("The "+modeLabel+" maps feed returned no map records.");
-  live.loadedAt=new Date();
-  for(const id of ["bossMap","extractMap","questMap","lootMap"])selectOptions(id);
-  const bossTotal=live.maps.reduce((sum,map)=>sum+bossRecordsForMap(map).length,0);
-  renderBosses();
-  if(!bossTotal){
-   $id("bossCount").textContent="No boss records returned";
-   $id("bossRows").innerHTML='<div class="data-empty">The '+modeLabel+' maps feed loaded, but it contains no boss spawn records. This is a source-data response, not a quest or trader loading error.</div>';
+  el("questResults").innerHTML=groupHtml;
+  el("groupCount").textContent=mapOrder.length+" map groups";
+ }
+ async function load(){
+  const mode=el("modeSelect").value;
+  state.mode=mode;state.loaded=false;state.tasks=[];state.maps=[];state.traders={};
+  loadCompletion();
+  el("refreshButton").disabled=true;el("refreshButton").textContent="LOADING…";
+  el("loadStatus").innerHTML="<strong>CONNECTING</strong> · Loading quest and map data…";
+  el("resultCount").textContent="Loading…";
+  el("questResults").innerHTML='<div class="empty"><strong>LOADING QUESTS</strong>Fetching the selected game-mode task feed…</div>';
+  el("questMap").innerHTML='<option value="">All maps</option>';
+  updateProgress();
+  const endpoints=[mode+"/tasks",mode+"/maps",mode+"/traders"];
+  const responses=await Promise.allSettled(endpoints.map(fetchFeed));
+  if(el("modeSelect").value!==mode)return;
+  const errors=[];
+  if(responses[0].status==="fulfilled"){
+   const payload=responses[0].value||{};
+   const list=payload.tasks??payload.data?.tasks??payload;
+   state.tasks=asList(list).filter(task=>task&&typeof task==="object"&&(task.id||task.name));
+  }else errors.push("Tasks: "+(responses[0].reason?.message||"request failed"));
+  if(responses[1].status==="fulfilled"){
+   const payload=responses[1].value||{};
+   const list=payload.maps??payload.locations??payload;
+   state.maps=asList(list).filter(map=>map&&typeof map==="object"&&(map.id||map.name)).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")));
+  }else errors.push("Maps: "+(responses[1].reason?.message||"request failed"));
+  if(responses[2].status==="fulfilled"){
+   const payload=responses[2].value||{};
+   state.traders=payload.traders??payload.data?.traders??payload;
+  }else console.warn("Trader names unavailable:",responses[2].reason);
+  if(responses[0].status==="rejected"){
+   state.loaded=false;
+   el("loadStatus").innerHTML='<strong>QUEST DATA UNAVAILABLE</strong> · '+safe(errors.join(" · "));
+   el("questResults").innerHTML='<div class="empty"><strong>COULD NOT LOAD QUESTS</strong>Check the connection and try refreshing the database.<div class="error-detail">'+safe(responses[0].reason?.message||"Task feed request failed")+'</div></div>';
+   el("refreshButton").disabled=false;el("refreshButton").textContent="RETRY QUEST DATABASE";
+   updateProgress();
+   return;
   }
-  if(window.TarkovIntel)window.TarkovIntel.refreshMap();
-  setStatus('<strong>'+safe(modeLabel)+' boss data loaded</strong> · '+live.maps.length+' maps · '+bossTotal+' boss/map entries');
- }catch(error){
-  if(requestId!==liveRequestId)return;
-  console.error("Tarkov.dev "+mode+"/maps feed failed:",error);
-  $id("bossCount").textContent="Boss feed unavailable";
-  $id("bossRows").innerHTML='<div class="data-empty">'+safe(modeLabel)+' boss/map feed unavailable: '+safe(error.message||"Network request failed")+'. Check the connection and retry REFRESH DATABASE.</div>';
-  setStatus('<strong>'+safe(modeLabel)+' boss feed unavailable</strong> · '+safe(error.message||"Network request failed"));
-  return;
+  if(!state.maps.length&&responses[1].status==="rejected")console.warn("Map metadata unavailable; showing quests without grouping where maps cannot be resolved.");
+  const previous=el("questMap").value;
+  el("questMap").innerHTML='<option value="">All maps</option>'+state.maps.map(map=>'<option value="'+safe(map.name)+'">'+safe(map.name)+'</option>').join("");
+  if(state.maps.some(map=>map.name===previous))el("questMap").value=previous;
+  state.loaded=true;
+  el("loadStatus").innerHTML="<strong>"+(mode==="pve"?"PvE":mode==="pvp-season"?"PvP Season":"PvP")+" QUEST DATA LOADED</strong> · "+state.tasks.length+" tasks"+(errors.length?" · "+safe(errors.join(" · ")):"");
+  render();
+  el("refreshButton").disabled=false;el("refreshButton").textContent="REFRESH QUEST DATABASE";
  }
-
- // Tasks and traders are useful to the other panels, but not prerequisites
- // for showing boss spawn rates.
- const results=await Promise.allSettled([
-  apiData(mode+"/tasks"),
-  apiData(mode+"/traders")
- ]);
- if(requestId!==liveRequestId||$id("modeSelect").value!==mode)return;
- const warnings=[];
- if(results[0].status==="fulfilled"){
-  const td=results[0].value.data||{};
-  live.tasks=listValues(td.tasks??td.data?.tasks??td);
- }else{
-  warnings.push("quests: "+(results[0].reason?.message||"feed unavailable"));
-  console.warn("Tarkov.dev "+mode+"/tasks feed failed:",results[0].reason);
- }
- if(results[1].status==="fulfilled"){
-  const tr=results[1].value.data||{};
-  live.traders=tr.traders||tr.data?.traders||tr;
- }else{
-  warnings.push("traders: "+(results[1].reason?.message||"feed unavailable"));
-  console.warn("Tarkov.dev "+mode+"/traders feed failed:",results[1].reason);
- }
- renderAll();
- if(document.body.dataset.page==="barters"&&window.TarkovIntel?.loadBarters)await window.TarkovIntel.loadBarters();
- if(window.TarkovIntel)window.TarkovIntel.refreshMap();
- setStatus('<strong>'+safe(modeLabel)+' boss data loaded</strong> · '+live.maps.length+' maps · '+live.maps.reduce((sum,map)=>sum+bossRecordsForMap(map).length,0)+' boss/map entries · '+live.tasks.length+' quests'+(warnings.length?' · Other feeds: '+safe(warnings.join("; ")):"")+' · '+new Date().toLocaleTimeString());
-}
-async function ensureItemsData(force=false){if(live.keysLoaded&&live.items&&!force)return;const r=await apiData(live.mode+"/items");live.items=r.data.items||{};live.itemCategories=r.data.itemCategories||{};live.keysLoaded=true;renderKeys();if(typeof renderItems==="function")renderItems();if(typeof renderAmmo==="function")renderAmmo();if(typeof renderHideout==="function")renderHideout();if(typeof renderCrafts==="function")renderCrafts();if(typeof renderBarters==="function")renderBarters();if(window.TarkovIntel)window.TarkovIntel.refreshMap()}
-async function loadKeyData(){const btn=$id("loadKeys");btn.disabled=true;btn.textContent="LOADING…";$id("keyRows").innerHTML='<div class="data-loading">Loading item catalogue and matching keys to map locks…</div>';try{await ensureItemsData(true);}catch(error){console.error(error);$id("keyRows").innerHTML='<div class="data-empty">Could not load the item catalogue: '+safe(error.message)+'</div>'}finally{btn.disabled=false;btn.textContent="REFRESH KEYS & AMMO DATA"}}
-["bossSearch","bossMap"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderBosses));
-["extractSearch","extractMap"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderExtracts));
-["questSearch","questMap","questStatus"].forEach(id=>$id(id==="questSearch"?"input":"change",renderQuests));
-$id("questRows").addEventListener("change",event=>{
- const input=event.target.closest("[data-quest-check]");
- if(!input)return;
- const key=input.getAttribute("data-quest-check");
- if(!key)return;
- if(input.checked)completedQuestIds.add(key);else completedQuestIds.delete(key);
- saveQuestCompletions();
- renderQuests();
-});
-["lootSearch","lootMap"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderLoot));
-["keySearch","keyFilter"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderKeys));
-$id("modeSelect").addEventListener("change",loadLiveData);$id("reloadData").addEventListener("click",loadLiveData);$id("loadKeys").addEventListener("click",loadKeyData);
-
-function guideMode(){return $id("modeSelect")?.value||"pve"}
-const RAID_PLAN_KEY="tarkovIntelRaidPlans.v1",RAID_CHECK_KEY="tarkovIntelPreRaidChecklist.v1";
-function readRaidPlans(){try{return JSON.parse(localStorage.getItem(RAID_PLAN_KEY)||"{}")}catch(error){return {}}}
-function setRaidPlanStatus(message){$id("raidPlanStatus").textContent=message}
-function loadRaidPlan(){
- const plan=readRaidPlans()[guideMode()]||{};
- $id("planMap").value=plan.map||"";
- $id("planObjective").value=plan.objective||"";
- $id("planKeys").value=plan.keys||"";
- $id("planExtract").value=plan.extract||"";
- $id("planSquad").value=plan.squad||"";
- setRaidPlanStatus(plan.savedAt?"Loaded saved plan · "+new Date(plan.savedAt).toLocaleString():"No saved plan for "+(guideMode()==="pve"?"PvE":guideMode()==="pvp-season"?"PvP Season":"PvP")+".");
-}
-function currentRaidPlan(){return {map:$id("planMap").value,objective:$id("planObjective").value.trim(),keys:$id("planKeys").value.trim(),extract:$id("planExtract").value.trim(),squad:$id("planSquad").value.trim(),savedAt:new Date().toISOString()}}
-function saveRaidPlan(){
- try{const plans=readRaidPlans();plans[guideMode()]=currentRaidPlan();localStorage.setItem(RAID_PLAN_KEY,JSON.stringify(plans));setRaidPlanStatus("Plan saved · "+new Date().toLocaleTimeString())}
- catch(error){setRaidPlanStatus("Could not save plan in this browser.")}
-}
-function clearRaidPlan(){
- const plans=readRaidPlans();delete plans[guideMode()];
- try{localStorage.setItem(RAID_PLAN_KEY,JSON.stringify(plans))}catch(error){}
- ["planMap","planObjective","planKeys","planExtract","planSquad"].forEach(id=>$id(id).value="");
- setRaidPlanStatus("Plan cleared for this game mode.");
-}
-async function copyRaidPlan(){
- const p=currentRaidPlan(),lines=["TARKOV INTEL RAID PLAN","Mode: "+(guideMode()==="pve"?"PvE":guideMode()==="pvp-season"?"PvP Season":"PvP"),"Map: "+(p.map||"Not selected"),"Primary objective: "+(p.objective||"—"),"Keys & loadout: "+(p.keys||"—"),"Extraction plan: "+(p.extract||"—"),"Squad / notes: "+(p.squad||"—")];
- try{await navigator.clipboard.writeText(lines.join("\n"));setRaidPlanStatus("Raid plan copied to clipboard.")}
- catch(error){setRaidPlanStatus("Clipboard unavailable. Save the plan and copy the fields manually.")}
-}
-function refreshChecklistCount(){
- const boxes=[...document.querySelectorAll("[data-prep-check]")],done=boxes.filter(box=>box.checked).length;
- $id("checklistCount").textContent=done+" / "+boxes.length+" checked";
-}
-function loadRaidChecklist(){
- try{const saved=JSON.parse(localStorage.getItem(RAID_CHECK_KEY)||"{}");document.querySelectorAll("[data-prep-check]").forEach(box=>box.checked=Boolean(saved[box.dataset.prepCheck]))}
- catch(error){}
- refreshChecklistCount();
-}
-function saveRaidChecklist(){
- const saved={};document.querySelectorAll("[data-prep-check]").forEach(box=>saved[box.dataset.prepCheck]=box.checked);
- try{localStorage.setItem(RAID_CHECK_KEY,JSON.stringify(saved))}catch(error){}
- refreshChecklistCount();
-}
-function setupFieldGuides(){
- const selector=$id("planMap");selector.innerHTML='<option value="">Choose a map…</option>'+maps.map(map=>'<option value="'+safe(map.name)+'">'+safe(map.name)+'</option>').join("");
- $id("saveRaidPlan").addEventListener("click",saveRaidPlan);
- $id("viewPlanMap").addEventListener("click",()=>{const name=$id("planMap").value;if(!name){setRaidPlanStatus("Choose a map first.");return}if(!window.TarkovIntel?.jumpToMap){setRaidPlanStatus("Map viewer is not ready yet.");return}window.TarkovIntel.jumpToMap(name,null,"Raid plan · "+name)});
- ["planMap","planObjective","planKeys","planExtract","planSquad"].forEach(id=>$id(id).addEventListener("change",saveRaidPlan));
- $id("copyRaidPlan").addEventListener("click",copyRaidPlan);
- $id("clearRaidPlan").addEventListener("click",clearRaidPlan);
- $id("modeSelect").addEventListener("change",loadRaidPlan);
- document.querySelectorAll("[data-prep-check]").forEach(box=>box.addEventListener("change",saveRaidChecklist));
- $id("resetRaidChecklist").addEventListener("click",()=>{document.querySelectorAll("[data-prep-check]").forEach(box=>box.checked=false);saveRaidChecklist()});
- loadRaidPlan();loadRaidChecklist();
-}
-setupFieldGuides();
-document.querySelectorAll("[data-page-link]").forEach(link=>{if(link.dataset.pageLink===document.body.dataset.page){link.classList.add("active");link.setAttribute("aria-current","page")}});
-for(const id of ["mapModeSelect","guideModeSelect"]){$id(id).value=$id("modeSelect").value;$id(id).addEventListener("change",()=>{$id("modeSelect").value=$id(id).value;loadRaidPlan();if(document.body.dataset.page==="maps")loadLiveData()})}
-$id("modeSelect").addEventListener("change",()=>{for(const id of ["mapModeSelect","guideModeSelect"])$id(id).value=$id("modeSelect").value});
-list();
-if(document.body.dataset.page==="guides")setStatus("Raid planner ready · saved plans are stored in this browser.");
-else {
- const viewer=document.createElement("script");
- viewer.id="mapViewerScript";
- viewer.src="map-viewer.js?v=20261218-customs-stronghold-cultists-goons-v1";
- viewer.addEventListener("load",loadLiveData,{once:true});
- document.body.appendChild(viewer);
-}
-</script></body></html>
+ el("questSearch").addEventListener("input",render);
+ el("questMap").addEventListener("change",render);
+ el("questFilter").addEventListener("change",render);
+ el("questResults").addEventListener("change",event=>{
+  const checkbox=event.target.closest("[data-quest-id]");
+  if(!checkbox)return;
+  const id=checkbox.getAttribute("data-quest-id");
+  if(!id)return;
+  if(checkbox.checked)state.completed.add(id);else state.completed.delete(id);
+  saveCompletion();
+  const card=checkbox.closest(".quest-card");
+  if(card)card.classList.toggle("is-done",checkbox.checked);
+  updateProgress();
+ });
+ el("modeSelect").addEventListener("change",load);
+ el("refreshButton").addEventListener("click",load);
+ load();
+})();
+</script>
+</body>
+</html>
