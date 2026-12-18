@@ -120,10 +120,10 @@ function bossDisplayName(boss){
  const info=boss?.boss||boss?.mobInfo||null;
  const id=bossIdFor(boss),mob=mobRecordFor(id);
  return readableMapLabel([
-  typeof info==="object"?info.name:"",
+  info&&typeof info==="object"?info.name:"",
   boss?.name,
   mob?.name,
-  typeof info==="object"?info.normalizedName:"",
+  info&&typeof info==="object"?info.normalizedName:"",
   boss?.normalizedName,
   boss?.BossName,
   typeof info==="string"?info:""
