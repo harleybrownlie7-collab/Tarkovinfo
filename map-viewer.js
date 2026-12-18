@@ -120,7 +120,10 @@ function liveMapDataForViewer(key){
     const zone=location.spawnKey||location.zoneName;
     if(!zone)continue;
     const matches=mapSpawns.filter(spawn=>spawn&&spawnZonesMatch(zone,spawn.zoneName||spawn.spawnKey));
-    const explicitlyBoss=matches.filter(spawn=>recordsOf(spawn.categories||spawn.category).some(category=>String(category).toLowerCase()==="boss"));
+    const explicitlyBoss=matches.filter(spawn=>{
+     const categories=Array.isArray(spawn.categories)?spawn.categories:(spawn.category?[spawn.category]:[]);
+     return categories.some(category=>String(category).toLowerCase()==="boss");
+    });
     const chosen=explicitlyBoss.length?explicitlyBoss:matches.slice(0,1);
     for(const spawn of chosen){
      const p=spawn.position||{};
