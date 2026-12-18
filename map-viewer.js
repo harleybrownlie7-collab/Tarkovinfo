@@ -513,7 +513,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
   for(const area of customsBossAreas){
    const position={x:area.x,z:area.z};
    const names=area.bosses.join(" / ");
-   popupMarker(markerGroup("boss",position),position,"#ff4d6d",names,
+   popupMarker(groups.boss,position,"#ff4d6d",names,
     area.area+" · Boss spawn area",11);
   }
  }
