@@ -59,8 +59,9 @@ function popupMarker(layer,p,color,title,detail,radius){
  const x=Number(p.x),z=Number(p.z);
  const coords=Number.isFinite(x)&&Number.isFinite(z)?'<small class="intel-popup-coords">MAP COORDINATES · X '+x.toFixed(1)+' / Z '+z.toFixed(1)+'</small>':"";
  const heading=popupText(title,"Map marker");
- const description=popupText(detail,"Location details are not supplied by the game data.");
- const html='<div class="intel-popup"><strong>'+esc(heading)+'</strong><div class="intel-popup-detail">'+esc(description)+'</div>'+coords+'</div>';
+ const detailLines=Array.isArray(detail)?detail.map(value=>popupText(value,"")).filter(Boolean):[popupText(detail,"Location details are not supplied by the game data.")];
+ const description=detailLines.map(value=>'<div class="intel-popup-detail">'+esc(value)+'</div>').join("");
+ const html='<div class="intel-popup"><strong>'+esc(heading)+'</strong>'+description+coords+'</div>';
  const marker=L.circleMarker(ll,{pane:"intelMarkerPane",radius:radius||7,color:color,weight:2,fillColor:color,fillOpacity:.95});
  marker.bindPopup(html,{maxWidth:260,minWidth:180,closeButton:true,autoPan:true});
  marker.addTo(layer);
@@ -519,14 +520,15 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
      const n=Number(value);
      return Number.isFinite(n)?Math.round(n*(n<=1?100:1))+"%":String(value);
     }))];
-   return values.length?values.join(" / ")+" raid spawn":"Rate unavailable";
+   return values.length?values.join(" / "):"Rate unavailable";
   };
   for(const area of customsBossAreas){
    const position={x:area.x,z:area.z};
-   const names=area.bosses.join(" / ");
-   const rates=area.bosses.map(name=>name+": "+bossRateForName(name));
-   popupMarker(groups.boss,position,"#ff4d6d",names,
-    area.area+" · Boss spawn area · "+rates.join(" · "),11);
+   const details=[
+    "Spawn area: "+area.area,
+    ...area.bosses.map(name=>name+" — Raid spawn chance: "+bossRateForName(name))
+   ];
+   popupMarker(groups.boss,position,"#ff4d6d",area.bosses.join(" + "),details,11);
   }
  }
 
