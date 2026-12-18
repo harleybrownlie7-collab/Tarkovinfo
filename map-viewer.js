@@ -465,9 +465,10 @@ async function renderMap(index){
   bases["Detailed map"]=L.tileLayer(cfg.tilePath,{tileSize:cfg.tileSize||256,bounds,minZoom:cfg.minZoom??1,maxZoom:Math.max(7,cfg.maxZoom??6),maxNativeZoom:cfg.maxZoom??6,noWrap:true});
   if(!Object.keys(bases).length) bases["Detailed map"].addTo(map);
  }
- const overlays={},record=liveMapFor(key);
+ const overlays={},record=liveMapDataForViewer(key);
  let markerCounts=null;
  if(record)markerCounts=addLiveMarkers(record,overlays,cfg);
+ const bossFloorLayers=overlays.__bossFloorLayers||new Map();
  if(markerCounts){
   const total=Object.values(markerCounts).reduce((sum,count)=>sum+count,0);
   $("mapSub").textContent="LIVE INTEL · "+markerCounts.boss+" BOSS · "+markerCounts.extract+" EXTRACTS · "+markerCounts.spawn+" SPAWN POINTS";
@@ -476,18 +477,28 @@ async function renderMap(index){
   $("mapSub").textContent="LIVE INTEL · MAP RECORD NOT MATCHED";
   console.warn("No live Tarkov map record matched the selected map key:",key,"Available maps:",(live.maps||[]).map(map=>({name:map?.name,normalizedName:map?.normalizedName})));
  }
+ const handledBossFloors=new Set();
  for(const floor of cfg.layers||[]){
+  let floorLayer=null;
   if(floor.svgLayer&&svgText){
    try{
-    const overlay=L.svgOverlay(svgForFloor(svgText,floor.svgLayer),boundsFor(cfg.svgBounds||cfg.bounds),{opacity:1,interactive:false});
-    overlays[floor.name]=overlay;
-    if(floor.show)overlay.addTo(map);
+    floorLayer=L.svgOverlay(svgForFloor(svgText,floor.svgLayer),boundsFor(cfg.svgBounds||cfg.bounds),{opacity:1,interactive:false});
    }catch(error){console.warn("Could not prepare SVG floor "+floor.name,error)}
   }else if(floor.tilePath){
-   const tile=L.tileLayer(floor.tilePath,{tileSize:cfg.tileSize||256,bounds,maxZoom:Math.max(7,cfg.maxZoom??6),maxNativeZoom:cfg.maxZoom??6,noWrap:true,opacity:1});
-   overlays[floor.name]=tile;
-   if(floor.show)tile.addTo(map);
+   floorLayer=L.tileLayer(floor.tilePath,{tileSize:cfg.tileSize||256,bounds,maxZoom:Math.max(7,cfg.maxZoom??6),maxNativeZoom:cfg.maxZoom??6,noWrap:true,opacity:1});
   }
+  const bossLayer=bossFloorLayers.get(floor.name);
+  if(bossLayer){
+   floorLayer=floorLayer?L.layerGroup([floorLayer,bossLayer]):bossLayer;
+   handledBossFloors.add(floor.name);
+  }
+  if(floorLayer){
+   overlays[floor.name]=floorLayer;
+   if(floor.show)floorLayer.addTo(map);
+  }
+ }
+ for(const [floorName,bossLayer] of bossFloorLayers){
+  if(!handledBossFloors.has(floorName))overlays["Boss locations · "+floorName]=bossLayer;
  }
  if(Object.keys(bases).length>1||Object.keys(overlays).length)L.control.layers(bases,overlays,{collapsed:true,position:"topright"}).addTo(map);
  L.control.scale({imperial:false,position:"bottomleft"}).addTo(map);map.fitBounds(bounds);
