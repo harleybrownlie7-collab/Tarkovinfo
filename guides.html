@@ -73,7 +73,7 @@ main{max-width:1380px;margin:auto;padding:26px 22px 70px}.hero{padding:35px 0 27
 .guide-copy ul{margin:0;padding-left:18px}
 .guide-copy li{margin:5px 0}
 @media(max-width:560px){.field-plan-grid,.field-checks{grid-template-columns:1fr}.field-plan-status{width:100%;margin-left:0}}
-.intel-popup{min-width:130px;color:#1c1621}.intel-popup strong{display:block;margin-bottom:3px}
+.intel-popup{min-width:150px;color:#f4edf9;font-size:12px;line-height:1.5}.intel-popup strong{display:block;margin-bottom:5px;color:#c99af0;font-size:14px}.intel-popup-detail{color:#f4edf9;overflow-wrap:anywhere}.intel-popup-coords{display:block;margin-top:7px;padding-top:5px;border-top:1px solid #51445d;color:#c3b3d0;font-size:9px;letter-spacing:.35px}
 #mapWrap,#tacticalLeaflet{width:100%;height:100%;min-height:320px}
 .leaflet-container{background:#0f0b12;font:12px/1.4 "Segoe UI",Arial,sans-serif}
 .leaflet-control-layers,.leaflet-control-zoom,.leaflet-control-scale-line{border:1px solid #554364!important;border-radius:4px!important;box-shadow:0 2px 8px #0008!important}
@@ -463,7 +463,7 @@ list();
 if(document.body.dataset.page==="guides")setStatus("Raid planner ready · saved plans are stored in this browser.");
 const viewer=document.createElement("script");
 viewer.id="mapViewerScript";
-viewer.src="map-viewer.js?v=20261218-map-intel-v3";
+viewer.src="map-viewer.js?v=20261218-map-intel-v4";
 if(document.body.dataset.page!=="guides")viewer.addEventListener("load",loadLiveData,{once:true});
 document.body.appendChild(viewer);
 </script></body></html>
