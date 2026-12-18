@@ -498,6 +498,26 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
   popupMarker(markerGroup("boss",point.position,entries),point.position,"#ff4d6d",names.join(" / "),details.join(" · "),10);
  }
 
+ // Customs area markers explicitly requested by the site owner.
+ // Use the named map-area anchors from map-config.json so these requested
+ // boss areas remain visible even when the upstream feed omits boss-category
+ // coordinates for a spawn zone.
+ if(isCustoms){
+  const customsBossAreas=[
+   {x:200,z:150,area:"Dorms",bosses:["Reshala"]},
+   {x:404,z:31,area:"New Gas Station",bosses:["Reshala"]},
+   {x:201,z:-127,area:"Fortress",bosses:["Reshala","The Goons","Cultists"]},
+   {x:333,z:-67,area:"Warehouse 4",bosses:["The Goons","Cultists"]},
+   {x:83,z:-153,area:"Crackhouse",bosses:["The Goons","Cultists"]}
+  ];
+  for(const area of customsBossAreas){
+   const position={x:area.x,z:area.z};
+   const names=area.bosses.join(" / ");
+   popupMarker(markerGroup("boss",position),position,"#ff4d6d",names,
+    area.area+" · Boss spawn area",11);
+  }
+ }
+
  // Ordinary PMC, Scav, sniper and special spawn markers. A boss marker
  // replaces only the same coordinate; a shared zone does not hide other pins.
  const ordinarySpawnPoints=new Set();
