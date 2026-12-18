@@ -178,6 +178,7 @@ const BOSS_NAME_ALIASES={
  bosskolontay:"Kollontay",
  bossboar:"Kaban",
  bossknight:"The Goons",
+ exusecfree:"Rogues",
  bossbirdeye:"Birdeye",
  bossbigpipe:"Big Pipe",
  bosspartisan:"Partisan",
