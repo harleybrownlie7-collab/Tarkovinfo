@@ -13,12 +13,14 @@
 h1{position:relative;margin:0;padding:0 3vw;text-align:center;color:#e6e3dc;font-size:clamp(42px,9.2vw,140px);font-weight:1000;line-height:.82;letter-spacing:-.055em;text-transform:uppercase;text-shadow:0 5px 0 #252321,0 12px 38px #000;filter:drop-shadow(0 0 18px #000);max-width:1200px}
 h1 span{display:block;font-size:.48em;letter-spacing:.09em;margin-bottom:.22em}
 @media(max-width:600px){h1{font-size:clamp(40px,12vw,76px)}.art{width:150%;left:-25%}}
+.home-nav{position:absolute;z-index:3;left:50%;bottom:clamp(24px,7vh,72px);transform:translateX(-50%);display:flex;justify-content:center;gap:12px;flex-wrap:wrap;width:min(92vw,900px)}.home-nav a{display:inline-flex;align-items:center;justify-content:center;min-width:130px;padding:15px 22px;border:1px solid #a7bd72;background:#111a18e8;color:#f0f0e8;text-decoration:none;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 8px 28px #0008;transition:background .18s,border-color .18s,transform .18s}.home-nav a:hover,.home-nav a:focus-visible{background:#627c37;border-color:#d5e5a1;transform:translateY(-2px);outline:none}@media(max-width:560px){.home-nav{gap:8px;bottom:22px}.home-nav a{min-width:calc(50% - 8px);padding:13px 10px;font-size:11px}}
 </style>
 </head>
 <body>
 <main class="home" aria-label="Escape from Tarkov">
 <img class="art" src="homepage-artwork.jpg" alt="Escape from Tarkov artwork">
 <h1><span>Escape from</span>Tarkov</h1>
+<nav class="home-nav" aria-label="Main navigation"><a href="maps.html">Maps &amp; Database</a><a href="bosses.html">Bosses</a><a href="quests.html">Quests</a><a href="guides.html">Guides</a></nav>
 </main>
 </body>
 </html>
