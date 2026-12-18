@@ -125,6 +125,8 @@ body[data-page="ammo"] #database > .data-grid > .data-panel:not(#ammo){display:n
 body[data-page="hideout"] #database > .data-grid > .data-panel:not(#hideout){display:none!important}
 body[data-page="crafts"] #database > .data-grid > .data-panel:not(#crafts){display:none!important}
 body[data-page="barters"] #database > .data-grid > .data-panel:not(#barters){display:none!important}
+.quest-map-group{border-bottom:1px solid #493a54}.quest-map-group-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#211929;border-bottom:1px solid #594468}.quest-map-group-head strong{color:#c99af0;font-size:13px;letter-spacing:1px;text-transform:uppercase}.quest-map-group-head small{color:#b8a9c5;font-size:10px}.quest-title-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.quest-tag{display:inline-flex;align-items:center;padding:2px 6px;border-radius:3px;font-size:9px;font-weight:900;letter-spacing:.45px;white-space:nowrap}.quest-tag-kappa{background:#4b2c14;color:#ffc46b;border:1px solid #9e672c}.quest-tag-lightkeeper{background:#183c41;color:#7de4e1;border:1px solid #327d80}.quest-row{grid-template-columns:minmax(140px,1.5fr) minmax(60px,.3fr) minmax(65px,.3fr)}.quest-row-done{opacity:.66}.quest-row-done .quest-main>div:first-child strong{text-decoration:line-through}.quest-complete{display:inline-flex;align-items:center;justify-content:flex-end;gap:5px;color:#b9abc5;font-size:10px;cursor:pointer;white-space:nowrap}.quest-complete input{accent-color:#a879d7;width:14px;height:14px;margin:0}.quest-other-maps{color:#a997b7}
+@media(max-width:560px){.quest-row{grid-template-columns:1fr auto}.quest-row .quest-level{grid-column:1}.quest-row .right{grid-column:2;grid-row:1/3}.quest-map-group-head{top:0}}
 </style></head>
 <body data-page="quests"><header><div class="nav"><div class="brand">TARKOV<span> INTEL</span></div><nav class="navlinks"><a href="index.html" data-page-link="maps">Maps</a><a href="bosses.html" data-page-link="bosses">Bosses</a><a href="extracts.html" data-page-link="extracts">Extracts</a><a href="keys.html" data-page-link="keys">Keys</a><a href="quests.html" data-page-link="quests">Quests</a><a href="loot.html" data-page-link="loot">Loot</a><a href="items.html" data-page-link="items">Items</a><a href="ammo.html" data-page-link="ammo">Ammo</a><a href="hideout.html" data-page-link="hideout">Hideout</a><a href="crafts.html" data-page-link="crafts">Crafts</a><a href="barters.html" data-page-link="barters">Barters</a><a href="guides.html" data-page-link="guides">Guides</a></nav><div class="status">COMMUNITY FIELD DATABASE</div></div></header>
 <main><section class="hero"><div><div class="eyebrow">ESCAPE FROM TARKOV // RAID INTELLIGENCE</div><h1>KNOW THE <em>TERRAIN.</em></h1><p>Your central Tarkov reference for maps, extraction planning, boss information, loot locations, keys and quest routes. Maps open directly in this page with zoom and pan controls.</p></div><div class="hero-note"><strong>13</strong>MAPS & LOCATIONS</div></section>
@@ -314,16 +316,150 @@ function renderItems(){if(!$id("itemRows"))return;$id("itemRows").innerHTML='<di
 function renderHideout(){if(!$id("hideoutRows"))return;$id("hideoutRows").innerHTML='<div class="data-empty">Press LOAD HIDEOUT DATA to retrieve station upgrade requirements.</div>'}
 function renderCrafts(){if(!$id("craftRows"))return;$id("craftRows").innerHTML='<div class="data-empty">Press LOAD CRAFT RECIPES to retrieve current station crafts.</div>'}
 function renderBarters(){if(!$id("barterRows"))return;$id("barterRows").innerHTML='<div class="data-empty">Press LOAD TRADER BARTERS to retrieve current exchanges.</div>'}
-function questMaps(q){const ids=new Set();const add=v=>{if(v===null||v===undefined)return;if(typeof v==="object")v=v.id;if(v!==null&&v!==undefined)ids.add(String(v))};add(q.map);for(const o of q.objectives||[]){for(const x of o.maps||[])add(x);for(const x of o.possibleLocations||[])add(x.map);for(const x of o.zones||[])add(x.map)}const names=mapIdNames();return [...ids].map(id=>names.get(id)).filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i)}
-function traderName(t){const id=typeof t==="object"?t.id:t;return live.traders[id]?.name||live.traders[id]?.normalizedName||""}
-function renderQuests(){const q=$id("questSearch").value.toLowerCase(),mapId=$id("questMap").value,mapName=live.maps.find(m=>String(m.id)===mapId)?.name;let tasks=live.tasks.filter(t=>{const maps=questMaps(t);if(mapName&&!maps.includes(mapName))return false;const trader=traderName(t.trader);const objectives=(t.objectives||[]).map(o=>o.description||o.type||"").join(" ");return (t.name+" "+trader+" "+maps.join(" ")+" "+objectives).toLowerCase().includes(q)});tasks.sort((a,b)=>(a.minPlayerLevel||0)-(b.minPlayerLevel||0)||a.name.localeCompare(b.name));$id("questCount").textContent=tasks.length+" quests";
-$id("questRows").innerHTML=tasks.length?tasks.slice(0,180).map(t=>{const maps=questMaps(t),trader=traderName(t.trader),objectives=(t.objectives||[]).map(o=>o.description).filter(Boolean);return '<div class="data-row"><div><strong>'+safe(t.name)+'</strong><div class="data-detail">'+safe(trader||"Trader not listed")+' · '+safe(objectives.slice(0,2).join(" / ")||"Objective details unavailable")+'</div></div><div class="muted">'+safe(maps.join(", ")||"No map specified")+'</div><div class="right">Lvl '+safe(t.minPlayerLevel??"—")+'</div></div>'}).join("")+(tasks.length>180?'<div class="data-note">Showing first 180 matches. Narrow the search to see more.</div>':""):'<div class="data-empty">No quests match that search.</div>'}
+function mapNameForQuestRef(ref){
+ if(ref===null||ref===undefined||ref==="")return "";
+ if(Array.isArray(ref))return "";
+ let value=ref;
+ if(typeof ref==="object"){
+  value=ref.id??ref.map_id??ref.mapId??ref.normalizedName??ref.name??"";
+ }
+ if(value===null||value===undefined||value==="")return "";
+ const key=String(value);
+ const byId=mapIdNames().get(key);
+ if(byId)return byId;
+ const normalized=key.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+ const match=live.maps.find(map=>
+  String(map.name||"").toLowerCase()===key.toLowerCase()||
+  String(map.normalizedName||"").toLowerCase()===key.toLowerCase()||
+  String(map.normalizedName||"").toLowerCase()===normalized||
+  String(map.name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")===normalized
+ );
+ return match?.name||"";
+}
+function questMaps(task){
+ const names=new Set();
+ const add=ref=>{
+  if(ref===null||ref===undefined||ref==="")return;
+  if(Array.isArray(ref)){for(const item of ref)add(item);return}
+  if(typeof ref==="object"&&ref.map!==undefined&&ref.id===undefined&&ref.name===undefined&&ref.normalizedName===undefined){add(ref.map);return}
+  const name=mapNameForQuestRef(ref);
+  if(name)names.add(name);
+ };
+ add(task.map);add(task.map_id);add(task.mapId);add(task.location_id);add(task.locationId);add(task.location);add(task.locationName);
+ for(const objective of task.objectives||[]){
+  add(objective.map);add(objective.map_id);add(objective.mapId);
+  add(objective.map_ids);add(objective.mapIds);add(objective.maps);
+  add(objective.targetLocations);add(objective.target_locations);
+  for(const location of objective.possibleLocations||[]){
+   add(location.map);add(location.map_id);add(location.mapId);
+  }
+  for(const zone of objective.zones||[]){
+   add(zone.map);add(zone.map_id);add(zone.mapId);
+  }
+ }
+ return [...names];
+}
+function traderName(t){
+ const id=typeof t==="object"?t?.id:t;
+ const trader=live.traders?.[id];
+ return trader?.name||trader?.normalizedName||(typeof t==="object"?(t?.name||t?.normalizedName):"")||"";
+}
+const QUEST_COMPLETION_KEY="tarkovIntelQuestCompletions.v1";
+let questCompletionMode="pve";
+let completedQuestIds=new Set();
+function questKey(task){return String(task?.id||task?.normalizedName||task?.name||"")}
+function loadQuestCompletions(mode){
+ questCompletionMode=mode||"pve";
+ try{
+  const stored=JSON.parse(localStorage.getItem(QUEST_COMPLETION_KEY)||"{}");
+  completedQuestIds=new Set(Array.isArray(stored[questCompletionMode])?stored[questCompletionMode]:[]);
+ }catch(error){completedQuestIds=new Set()}
+}
+function saveQuestCompletions(){
+ try{
+  const stored=JSON.parse(localStorage.getItem(QUEST_COMPLETION_KEY)||"{}");
+  stored[questCompletionMode]=[...completedQuestIds];
+  localStorage.setItem(QUEST_COMPLETION_KEY,JSON.stringify(stored));
+ }catch(error){console.warn("Quest completion progress could not be saved",error)}
+}
+function isKappaQuest(task){return task?.kappaRequired===true||task?.kappaRequired===1||String(task?.kappaRequired).toLowerCase()==="true"}
+function isLightkeeperQuest(task){return task?.lightkeeperRequired===true||task?.lightkeeperRequired===1||String(task?.lightkeeperRequired).toLowerCase()==="true"}
+function renderQuestProgress(){
+ const all=live.tasks||[];
+ const groups=[
+  {label:"ALL QUESTS",tasks:all},
+  {label:"KAPPA REQUIRED",tasks:all.filter(isKappaQuest)},
+  {label:"LIGHTKEEPER REQUIRED",tasks:all.filter(isLightkeeperQuest)}
+ ];
+ $id("questProgress").innerHTML=groups.map(group=>{
+  const total=group.tasks.length;
+  const done=group.tasks.filter(task=>completedQuestIds.has(questKey(task))).length;
+  const percent=total?Math.round(done/total*100):0;
+  return '<div class="quest-progress-item"><div class="quest-progress-top"><span>'+group.label+'</span><strong>'+done+'/'+total+' · '+percent+'%</strong></div><div class="quest-progress-track"><span class="quest-progress-fill" style="width:'+percent+'%"></span></div></div>';
+ }).join("");
+}
+function renderQuests(){
+ const query=$id("questSearch").value.trim().toLowerCase();
+ const mapId=$id("questMap").value;
+ const mapName=live.maps.find(map=>String(map.id)===mapId)?.name||"";
+ const status=$id("questStatus").value;
+ const tasks=(live.tasks||[]).filter(task=>{
+  const taskMaps=questMaps(task);
+  if(mapName&&!taskMaps.includes(mapName))return false;
+  const kappa=isKappaQuest(task),lightkeeper=isLightkeeperQuest(task),done=completedQuestIds.has(questKey(task));
+  if(status==="kappa"&&!kappa)return false;
+  if(status==="lightkeeper"&&!lightkeeper)return false;
+  if(status==="todo"&&done)return false;
+  if(status==="done"&&!done)return false;
+  const trader=traderName(task);
+  const objectives=(task.objectives||[]).map(objective=>objective.description||objective.type||"").filter(Boolean).join(" ");
+  return (String(task.name||"")+" "+trader+" "+taskMaps.join(" ")+" "+objectives).toLowerCase().includes(query);
+ });
+ tasks.sort((a,b)=>(a.minPlayerLevel||0)-(b.minPlayerLevel||0)||String(a.name||"").localeCompare(String(b.name||"")));
+ $id("questCount").textContent=tasks.length+" quests"+(mapName?" · "+mapName:"")+(tasks.some(isKappaQuest)?" · "+tasks.filter(isKappaQuest).length+" Kappa required":"");
+ renderQuestProgress();
+ if(!tasks.length){
+  $id("questRows").innerHTML='<div class="data-empty">No quests match those filters.</div>';
+  return;
+ }
+ const groups=new Map();
+ for(const task of tasks){
+  const taskMaps=questMaps(task);
+  const assigned=mapName?[mapName]:(taskMaps.length?taskMaps:["No map specified"]);
+  for(const name of assigned){
+   if(!groups.has(name))groups.set(name,[]);
+   groups.get(name).push(task);
+  }
+ }
+ const orderedMapNames=live.maps.map(map=>map.name).filter(name=>groups.has(name));
+ if(groups.has("No map specified"))orderedMapNames.push("No map specified");
+ const html=orderedMapNames.map(name=>{
+  const entries=groups.get(name)||[];
+  const rows=entries.map(task=>{
+   const trader=traderName(task);
+   const objectives=(task.objectives||[]).map(objective=>objective.description).filter(Boolean);
+   const badges=[
+    isKappaQuest(task)?'<span class="quest-tag quest-tag-kappa">KAPPA REQUIRED</span>':"",
+    isLightkeeperQuest(task)?'<span class="quest-tag quest-tag-lightkeeper">LIGHTKEEPER REQUIRED</span>':""
+   ].filter(Boolean).join("");
+   const key=questKey(task),done=completedQuestIds.has(key);
+   const level=task.minPlayerLevel??"—";
+   const objectiveText=objectives.slice(0,2).join(" / ")||"Objective details unavailable";
+   const otherMaps=questMaps(task).filter(map=>map!==name);
+   const mapNote=otherMaps.length?'<div class="data-detail quest-other-maps">Also: '+safe(otherMaps.join(", "))+'</div>':"";
+   return '<div class="data-row quest-row'+(done?' quest-row-done':'')+'"><div class="quest-main"><div class="quest-title-line"><strong>'+safe(task.name||"Unnamed quest")+'</strong>'+badges+'</div><div class="data-detail">'+safe(trader||"Trader not listed")+' · '+safe(objectiveText)+'</div>'+mapNote+'</div><div class="muted quest-level">Lvl '+safe(level)+'</div><div class="right"><label class="quest-complete"><input type="checkbox" data-quest-check="'+safe(key)+'"'+(done?" checked":"")+'><span>Done</span></label></div></div>';
+  }).join("");
+  return '<section class="quest-map-group"><div class="quest-map-group-head"><strong>'+safe(name)+'</strong><small>'+entries.length+' quest'+(entries.length===1?"":"s")+'</small></div>'+rows+'</section>';
+ }).join("");
+ $id("questRows").innerHTML=html;
+}
 function renderLoot(){const q=$id("lootSearch").value.toLowerCase(),mapId=$id("lootMap").value;const rows=[];for(const m of live.maps){if(mapId&&String(m.id)!==mapId)continue;const containers=m.lootContainers||[],loose=m.lootLoose||[];const names=containers.map(x=>{const ref=x.lootContainer,id=typeof ref==="object"?ref.id:ref;return (typeof ref==="object"?ref.name:undefined)||live.lootContainers[id]?.name||x.name||"Loot container"});const text=names.join(" ");if((m.name+" "+text).toLowerCase().includes(q))rows.push({m,containers,loose,names})}
 $id("lootCount").textContent=rows.length+" map summaries";
 $id("lootRows").innerHTML=rows.length?rows.map(({m,containers,loose,names})=>'<div class="data-row"><div><strong>'+safe(m.name)+'</strong><div class="data-detail">'+safe(names.slice(0,4).join(", ")||"No named container entries")+'</div></div><div class="muted">'+containers.length+' containers</div><div class="right chance">'+loose.length+' loose-loot spots</div></div>').join(""):'<div class="data-empty">No loot entries match that search.</div>'}
 function renderAll(){renderBosses();renderExtracts();renderQuests();renderLoot();if(live.keysLoaded){renderKeys();if(typeof renderAmmo==="function")renderAmmo()}if(typeof renderItems==="function")renderItems();if(typeof renderHideout==="function")renderHideout();if(typeof renderCrafts==="function")renderCrafts();if(typeof renderBarters==="function")renderBarters()}
 async function loadLiveData(){
  const mode=$id("modeSelect").value,requestId=++liveRequestId;
+ loadQuestCompletions(mode);
  live={mode,maps:[],mobs:{},lootContainers:{},tasks:[],traders:{},items:null,itemCategories:{},hideout:[],hideoutLoaded:false,crafts:[],craftsLoaded:false,barters:[],bartersLoaded:false,loadedAt:null,keysLoaded:false};
  const modeLabel=mode==="pve"?"PvE":mode==="pvp-season"?"PvP Season":"PvP";
  $id("bossSearch").value="";
@@ -395,7 +531,16 @@ async function ensureItemsData(force=false){if(live.keysLoaded&&live.items&&!for
 async function loadKeyData(){const btn=$id("loadKeys");btn.disabled=true;btn.textContent="LOADING…";$id("keyRows").innerHTML='<div class="data-loading">Loading item catalogue and matching keys to map locks…</div>';try{await ensureItemsData(true);}catch(error){console.error(error);$id("keyRows").innerHTML='<div class="data-empty">Could not load the item catalogue: '+safe(error.message)+'</div>'}finally{btn.disabled=false;btn.textContent="REFRESH KEYS & AMMO DATA"}}
 ["bossSearch","bossMap"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderBosses));
 ["extractSearch","extractMap"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderExtracts));
-["questSearch","questMap"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderQuests));
+["questSearch","questMap","questStatus"].forEach(id=>$id(id==="questSearch"?"input":"change",renderQuests));
+$id("questRows").addEventListener("change",event=>{
+ const input=event.target.closest("[data-quest-check]");
+ if(!input)return;
+ const key=input.getAttribute("data-quest-check");
+ if(!key)return;
+ if(input.checked)completedQuestIds.add(key);else completedQuestIds.delete(key);
+ saveQuestCompletions();
+ renderQuests();
+});
 ["lootSearch","lootMap"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderLoot));
 ["keySearch","keyFilter"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderKeys));
 $id("modeSelect").addEventListener("change",loadLiveData);$id("reloadData").addEventListener("click",loadLiveData);$id("loadKeys").addEventListener("click",loadKeyData);
