@@ -286,7 +286,24 @@ function getZones(spawn){
 }
 function percent(v){if(v===null||v===undefined||v==="")return "—";const n=Number(v);if(!Number.isFinite(n))return "—";return (n<=1?n*100:n).toFixed(n%1?1:0)+"%"}
 function bossLocationRates(boss){return listValues(boss.spawnLocations||boss.locations||[]).map(location=>({name:location.name||location.spawnName||location.spawnKey||location.zoneName||"Spawn area",chance:location.chance??location.spawnChance??location.BossChance}))}
-function bossPortraitUrl(spawn,name){
+const bossImageFallbacks={
+ killa:"https://static.eft.su/img/imagePosterLink/killa-poster.PNG",
+ reshala:"https://tarkovtools.com/assets/images/bosses/reshala.png",
+ sanitar:"https://d3t3ozftmdmh3i.cloudfront.net/production/podcast_uploaded_episode/16039380/16039380-1646071776137-8cc7a4f23c41c.jpg",
+ tagilla:"https://static.eft.su/img/imagePosterLink/tagilla-poster.PNG",
+ shturman:"https://static.eft.su/img/imagePosterLink/shturman-poster.png",
+ glukhar:"https://assets.tarkov.dev/glukhar-poster.jpg",
+ kaban:"https://timesaver.gg/_next/image?q=75&url=%2Fcdn%2Fblog%2Ftarkov%2Feft-bosses-guide%2FHow_to_Beat_Every_Boss_Kaban.webp&w=1920",
+ kollontay:"https://skycoach.gg/storage/uploads/products/description/product_658c2d7f7dbcf.jpg",
+ partisan:"https://timesaver.gg/_next/image?q=75&url=%2Fcdn%2Fblog%2Ftarkov%2Feft-bosses-guide%2FHow_to_Beat_Every_Boss_Partisan.webp&w=1920",
+ zryachiy:"https://pbs.twimg.com/media/Fi_pJwmWAAItVFT.jpg",
+ knight:"https://api.v-tarkov.ru/buck/media/image/article/preview/goons-preview.webp",
+ "big-pipe":"https://api.v-tarkov.ru/buck/media/image/article/preview/goons-preview.webp",
+ birdeye:"https://api.v-tarkov.ru/buck/media/image/article/preview/goons-preview.webp",
+ "cultist-priest":"https://img.eftarkov.com/upFiles/images/rw/Cultist%20priest.webp",
+ "the-goons":"https://api.v-tarkov.ru/buck/media/image/article/preview/goons-preview.webp"
+};
+function bossPortraitCandidates(spawn,name){
  const rawBoss=spawn.boss||spawn.mobInfo||spawn.mob||spawn;
  const bossId=typeof rawBoss==="string" ? rawBoss : (rawBoss.id||rawBoss.normalizedName||spawn.mob||spawn.id||spawn.BossName||spawn.bossName);
  const norm=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/\s+/g,"-").replace(/[^a-z0-9-]/g,"").replace(/-{2,}/g,"-");
@@ -299,9 +316,30 @@ function bossPortraitUrl(spawn,name){
   spawn.imagePortraitLink,
   indexed.imagePortraitLink
  ].find(url=>typeof url==="string"&&/^https?:\/\//i.test(url)&&!url.includes("unknown-npc-portrait"));
- if(supplied)return supplied;
- const slug=norm(indexed.normalizedName||((rawBoss&&typeof rawBoss==="object"&&rawBoss.normalizedName)||spawn.normalizedName)||name);
- return slug?"https://assets.tarkov.dev/"+slug+"-portrait.webp":"";
+ const nameKey=norm(name).replace(/^boss-?/,"");
+ const direct=bossImageFallbacks[nameKey]||"";
+ const slugs=[indexed.normalizedName,typeof rawBoss==="object"?rawBoss.normalizedName:null,spawn.normalizedName,name,bossId]
+  .map(norm).filter(Boolean).flatMap(slug=>[slug,slug.replace(/^boss-?/,"")]);
+ const candidates=[];
+ const add=url=>{if(url&&!candidates.includes(url))candidates.push(url)};
+ add(supplied);add(direct);
+ for(const slug of slugs){
+  for(const ext of ["webp","png","jpg"]){add("https://assets.tarkov.dev/"+slug+"-portrait."+ext)}
+ }
+ add("https://assets.tarkov.dev/unknown-npc-portrait.webp");
+ return candidates;
+}
+function nextBossPortrait(image){
+ let candidates=[];
+ try{candidates=JSON.parse(image.dataset.fallbacks||"[]")}catch(_){}
+ const index=Number(image.dataset.fallbackIndex||0);
+ if(index<candidates.length){
+  image.dataset.fallbackIndex=String(index+1);
+  image.src=candidates[index];
+ }else{
+  image.onerror=null;
+  image.classList.add("boss-portrait-failed");
+ }
 }
 function renderBosses(){
  const q=$id("bossSearch").value.toLowerCase(),mapId=$id("bossMap").value,rows=[];
@@ -313,8 +351,8 @@ function renderBosses(){
  rows.sort((a,b)=>a.name.localeCompare(b.name)||a.m.name.localeCompare(b.m.name));
  $id("bossCount").textContent=rows.length+" boss/map entries · "+rows.reduce((sum,row)=>sum+row.locations.length,0)+" spawn-location rates";
  $id("bossRows").innerHTML=rows.length?rows.map(({m,b,name,chance,locations})=>{
-  const portrait=bossPortraitUrl(b,name);
-  const portraitHtml=portrait?'<img class="boss-portrait" src="'+safe(portrait)+'" alt="'+safe(name)+' portrait" loading="lazy" decoding="async" onerror="this.remove()">':'';
+  const portraits=bossPortraitCandidates(b,name);
+  const portraitHtml=portraits.length?'<img class="boss-portrait" src="'+safe(portraits[0])+'" data-fallbacks="'+safe(JSON.stringify(portraits.slice(1)))+'" data-fallback-index="0" alt="'+safe(name)+' portrait" loading="lazy" decoding="async" onerror="nextBossPortrait(this)">':'';
   const locationRates=locations.length?'<div class="boss-location-rates">'+locations.map(location=>'<span class="boss-location-rate"><span>'+safe(location.name)+'</span><strong>'+percent(location.chance)+'</strong></span>').join("")+'</div>':'<div class="data-detail">No individual spawn-location rates supplied</div>';
   return '<article class="boss-rate-row"><div class="boss-rate-main"><div class="boss-name-wrap">'+portraitHtml+'<div class="boss-name-copy"><strong>'+safe(name)+'</strong><div class="data-detail">'+safe(b.spawnTrigger||b.TriggerName||"Spawn chance")+'</div></div></div><div class="boss-map-name">'+safe(m.name)+'</div><div class="boss-overall-rate"><small>OVERALL</small><strong>'+percent(chance)+'</strong></div></div>'+locationRates+'</article>';
  }).join(""):'<div class="data-empty">No boss spawn records were returned for this mode. Refresh the database or check the game-mode feed.</div>';
