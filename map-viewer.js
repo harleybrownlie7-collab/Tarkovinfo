@@ -318,7 +318,20 @@ function mapMarkerFloorName(record,position,mapConfigRecord,entries=[],type=""){
 }
 function addLiveMarkers(record,overlays,mapConfigRecord){
  const groups={boss:makeGroup(),spawn:makeGroup(),extract:makeGroup(),lock:makeGroup(),loot:makeGroup(),quest:makeGroup(),hazard:makeGroup(),switch:makeGroup(),transit:makeGroup(),btr:makeGroup(),weapon:makeGroup(),place:makeGroup()};
- const spawns=recordsOf(record.spawns||record.spawnLocations);
+ const isWithinMarkerArea=position=>{
+  const point=pointFor(position),bounds=mapConfigRecord?.bounds;
+  if(!point||!Array.isArray(bounds)||!Array.isArray(bounds[0])||!Array.isArray(bounds[1]))return !!point;
+  const x=Number(position.x),z=Number(position.z);
+  const minX=Math.min(Number(bounds[0][0]),Number(bounds[1][0]));
+  const maxX=Math.max(Number(bounds[0][0]),Number(bounds[1][0]));
+  const minZ=Math.min(Number(bounds[0][1]),Number(bounds[1][1]));
+  const maxZ=Math.max(Number(bounds[0][1]),Number(bounds[1][1]));
+  const padX=(maxX-minX)*.55,padZ=(maxZ-minZ)*.55;
+  return x>=minX-padX&&x<=maxX+padX&&z>=minZ-padZ&&z<=maxZ+padZ;
+ };
+ const rawSpawns=recordsOf(record.spawns||record.spawnLocations);
+ const spawns=rawSpawns.filter(spawn=>isWithinMarkerArea(spawn?.position));
+ const skippedSpawnRecords=rawSpawns.length-spawns.length;
  const bossPoints=new Map();
  const roamingBossNotices=new Set();
  const floorMarkerGroups=new Map();
@@ -347,7 +360,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
  };
 
  const addBossPoint=(position,entry)=>{
-  const key=positionKey(position);if(!key)return;
+  const key=positionKey(position);if(!key||!isWithinMarkerArea(position))return;
   if(!bossPoints.has(key))bossPoints.set(key,{position,entries:[]});
   const entries=bossPoints.get(key).entries;
   const identity=[entry.id,entry.name,entry.location,String(entry.chance??"")].join("|");
@@ -493,6 +506,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
  }
 
  for(const extract of recordsOf(record.extracts||record.extractions)){
+  if(!isWithinMarkerArea(extract.position))continue;
   const faction=String(extract.faction||"shared").toLowerCase();
   const color=faction==="pmc"?"#2dd4bf":faction==="scav"?"#f59e0b":"#ec4899";
   const switches=recordsOf(extract.switches);
@@ -539,6 +553,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
  }
  for(const sw of recordsOf(record.switches))popupMarker(groups.switch,sw.position,"#06b6d4",sw.name||"Switch",sw.switchType||"Usable switch",8);
  for(const transit of recordsOf(record.transits)){
+  if(!isWithinMarkerArea(transit.position))continue;
   addOutline(groups.transit,transit,"#fb923c",transit.description||"Transit",transit.conditions||"Transit point");
   const transitDetail=[transit.conditions||"Transit point",variantLabel(transit)?"MAP VARIANT: "+variantLabel(transit):""].filter(Boolean).join(" · ");
   popupMarker(markerGroup("transit",transit.position),transit.position,"#fb923c",transit.description||"Transit",transitDetail,9);
@@ -574,6 +589,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
  }
  Object.defineProperty(overlays,"__markerFloorLayers",{value:markerFloorLayers,enumerable:false,configurable:true});
  Object.defineProperty(counts,"__roamingBossNotices",{value:[...roamingBossNotices],enumerable:false});
+ if(skippedSpawnRecords)console.warn("Ignored "+skippedSpawnRecords+" spawn records outside the configured map area:",record.name||record.normalizedName||record.id);
  console.info("Tarkov Intel map marker counts:",record.name||record.normalizedName||record.id,counts);
  return counts;
 }
