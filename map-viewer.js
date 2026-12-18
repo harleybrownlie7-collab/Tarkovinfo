@@ -72,13 +72,67 @@ function recordsOf(value){
  if(value&&typeof value==="object")return Object.values(value).filter(Boolean);
  return [];
 }
-function liveMapFor(key){
- const wanted=String(key||"").toLowerCase();
- return recordsOf(live.maps).find(map=>{
-  const normalized=String(map?.normalizedName||"").toLowerCase();
-  const name=String(map?.name||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-  return normalized===wanted||name===wanted||mapNameToKey[map?.name]===key;
- })||null;
+function mapDataToken(value){
+ return String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+}
+const LIVE_MAP_ALIASES={
+ factory:["factory","nightfactory"],
+ "ground-zero":["groundzero","groundzero21","groundzero21plus"],
+ "the-lab":["thelab","lab"],
+ "the-labyrinth":["thelabyrinth","labyrinth"]
+};
+function liveMapDataForViewer(key){
+ const wantedToken=mapDataToken(key);
+ const accepted=new Set(LIVE_MAP_ALIASES[String(key||"").toLowerCase()]||[wantedToken]);
+ const candidates=recordsOf(live.maps).filter(map=>
+  [map?.normalizedName,map?.name].some(value=>accepted.has(mapDataToken(value)))
+ );
+ if(!candidates.length)return null;
+ const primary=candidates.find(map=>
+  [map?.normalizedName,map?.name].some(value=>mapDataToken(value)===wantedToken)
+ )||candidates[0];
+ const mergedBosses=[],seenBosses=new Set();
+ for(const map of candidates){
+  for(const boss of recordsOf(map.bosses||map.bossSpawns||map.BossLocationSpawn)){
+   const id=bossIdFor(boss);
+   const locations=recordsOf(boss.spawnLocations||boss.locations).map(location=>
+    [location.spawnKey||location.zoneName||location.name,String(location.chance??"")].join(":")
+   ).sort().join(",");
+   const signature=[id,boss.spawnChance??boss.BossChance??"",locations,String(boss.spawnTrigger||boss.TriggerName||"")].join("|");
+   if(seenBosses.has(signature))continue;
+   seenBosses.add(signature);
+   mergedBosses.push(boss);
+  }
+ }
+ const mergedSpawns=[...recordsOf(primary.spawns||primary.spawnLocations)];
+ const seenSpawns=new Set(mergedSpawns.map(spawn=>{
+  const p=spawn.position||{};
+  return [spawn.zoneName||spawn.spawnKey,p.x,p.y,p.z,recordsOf(spawn.categories).join(","),recordsOf(spawn.sides).join(",")].join("|");
+ }));
+ for(const map of candidates){
+  if(map===primary)continue;
+  const mapBosses=recordsOf(map.bosses||map.bossSpawns||map.BossLocationSpawn);
+  const mapSpawns=recordsOf(map.spawns||map.spawnLocations);
+  for(const boss of mapBosses){
+   const locations=recordsOf(boss.spawnLocations||boss.locations);
+   const legacyZones=String(boss.BossZone||boss.bossZone||"").split(",").map(value=>value.trim()).filter(Boolean);
+   for(const location of locations.length?locations:legacyZones.map(spawnKey=>({spawnKey}))){
+    const zone=location.spawnKey||location.zoneName;
+    if(!zone)continue;
+    const matches=mapSpawns.filter(spawn=>spawn&&spawnZonesMatch(zone,spawn.zoneName||spawn.spawnKey));
+    const explicitlyBoss=matches.filter(spawn=>recordsOf(spawn.categories||spawn.category).some(category=>String(category).toLowerCase()==="boss"));
+    const chosen=explicitlyBoss.length?explicitlyBoss:matches.slice(0,1);
+    for(const spawn of chosen){
+     const p=spawn.position||{};
+     const signature=[spawn.zoneName||spawn.spawnKey,p.x,p.y,p.z,recordsOf(spawn.categories).join(","),recordsOf(spawn.sides).join(",")].join("|");
+     if(seenSpawns.has(signature))continue;
+     seenSpawns.add(signature);
+     mergedSpawns.push(spawn);
+    }
+   }
+  }
+ }
+ return {...primary,bosses:mergedBosses,spawns:mergedSpawns};
 }
 const BOSS_NAME_ALIASES={
  bosstagilla:"Tagilla",
