@@ -428,8 +428,8 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
   }
  }
 
- // Use explicit boss-category spawn positions. If the map feed has only a
- // zone record and no tagged point, use the first matching spawn as fallback.
+ // Only MapSpawn records explicitly categorised as boss may create boss pins.
+ // Never substitute a generic player, Scav or AI spawn for a boss coordinate.
  for(const spawn of spawns){
   if(!spawn||typeof spawn!=="object")continue;
   const categories=(Array.isArray(spawn.categories)?spawn.categories:(spawn.category?[spawn.category]:[])).map(value=>String(value).toLowerCase());
