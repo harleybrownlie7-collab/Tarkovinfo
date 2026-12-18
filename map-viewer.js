@@ -191,11 +191,17 @@ function isDisplayableBossEntry(boss){
  if(!boss||typeof boss!=="object")return false;
  const id=bossIdFor(boss),compact=id.toLowerCase().replace(/[^a-z0-9]/g,"");
  if(!compact||isOpaqueIdentifier(id))return false;
- // These are scripted actors/helpers, not independent boss leaders.
- if(/^(follower|exusec|assault|assaulttutorial|tagillahelperagro|bosskillagro|civilian|pmcusec|pmcbear|gifterhelper)/i.test(compact))return false;
+ // Match Tarkov.dev's exclusions, but retain exUsecFree/Rogue groups that
+ // the upstream map data explicitly publishes as boss spawn records.
+ if(/^(follower|assault|assaulttutorial|tagillahelperagro|bosskillagro|civilian|pmcusec|pmcbear|gifterhelper)/i.test(compact))return false;
  const locations=recordsOf(boss.spawnLocations||boss.locations);
  const legacyZones=String(boss.BossZone||boss.bossZone||"").split(",").map(value=>value.trim()).filter(Boolean);
- return locations.some(location=>location&&typeof location==="object"&&String(location.spawnKey||"").trim())||legacyZones.length>0;
+ const hasLocation=locations.some(location=>location&&typeof location==="object"&&String(location.spawnKey||location.zoneName||"").trim());
+ if(!hasLocation&&!legacyZones.length)return false;
+ const rawChance=boss.spawnChance??boss.BossChance;
+ const chance=Number(rawChance);
+ if(rawChance!==null&&rawChance!==undefined&&rawChance!==""&&Number.isFinite(chance)&&chance<=0&&!/partisan/i.test(compact))return false;
+ return true;
 }
 function spawnZoneKey(value){
  return String(value??"").trim().toLowerCase();
@@ -219,6 +225,33 @@ function isCustomsStrongholdBoss(entry){
  const identity=String(entry?.id||"")+" "+String(entry?.name||"");
  const compact=identity.toLowerCase().replace(/[^a-z0-9]/g,"");
  return /cultist|goon|knight|bigpipe|birdeye/.test(compact);
+}
+function bossMarkerFloorName(record,position,entries){
+ const mapKey=mapDataToken(record?.normalizedName||record?.name);
+ const y=Number(position?.y);
+ const locations=entries.map(entry=>String(entry.location||"").toLowerCase());
+ if(mapKey==="interchange"&&Number.isFinite(y)){
+  if(y>=34)return "3rd Floor";
+  if(y>=25)return "2nd Floor";
+ }
+ if(mapKey==="icebreaker"&&Number.isFinite(y)){
+  const bands=[
+   ["Bridge Roof",43.8,Infinity],["Bridge",40.7,43.8],["Stairs (blocked)",37.6,40.7],
+   ["Officers' Deck",34.5,37.6],["Accommodation (upper)",31.4,34.5],
+   ["Accommodation (mid)",28.3,31.4],["Accommodation (lower)",25.3,28.3],
+   ["Gym/Canteen",22.2,25.3],["Helipad",19.57,22.2],["Storage/Security",15,18.92],
+   ["Fuel Pumps",11.9,15],["Fuel Pumps (lower)",8.8,11.9],
+   ["Engine Room (upper)",5.7,8.8],["Engine Room",3.6,5.7],["Control Room",-Infinity,3.6]
+  ];
+  const band=bands.find(item=>y>=item[1]&&y<item[2]);
+  if(band)return band[0];
+ }
+ if(mapKey==="reserve"&&locations.some(value=>value.includes("command bunker")||value==="bunkers"))return "Bunkers";
+ if(mapKey==="thelab"||mapKey==="lab"){
+  if(locations.some(value=>value.includes("second floor")||value==="second level"))return "Second Level";
+  if(locations.some(value=>value.includes("basement")||value.includes("technical")))return "Technical";
+ }
+ return "";
 }
 function addLiveMarkers(record,overlays,mapConfigRecord){
  const groups={boss:makeGroup(),spawn:makeGroup(),extract:makeGroup(),lock:makeGroup(),loot:makeGroup(),quest:makeGroup(),hazard:makeGroup(),switch:makeGroup(),transit:makeGroup(),btr:makeGroup(),weapon:makeGroup(),place:makeGroup()};
