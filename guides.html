@@ -461,11 +461,9 @@ for(const id of ["mapModeSelect","guideModeSelect"]){$id(id).value=$id("modeSele
 $id("modeSelect").addEventListener("change",()=>{for(const id of ["mapModeSelect","guideModeSelect"])$id(id).value=$id("modeSelect").value});
 list();
 if(document.body.dataset.page==="guides")setStatus("Raid planner ready · saved plans are stored in this browser.");
-else {
- const viewer=document.createElement("script");
- viewer.id="mapViewerScript";
- viewer.src="map-viewer.js?v=20261218-map-intel-v3";
- viewer.addEventListener("load",loadLiveData,{once:true});
- document.body.appendChild(viewer);
-}
+const viewer=document.createElement("script");
+viewer.id="mapViewerScript";
+viewer.src="map-viewer.js?v=20261218-map-intel-v3";
+if(document.body.dataset.page!=="guides")viewer.addEventListener("load",loadLiveData,{once:true});
+document.body.appendChild(viewer);
 </script></body></html>
