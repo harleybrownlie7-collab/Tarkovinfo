@@ -27,6 +27,11 @@ main{max-width:1380px;margin:auto;padding:26px 22px 70px}.hero{padding:35px 0 27
 .data-empty,.data-loading{padding:22px 14px;color:var(--muted);font-size:13px;text-align:center}
 .data-note{padding:10px 14px;border-top:1px solid #302937;color:#8d8494;font-size:11px}
 .boss-rate-row{padding:12px 14px;border-bottom:1px solid #2c2632}
+.boss-name-wrap{display:flex;align-items:center;gap:12px;min-width:0}
+.boss-portrait{display:block;flex:0 0 54px;width:54px;height:54px;object-fit:cover;object-position:center top;border:1px solid #594468;border-radius:5px;background:#0f0b12;box-shadow:0 2px 8px #0005}
+.boss-name-copy{min-width:0}
+.boss-name-copy>strong{display:block;line-height:1.25}
+@media(max-width:560px){.boss-name-wrap{gap:9px}.boss-portrait{flex-basis:48px;width:48px;height:48px}}
 .boss-map-group{margin:0 12px 14px;border:1px solid #5a446d;border-radius:6px;overflow:hidden;background:#151019;box-shadow:0 3px 12px #0004}
 .boss-map-group:last-child{margin-bottom:12px}
 .boss-map-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 17px;background:linear-gradient(100deg,#3a2b48,#241b2b 70%,#1c1522);border-bottom:1px solid #63497a;border-left:4px solid var(--lime)}
@@ -281,6 +286,21 @@ function getZones(spawn){
 }
 function percent(v){if(v===null||v===undefined||v==="")return "—";const n=Number(v);if(!Number.isFinite(n))return "—";return (n<=1?n*100:n).toFixed(n%1?1:0)+"%"}
 function bossLocationRates(boss){return listValues(boss.spawnLocations||boss.locations||[]).map(location=>({name:location.name||location.spawnName||location.spawnKey||location.zoneName||"Spawn area",chance:location.chance??location.spawnChance??location.BossChance}))}
+function bossPortraitUrl(spawn,name){
+ const rawBoss=spawn.boss||spawn.mobInfo||spawn.mob||spawn;
+ const bossId=typeof rawBoss==="string" ? rawBoss : (rawBoss.id||rawBoss.normalizedName||spawn.mob||spawn.id);
+ const norm=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]+/g,"");
+ const matches=Object.values(live.mobs||{}).find(mob=>mob&&(
+  norm(mob.id)===norm(bossId)||norm(mob.name)===norm(name)||norm(mob.normalizedName)===norm(name)
+ ));
+ const mob=(rawBoss&&typeof rawBoss==="object"?rawBoss:null)||live.mobs?.[bossId]||matches||{};
+ const supplied=[mob.imagePortraitLink,mob.portraitLink,mob.imageLink,mob.imagePortrait,mob.image].find(url=>typeof url==="string"&&/^https?:\/\//i.test(url));
+ if(supplied)return supplied;
+ const key=String(name||"").toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9]+/g," ").trim();
+ const aliases={"big pipe":"bigpipe","cultist priest":"cultist-priest","cultist warrior":"cultist-warrior","shadow of tagilla":"shadow-of-tagilla","the wedge":"the-wedge","the wedge labs":"the-wedge","black div":"black-div","black div.":"black-div","vengeful killa":"killa","vengful killa":"killa"};
+ const slug=aliases[key]||key.replace(/\s+/g,"-");
+ return slug?"https://assets.tarkov.dev/"+slug+"-portrait.png":"";
+}
 function renderBosses(){
  const q=$id("bossSearch").value.toLowerCase(),mapId=$id("bossMap").value,rows=[];
  for(const m of live.maps){if(mapId&&String(m.id)!==mapId)continue;for(const b of bossRecordsForMap(m)){
@@ -291,8 +311,10 @@ function renderBosses(){
  rows.sort((a,b)=>a.name.localeCompare(b.name)||a.m.name.localeCompare(b.m.name));
  $id("bossCount").textContent=rows.length+" boss/map entries · "+rows.reduce((sum,row)=>sum+row.locations.length,0)+" spawn-location rates";
  $id("bossRows").innerHTML=rows.length?rows.map(({m,b,name,chance,locations})=>{
+  const portrait=bossPortraitUrl(b,name);
+  const portraitHtml=portrait?'<img class="boss-portrait" src="'+safe(portrait)+'" alt="'+safe(name)+' portrait" loading="lazy" decoding="async" onerror="this.remove()">':'';
   const locationRates=locations.length?'<div class="boss-location-rates">'+locations.map(location=>'<span class="boss-location-rate"><span>'+safe(location.name)+'</span><strong>'+percent(location.chance)+'</strong></span>').join("")+'</div>':'<div class="data-detail">No individual spawn-location rates supplied</div>';
-  return '<article class="boss-rate-row"><div class="boss-rate-main"><div><strong>'+safe(name)+'</strong><div class="data-detail">'+safe(b.spawnTrigger||b.TriggerName||"Spawn chance")+'</div></div><div class="boss-map-name">'+safe(m.name)+'</div><div class="boss-overall-rate"><small>OVERALL</small><strong>'+percent(chance)+'</strong></div></div>'+locationRates+'</article>';
+  return '<article class="boss-rate-row"><div class="boss-rate-main"><div class="boss-name-wrap">'+portraitHtml+'<div class="boss-name-copy"><strong>'+safe(name)+'</strong><div class="data-detail">'+safe(b.spawnTrigger||b.TriggerName||"Spawn chance")+'</div></div></div><div class="boss-map-name">'+safe(m.name)+'</div><div class="boss-overall-rate"><small>OVERALL</small><strong>'+percent(chance)+'</strong></div></div>'+locationRates+'</article>';
  }).join(""):'<div class="data-empty">No boss spawn records were returned for this mode. Refresh the database or check the game-mode feed.</div>';
 }
 function getExtractRequirements(e,m){const bits=[];const switchNames=Object.fromEntries((m.switches||[]).map(s=>[s.id,s.name]));if(e.switches?.length)bits.push("Switch: "+e.switches.map(s=>typeof s==="string"?(switchNames[s]||s):(s.name||switchNames[s.id]||s.id)).filter(Boolean).join(", "));if(e.transferItem)bits.push("Required item"+(e.transferItem.count>1?" ×"+e.transferItem.count:""));if(e.needsPower)bits.push("Power required");if(e.requirements?.length)bits.push(...e.requirements.map(r=>r.description||r.name||r.type).filter(Boolean));return bits.join(" · ")||"No extra condition listed"}
