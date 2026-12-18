@@ -57,7 +57,7 @@ function popupMarker(layer,p,color,title,detail,radius){
  const heading=popupText(title,"Map marker");
  const description=popupText(detail,"Location details are not supplied by the game data.");
  const html='<div class="intel-popup"><strong>'+esc(heading)+'</strong><div class="intel-popup-detail">'+esc(description)+'</div>'+coords+'</div>';
- const marker=L.circleMarker(ll,{radius:radius||7,color:color,weight:2,fillColor:color,fillOpacity:.9});
+ const marker=L.circleMarker(ll,{pane:"intelMarkerPane",radius:radius||7,color:color,weight:2,fillColor:color,fillOpacity:.95});
  marker.bindPopup(html,{maxWidth:260,minWidth:180,closeButton:true,autoPan:true});
  marker.addTo(layer);
  return marker;
@@ -238,7 +238,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
  }
  const addOutline=(group,item,color,title,detail)=>{
   const pts=recordsOf(item.outline).map(pointFor).filter(Boolean);
-  if(pts.length>=3)L.polygon(pts,{color,weight:2,fillColor:color,fillOpacity:.14,dashArray:"5 4"}).bindPopup("<strong>"+esc(title)+"</strong><div>"+esc(detail||"")+"</div>").addTo(group);
+  if(pts.length>=3)L.polygon(pts,{pane:"intelMarkerPane",color,weight:2,fillColor:color,fillOpacity:.14,dashArray:"5 4"}).bindPopup("<strong>"+esc(title)+"</strong><div>"+esc(detail||"")+"</div>").addTo(group);
  };
  for(const h of recordsOf(record.hazards)){
   const name=h.name||h.hazardType||"Hazard";
@@ -262,7 +262,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
  for(const label of recordsOf(mapConfigRecord?.labels)){
   const p=label.position;if(!Array.isArray(p)||p.length<2)continue;
   const icon=L.divIcon({className:"map-place-label",html:"<span>"+esc(label.text||"")+"</span>",iconSize:null});
-  L.marker([Number(p[1]),Number(p[0])],{icon,interactive:false,keyboard:false}).addTo(groups.place);
+  L.marker([Number(p[1]),Number(p[0])],{pane:"intelMarkerPane",icon,interactive:false,keyboard:false}).addTo(groups.place);
  }
  const names={boss:"Boss locations",spawn:"PMC / Scav spawns",extract:"Extraction points",lock:"Locked doors / keys",loot:"Loot containers",quest:"Quest objectives",hazard:"Hazards / artillery",switch:"Switches",transit:"Transits",btr:"BTR stops",weapon:"Stationary weapons",place:"Place names"};
  const defaultVisible=new Set(["boss","spawn","extract"]);
@@ -275,6 +275,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
    if(defaultVisible.has(key))group.addTo(tacticalMap);
   }
  }
+ console.info("Tarkov Intel map marker counts:",record.name||record.normalizedName||record.id,counts);
  return counts;
 }
 function clearMap(){if(tacticalMap){tacticalMap.remove();tacticalMap=null}img=null;window.currentLeaflet=null;$("mapWrap").innerHTML="";currentFocusMarker=null}
@@ -306,6 +307,11 @@ async function renderMap(index){
  const div=document.createElement("div");div.id="tacticalLeaflet";div.style.cssText="width:100%;height:100%;background:#0b120d";$("mapWrap").appendChild(div);
  const bounds=boundsFor(cfg.bounds);
  const map=L.map(div,{crs:crsFor(cfg),minZoom:cfg.minZoom??1,maxZoom:Math.max(7,cfg.maxZoom??6),zoomControl:true,attributionControl:false,scrollWheelZoom:true,maxBounds:bounds.pad(.55),maxBoundsViscosity:.72});
+ // Keep live intelligence above vector artwork and floor overlays. Leaflet's
+ // default SVG overlay pane is below subsequently-added artwork in some cases.
+ map.createPane("intelMarkerPane");
+ map.getPane("intelMarkerPane").style.zIndex="680";
+ map.getPane("intelMarkerPane").style.pointerEvents="auto";
  tacticalMap=map;window.currentLeaflet=map;
  const bases={};let svgText=null;let svgError=null;
  if(cfg.svgPath){
@@ -328,7 +334,8 @@ async function renderMap(index){
   $("mapSub").textContent="LIVE INTEL · "+markerCounts.boss+" BOSS · "+markerCounts.extract+" EXTRACTS · "+markerCounts.spawn+" SPAWN POINTS";
   if(!total)$("mapSub").textContent="LIVE INTEL · NO MARKER POSITIONS RETURNED FOR THIS MAP";
  }else{
-  $("mapSub").textContent="LIVE INTEL · WAITING FOR MAP DATA";
+  $("mapSub").textContent="LIVE INTEL · MAP RECORD NOT MATCHED";
+  console.warn("No live Tarkov map record matched the selected map key:",key,"Available maps:",(live.maps||[]).map(map=>({name:map?.name,normalizedName:map?.normalizedName})));
  }
  for(const floor of cfg.layers||[]){
   if(floor.svgLayer&&svgText){
