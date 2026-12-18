@@ -452,16 +452,11 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
  }
  for(const [zoneKey,zone] of bossZones){
   if(zone.hasPosition)continue;
-  const fallback=spawns.find(spawn=>spawn&&typeof spawn==="object"&&spawnZonesMatch(zone.spawnKey,spawn.zoneName||spawn.spawnKey));
-  if(fallback){
-   for(const entry of zone.entries)addBossPoint(fallback.position,entry);
-   zone.hasPosition=true;
-  }
-  if(!zone.hasPosition){
-   const names=[...new Set(zone.entries.map(entry=>entry.name).filter(Boolean))];
-   const readableNames=names.length?names.join(" / "):"Unknown boss";
-   unmappedBossNotices.add(readableNames+" ("+zone.spawnKey+")");
-  }
+  // Never borrow a generic PMC/Scav spawn as a boss pin. A boss location
+  // without explicit coordinates or a boss-category spawn stays unpinned.
+  const names=[...new Set(zone.entries.map(entry=>entry.name).filter(Boolean))];
+  const readableNames=names.length?names.join(" / "):"Unknown boss";
+  unmappedBossNotices.add(readableNames+" ("+zone.spawnKey+" · exact boss coordinates not supplied)");
  }
 
  // Render one boss marker per distinct map position, retaining all matching
