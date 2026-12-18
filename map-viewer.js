@@ -84,13 +84,19 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
   const info=boss.boss||boss.mobInfo||boss,id=typeof info==="string"?info:(info.id||info.normalizedName||boss.mob||boss.id),name=(typeof info==="object"?info.name:null)||boss.name||mobs[id]?.name||(typeof info==="object"?info.normalizedName:null)||boss.normalizedName||boss.BossName||"Boss";
   const locations=recordsOf(boss.spawnLocations||boss.locations);
   const zoneNames=String(boss.BossZone||boss.bossZone||"").split(",").map(value=>value.trim()).filter(Boolean);
-  const keys=new Set([...locations.map(s=>s.spawnKey||s.zoneName||s.name),...zoneNames].filter(Boolean));
+  const normalizeZone=value=>String(value??"").trim().toLowerCase();
+  const keys=new Set([...locations.map(s=>s.spawnKey||s.zoneName||s.name),...zoneNames].filter(Boolean).map(normalizeZone));
+  // A boss-zone name by itself is not enough to prove that a map spawn is a
+  // boss location: Tarkov data also contains generic zones such as FactorySide.
+  // Only show map spawn records explicitly categorised as "boss".
   let positions=spawns.filter(s=>{
    const categories=Array.isArray(s.categories)?s.categories:[];
-   const zone=s.zoneName||s.spawnKey||s.name;
-   return keys.has(zone)&&(!categories.length||categories.includes("boss"));
+   const zone=normalizeZone(s.zoneName||s.spawnKey);
+   return categories.some(category=>String(category).toLowerCase()==="boss")&&keys.has(zone);
   });
-  if(!positions.length)positions=locations.filter(s=>s.position);
+  // Keep direct boss-specific coordinates when the API supplies them, but
+  // never turn an ordinary/uncategorised map spawn into a boss marker.
+  if(!positions.length)positions=locations.filter(s=>s&&s.position);
   if(!positions.length&&boss.position)positions=[{position:boss.position,name}];
   const rawChance=boss.spawnChance??boss.BossChance;
   const chance=rawChance==null?"Chance not listed":Math.round(Number(rawChance)*(Number(rawChance)<=1?100:1))+"%";
