@@ -388,6 +388,45 @@ function bossEscortRates(boss){
   return listValues(escort.amount||[]).map(amount=>({name,count:amount.count,chance:amount.chance}));
  });
 }
+function bossImageCandidates(boss){
+ const info=boss?.boss||boss?.mobInfo||null;
+ const id=bossIdFor(boss);
+ const mob=mobRecordFor(id)||{};
+ const valid=url=>typeof url==="string"&&/^https?:\/\//i.test(url)&&!/(unknown-npc-(portrait|poster))/i.test(url);
+ const candidates=[];
+ const add=url=>{if(valid(url)&&!candidates.includes(url))candidates.push(url)};
+ // Prefer the game's supplied images, with poster art as a fallback when no portrait exists.
+ for(const url of [
+  info&&typeof info==="object"?info.imagePortraitLink:null,
+  boss?.imagePortraitLink,
+  mob.imagePortraitLink,
+  info&&typeof info==="object"?info.imagePosterLink:null,
+  boss?.imagePosterLink,
+  mob.imagePosterLink
+ ])add(url);
+ // Some boss records only have an image filename in the mob catalogue.
+ const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/\s+/g,"-").replace(/[^a-z0-9-]/g,"").replace(/-{2,}/g,"-");
+ const slugs=[mob.normalizedName,info&&typeof info==="object"?info.normalizedName:null,boss?.normalizedName,id,bossDisplayName(boss)]
+  .map(normalize).filter(Boolean).flatMap(slug=>[slug,slug.replace(/^boss-?/,"")]);
+ for(const slug of slugs){
+  for(const type of ["portrait","poster"]){
+   for(const ext of ["webp","png","jpg"])add("https://assets.tarkov.dev/"+slug+"-"+type+"."+ext);
+  }
+ }
+ return candidates;
+}
+function nextBossImage(image){
+ let candidates=[];
+ try{candidates=JSON.parse(image.dataset.fallbacks||"[]")}catch(_){}
+ const index=Number(image.dataset.fallbackIndex||0);
+ if(index<candidates.length){
+  image.dataset.fallbackIndex=String(index+1);
+  image.src=candidates[index];
+ }else{
+  image.onerror=null;
+  image.classList.add("boss-portrait-failed");
+ }
+}
 function renderBossLinks(){
  const q=$("bossSearch").value.toLowerCase(),filter=$("bossMap").value,groups=[];
  for(const m of live.maps){
@@ -415,7 +454,9 @@ function renderBossLinks(){
    const detail=[time,x.b.spawnTrigger||x.b.TriggerName||"",x.b.spawnTimeRandom?"Random spawn time":""].filter(Boolean).join(" · ");
    const locationRates=x.locations.length?'<div class="boss-rate-subhead">SPAWN LOCATION CHANCES</div><div class="boss-location-rates">'+x.locations.map(location=>'<span class="boss-location-rate"><span>'+esc(location.name)+'</span><strong>'+percent(location.chance)+'</strong></span>').join("")+'</div>':'<div class="data-detail">No individual spawn-location rates supplied</div>';
    const escortRates=x.escorts.length?'<div class="boss-rate-subhead">ESCORT GROUP CHANCES</div><div class="boss-location-rates">'+x.escorts.map(escort=>'<span class="boss-location-rate"><span>'+esc(escort.name)+' · '+esc(escort.count)+' guards</span><strong>'+percent(escort.chance)+'</strong></span>').join("")+'</div>':'';
-   return '<article class="boss-rate-row"><div class="boss-rate-main"><div><strong>'+esc(x.name)+'</strong><div class="data-detail">'+esc(detail||"Spawn details")+'</div></div><div class="boss-overall-rate"><small>OVERALL SPAWN</small><strong>'+percent(x.chance)+'</strong>'+jumpButton(x.m.normalizedName,x.p,x.name)+'</div></div>'+locationRates+escortRates+'</article>';
+   const imageCandidates=bossImageCandidates(x.b);
+   const imageHtml=imageCandidates.length?'<img class="boss-portrait" src="'+esc(imageCandidates[0])+'" data-fallbacks="'+esc(JSON.stringify(imageCandidates.slice(1)))+'" data-fallback-index="0" alt="'+esc(x.name)+' portrait" loading="lazy" decoding="async" onerror="nextBossImage(this)">':'';
+   return '<article class="boss-rate-row"><div class="boss-rate-main"><div class="boss-name-wrap">'+imageHtml+'<div class="boss-name-copy"><strong>'+esc(x.name)+'</strong><div class="data-detail">'+esc(detail||"Spawn details")+'</div></div></div><div class="boss-overall-rate"><small>OVERALL SPAWN</small><strong>'+percent(x.chance)+'</strong>'+jumpButton(x.m.normalizedName,x.p,x.name)+'</div></div>'+locationRates+escortRates+'</article>';
   }).join("");
   return '<section class="boss-map-group"><header class="boss-map-heading"><h4>'+esc(group.map.name)+'</h4><span>'+group.bosses.length+' boss'+(group.bosses.length===1?'':'es')+'</span></header>'+entries+'</section>';
  }).join(""):'<div class="data-empty">No boss spawn records were returned for this mode and filter. Refresh the database or check the game-mode feed.</div>';
