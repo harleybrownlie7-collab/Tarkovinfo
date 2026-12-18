@@ -336,7 +336,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
    const compactBossId=String(bossIdFor(boss)||"").toLowerCase().replace(/[^a-z0-9]/g,"");
    // Partisan roams the map and has no fixed coordinate to pin accurately.
    // Surface the notice in the map header instead of inventing a spawn point.
-   if(compactBossId==="bosspartisan"||compactBossId==="partisan")roamingBossNotices.add("Partisan");
+   if(compactBossId==="bosspartisan"||compactBossId==="partisan"||mapDataToken(bossDisplayName(boss))==="partisan")roamingBossNotices.add("Partisan");
    continue;
   }
   const bossName=bossDisplayName(boss),bossId=bossIdFor(boss);
