@@ -91,9 +91,16 @@ function liveMapDataForViewer(key){
  const primary=candidates.find(map=>
   [map?.normalizedName,map?.name].some(value=>mapDataToken(value)===wantedToken)
  )||candidates[0];
+ // Put the selected map first so duplicate markers keep its label and details.
+ const ordered=[primary,...candidates.filter(map=>map!==primary)];
  const mergedBosses=[],seenBosses=new Set();
- for(const map of candidates){
-  for(const boss of recordsOf(map.bosses||map.bossSpawns||map.BossLocationSpawn)){
+ const mergedSpawns=[],seenSpawns=new Set();
+ const mergedExtracts=[],seenExtracts=new Set();
+ const mergedTransits=[],seenTransits=new Set();
+ for(const map of ordered){
+  const mapVariantName=String(map.name||map.normalizedName||primary.name||key);
+  const bossRecords=recordsOf(map.bosses).length?recordsOf(map.bosses):recordsOf(map.bossSpawns||map.BossLocationSpawn);
+  for(const boss of bossRecords){
    const id=bossIdFor(boss);
    const locations=recordsOf(boss.spawnLocations||boss.locations).map(location=>
     [location.spawnKey||location.zoneName||location.name,String(location.chance??"")].join(":")
@@ -101,41 +108,37 @@ function liveMapDataForViewer(key){
    const signature=[id,boss.spawnChance??boss.BossChance??"",locations,String(boss.spawnTrigger||boss.TriggerName||"")].join("|");
    if(seenBosses.has(signature))continue;
    seenBosses.add(signature);
-   mergedBosses.push(boss);
+   mergedBosses.push({...boss,mapVariantName});
+  }
+  const spawnRecords=recordsOf(map.spawns).length?recordsOf(map.spawns):recordsOf(map.spawnLocations);
+  for(const spawn of spawnRecords){
+   const p=spawn.position||{};
+   const signature=[spawn.zoneName||spawn.spawnKey,p.x,p.y,p.z,recordsOf(spawn.categories).join(","),recordsOf(spawn.sides).join(",")].join("|");
+   if(seenSpawns.has(signature))continue;
+   seenSpawns.add(signature);
+   mergedSpawns.push({...spawn,mapVariantName});
+  }
+  const extractRecords=recordsOf(map.extracts).length?recordsOf(map.extracts):recordsOf(map.extractions);
+  for(const extract of extractRecords){
+   const p=extract.position||{};
+   const name=readableMapLabel([extract.name,extract.shortName,extract.label,extract.normalizedName],"");
+   const signature=[mapDataToken(name),String(extract.faction||"shared").toLowerCase(),p.x,p.y,p.z].join("|");
+   if(seenExtracts.has(signature))continue;
+   seenExtracts.add(signature);
+   mergedExtracts.push({...extract,mapVariantName});
+  }
+  for(const transit of recordsOf(map.transits)){
+   const p=transit.position||{};
+   const name=readableMapLabel([transit.description,transit.name,transit.label,transit.destination],"");
+   const signature=[mapDataToken(name),p.x,p.y,p.z,String(transit.conditions||"")].join("|");
+   if(seenTransits.has(signature))continue;
+   seenTransits.add(signature);
+   mergedTransits.push({...transit,mapVariantName});
   }
  }
- const mergedSpawns=[...recordsOf(primary.spawns||primary.spawnLocations)];
- const seenSpawns=new Set(mergedSpawns.map(spawn=>{
-  const p=spawn.position||{};
-  return [spawn.zoneName||spawn.spawnKey,p.x,p.y,p.z,recordsOf(spawn.categories).join(","),recordsOf(spawn.sides).join(",")].join("|");
- }));
- for(const map of candidates){
-  if(map===primary)continue;
-  const mapBosses=recordsOf(map.bosses||map.bossSpawns||map.BossLocationSpawn);
-  const mapSpawns=recordsOf(map.spawns||map.spawnLocations);
-  for(const boss of mapBosses){
-   const locations=recordsOf(boss.spawnLocations||boss.locations);
-   const legacyZones=String(boss.BossZone||boss.bossZone||"").split(",").map(value=>value.trim()).filter(Boolean);
-   for(const location of locations.length?locations:legacyZones.map(spawnKey=>({spawnKey}))){
-    const zone=location.spawnKey||location.zoneName;
-    if(!zone)continue;
-    const matches=mapSpawns.filter(spawn=>spawn&&spawnZonesMatch(zone,spawn.zoneName||spawn.spawnKey));
-    const explicitlyBoss=matches.filter(spawn=>{
-     const categories=Array.isArray(spawn.categories)?spawn.categories:(spawn.category?[spawn.category]:[]);
-     return categories.some(category=>String(category).toLowerCase()==="boss");
-    });
-    const chosen=explicitlyBoss.length?explicitlyBoss:matches.slice(0,1);
-    for(const spawn of chosen){
-     const p=spawn.position||{};
-     const signature=[spawn.zoneName||spawn.spawnKey,p.x,p.y,p.z,recordsOf(spawn.categories).join(","),recordsOf(spawn.sides).join(",")].join("|");
-     if(seenSpawns.has(signature))continue;
-     seenSpawns.add(signature);
-     mergedSpawns.push(spawn);
-    }
-   }
-  }
- }
- return {...primary,bosses:mergedBosses,spawns:mergedSpawns};
+ // Variant aliases (Factory/Night Factory and Ground Zero/21+) share artwork,
+ // but their distinct spawns, exits and transits must all remain available.
+ return {...primary,bosses:mergedBosses,spawns:mergedSpawns,extracts:mergedExtracts,transits:mergedTransits};
 }
 const BOSS_NAME_ALIASES={
  bosstagilla:"Tagilla",
@@ -293,6 +296,10 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
  const positionKey=mapMarkerPositionKey;
  const mapName=String(record.normalizedName||record.name||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-");
  const isCustoms=mapName==="customs";
+ const variantLabel=item=>{
+  const variant=String(item?.mapVariantName||"");
+  return variant&&mapDataToken(variant)!==mapDataToken(record.name||record.normalizedName) ? variant : "";
+ };
 
  const getFloorGroups=floorName=>{
   if(!floorMarkerGroups.has(floorName)){
@@ -343,7 +350,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
    const entry={
     id:bossId,
     name:bossName,
-    location:readableMapLabel([location.name,location.locationName,location.spawnName,location.label],"Boss spawn area"),
+    location:[readableMapLabel([location.name,location.locationName,location.spawnName,location.label],"Boss spawn area"),variantLabel(boss)?"Map variant: "+variantLabel(boss):""].filter(Boolean).join(" · "),
     chance:location.chance??location.spawnChance??boss.spawnChance??boss.BossChance
    };
    // Customs Stronghold is reserved for Cultists and the complete Goons group.
@@ -447,7 +454,9 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
   const markerKey=key+"|"+title;
   if(ordinarySpawnPoints.has(markerKey))continue;
   ordinarySpawnPoints.add(markerKey);
-  popupMarker(markerGroup(type,spawn.position),spawn.position,color,title,zone+(sides.length?" · "+sides.join(", "):" · faction not supplied"),8);
+  const variant=variantLabel(spawn);
+  const spawnDetail=zone+(sides.length?" · "+sides.join(", "):" · faction not supplied")+(variant?" · MAP VARIANT: "+variant:"");
+  popupMarker(markerGroup(type,spawn.position),spawn.position,color,title,spawnDetail,8);
  }
 
  for(const extract of recordsOf(record.extracts||record.extractions)){
@@ -457,7 +466,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
   const extractName=readableMapLabel([extract.name,extract.shortName,extract.description,extract.label,extract.normalizedName],"Extract");
   const switchNames=switches.map(item=>readableMapLabel([item?.name,item?.shortName,item?.label,item?.id],"")).filter(Boolean);
   const locationName=readableMapLabel([extract.zoneName,extract.locationName,extract.area?.name,extract.zone?.name,extract.description],"");
-  const detail=[faction.toUpperCase(),locationName,switchNames.length?"Switch: "+switchNames.join(", "):"",extract.transferItem?"Required item":""].filter(Boolean).join(" · ");
+  const detail=[faction.toUpperCase(),locationName,switchNames.length?"Switch: "+switchNames.join(", "):"",extract.transferItem?"Required item":"",variantLabel(extract)?"MAP VARIANT: "+variantLabel(extract):""].filter(Boolean).join(" · ");
   popupMarker(markerGroup("extract",extract.position),extract.position,color,extractName,detail,9);
  }
 
@@ -498,7 +507,8 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
  for(const sw of recordsOf(record.switches))popupMarker(groups.switch,sw.position,"#06b6d4",sw.name||"Switch",sw.switchType||"Usable switch",8);
  for(const transit of recordsOf(record.transits)){
   addOutline(groups.transit,transit,"#fb923c",transit.description||"Transit",transit.conditions||"Transit point");
-  popupMarker(markerGroup("transit",transit.position),transit.position,"#fb923c",transit.description||"Transit",transit.conditions||"Transit point",9);
+  const transitDetail=[transit.conditions||"Transit point",variantLabel(transit)?"MAP VARIANT: "+variantLabel(transit):""].filter(Boolean).join(" · ");
+  popupMarker(markerGroup("transit",transit.position),transit.position,"#fb923c",transit.description||"Transit",transitDetail,9);
  }
  for(const stop of recordsOf(record.btrStops))popupMarker(groups.btr,stop,"#a3e635",stop.name||"BTR stop","Armoured vehicle stop",9);
  for(const weapon of recordsOf(record.stationaryWeapons)){
