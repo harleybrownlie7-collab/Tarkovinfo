@@ -216,6 +216,8 @@ function humanizeBossId(id){
 function bossDisplayName(boss){
  const info=boss?.boss||boss?.mobInfo||null;
  const id=bossIdFor(boss),mob=mobRecordFor(id);
+ const compact=id.toLowerCase().replace(/[^a-z0-9]/g,"");
+ if(compact==="bossknight"||compact==="knight")return "The Goons";
  return readableMapLabel([
   info&&typeof info==="object"?info.name:"",
   boss?.name,
