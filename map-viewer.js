@@ -78,7 +78,7 @@ function mapDataToken(value){
 const LIVE_MAP_ALIASES={
  factory:["factory","nightfactory"],
  "ground-zero":["groundzero","groundzero21","groundzero21plus"],
- "the-lab":["thelab","lab"],
+ "the-lab":["thelab","lab","thelabdark"],
  "the-labyrinth":["thelabyrinth","labyrinth"]
 };
 function liveMapDataForViewer(key){
@@ -514,13 +514,14 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
 
  for(const extract of recordsOf(record.extracts||record.extractions)){
   if(!isWithinMarkerArea(extract.position))continue;
-  const faction=String(extract.faction||"shared").toLowerCase();
-  const color=faction==="pmc"?"#2dd4bf":faction==="scav"?"#f59e0b":"#ec4899";
+  const rawFaction=String(extract.faction||"").trim().toLowerCase();
+  const faction=["pmc","scav","shared"].includes(rawFaction)?rawFaction:"unknown";
+  const color=faction==="pmc"?"#2dd4bf":faction==="scav"?"#f59e0b":faction==="shared"?"#ec4899":"#94a3b8";
   const switches=recordsOf(extract.switches);
   const extractName=readableMapLabel([extract.name,extract.shortName,extract.description,extract.label,extract.normalizedName],"Extract");
   const switchNames=switches.map(item=>readableMapLabel([item?.name,item?.shortName,item?.label,item?.id],"")).filter(Boolean);
   const locationName=readableMapLabel([extract.zoneName,extract.locationName,extract.area?.name,extract.zone?.name,extract.description],"");
-  const detail=[faction.toUpperCase(),locationName,switchNames.length?"Switch: "+switchNames.join(", "):"",extract.transferItem?"Required item":"",variantLabel(extract)?"MAP VARIANT: "+variantLabel(extract):""].filter(Boolean).join(" · ");
+  const detail=[faction==="unknown"?"FACTION NOT PROVIDED":faction.toUpperCase(),locationName,switchNames.length?"Switch: "+switchNames.join(", "):"",extract.transferItem?"Required item":"",variantLabel(extract)?"MAP VARIANT: "+variantLabel(extract):""].filter(Boolean).join(" · ");
   popupMarker(markerGroup("extract",extract.position),extract.position,color,extractName,detail,9);
  }
 
