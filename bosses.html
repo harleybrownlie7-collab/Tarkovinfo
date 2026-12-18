@@ -289,16 +289,19 @@ function bossLocationRates(boss){return listValues(boss.spawnLocations||boss.loc
 function bossPortraitUrl(spawn,name){
  const rawBoss=spawn.boss||spawn.mobInfo||spawn.mob||spawn;
  const bossId=typeof rawBoss==="string" ? rawBoss : (rawBoss.id||rawBoss.normalizedName||spawn.mob||spawn.id||spawn.BossName||spawn.bossName);
- const norm=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]+/g,"");
- const indexed=live.mobs?.[bossId]||Object.values(live.mobs||{}).find(mob=>mob&&(
-  norm(mob.id)===norm(bossId)||norm(mob.name)===norm(name)||norm(mob.normalizedName)===norm(name)
+ const norm=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/\s+/g,"-").replace(/[^a-z0-9-]/g,"").replace(/-{2,}/g,"-");
+ const catalogue=Array.isArray(live.mobs)?live.mobs:Object.values(live.mobs||{});
+ const indexed=(live.mobs&&live.mobs[bossId])||catalogue.find(mob=>mob&&(
+  String(mob.id||"")===String(bossId||"")||norm(mob.name)===norm(name)||norm(mob.normalizedName)===norm(name)
  ))||{};
  const supplied=[
   typeof rawBoss==="object"?rawBoss.imagePortraitLink:null,
   spawn.imagePortraitLink,
   indexed.imagePortraitLink
- ].find(url=>typeof url==="string"&&/^https?:\/\//i.test(url));
- return supplied||"";
+ ].find(url=>typeof url==="string"&&/^https?:\/\//i.test(url)&&!url.includes("unknown-npc-portrait"));
+ if(supplied)return supplied;
+ const slug=norm(indexed.normalizedName||((rawBoss&&typeof rawBoss==="object"&&rawBoss.normalizedName)||spawn.normalizedName)||name);
+ return slug?"https://assets.tarkov.dev/"+slug+"-portrait.webp":"";
 }
 function renderBosses(){
  const q=$id("bossSearch").value.toLowerCase(),mapId=$id("bossMap").value,rows=[];
