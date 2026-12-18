@@ -380,10 +380,24 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
  };
  for(const boss of recordsOf(record.bosses||record.bossSpawns||record.BossLocationSpawn)){
   if(!isDisplayableBossEntry(boss)){
-   const compactBossId=String(bossIdFor(boss)||"").toLowerCase().replace(/[^a-z0-9]/g,"");
-   // Partisan roams the map and has no fixed coordinate to pin accurately.
-   // Surface the notice in the map header instead of inventing a spawn point.
-   if(compactBossId==="bosspartisan"||compactBossId==="partisan"||mapDataToken(bossDisplayName(boss))==="partisan")roamingBossNotices.add("Partisan");
+   const id=String(bossIdFor(boss)||"");
+   const compactBossId=id.toLowerCase().replace(/[^a-z0-9]/g,"");
+   const displayName=bossDisplayName(boss);
+   const rawLocations=recordsOf(boss.spawnLocations||boss.locations);
+   const locationText=[
+    ...rawLocations.flatMap(location=>[location?.name,location?.locationName,location?.spawnName,location?.label,location?.spawnKey,location?.zoneName]),
+    boss.spawnTrigger,boss.TriggerName
+   ].filter(value=>typeof value==="string").join(" ");
+   const excludedHelper=/^(follower|assault|assaulttutorial|tagillahelperagro|bosskillagro|civilian|pmcusec|pmcbear|gifterhelper)/i.test(compactBossId);
+   // A roaming boss has no honest fixed pin. Other named bosses with no
+   // source location should be disclosed as unpinned rather than hidden.
+   if(!excludedHelper&&!isOpaqueIdentifier(id)&&displayName!=="Unknown boss"){
+    if(compactBossId==="bosspartisan"||compactBossId==="partisan"||mapDataToken(displayName)==="partisan"||/\b(roam|roaming|anywhere|random|entire map|whole map)\b/i.test(locationText)){
+     roamingBossNotices.add(displayName);
+    }else{
+     unmappedBossNotices.add(displayName+" (no fixed location supplied)");
+    }
+   }
    continue;
   }
   const bossName=bossDisplayName(boss),bossId=bossIdFor(boss);
