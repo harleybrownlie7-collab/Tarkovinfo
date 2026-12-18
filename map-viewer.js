@@ -188,7 +188,11 @@ const BOSS_NAME_ALIASES={
 };
 function bossIdFor(boss){
  const info=boss?.boss||boss?.mobInfo||null;
- const value=typeof info==="string"?info:(info?.id||info?.normalizedName||boss?.mob||boss?.id||boss?.normalizedName||boss?.BossName||"");
+ // MobInfo.id is an opaque UUID. Prefer normalizedName so boss aliases
+ // and zone filtering use a stable readable identifier from the API.
+ const mob=typeof info==="object"&&info?info:null;
+ const value=typeof info==="string"?info:
+  (mob?.normalizedName||boss?.normalizedName||mob?.name||boss?.name||boss?.BossName||boss?.mob||mob?.id||boss?.id||"");
  return String(value??"").trim();
 }
 function mobRecordFor(id){
@@ -419,15 +423,8 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
    const identity=[entry.id,entry.name,entry.location,String(entry.chance??"")].join("|");
    entry.identity=identity;
    addBossZoneEntry(spawnKey,entry);
-   const precisePositions=recordsOf(location.positions).filter(position=>pointFor(position)&&isWithinMarkerArea(position));
-   if(precisePositions.length){
-    for(const position of precisePositions){
-     addBossPoint(position,entry);
-     for(const key of spawnZoneKeyVariants(spawnKey)){
-      const zone=bossZones.get(key);if(zone)zone.hasPosition=true;
-     }
-    }
-   }
+   // BossSpawnLocation has no coordinates in the API schema.
+   // Exact boss pins are sourced from MapSpawn records categorised "boss".
   }
  }
 
