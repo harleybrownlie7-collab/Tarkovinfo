@@ -256,12 +256,13 @@ function bossMarkerFloorName(record,position,entries){
 function addLiveMarkers(record,overlays,mapConfigRecord){
  const groups={boss:makeGroup(),spawn:makeGroup(),extract:makeGroup(),lock:makeGroup(),loot:makeGroup(),quest:makeGroup(),hazard:makeGroup(),switch:makeGroup(),transit:makeGroup(),btr:makeGroup(),weapon:makeGroup(),place:makeGroup()};
  const spawns=recordsOf(record.spawns||record.spawnLocations);
- const bossPoints=new Map(),bossSpawnZones=new Set();
+ const bossPoints=new Map(),bossSpawnZones=new Set(),bossFloorGroups=new Map();
  const mapName=String(record.normalizedName||record.name||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-");
  const isCustoms=mapName==="customs";
  const addBossPoint=(position,entry)=>{
   const ll=pointFor(position);if(!ll)return;
-  const key=ll[0].toFixed(3)+":"+ll[1].toFixed(3);
+  const vertical=position.y===null||position.y===undefined||position.y===""?"unknown":Number.isFinite(Number(position.y))?Number(position.y).toFixed(2):"unknown";
+  const key=ll[0].toFixed(3)+":"+ll[1].toFixed(3)+":"+vertical;
   if(!bossPoints.has(key))bossPoints.set(key,{position,entries:[]});
   const entries=bossPoints.get(key).entries;
   const identity=[entry.id,entry.name,entry.location,String(entry.chance??"")].join("|");
@@ -292,14 +293,17 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
     continue;
    }
 
-   // Compatibility fallback for feeds without boss-specific position arrays:
-   // require an exact zone match AND an explicit boss category. A shared zone
-   // name alone is not sufficient evidence that every spawn in it is a boss.
-   const matchedSpawns=spawns.filter(spawn=>{
+   // Prefer explicit boss-tagged spawn points. If this exact boss zone has
+   // no tagged point, use its first exact-zone spawn as a compatibility fallback.
+   let matchedSpawns=spawns.filter(spawn=>{
     if(!spawn||typeof spawn!=="object")return false;
     const categories=(Array.isArray(spawn.categories)?spawn.categories:(spawn.category?[spawn.category]:[])).map(value=>String(value).toLowerCase());
     return categories.includes("boss")&&spawnZonesMatch(spawnKey,spawn.zoneName||spawn.spawnKey);
    });
+   if(!matchedSpawns.length){
+    const fallback=spawns.find(spawn=>spawn&&typeof spawn==="object"&&spawnZonesMatch(spawnKey,spawn.zoneName||spawn.spawnKey));
+    if(fallback)matchedSpawns=[fallback];
+   }
    for(const spawn of matchedSpawns)addBossPoint(spawn.position,entry);
   }
  }
@@ -313,7 +317,13 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
    })();
    return entry.location+chance;
   }))];
-  popupMarker(groups.boss,point.position,"#ff4d6d",names.join(" / "),details.join(" · "),10);
+  const floorName=bossMarkerFloorName(record,point.position,entries);
+  let target=groups.boss;
+  if(floorName){
+   if(!bossFloorGroups.has(floorName))bossFloorGroups.set(floorName,makeGroup());
+   target=bossFloorGroups.get(floorName);
+  }
+  popupMarker(target,point.position,"#ff4d6d",names.join(" / "),details.join(" · "),10);
  }
  for(const s of spawns){
   if(!s||typeof s!=="object")continue;
