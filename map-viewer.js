@@ -26,7 +26,19 @@ const boundsFor=b=>L.latLngBounds([b[0][1],b[0][0]],[b[1][1],b[1][0]]);
 const rotate=(p,d)=>{if(!p.lng&&!p.lat)return L.latLng(0,0);if(!d)return p;const a=d*Math.PI/180,c=Math.cos(a),s=Math.sin(a),x=p.lng,y=p.lat;return L.latLng(x*s+y*c,x*c-y*s)};
 const crsFor=c=>{const t=c.transform||[1,0,1,0],d=c.coordinateRotation??180;return L.extend({},L.CRS.Simple,{transformation:new L.Transformation(t[0],t[1],t[2]*-1,t[3]),projection:L.extend({},L.Projection.LonLat,{project:p=>L.Projection.LonLat.project(rotate(p,d)),unproject:p=>rotate(L.Projection.LonLat.unproject(p),-d)})})};
 function message(h,m){$("mapMessage").style.display="grid";$("mapMessage").innerHTML="<div><b>"+esc(h)+"</b>"+esc(m)+"</div>"}
-function popupMarker(layer,p,color,title,detail,radius){const ll=pointFor(p);if(!ll)return null;const m=L.circleMarker(ll,{radius:radius||7,color:color,weight:2,fillColor:color,fillOpacity:.84});m.bindPopup("<div class=\"intel-popup\"><strong>"+esc(title)+"</strong><div>"+esc(detail||"")+"</div></div>");m.addTo(layer);return m}
+function popupMarker(layer,p,color,title,detail,radius){
+ const ll=pointFor(p);
+ if(!ll)return null;
+ const x=Number(p.x),z=Number(p.z);
+ const coords=Number.isFinite(x)&&Number.isFinite(z)?'<small class="intel-popup-coords">MAP COORDINATES · X '+x.toFixed(1)+' / Z '+z.toFixed(1)+'</small>':"";
+ const heading=title||"Map marker";
+ const description=detail||"Location marker · No additional details supplied by the game data.";
+ const html='<div class="intel-popup"><strong>'+esc(heading)+'</strong><div class="intel-popup-detail">'+esc(description)+'</div>'+coords+'</div>';
+ const marker=L.circleMarker(ll,{radius:radius||7,color:color,weight:2,fillColor:color,fillOpacity:.9});
+ marker.bindPopup(html,{maxWidth:260,minWidth:180,closeButton:true,autoPan:true});
+ marker.addTo(layer);
+ return marker;
+}
 function makeGroup(){return L.layerGroup()}
 function recordsOf(value){
  if(Array.isArray(value))return value.filter(Boolean);
