@@ -93,9 +93,28 @@ function liveMapDataForViewer(key){
  )||candidates[0];
  // Put the selected map first so duplicate markers keep its label and details.
  const ordered=[primary,...candidates.filter(map=>map!==primary)];
+ const mapVariantNames=[...new Set(ordered.map(map=>String(map.name||map.normalizedName||"")).filter(Boolean))];
+ const extractName=extract=>readableMapLabel([extract.name,extract.shortName,extract.label,extract.normalizedName],"");
+ const extractPositionKey=position=>{
+  const p=position||{};
+  const parts=["x","y","z"].map(axis=>{
+   const value=Number(p[axis]);
+   return Number.isFinite(value)?(Math.round(value*10)/10).toFixed(1):"";
+  });
+  return parts.every(Boolean)?parts.join(":"):"no-position";
+ };
+ const extractMatchKey=extract=>mapDataToken(extractName(extract))+"|"+extractPositionKey(extract.position);
+ // Some API snapshots leave Night Factory's factions blank. Recover those
+ // only from a matching daytime exit at the same name and map position.
+ const primaryExtracts=recordsOf(primary.extracts).length?recordsOf(primary.extracts):recordsOf(primary.extractions);
+ const primaryExtractFactions=new Map();
+ for(const extract of primaryExtracts){
+  const faction=String(extract.faction||"").trim().toLowerCase();
+  if(faction)primaryExtractFactions.set(extractMatchKey(extract),faction);
+ }
  const mergedBosses=[],seenBosses=new Set();
  const mergedSpawns=[],seenSpawns=new Set();
- const mergedExtracts=[],seenExtracts=new Set();
+ const mergedExtracts=[],extractIndexBySignature=new Map();
  const mergedTransits=[],seenTransits=new Set();
  for(const map of ordered){
   const mapVariantName=String(map.name||map.normalizedName||primary.name||key);
@@ -108,7 +127,7 @@ function liveMapDataForViewer(key){
    const signature=[id,boss.spawnChance??boss.BossChance??"",locations,String(boss.spawnTrigger||boss.TriggerName||"")].join("|");
    if(seenBosses.has(signature))continue;
    seenBosses.add(signature);
-   mergedBosses.push({...boss,mapVariantName});
+   mergedBosses.push({...boss,mapVariantName,mapVariantNames:[mapVariantName]});
   }
   const spawnRecords=recordsOf(map.spawns).length?recordsOf(map.spawns):recordsOf(map.spawnLocations);
   for(const spawn of spawnRecords){
@@ -116,16 +135,25 @@ function liveMapDataForViewer(key){
    const signature=[spawn.zoneName||spawn.spawnKey,p.x,p.y,p.z,recordsOf(spawn.categories).join(","),recordsOf(spawn.sides).join(",")].join("|");
    if(seenSpawns.has(signature))continue;
    seenSpawns.add(signature);
-   mergedSpawns.push({...spawn,mapVariantName});
+   mergedSpawns.push({...spawn,mapVariantName,mapVariantNames:[mapVariantName]});
   }
   const extractRecords=recordsOf(map.extracts).length?recordsOf(map.extracts):recordsOf(map.extractions);
   for(const extract of extractRecords){
    const p=extract.position||{};
-   const name=readableMapLabel([extract.name,extract.shortName,extract.label,extract.normalizedName],"");
-   const signature=[mapDataToken(name),String(extract.faction||"shared").toLowerCase(),p.x,p.y,p.z].join("|");
-   if(seenExtracts.has(signature))continue;
-   seenExtracts.add(signature);
-   mergedExtracts.push({...extract,mapVariantName});
+   const name=extractName(extract);
+   const matchKey=extractMatchKey(extract);
+   let faction=String(extract.faction||"").trim().toLowerCase();
+   if(!faction)faction=primaryExtractFactions.get(matchKey)||"";
+   const signature=[mapDataToken(name),faction||"unknown",extractPositionKey(p)].join("|");
+   const existingIndex=extractIndexBySignature.get(signature);
+   if(existingIndex!==undefined){
+    const existing=mergedExtracts[existingIndex];
+    if(!existing.faction&&faction)existing.faction=faction;
+    if(!existing.mapVariantNames.includes(mapVariantName))existing.mapVariantNames.push(mapVariantName);
+    continue;
+   }
+   extractIndexBySignature.set(signature,mergedExtracts.length);
+   mergedExtracts.push({...extract,faction,mapVariantName,mapVariantNames:[mapVariantName]});
   }
   for(const transit of recordsOf(map.transits)){
    const p=transit.position||{};
@@ -133,12 +161,12 @@ function liveMapDataForViewer(key){
    const signature=[mapDataToken(name),p.x,p.y,p.z,String(transit.conditions||"")].join("|");
    if(seenTransits.has(signature))continue;
    seenTransits.add(signature);
-   mergedTransits.push({...transit,mapVariantName});
+   mergedTransits.push({...transit,mapVariantName,mapVariantNames:[mapVariantName]});
   }
  }
  // Variant aliases (Factory/Night Factory and Ground Zero/21+) share artwork,
- // but their distinct spawns, exits and transits must all remain available.
- return {...primary,bosses:mergedBosses,spawns:mergedSpawns,extracts:mergedExtracts,transits:mergedTransits};
+ // but distinct records remain tagged with their originating map variant.
+ return {...primary,mapVariantNames,bosses:mergedBosses,spawns:mergedSpawns,extracts:mergedExtracts,transits:mergedTransits};
 }
 const BOSS_NAME_ALIASES={
  bosstagilla:"Tagilla",
@@ -297,8 +325,12 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
  const mapName=String(record.normalizedName||record.name||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-");
  const isCustoms=mapName==="customs";
  const variantLabel=item=>{
-  const variant=String(item?.mapVariantName||"");
-  return variant&&mapDataToken(variant)!==mapDataToken(record.name||record.normalizedName) ? variant : "";
+  const variants=recordsOf(item?.mapVariantNames).map(value=>String(value||"")).filter(Boolean);
+  if(variants.length>1)return variants.join(" / ");
+  const variant=String(item?.mapVariantName||variants[0]||"");
+  const parentVariants=recordsOf(record?.mapVariantNames);
+  if(parentVariants.length>1&&variant)return variant+" only";
+  return variant&&mapDataToken(variant)!==mapDataToken(record.name||record.normalizedName)?variant:"";
  };
 
  const getFloorGroups=floorName=>{
