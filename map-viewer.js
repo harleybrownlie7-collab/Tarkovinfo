@@ -76,31 +76,74 @@ function liveMapFor(key){
   return normalized===wanted||name===wanted||mapNameToKey[map?.name]===key;
  })||null;
 }
-function bossIdentity(boss){
+const BOSS_NAME_ALIASES={
+ bosstagilla:"Tagilla",
+ bossbully:"Reshala",
+ bossgluhar:"Glukhar",
+ bosskilla:"Killa",
+ bosssanitar:"Sanitar",
+ bosskojaniy:"Shturman",
+ bosskolontay:"Kollontay",
+ bossboar:"Kaban",
+ bossknight:"Knight",
+ bossbirdeye:"Birdeye",
+ bossbigpipe:"Big Pipe",
+ bosspartisan:"Partisan",
+ bosszryachiy:"Zryachiy",
+ bosscultistpriest:"Cultist Priest",
+ cultistpriest:"Cultist Priest"
+};
+function bossIdFor(boss){
  const info=boss?.boss||boss?.mobInfo||null;
- const raw=readableMapLabel([
-  info?.normalizedName,info?.id,typeof info==="string"?info:null,
-  boss?.normalizedName,boss?.id,boss?.BossName,boss?.name
- ],"");
- return {info,raw,compact:raw.toLowerCase().replace(/[^a-z0-9]/g,"")};
+ const value=typeof info==="string"?info:(info?.id||info?.normalizedName||boss?.mob||boss?.id||boss?.normalizedName||boss?.BossName||"");
+ return String(value??"").trim();
+}
+function mobRecordFor(id){
+ const source=live.mobs||{};
+ if(Array.isArray(source))return source.find(m=>m&&String(m.id||m.normalizedName||"").toLowerCase()===String(id).toLowerCase())||null;
+ if(source&&typeof source==="object"){
+  if(source[id])return source[id];
+  return Object.values(source).find(m=>m&&typeof m==="object"&&String(m.id||m.normalizedName||"").toLowerCase()===String(id).toLowerCase())||null;
+ }
+ return null;
+}
+function humanizeBossId(id){
+ const raw=String(id||"").trim();
+ if(!raw||isOpaqueIdentifier(raw))return "";
+ const compact=raw.toLowerCase().replace(/[^a-z0-9]/g,"");
+ if(BOSS_NAME_ALIASES[compact])return BOSS_NAME_ALIASES[compact];
+ let label=raw.replace(/^boss/i,"").replace(/([a-z])([A-Z])/g,"$1 $2").replace(/[_-]+/g," ").trim();
+ if(!label)return "";
+ return label.replace(/\b[a-z]/g,letter=>letter.toUpperCase());
+}
+function bossDisplayName(boss){
+ const info=boss?.boss||boss?.mobInfo||null;
+ const id=bossIdFor(boss),mob=mobRecordFor(id);
+ return readableMapLabel([
+  typeof info==="object"?info.name:"",
+  boss?.name,
+  mob?.name,
+  typeof info==="object"?info.normalizedName:"",
+  boss?.normalizedName,
+  boss?.BossName,
+  typeof info==="string"?info:""
+ ],humanizeBossId(id)||"Unknown boss");
 }
 function isDisplayableBossEntry(boss){
  if(!boss||typeof boss!=="object")return false;
- const identity=bossIdentity(boss);
- // The API also returns internal AI helpers/followers as BossSpawn records.
- // These entries are not independent map bosses (many have ShowOnTarkovMap=false
- // in the underlying game files, but that flag is not exposed by the JSON schema).
- if(/^(follower|exusec|assault|assaulttutorial|tagillahelperagro|bosskillagro|civilian|pmcusec|pmcbear|gifterhelper)/i.test(identity.compact))return false;
+ const id=bossIdFor(boss),compact=id.toLowerCase().replace(/[^a-z0-9]/g,"");
+ if(!compact||isOpaqueIdentifier(id))return false;
+ // Exclude AI followers/supports and scripted non-boss actors, not the
+ // primary boss entries. The API may not include a resolved human-readable name.
+ if(/^(follower|exusec|assault|assaulttutorial|tagillahelperagro|bosskillagro|civilian|pmcusec|pmcbear|gifter|arenaFighter)/i.test(compact))return false;
+ const locations=recordsOf(boss.spawnLocations||boss.locations);
+ const hasZone=Boolean(boss.BossZone||boss.bossZone||boss.zone||boss.zoneName);
+ if(!locations.length&&!hasZone)return false;
  const rawChance=boss.spawnChance??boss.BossChance;
  const chance=Number(rawChance);
- if(!Number.isFinite(chance)||chance<=0)return false;
- const info=identity.info;
- const mobs=live.mobs||{};
- const mobId=typeof info==="string"?info:(info?.id||info?.normalizedName||boss.mob||boss.id);
- const displayName=readableMapLabel([
-  info?.name,boss.name,mobs[mobId]?.name,info?.normalizedName,boss.normalizedName,boss.BossName
- ],"");
- if(!displayName||/^boss$/i.test(displayName)||isOpaqueIdentifier(displayName))return false;
+ // Zero-chance entries are normally disabled; retain Partisan's triggered
+ // spawn because its trigger can legitimately use a zero random chance.
+ if(rawChance!==null&&rawChance!==undefined&&rawChance!==""&&Number.isFinite(chance)&&chance<=0&&!/partisan/i.test(compact))return false;
  return true;
 }
 function addLiveMarkers(record,overlays,mapConfigRecord){
@@ -108,28 +151,52 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
  const mobs=live.mobs||{},spawns=recordsOf(record.spawns||record.spawnLocations);
  for(const boss of recordsOf(record.bosses||record.bossSpawns||record.BossLocationSpawn)){
   if(!isDisplayableBossEntry(boss))continue;
-  const info=boss.boss||boss.mobInfo||boss,id=typeof info==="string"?info:(info.id||info.normalizedName||boss.mob||boss.id),name=readableMapLabel([info?.name,boss.name,mobs[id]?.name,info?.normalizedName,boss.normalizedName,boss.BossName],"");
+  const name=bossDisplayName(boss);
   const locations=recordsOf(boss.spawnLocations||boss.locations);
   const zoneNames=String(boss.BossZone||boss.bossZone||"").split(",").map(value=>value.trim()).filter(Boolean);
   const normalizeZone=value=>String(value??"").trim().toLowerCase();
-  const keys=new Set([...locations.map(s=>s.spawnKey||s.zoneName||s.name),...zoneNames].filter(Boolean).map(normalizeZone));
-  // A boss-zone name by itself is not enough to prove that a map spawn is a
-  // boss location: Tarkov data also contains generic zones such as FactorySide.
-  // Only show map spawn records explicitly categorised as "boss".
-  let positions=spawns.filter(s=>{
-   const categories=Array.isArray(s.categories)?s.categories:[];
-   const zone=normalizeZone(s.zoneName||s.spawnKey);
-   return categories.some(category=>String(category).toLowerCase()==="boss")&&keys.has(zone);
-  });
-  // Do not fall back to generic boss-zone coordinates. A marker is shown
-  // only when it matches a map spawn explicitly tagged with category "boss".
-  // This prevents generic areas (for example FactorySide) from being plotted
-  // as boss locations when their actual boss spawn coordinate is unavailable.
-  const rawChance=boss.spawnChance??boss.BossChance;
-  const chance=rawChance==null?"Chance not listed":Math.round(Number(rawChance)*(Number(rawChance)<=1?100:1))+"%";
-  for(const s of positions){
-   const zoneLabel=readableMapLabel([s.zoneName,s.name,s.spawnName,s.locationName,s.label,s.description,s.zone?.name,s.area?.name],"Boss spawn area");
-   popupMarker(groups.boss,s.position,"#f0a34e",name,chance+" · "+zoneLabel,10);
+  const locationKeys=new Set([...locations.map(location=>location.spawnKey||location.zoneName||location.name),...zoneNames].filter(Boolean).map(normalizeZone));
+  const bossChance=boss.spawnChance??boss.BossChance;
+  const chanceFor=value=>{
+   const raw=value??bossChance;
+   if(raw===null||raw===undefined||raw==="")return "Chance not listed";
+   const number=Number(raw);
+   return Number.isFinite(number)?Math.round(number*(number<=1?100:1))+"%":"Chance not listed";
+  };
+  const emitted=new Set();
+  for(const location of locations){
+   const zoneKey=normalizeZone(location.spawnKey||location.zoneName||location.name);
+   const zoneLabel=readableMapLabel([location.name,location.locationName,location.spawnName,location.label], "Boss spawn area");
+   const positions=recordsOf(location.positions);
+   // The API publishes the precise coordinates alongside each boss-specific
+   // spawn location. Prefer these over re-matching broad map zones.
+   for(const position of positions){
+    const ll=pointFor(position);
+    if(!ll)continue;
+    const key=ll[0].toFixed(2)+":"+ll[1].toFixed(2)+":"+zoneKey;
+    if(emitted.has(key))continue;
+    emitted.add(key);
+    popupMarker(groups.boss,position,"#f0a34e",name,chanceFor(location.chance)+" · "+zoneLabel,10);
+   }
+  }
+  // Compatibility fallback for map feeds that don't include location.positions:
+  // only match an explicitly boss-tagged spawn with the exact boss spawn key.
+  if(!emitted.size){
+   const positions=spawns.filter(spawn=>{
+    const categories=Array.isArray(spawn.categories)?spawn.categories:[];
+    const zone=normalizeZone(spawn.zoneName||spawn.spawnKey);
+    return categories.some(category=>String(category).toLowerCase()==="boss")&&locationKeys.has(zone);
+   });
+   for(const spawn of positions){
+    const ll=pointFor(spawn.position);
+    if(!ll)continue;
+    const key=ll[0].toFixed(2)+":"+ll[1].toFixed(2)+":"+normalizeZone(spawn.zoneName||spawn.spawnKey);
+    if(emitted.has(key))continue;
+    emitted.add(key);
+    const matchedLocation=locations.find(location=>normalizeZone(location.spawnKey||location.zoneName||location.name)===normalizeZone(spawn.zoneName||spawn.spawnKey));
+    const zoneLabel=readableMapLabel([matchedLocation?.name,spawn.name,spawn.zoneName,spawn.spawnName],"Boss spawn area");
+    popupMarker(groups.boss,spawn.position,"#f0a34e",name,chanceFor(matchedLocation?.chance)+" · "+zoneLabel,10);
+   }
   }
  }
  for(const s of spawns){
