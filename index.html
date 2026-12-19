@@ -11,14 +11,22 @@
 .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-2}
 .home:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#07090bcc,transparent 35%,transparent 65%,#07090bcc),linear-gradient(0deg,#07090ddd,transparent 48%,#07090d66)}
 h1{position:relative;margin:0;padding:0 3vw;text-align:center;color:#e6e3dc;font-size:clamp(42px,9.2vw,140px);font-weight:1000;line-height:.82;letter-spacing:-.055em;text-transform:uppercase;text-shadow:0 5px 0 #252321,0 12px 38px #000;filter:drop-shadow(0 0 18px #000);max-width:1200px}
-.creator-link{position:absolute;z-index:4;top:22px;left:24px;color:#d0d2c8;text-decoration:none;font-size:12px;font-weight:600;letter-spacing:.08em;opacity:.82;text-transform:none}.creator-link:hover,.creator-link:focus-visible{color:#c4d995;opacity:1;text-decoration:underline;outline:none}@media(max-width:560px){.creator-link{top:16px;left:16px;font-size:11px}}\nh1 .title-line{display:block;font-size:1em;letter-spacing:inherit;margin:0}h1 .subtitle{display:block;font-size:.32em;letter-spacing:.18em;margin-top:.5em}
+.creator-link{position:absolute;z-index:4;top:22px;left:24px;color:#d0d2c8;text-decoration:none;font-size:12px;font-weight:600;letter-spacing:.08em;opacity:.82;text-transform:none}.creator-link:hover,.creator-link:focus-visible{color:#c4d995;opacity:1;text-decoration:underline;outline:none}@media(max-width:560px){.creator-link{top:16px;left:16px;font-size:11px}}
+h1 .title-line{display:block;font-size:1em;letter-spacing:inherit;margin:0}h1 .subtitle{display:block;font-size:.32em;letter-spacing:.18em;margin-top:.5em}
 @media(max-width:600px){h1{font-size:clamp(40px,12vw,76px)}.art{width:150%;left:-25%}}
 .home-nav{position:absolute;z-index:3;left:50%;bottom:clamp(24px,7vh,72px);transform:translateX(-50%);display:flex;justify-content:center;gap:12px;flex-wrap:wrap;width:min(92vw,900px)}.home-nav a{display:inline-flex;align-items:center;justify-content:center;min-width:130px;padding:15px 22px;border:1px solid #a7bd72;background:#111a18e8;color:#f0f0e8;text-decoration:none;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 8px 28px #0008;transition:background .18s,border-color .18s,transform .18s}.home-nav a:hover,.home-nav a:focus-visible{background:#627c37;border-color:#d5e5a1;transform:translateY(-2px);outline:none}@media(max-width:560px){.home-nav{gap:8px;bottom:22px}.home-nav a{min-width:calc(50% - 8px);padding:13px 10px;font-size:11px}}
 .enter-link{position:absolute;z-index:3;left:50%;bottom:clamp(32px,8vh,84px);transform:translateX(-50%);display:inline-flex;align-items:center;justify-content:center;min-width:220px;padding:17px 30px;border:1px solid #c4d995;background:#26351fef;color:#f5f5ec;text-decoration:none;font-size:15px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;box-shadow:0 8px 30px #0009;transition:background .18s,border-color .18s,transform .18s}.enter-link:hover,.enter-link:focus-visible{background:#627c37;border-color:#e1efbd;transform:translate(-50%,-2px);outline:2px solid #e1efbd;outline-offset:3px}@media(max-width:560px){.enter-link{bottom:34px;min-width:200px;padding:15px 24px;font-size:13px}}
+
+/* Keep the heading and entry button in separate, responsive rows. */
+.home{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(48px,10vh,120px);padding:88px 20px 42px}
+.enter-link{position:relative;left:auto;bottom:auto;transform:none;margin:0;flex:0 0 auto}
+.enter-link:hover,.enter-link:focus-visible{transform:translateY(-2px)}
+@media(max-width:560px){.home{gap:clamp(42px,8vh,72px);padding:72px 16px 32px}.enter-link{bottom:auto;min-width:200px;padding:15px 24px;font-size:13px}h1{font-size:clamp(36px,10vw,64px)}}
 </style>
 </head>
 <body>
-<main class="home" aria-label="Escape from Tarkov Information">\n<a class="creator-link" href="https://www.twitch.tv/clownprince" target="_blank" rel="noopener noreferrer">by ClownPrince</a>
+<main class="home" aria-label="Escape from Tarkov Information">
+<a class="creator-link" href="https://www.twitch.tv/clownprince" target="_blank" rel="noopener noreferrer">by ClownPrince</a>
 <img class="art" src="homepage-artwork.webp" alt="Escape from Tarkov artwork">
 <h1><span class="title-line">Escape from Tarkov</span><span class="subtitle">Information</span></h1>
 <a class="enter-link" href="maps.html">Enter Website</a>
