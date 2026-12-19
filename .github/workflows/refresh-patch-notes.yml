@@ -1,0 +1,32 @@
+name: Refresh official Tarkov patch notes
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-patch-notes
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refresh from official Steam announcements
+        run: python3 scripts/update_patch_notes.py
+      - name: Commit changes when needed
+        run: |
+          if git diff --quiet -- patch-notes.html; then
+            echo "No new patch notes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add patch-notes.html
+          git commit -m "Automatically refresh official Tarkov patch notes"
+          git push
