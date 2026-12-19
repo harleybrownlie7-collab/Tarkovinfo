@@ -225,7 +225,7 @@ main{max-width:1100px;margin:0 auto;padding:42px 22px 80px}.hero{margin-bottom:2
   }catch(error){
     target.replaceChildren();
     const message=document.createElement("p");message.className="feed-status";
-    message.textContent="The latest posts could not be loaded right now. The external feed provider may be unavailable. You can still view the official account on X.";
+    message.textContent="Feed error: "+(error&&error.message?error.message:"Unknown error")+". You can still view the official account on X.";
     const link=document.createElement("a");link.href="https://x.com/tarkov";link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open @tarkov on X ↗";
     target.append(message,link);
   }
