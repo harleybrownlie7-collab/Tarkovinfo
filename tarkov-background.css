@@ -1,6 +1,8 @@
-/* Subtle Tarkov-inspired artwork used across the site. */
+/* Shadowy purple Tarkov artwork, kept deliberately low contrast behind content. */
 body {
-  background-image: linear-gradient(rgba(9, 10, 15, .78), rgba(9, 10, 15, .86)), url("assets/tarkov-background.svg") !important;
+  background-image:
+    linear-gradient(rgba(19, 12, 27, .68), rgba(9, 8, 15, .82)),
+    url("assets/tarkov-background.svg") !important;
   background-size: cover !important;
   background-position: center center !important;
   background-attachment: fixed !important;
@@ -8,7 +10,9 @@ body {
   background-color: #0d0a10;
 }
 .home {
-  background-image: linear-gradient(rgba(9, 10, 15, .72), rgba(9, 10, 15, .84)), url("assets/tarkov-background.svg") !important;
+  background-image:
+    linear-gradient(rgba(24, 15, 34, .64), rgba(10, 8, 16, .78)),
+    url("assets/tarkov-background.svg") !important;
   background-size: cover !important;
   background-position: center center !important;
   background-attachment: fixed !important;
