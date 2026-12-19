@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Poll public Tarkov.dev datasets and publish human-readable data changes."""
-import gzip, hashlib, json, time, urllib.request
+import gzip, hashlib, json, re, time, urllib.request
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -27,7 +27,9 @@ def nice(value):
     return s if len(s)<100 else s[:97]+"..."
 
 def title(value):
-    return str(value).replace("_"," ").replace("-"," ").strip().title()
+    text=str(value).replace("_"," ").replace("-"," ")
+    text=re.sub(r"([a-z0-9])([A-Z])",r"\1 \2",text)
+    return text.strip().title()
 
 def normalise(payload, source):
     # API feeds may wrap records in source/data keys or return dictionaries keyed by IDs.
