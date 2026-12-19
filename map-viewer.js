@@ -1287,7 +1287,14 @@ async function init(){
   const params=new URLSearchParams(window.location.search),wanted=params.get("map");
   const selectedIndex=maps.findIndex(m=>mapNameToKey[m.name]===wanted||m.name===wanted||m.normalizedName===wanted);
   await renderMap(selectedIndex<0?0:selectedIndex);
-  window.TarkovIntel={jumpToMap:jumpToMap,refreshMap:()=>renderMap(active),getActiveMap:()=>maps[active]?.name,loadBarters:loadBarterData};
+  window.TarkovIntel={jumpToMap:jumpToMap,refreshMap:()=>{
+   const params=new URLSearchParams(window.location.search);
+   if(params.has("x")&&params.has("z")){
+    const requested=params.get("map")||mapNameToKey[maps[active]?.name];
+    return jumpToMap(requested,{x:Number(params.get("x")),z:Number(params.get("z"))},params.get("label")||"Selected database location");
+   }
+   return renderMap(active);
+  },getActiveMap:()=>maps[active]?.name,loadBarters:loadBarterData};
   if(live.maps?.length){renderAll();await renderMap(active);}
   if(params.has("x")&&params.has("z"))await jumpToMap(mapNameToKey[maps[active].name],{x:Number(params.get("x")),z:Number(params.get("z"))},params.get("label")||"Selected database location");
  }catch(error){console.error(error);message("MAP VIEWER ERROR",error.message||"Could not initialise interactive maps")}
