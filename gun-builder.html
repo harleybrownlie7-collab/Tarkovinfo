@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0f0b12"><title>TARKOV INFO | Gun Builder</title>
-<link rel="stylesheet" href="layout-consistency.css?v=gun-builder-20261219-v4">
+<link rel="stylesheet" href="layout-consistency.css?v=gun-builder-20261219-v5">
 <style>
 :root{--bg:#0d0a10;--panel:#18131c;--line:#3e3446;--lime:#bf8bed;--text:#e9e3ee;--muted:#9e94a6}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#392d43 0,#0d0a10 58%);color:var(--text);font:15px/1.5 "Segoe UI",Arial,sans-serif}
@@ -50,10 +50,10 @@ function readable(v,fallback=""){
  return s.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/[-_]/g," ").replace(/\b\w/g,x=>x.toUpperCase());
 }
 function itemName(x){
- const wiki=String(x.wikiLink||"").split("/").pop().replace(/_/g," ").replace(/\s*\\([^)]*\\)\s*/g," ").trim();
+ const wiki=String(x.wikiLink||"").split("/").pop().replace(/_/g," ").replace(/\s*\([^)]*\)\s*/g," ").trim();
  if(wiki)return decodeURIComponent(wiki).replace(/\s+/g," ");
  const slug=String(x.normalizedName||"").replace(/-/g," ").trim();
- if(slug)return slug.replace(/\b\\w/g,ch=>ch.toUpperCase());
+ if(slug)return slug.replace(/\b\w/g,ch=>ch.toUpperCase());
  const raw=String(x.name||"");
  if(raw&&raw!==String(x.id||"")+" Name"&&!raw.endsWith(" Name"))return raw;
  return "Unknown item";
