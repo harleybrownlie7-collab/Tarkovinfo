@@ -63,10 +63,12 @@ function popupMarker(layer,p,color,title,detail,radius,options={}){
  const description=detailLines.map(value=>'<div class="intel-popup-detail">'+esc(value)+'</div>').join("");
  const html='<div class="intel-popup"><strong>'+esc(heading)+'</strong>'+description+coords+'</div>';
  const marker=L.circleMarker(ll,{pane:"intelMarkerPane",radius:radius||7,color:color,weight:2,fillColor:color,fillOpacity:.95});
- marker.bindPopup(html,{maxWidth:320,minWidth:220,closeButton:true,autoPan:true});
  if(options.hover){
+  // Boss spawn-rate markers show their details on hover only.
   const hoverHtml=options.hoverHtml||html;
   marker.bindTooltip(hoverHtml,{className:"intel-boss-tooltip",direction:"top",opacity:1,sticky:true,offset:[0,-8]});
+ }else{
+  marker.bindPopup(html,{maxWidth:320,minWidth:220,closeButton:true,autoPan:true});
  }
  marker.addTo(layer);
  return marker;
