@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f0c12"><title>TARKOV INTEL | Trader Barters</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f0c12"><title>TARKOV INFO | Trader Barters</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--bg:#0d0a10;--panel:#18131c;--panel2:#221b28;--line:#3e3446;--green:#9c6bc6;--lime:#bf8bed;--text:#e9e3ee;--muted:#9e94a6}
@@ -128,7 +128,7 @@ body[data-page="barters"] #database > .data-grid > .data-panel:not(#barters){dis
 .brand-credit{display:block;margin-top:2px;color:#d0d2c8;font-size:10px;font-weight:550;letter-spacing:.7px;line-height:1.2;text-decoration:none;text-transform:none;opacity:.82}.brand-credit:hover,.brand-credit:focus-visible{color:var(--lime,var(--accent,#bf8bed));opacity:1;text-decoration:underline;outline:none}</style>  <link rel="stylesheet" href="tarkov-background.css">
   <link rel="stylesheet" href="layout-consistency.css?v=20261219-creator-links-1">
 </head>
-<body data-page="barters"><header><div class="nav"><div class="brand">TARKOV<span> INTEL</span><a class="brand-credit" href="https://www.twitch.tv/clownprince" target="_blank" rel="noopener noreferrer">by ClownPrince</a>
+<body data-page="barters"><header><div class="nav"><div class="brand">TARKOV<span> INFO</span><a class="brand-credit" href="https://www.twitch.tv/clownprince" target="_blank" rel="noopener noreferrer">by ClownPrince</a>
 <a class="donation-credit" href="https://streamelements.com/clownprinceoftarkov/tip" target="_blank" rel="noopener noreferrer" style="display:block;margin-top:2px;color:#bf8bed;font-size:10px;font-weight:700;letter-spacing:.5px;line-height:1.2;text-decoration:none">Support me here ↗</a></div><nav class="navlinks"><a href="index.html" data-page-link="home">Home</a><a href="news.html" data-page-link="news">News</a><a href="patch-notes.html">Patch Notes</a><a href="maps.html" data-page-link="maps">Maps</a><a href="bosses.html" data-page-link="bosses">Bosses</a><a href="extracts.html" data-page-link="extracts">Extracts</a><a href="keys.html" data-page-link="keys">Keys</a><a href="quests.html" data-page-link="quests">Quests</a><a href="loot.html" data-page-link="loot">Loot</a><a href="items.html" data-page-link="items">Items</a><a href="ammo.html" data-page-link="ammo">Ammo</a><a href="hideout.html" data-page-link="hideout">Hideout</a><a href="crafts.html" data-page-link="crafts">Crafts</a><a href="barters.html" data-page-link="barters">Barters</a></nav><div class="status">COMMUNITY FIELD DATABASE</div></div></header>
 <main><section class="hero"><div><h1>BARTERS</h1></div></section>
 <section id="maps"><div class="section-head"><div><h2>TACTICAL MAPS</h2><p>Select a location to view its map. Scroll to zoom and drag to move around.</p></div><label class="page-mode-control">GAME MODE<select id="mapModeSelect"><option value="pve" selected>PvE</option><option value="regular">PvP</option><option value="pvp-season">PvP Season</option></select></label></div>
@@ -196,7 +196,7 @@ body[data-page="barters"] #database > .data-grid > .data-panel:not(#barters){dis
 <section class="data-panel"><div class="data-head"><h3>KEYS, LOOT & VALUE</h3><small>CHECK BEFORE YOU GO</small></div><div class="guide-copy"><h4>Prepare access and targets</h4><p>Use the key and item tools to check what you can access and what you intend to collect.</p><ul><li>Search marked keys first, then switch to all mapped locks for other doors.</li><li>Use map-jump buttons to inspect a lock or loot location on the relevant map.</li><li>Compare displayed item values as a guide; prices and availability can change.</li><li>Leave room in your inventory for the objective and a flexible backup pickup.</li></ul><p><a href="#keys" style="color:var(--lime)">OPEN KEY DATABASE</a> · <a href="#items" style="color:var(--lime)">ITEMS</a></p></div></section>
 <section class="data-panel"><div class="data-head"><h3>AMMUNITION & GEAR</h3><small>CHECK YOUR BUILD</small></div><div class="guide-copy"><h4>Match ammunition to your weapon</h4><p>Use the ammunition database to compare rounds within the calibre your weapon accepts.</p><ul><li>Confirm the calibre before comparing penetration or damage.</li><li>Check the weapon's chamber and magazine compatibility.</li><li>Compare penetration and damage together rather than relying on one number.</li><li>Review current game-mode data after patches; armour interactions and balance can change.</li></ul><p><a href="#ammo" style="color:var(--lime)">OPEN AMMUNITION DATABASE</a> · <a href="#hideout" style="color:var(--lime)">HIDEOUT</a></p></div></section>
 </div></section></main>
-<footer>TARKOV INTEL · UNOFFICIAL COMMUNITY RESOURCE · NOT AFFILIATED WITH BATTLESTATE GAMES</footer>
+<footer>TARKOV INFO · UNOFFICIAL COMMUNITY RESOURCE · NOT AFFILIATED WITH BATTLESTATE GAMES</footer>
 <script>
 const maps=[
 {name:"Customs",kind:"SVG",src:"https://assets.tarkov.dev/maps/svg/Customs.svg",author:"Shebuka"},
@@ -428,7 +428,7 @@ function clearRaidPlan(){
  setRaidPlanStatus("Plan cleared for this game mode.");
 }
 async function copyRaidPlan(){
- const p=currentRaidPlan(),lines=["TARKOV INTEL RAID PLAN","Mode: "+(guideMode()==="pve"?"PvE":guideMode()==="pvp-season"?"PvP Season":"PvP"),"Map: "+(p.map||"Not selected"),"Primary objective: "+(p.objective||"—"),"Keys & loadout: "+(p.keys||"—"),"Extraction plan: "+(p.extract||"—"),"Squad / notes: "+(p.squad||"—")];
+ const p=currentRaidPlan(),lines=["TARKOV INFO RAID PLAN","Mode: "+(guideMode()==="pve"?"PvE":guideMode()==="pvp-season"?"PvP Season":"PvP"),"Map: "+(p.map||"Not selected"),"Primary objective: "+(p.objective||"—"),"Keys & loadout: "+(p.keys||"—"),"Extraction plan: "+(p.extract||"—"),"Squad / notes: "+(p.squad||"—")];
  try{await navigator.clipboard.writeText(lines.join("\n"));setRaidPlanStatus("Raid plan copied to clipboard.")}
  catch(error){setRaidPlanStatus("Clipboard unavailable. Save the plan and copy the fields manually.")}
 }
