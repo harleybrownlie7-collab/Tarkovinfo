@@ -735,6 +735,8 @@ async function renderMap(index){
  map.createPane("intelMarkerPane");
  map.getPane("intelMarkerPane").style.zIndex="680";
  map.getPane("intelMarkerPane").style.pointerEvents="auto";
+ // Keep hover cards above the marker layer so nearby pins cannot cover the text.
+ map.getPane("tooltipPane").style.zIndex="760";
  tacticalMap=map;window.currentLeaflet=map;
  const bases={};let svgText=null;let svgError=null;
  if(cfg.svgPath){
