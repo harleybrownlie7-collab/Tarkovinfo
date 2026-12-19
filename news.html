@@ -211,7 +211,7 @@ main{max-width:1100px;margin:0 auto;padding:42px 22px 80px}.hero{margin-bottom:2
       }
       const body=document.createElement("p");
       const postText=clean(post.text);
-      const urlPattern=/https?:\\/\\/[^\\s]+/g;
+      const urlPattern=/https?:[^\s]+/g;
       let cursor=0, match;
       while((match=urlPattern.exec(postText))!==null){
         const raw=match[0], url=raw.replace(/[),.!?]+$/,"");
