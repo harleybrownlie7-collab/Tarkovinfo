@@ -659,7 +659,7 @@ else {
  const viewer=document.createElement("script");
  viewer.id="mapViewerScript";
  viewer.src="map-viewer.js?v=20261219-boss-hover-only-v17";
- viewer.addEventListener("load",loadLiveData,{once:true});
+ viewer.addEventListener("load",()=>{loadLiveData();setInterval(()=>{if(!document.hidden)loadLiveData()},30*60*1000);},{once:true});
  document.body.appendChild(viewer);
 }
 </script></body></html>
