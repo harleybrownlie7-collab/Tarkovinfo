@@ -921,16 +921,19 @@ function renderKeyLinks(){
  const q=$("keySearch").value.toLowerCase(),type=$("keyFilter").value,locks=buildLocks(),keyed=new Map();
  for(const r of locks){if(!r.key)continue;const id=r.key.id||r.keyId;if(!keyed.has(id))keyed.set(id,{key:r.key,maps:new Map(),locks:[]});keyed.get(id).maps.set(r.m.normalizedName,r.m.name);keyed.get(id).locks.push({l:r.l,m:r.m})}
  let records=[];
- if(type==="marked"){
-  for(const item of Object.values(live.items)){const n=(item.name||"").toLowerCase(),slug=(item.normalizedName||"").toLowerCase();if((n.includes("marked")||slug.includes("marked"))&&(n.includes("key")||n.includes("keycard")||slug.includes("key")||slug.includes("keycard"))&&!n.includes("dogtag")&&!slug.includes("dogtag")){const v=keyed.get(item.id);records.push({key:item,maps:v?[...v.maps.entries()]:[],locks:v?.locks||[]})}}
- }else for(const v of keyed.values())records.push({key:v.key,maps:[...v.maps.entries()],locks:v.locks});
- records=records.filter(r=>((r.key.name||"")+" "+r.maps.map(x=>x[1]).join(" ")+" "+(r.key.normalizedName||"")).toLowerCase().includes(q)).sort((a,b)=>(a.key.name||"").localeCompare(b.key.name||""));
+ if(type==="marked"){for(const item of Object.values(live.items)){const n=(item.name||"").toLowerCase(),slug=(item.normalizedName||"").toLowerCase();if((n.includes("marked")||slug.includes("marked"))&&(n.includes("key")||n.includes("keycard")||slug.includes("key")||slug.includes("keycard"))&&!n.includes("dogtag")&&!slug.includes("dogtag")){const v=keyed.get(item.id);records.push({key:item,maps:v?[...v.maps.entries()]:[],locks:v?.locks||[]})}}}
+ else for(const v of keyed.values())records.push({key:v.key,maps:[...v.maps.entries()],locks:v.locks});
+ records=records.filter(r=>!isDogtagItem(r.key)&&((r.key.name||"")+" "+r.maps.map(x=>x[1]).join(" ")+" "+(r.key.normalizedName||"")).toLowerCase().includes(q)).sort((a,b)=>(a.key.name||"").localeCompare(b.key.name||""));
  $("keyCount").textContent=records.length+(type==="marked"?" marked keys":" keyed locks / keys");
  $("keyRows").innerHTML=records.length?records.map(r=>{
   const uses=r.key.properties?.uses??r.key.uses;
   const buttons=r.locks.slice(0,5).map((l,i)=>jumpButton(l.m.normalizedName,l.l.position,l.m.name+" · "+r.key.name+" · Lock "+(i+1))).join("");
   const positions=r.locks.length?r.locks.map(l=>l.m.name+" ("+posLabel(l.l.position)+")").join(" · "):"No mapped lock coordinate found";
-  return '<div class="data-row jump-row"><div><strong>'+esc(r.key.name||"Unknown key")+'</strong>'+(type==="marked"?' <span class="pilltag">MARKED</span>':'')+'<div class="data-detail">'+esc(r.locks.length+" mapped lock location(s)")+'</div><div class="data-detail">'+esc(positions)+'</div></div><div class="muted">'+esc(r.maps.map(x=>x[1]).join(", ")||"No lock coordinate in current map data")+'</div><div class="right">'+(uses?'<span class="chance">'+esc(uses)+' uses</span>':"")+buttons+'</div></div>';
+  const candidates=[r.key.iconLink,r.key.imageLink,r.key.image512pxLink,r.key.gridImageLink,r.key.baseImageLink].filter((v,i,a)=>typeof v==="string"&&/^https?:\/\//i.test(v)&&a.indexOf(v)===i);
+  const image=candidates[0]||"";
+  const fallback=JSON.stringify(candidates.slice(1));
+  const thumb=image?'<img class="key-thumb" src="'+esc(image)+'" data-fallbacks=\''+esc(fallback)+'\' alt="'+esc(r.key.name||"Key")+'" loading="lazy" onerror="const a=JSON.parse(this.dataset.fallbacks||"[]");if(a.length){this.src=a.shift();this.dataset.fallbacks=JSON.stringify(a)}else{this.style.visibility="hidden"}">':'<div class="key-thumb key-thumb-empty" aria-hidden="true">KEY</div>';
+  return '<div class="data-row jump-row key-image-row">'+thumb+'<div><strong>'+esc(r.key.name||"Unknown key")+'</strong>'+(type==="marked"?' <span class="pilltag">MARKED</span>':'')+'<div class="data-detail">'+esc(r.locks.length+" lock location(s)")+'</div><div class="data-detail">'+esc(positions)+'</div></div><div class="muted">'+esc(r.maps.map(x=>x[1]).join(", ")||"No lock coordinate in current map data")+'</div><div class="right">'+(uses?'<span class="chance">'+esc(uses)+' uses</span>':"")+buttons+'</div></div>';
  }).join(""):'<div class="data-empty">No keys matched. Try All mapped key locks or a shorter search.</div>';
 }
 function taskLocations(task){
