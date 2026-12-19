@@ -75,7 +75,7 @@ class NotesParser(HTMLParser):
         while self.list_depth:
             self.out.append("</ul>")
             self.list_depth -= 1
-        return "\\n".join(self.out)
+        return "\n".join(self.out)
 
 def esc(value):
     return html.escape(str(value or ""), quote=True)
@@ -83,7 +83,7 @@ def esc(value):
 found = {}
 for item in payload.get("appnews", {}).get("newsitems", []):
     title = (item.get("title") or "").strip()
-    match = re.search(r"\\bPatch\\s+(\\d+(?:\\.\\d+)+)\\b", title, re.I)
+    match = re.search(r"\bPatch\s+(\d+(?:\.\d+)+)\b", title, re.I)
     if not match:
         continue
     version = match.group(1)
@@ -122,7 +122,7 @@ if start not in page or end not in page:
     raise SystemExit("Automatic update markers missing; refusing to overwrite page.")
 left, rest = page.split(start, 1)
 _, right = rest.split(end, 1)
-updated = left + start + "\\n" + "\\n".join(cards) + "\\n" + end + right
+updated = left + start + "\n" + "\n".join(cards) + "\n" + end + right
 if updated != page:
     PAGE.write_text(updated, encoding="utf-8")
     print("Updated the five latest numbered official patch releases.")
