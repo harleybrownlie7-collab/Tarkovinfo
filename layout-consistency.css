@@ -176,3 +176,48 @@ body[data-page] header nav.nav > .navlinks a{
   }
 }
 
+
+
+/* Creator links: keep Twitch and donation links together in the top-left brand area. */
+body[data-page] header .nav > .brand,
+body[data-page] header nav.nav > .brand{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  gap:2px!important;
+  width:max-content!important;
+  height:auto!important;
+  min-height:40px!important;
+  max-height:none!important;
+  overflow:visible!important;
+  line-height:1.15!important;
+}
+body[data-page] header .brand-credit{
+  display:block!important;
+  position:static!important;
+  margin:2px 0 0!important;
+  color:#d0d2c8!important;
+  font-size:10px!important;
+  font-weight:650!important;
+  line-height:1.2!important;
+  letter-spacing:.5px!important;
+  text-decoration:none!important;
+  opacity:.9!important;
+}
+body[data-page] header .donation-credit{
+  display:block!important;
+  position:static!important;
+  margin:2px 0 0!important;
+  color:#bf8bed!important;
+  font-size:10px!important;
+  font-weight:750!important;
+  line-height:1.2!important;
+  letter-spacing:.5px!important;
+  text-decoration:none!important;
+}
+body[data-page] header .brand-credit:hover,
+body[data-page] header .donation-credit:hover{
+  color:#fff!important;
+  text-decoration:underline!important;
+}
