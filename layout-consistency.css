@@ -391,3 +391,38 @@ body[data-page] header .brand span{
 body[data-page] header .brand > a{
   white-space:nowrap!important;
 }
+
+
+/* Discord invite: fixed top-right header action on every database page. */
+body[data-page] header .nav,
+body[data-page] header nav.nav{position:relative!important}
+body[data-page] header .discord-link{
+  position:absolute!important;
+  top:14px!important;
+  right:0!important;
+  z-index:5!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:26px!important;
+  padding:5px 10px!important;
+  border:1px solid #62467a!important;
+  border-radius:3px!important;
+  background:rgba(191,139,237,.08)!important;
+  color:#d5b0f5!important;
+  font-size:9px!important;
+  font-weight:800!important;
+  letter-spacing:1px!important;
+  line-height:1!important;
+  text-decoration:none!important;
+  white-space:nowrap!important;
+}
+body[data-page] header .discord-link:hover{
+  border-color:#d5b0f5!important;
+  background:rgba(191,139,237,.17)!important;
+  color:#fff!important;
+}
+body[data-page] header .status{display:none!important}
+@media(max-width:600px){
+ body[data-page] header .discord-link{top:12px!important;right:0!important;font-size:8px!important;padding:5px 7px!important}
+}
