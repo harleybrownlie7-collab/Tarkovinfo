@@ -8,6 +8,7 @@ the last known-good cache untouched.
 import json
 import re
 import urllib.request
+import urllib.error
 from datetime import datetime, timezone
 from html import unescape
 from pathlib import Path
@@ -96,8 +97,24 @@ def extract_posts(raw_html):
 
 def main():
     request = urllib.request.Request(PROFILE_URL, headers=HEADERS)
-    with urllib.request.urlopen(request, timeout=35) as response:
-        raw_html = response.read().decode("utf-8", errors="replace")
+    try:
+        with urllib.request.urlopen(request, timeout=35) as response:
+            raw_html = response.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as exc:
+        if exc.code == 403:
+            print(
+                f"WARNING: {PROFILE_URL} returned HTTP 403 (source blocked automated access). "
+                "Keeping the last known-good feed; this scheduled refresh is treated as a "
+                "successful no-op so it does not create repeated failed workflow runs."
+            )
+            return
+        raise
+    except (urllib.error.URLError, TimeoutError) as exc:
+        print(
+            f"WARNING: Could not reach {PROFILE_URL}: {exc}. "
+            "Keeping the last known-good feed; no update was made."
+        )
+        return
 
     posts = extract_posts(raw_html)
     if not posts:
