@@ -10,7 +10,8 @@ FEED=DATA/"tarkov-game-changes.json"
 API="https://json.tarkov.dev/"
 MODES=("pve","regular","pvp-season")
 SOURCES=("maps","tasks","items","traders")
-UA="TarkovInfoChangeMonitor/2.0"
+UA="TarkovInfoChangeMonitor/2.1"
+IGNORED_FIELDS={"updated","updatedat","lastupdated","lastupdatedat","timestamp","lastmodified","lastmodifiedat","createdat","created","modifiedat","syncedat","lastseen","lastseenat"}
 
 def get_json(url):
     req=urllib.request.Request(url,headers={"User-Agent":UA,"Accept":"application/json"})
@@ -48,15 +49,20 @@ def normalise(payload, source):
 def display_name(source,key,obj):
     if isinstance(obj,dict):
         for field in ("name","shortName","nickname","mapName","title"):
-            if obj.get(field): return str(obj[field])
-    if source=="maps": return title(key)
-    if source=="traders": return title(key)
-    return title(key)
+            value=obj.get(field)
+            if value and str(value).strip().lower() not in {"name","nickname","unknown","null","none"}:
+                return str(value)
+    prefix={"maps":"Map data","tasks":"Quest","items":"Item","traders":"Trader"}.get(source,"Game data")
+    short=str(key)
+    return f"{prefix} · {short[:8]}…" if len(short)>12 else f"{prefix} · {short}"
 
 def changed_fields(before,after,prefix=""):
     if isinstance(before,dict) and isinstance(after,dict):
         out=[]
         for k in sorted(set(before)|set(after)):
+            # API bookkeeping timestamps change on refresh and are not gameplay changes.
+            if str(k).replace("_","").replace("-","").lower() in IGNORED_FIELDS:
+                continue
             p=f"{prefix}.{k}" if prefix else str(k)
             if k not in before: out.append((p,None,after[k],"added"))
             elif k not in after: out.append((p,before[k],None,"removed"))
@@ -70,8 +76,8 @@ def summarise_field(path,before,after,kind):
     leaf=path.split(".")[-1]
     label=title(leaf)
     if kind=="added": return f"{label} added: {nice(after)}"
-    if kind=="removed": return f"{label} removed (previously {nice(before)})"
-    return f"{label}: {nice(before)} → {nice(after)}"
+    if kind=="removed": return f"{label} removed (was {nice(before)})"
+    return f"{label} changed from {nice(before)} to {nice(after)}"
 
 def main():
     previous={}
@@ -103,7 +109,10 @@ def main():
             print(f"{mode}/{source}: {len(indexed)} records; compared")
     history=[]
     if FEED.exists():
-        try: history=json.loads(FEED.read_text(encoding="utf-8")).get("changes",[])
+        try:
+            history=json.loads(FEED.read_text(encoding="utf-8")).get("changes",[])
+            # Drop legacy whole-feed dumps and metadata-only noise from the old monitor.
+            history=[x for x in history if x.get("summary") and x.get("field","").replace("_","").replace("-","").lower() not in IGNORED_FIELDS]
         except Exception: history=[]
     if detected: history=detected+history
     history=history[:1500]
