@@ -1,6 +1,10 @@
 name: Refresh official Tarkov social posts
 
 on:
+  push:
+    paths:
+      - "scripts/update_tarkov_posts.py"
+      - ".github/workflows/refresh-tarkov-posts.yml"
   schedule:
     - cron: "23 */3 * * *"
   workflow_dispatch:
