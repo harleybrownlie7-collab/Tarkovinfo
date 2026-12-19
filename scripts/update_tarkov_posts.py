@@ -27,19 +27,19 @@ def first_text(node, names):
     return ""
 
 def clean(value):
-    value = re.sub(r"<br\\s*/?>", "\\n", value or "", flags=re.I)
+    value = re.sub(r"<br\s*/?>", "\n", value or "", flags=re.I)
     value = re.sub(r"<[^>]+>", " ", value)
-    return re.sub(r"\\s+", " ", unescape(value)).strip()
+    return re.sub(r"\s+", " ", unescape(value)).strip()
 
 def canonical_post_url(value, base_url):
     value = urljoin(base_url, value) if value else ""
-    match = re.search(r"/(?:status|statuses)/(\\d+)", value)
+    match = re.search(r"/(?:status|statuses)/(\d+)", value)
     if match:
         return "https://x.com/tarkov/status/" + match.group(1)
     return value
 
 def fetch_post_image(post_url):
-    match = re.search(r"/status/(\\d+)", post_url)
+    match = re.search(r"/status/(\d+)", post_url)
     if not match:
         return ""
     api = "https://cdn.syndication.twimg.com/tweet-result?id=" + match.group(1) + "&lang=en"
@@ -64,8 +64,7 @@ def parse_feed(raw, base_url):
     for entry in entries:
         title = first_text(entry, {"title"})
         description = first_text(entry, {"description", "summary", "encoded", "content"})
-        raw_body = description or title
-        body = clean(raw_body)
+        body = clean(description or title)
         link = ""
         published = ""
         image = ""
@@ -92,8 +91,7 @@ def parse_feed(raw, base_url):
                     link = link_match.group(1)
         link = canonical_post_url(link, base_url)
         image = urljoin(base_url, image) if image else ""
-        # Nitter rewrites t.co links under its own hostname; restore the real short-link domain.
-        body = re.sub(r"https?://[^/]+/t\\.co/", "https://t.co/", body)
+        body = re.sub(r"https?://[^/]+/t\.co/", "https://t.co/", body)
         if body and link.startswith(("https://x.com/", "https://twitter.com/")):
             if not image:
                 image = fetch_post_image(link)
@@ -119,7 +117,7 @@ def main():
                 "updated_at": datetime.now(timezone.utc).isoformat(),
                 "posts": posts
             }
-            OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             image_count = sum(bool(post["image"]) for post in posts)
             print(f"Saved {len(posts)} posts from {feed_url}; {image_count} with images")
             return
