@@ -210,20 +210,19 @@ main{max-width:1100px;margin:0 auto;padding:42px 22px 80px}.hero{margin-bottom:2
         card.append(img);
       }
       const body=document.createElement("p");
-      const text=clean(post.text);
-      const urlPattern=/https?:\/\/\S+/g;
-      let lastIndex=0;
-      for(const match of text.matchAll(urlPattern)){
-        const raw=match[0];
-        const start=match.index;
-        body.append(document.createTextNode(text.slice(lastIndex,start)));
-        const url=raw.replace(/[),.!?]+$/,"");
-        const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=url;
+      const postText=clean(post.text);
+      const urlPattern=/https?:\\/\\/[^\\s]+/g;
+      let cursor=0, match;
+      while((match=urlPattern.exec(postText))!==null){
+        const raw=match[0], url=raw.replace(/[),.!?]+$/,"");
+        body.append(document.createTextNode(postText.slice(cursor,match.index)));
+        const a=document.createElement("a");
+        a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=url;
         body.append(a);
         if(url.length<raw.length) body.append(document.createTextNode(raw.slice(url.length)));
-        lastIndex=start+raw.length;
+        cursor=match.index+raw.length;
       }
-      body.append(document.createTextNode(text.slice(lastIndex)));
+      body.append(document.createTextNode(postText.slice(cursor)));
       if(!body.textContent) body.textContent="View this post on X.";
       card.append(body);
       if(post.published){
