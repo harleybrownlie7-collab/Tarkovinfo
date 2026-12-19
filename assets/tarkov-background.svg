@@ -12,6 +12,14 @@
 .smoke-shadow { transform-box:fill-box; transform-origin:bottom center; animation:smoke-shadow 15s ease-out infinite; }
 .smoke-shadow.delay { animation-delay:-7.5s; }
 @media (prefers-reduced-motion: reduce) { #clouds, #haze-glow, .flame-shadow, .smoke-shadow { animation:none !important; } }
+
+@keyframes blast-pulse { 0%,100% { opacity:0; transform:scale(.55); } 8% { opacity:.52; transform:scale(1); } 20% { opacity:.18; transform:scale(1.22); } 36% { opacity:0; transform:scale(1.45); } }
+@keyframes blast-smoke { 0% { opacity:0; transform:translateY(8px) scale(.72); } 15% { opacity:.7; } 100% { opacity:0; transform:translate(12px,-125px) scale(1.5); } }
+.blast-pulse { transform-box:fill-box; transform-origin:center; animation:blast-pulse 8s ease-out infinite; }
+.blast-pulse.delay { animation-delay:-4.3s; }
+.blast-smoke { transform-box:fill-box; transform-origin:bottom center; animation:blast-smoke 13s ease-out infinite; }
+.blast-smoke.delay { animation-delay:-6.5s; }
+@media (prefers-reduced-motion: reduce) { .blast-pulse, .blast-smoke { animation:none !important; } }
 </style>
 <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#171020"/><stop offset=".48" stop-color="#513365"/><stop offset="1" stop-color="#24152f"/></linearGradient>
 <radialGradient id="haze"><stop stop-color="#a477bd" stop-opacity=".48"/><stop offset="1" stop-color="#a477bd" stop-opacity="0"/></radialGradient>
@@ -66,6 +74,23 @@
 </g>
 </g>
 
+
+<!-- Building-anchored blast and smoke silhouettes: all effects begin at roof level. -->
+<g>
+  <!-- A soft expanding blast silhouette briefly appears behind the roofline. -->
+  <ellipse class="blast-pulse" cx="302" cy="694" rx="58" ry="38" fill="#c0b2ca" opacity=".0"/>
+  <ellipse class="blast-pulse delay" cx="1082" cy="686" rx="66" ry="42" fill="#c0b2ca" opacity=".0"/>
+  <!-- Thick smoke columns rise from the exact rooftops, widening as they climb. -->
+  <g class="blast-smoke" fill="#24182f" opacity=".9">
+    <path d="M286 704 C270 682 278 663 264 648 C246 628 264 608 279 597 C267 575 286 556 304 548 C310 525 337 522 348 543 C369 553 367 577 352 592 C370 612 359 634 345 647 C355 670 341 691 329 705 Z"/>
+  </g>
+  <g class="blast-smoke delay" fill="#21152d" opacity=".88">
+    <path d="M1058 704 C1042 681 1052 662 1038 646 C1021 626 1041 606 1057 595 C1045 574 1065 553 1082 547 C1090 523 1117 524 1128 545 C1148 557 1145 580 1131 595 C1150 615 1138 638 1124 651 C1136 675 1121 693 1110 705 Z"/>
+  </g>
+  <g class="blast-smoke" fill="#24182f" opacity=".86" style="animation-delay:-3.8s">
+    <path d="M1392 704 C1378 684 1387 665 1374 650 C1358 631 1376 612 1392 601 C1381 581 1399 561 1416 555 C1423 533 1448 533 1460 553 C1478 565 1475 587 1462 602 C1480 621 1468 643 1454 656 C1465 678 1452 695 1440 705 Z"/>
+  </g>
+</g>
 <rect width="1600" height="900" fill="url(#fade)"/>
 <rect width="1600" height="900" fill="#160d20" opacity=".12"/>
 </svg>
