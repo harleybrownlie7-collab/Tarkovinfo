@@ -1,0 +1,23 @@
+/* Shared page frame: one consistent canvas across every database section. */
+:root{--site-content-width:1380px;--site-gutter:22px}
+html{min-width:320px}
+body{min-height:100svh}
+header{width:100%}
+.nav{width:min(var(--site-content-width),calc(100% - 2 * var(--site-gutter)));min-height:64px;margin-inline:auto;padding:12px 0;gap:clamp(14px,2vw,28px);flex-wrap:wrap}
+.navlinks{min-width:0;flex-wrap:wrap;align-items:center;gap:clamp(10px,1.5vw,22px)}
+main{width:min(var(--site-content-width),calc(100% - 2 * var(--site-gutter)));max-width:none;min-height:calc(100svh - 130px);margin-inline:auto;padding:26px 0 70px}
+.hero{min-height:170px;padding:28px 0 26px;align-items:center}
+.hero h1{margin:8px 0 12px}
+.section-head{min-height:54px;margin:28px 0 14px;align-items:center}
+.layout,.data-grid,.grid{min-width:0}
+.panel,.data-panel,.viewer{min-width:0}
+footer{width:100%}
+@media(max-width:850px){
+  .nav{width:calc(100% - 32px);padding:12px 0}
+  main{width:calc(100% - 32px);padding:22px 0 54px}
+}
+@media(max-width:540px){
+  .nav{width:calc(100% - 24px)}
+  main{width:calc(100% - 24px);padding:18px 0 42px}
+  .hero{min-height:0;padding:22px 0}
+}
