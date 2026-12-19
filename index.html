@@ -33,14 +33,13 @@ h1{margin:0;color:#e9e3ee;font-size:clamp(43px,8.3vw,118px);font-weight:950;line
 .bottom-note{position:absolute;bottom:28px;left:0;right:0;text-align:center;color:#7d7485;font-size:9px;font-weight:700;letter-spacing:.24em;text-transform:uppercase}
 @media(max-width:600px){.home{gap:24px;padding:90px 18px 64px}.home:after{inset:10px}.creator-link{top:22px;left:22px;font-size:11px}.top-label{top:22px;right:22px;font-size:8px;letter-spacing:.12em}.eyebrow{font-size:9px;letter-spacing:.22em;margin-bottom:20px}.title-line{white-space:normal}.subtitle{font-size:.36em;letter-spacing:.28em;text-indent:.28em}.tagline{margin-top:22px;font-size:13px}.enter-link{margin-top:28px;min-width:218px;padding:16px 22px;font-size:12px}.feature-strip{gap:12px;flex-wrap:wrap;font-size:8px;letter-spacing:.14em}.feature-strip span{gap:12px}.bottom-note{bottom:20px;font-size:8px;letter-spacing:.16em}}
 @media(prefers-reduced-motion:reduce){.enter-link{transition:none}}
-/* Periodic flare signal, only on the main menu. */
+/* Red flare launches from within the central skyline, with no visible character. */
 .flare-scene{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-.flare-shooter{position:absolute;left:clamp(28px,17vw,260px);bottom:12%;width:76px;height:112px;opacity:.92;filter:drop-shadow(0 3px 8px #000)}
-.flare-shot{position:absolute;left:calc(clamp(28px,17vw,260px) + 51px);bottom:calc(12% + 103px);width:12px;height:12px;border-radius:50%;background:#ff263b;box-shadow:0 0 9px 4px #ff263b,0 0 28px 12px #e51b35,0 0 72px 25px #c916332e;opacity:0;animation:flare-cycle 130s linear infinite}
-.flare-shot:after{content:"";position:absolute;left:5px;bottom:8px;width:2px;height:34px;background:linear-gradient(to top,#ff5260,transparent);filter:blur(1px)}
-@keyframes flare-cycle{0%{opacity:0;transform:translateY(104px) scale(.55)}1.15%{opacity:1;transform:translateY(0) scale(1)}8.85%{opacity:1;transform:translateY(0) scale(1)}9.35%{opacity:0;transform:translateY(-3px) scale(.8)}100%{opacity:0;transform:translateY(0) scale(.8)}}
+.flare-shot{position:absolute;left:51%;bottom:35%;width:13px;height:13px;border-radius:50%;background:#ff263b;box-shadow:0 0 10px 4px #ff263b,0 0 30px 13px #e51b35,0 0 76px 28px #c9163338;opacity:0;animation:flare-cycle 130s linear infinite}
+.flare-shot:after{content:"";position:absolute;left:5px;bottom:8px;width:3px;height:42px;border-radius:50%;background:linear-gradient(to top,#ff263b88,#ff5260,transparent);filter:blur(1px)}
+@keyframes flare-cycle{0%{opacity:0;transform:translateY(145px) scale(.45)}1.15%{opacity:1;transform:translateY(0) scale(1)}8.85%{opacity:1;transform:translateY(0) scale(1)}9.35%{opacity:0;transform:translateY(-3px) scale(.8)}100%{opacity:0;transform:translateY(0) scale(.8)}}
 .home>.hero-copy,.home>.creator-link,.home>.top-label,.home>.bottom-note{position:relative;z-index:1}
-@media(max-width:600px){.flare-shooter{left:18px;bottom:13%;transform:scale(.78);transform-origin:bottom left}.flare-shot{left:58px;bottom:calc(13% + 86px)}}
+@media(max-width:600px){.flare-shot{left:51%;bottom:36%;width:11px;height:11px}}
 @media(prefers-reduced-motion:reduce){.flare-shot{animation:none;opacity:0}}
 
 </style>
@@ -48,13 +47,7 @@ h1{margin:0;color:#e9e3ee;font-size:clamp(43px,8.3vw,118px);font-weight:950;line
 </head>
 <body>
 <main class="home" aria-label="Escape from Tarkov Information">
-<div class="flare-scene" aria-hidden="true">
-<svg class="flare-shooter" viewBox="0 0 76 112" fill="#08060d" xmlns="http://www.w3.org/2000/svg">
-<path d="M30 15c0-7 5-12 11-12s11 5 11 12-5 12-11 12-11-5-11-12Z"/>
-<path d="M27 29 48 27 57 51 51 70 48 110 35 110 34 77 28 110 15 110 22 67 17 48Z"/>
-<path d="M28 33 13 45 5 66 12 70 25 53 35 47ZM49 33 61 44 68 62 61 66 51 52 43 48Z"/>
-<path d="M45 31 54 20 69 5 72 8 61 26 52 39Z"/><path d="M65 6 74 0 76 3 68 10Z"/>
-</svg><div class="flare-shot"></div></div>
+<div class="flare-scene" aria-hidden="true"><div class="flare-shot"></div></div></div>
 <a class="creator-link" href="https://www.twitch.tv/clownprince" target="_blank" rel="noopener noreferrer">by ClownPrince ↗</a>
 <div class="top-label">COMMUNITY FIELD DATABASE</div>
 
