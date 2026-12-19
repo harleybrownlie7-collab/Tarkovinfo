@@ -21,8 +21,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install scraper dependency
-        run: python3 -m pip install beautifulsoup4
       - name: Fetch latest public posts
         run: python3 scripts/update_tarkov_posts.py
       - name: Commit updated feed when changed
