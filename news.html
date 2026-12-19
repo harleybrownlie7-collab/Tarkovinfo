@@ -210,11 +210,13 @@ main{max-width:1100px;margin:0 auto;padding:42px 22px 80px}.hero{margin-bottom:2
         card.append(img);
       }
       const body=document.createElement("p");
-      const parts=clean(post.text).split(/(https?:\\/\\/[^\\s]+)/g);
+      const parts=clean(post.text).split(/(https?:[^\\s]+)/g);
       parts.forEach(part=>{
-        if(/^https?:\\/\\//i.test(part)){
-          const a=document.createElement("a");a.href=part.replace(/[),.!?]+$/,"");a.target="_blank";a.rel="noopener noreferrer";a.textContent=part;
+        if(part.indexOf("https://")===0 || part.indexOf("http://")===0){
+          const url=part.replace(/[),.!?]+$/,"");
+          const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=url;
           body.append(a);
+          if(url.length<part.length) body.append(document.createTextNode(part.slice(url.length)));
         }else body.append(document.createTextNode(part));
       });
       if(!body.textContent) body.textContent="View this post on X.";
