@@ -34,4 +34,16 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/tarkov-game-baseline.json.gz data/tarkov-game-changes.json
           git commit -m "Update automatic Tarkov game data monitor"
-          git push
+          # Another website edit or scheduled job may update main while this run is scanning.
+          # Rebase the generated data commit onto the newest main and retry the push.
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main
+            if git push; then
+              echo "Published monitor data successfully."
+              exit 0
+            fi
+            echo "Push raced with another commit (attempt $attempt); retrying."
+            sleep 2
+          done
+          echo "Could not publish monitor data after 5 attempts."
+          exit 1
