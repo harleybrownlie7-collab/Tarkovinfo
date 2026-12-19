@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0f0b12"><title>TARKOV INFO | Gun Builder</title>
-<link rel="stylesheet" href="layout-consistency.css?v=gun-builder-20261219-v8">
+<link rel="stylesheet" href="layout-consistency.css?v=gun-builder-20261219-v9">
 <style>
 :root{--bg:#0d0a10;--panel:#18131c;--line:#3e3446;--lime:#bf8bed;--text:#e9e3ee;--muted:#9e94a6}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#392d43 0,#0d0a10 58%);color:var(--text);font:15px/1.5 "Segoe UI",Arial,sans-serif}
@@ -35,10 +35,10 @@ main{max-width:1380px;margin:auto;padding:28px 22px 70px}.hero{padding:25px 0 28
 <div id="buildBody"><div class="empty">Choose a weapon to start building.</div></div>
 <div class="build-actions"><button class="btn" id="copy" type="button">COPY BUILD</button><button class="btn" id="reset" type="button">RESET PARTS</button></div>
 </section></div>
-<div class="note"><strong>Compatibility note:</strong> Available parts are filtered using the weapon's published slot compatibility. Some nested mod combinations and in-raid restrictions may not be represented by the public feed. Prices and stats are estimates from the PvE data feed.</div>
+<div class="note"><strong>Compatibility note:</strong> Available parts are filtered using the weapon's published slot compatibility. Some nested mod combinations and in-raid restrictions may not be represented by the public feed. Prices and stats are estimates from the Tarkov item database.</div>
 </main>
 <script>
-const API_PRIMARY="https://json.tarkov.dev/pve/items";
+const API_PRIMARY="https://json.tarkov.dev/regular/items";
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -82,7 +82,7 @@ function valuesOf(payload){
  }finally{clearTimeout(timer)}
 }
 async function fetchItems(){
- $("weaponList").innerHTML='<div class="empty">Loading PvE weapons…</div>';
+ $("weaponList").innerHTML='<div class="empty">Loading Tarkov weapons…</div>';
  $("weaponCount").textContent="Loading…";
  try{
   const payload=await fetchJson(API_PRIMARY,20000);
