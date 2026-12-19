@@ -125,7 +125,9 @@ body[data-page="ammo"] #database > .data-grid > .data-panel:not(#ammo){display:n
 body[data-page="hideout"] #database > .data-grid > .data-panel:not(#hideout){display:none!important}
 body[data-page="crafts"] #database > .data-grid > .data-panel:not(#crafts){display:none!important}
 body[data-page="barters"] #database > .data-grid > .data-panel:not(#barters){display:none!important}
-.brand-credit{display:block;margin-top:2px;color:#d0d2c8;font-size:10px;font-weight:550;letter-spacing:.7px;line-height:1.2;text-decoration:none;text-transform:none;opacity:.82}.brand-credit:hover,.brand-credit:focus-visible{color:var(--lime,var(--accent,#bf8bed));opacity:1;text-decoration:underline;outline:none}</style>  <link rel="stylesheet" href="tarkov-background.css">
+.brand-credit{display:block;margin-top:2px;color:#d0d2c8;font-size:10px;font-weight:550;letter-spacing:.7px;line-height:1.2;text-decoration:none;text-transform:none;opacity:.82}.brand-credit:hover,.brand-credit:focus-visible{color:var(--lime,var(--accent,#bf8bed));opacity:1;text-decoration:underline;outline:none}
+.key-image-row{grid-template-columns:58px minmax(120px,1.2fr) minmax(90px,1fr) minmax(112px,.85fr)}.key-thumb{width:52px;height:52px;object-fit:contain;padding:3px;border:1px solid #403448;border-radius:5px;background:linear-gradient(145deg,#211a27,#100d13)}.key-thumb-empty{display:grid;place-items:center;color:#9885a7;font-size:9px;font-weight:800}.key-image-row>.right{min-width:0}@media(max-width:560px){.key-image-row{grid-template-columns:44px minmax(0,1fr) auto}.key-thumb{width:42px;height:42px}.key-image-row>.muted{grid-column:2/-1;grid-row:2}.key-image-row>.right{grid-column:3;grid-row:1}}
+</style>  <link rel="stylesheet" href="tarkov-background.css">
   <link rel="stylesheet" href="layout-consistency.css?v=unified-nav-20261219">
 </head>
 <body data-page="keys"><header><nav class="nav"><a class="brand" href="index.html"><span class="brand-title">TARKOV INFO</span><span class="brand-credit">by ClownPrince ↗</span></a><div class="navlinks"><a href="index.html">Home</a><a href="news.html">News</a><a href="patch-notes.html">Patch Notes</a><a href="changes.html">Game Changes</a><a href="maps.html">Maps</a><a href="bosses.html">Bosses</a><a href="extracts.html">Extracts</a><a href="keys.html" class="active" aria-current="page">Keys</a><a href="quests.html">Quests</a><a href="loot.html">Loot</a><a href="items.html">Items</a><a href="ammo.html">Ammo</a><a href="hideout.html">Hideout</a><a href="crafts.html">Crafts</a><a href="barters.html">Barters</a></div><a class="discord-link" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">DISCORD ↗</a><a class="support-link" href="https://streamelements.com/clownprinceoftarkov/tip" target="_blank" rel="noopener noreferrer">SUPPORT ↗</a></nav></header>
@@ -467,7 +469,7 @@ if(document.body.dataset.page==="guides")setStatus("Raid planner ready · saved 
 else {
  const viewer=document.createElement("script");
  viewer.id="mapViewerScript";
- viewer.src="map-viewer.js?v=20261219-filter-dogtags-v12";
+ viewer.src="map-viewer.js?v=20261219-key-thumbnails-v13";
  viewer.addEventListener("load",async()=>{await loadLiveData();if(document.body.dataset.page==="keys")await loadKeyData()},{once:true});
  document.body.appendChild(viewer);
 }
