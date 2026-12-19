@@ -48,9 +48,17 @@ h1{margin:0;color:#e9e3ee;font-size:clamp(43px,8.3vw,118px);font-weight:950;line
 
 .donation-credit-home{position:absolute;z-index:3;top:52px;left:34px;color:#bf8bed;text-decoration:none;font-size:11px;font-weight:750;letter-spacing:.06em}.donation-credit-home:hover,.donation-credit-home:focus-visible{color:#fff;text-decoration:underline;outline:none}@media(max-width:600px){.donation-credit-home{top:44px;left:22px;font-size:10px}}.discord-link-home{position:absolute;z-index:4;top:27px;right:34px;display:inline-flex;align-items:center;padding:3px 7px;border:1px solid #62467a;border-radius:3px;background:#bf8bed14;color:#d5b0f5;text-decoration:none;font-size:8px;font-weight:750;letter-spacing:.45px;line-height:1}.discord-link-home:hover{background:#bf8bed2b;color:#fff;border-color:#d5b0f5}@media(max-width:600px){.discord-link-home{top:22px;right:22px;font-size:7px;padding:3px 6px}} </style>
   <link rel="stylesheet" href="tarkov-background.css">
-</head>
+<style>
+.home-nav{position:absolute;z-index:5;top:16px;left:50%;transform:translateX(-50%);width:min(1380px,calc(100% - 44px));display:grid;grid-template-columns:1fr auto;gap:10px 20px;align-items:center}
+.home-brand{color:#bf8bed;text-decoration:none;font-size:18px;font-weight:950;letter-spacing:2px}
+.home-navlinks{grid-column:1/-1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.home-navlinks a{display:flex;align-items:center;justify-content:center;min-width:0;min-height:34px;padding:5px 7px;border:1px solid #493653;border-radius:4px;color:#c9bdcf;text-decoration:none;text-align:center;font-size:11px;line-height:1.2;overflow-wrap:anywhere}
+.home-navlinks a:hover{border-color:#bf8bed;color:#f2e7fb;background:#bf8bed18}
+@media(max-width:900px){.home-navlinks{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:540px){.home-nav{width:calc(100% - 24px)}.home-navlinks{grid-template-columns:repeat(2,minmax(0,1fr))}.home{padding-top:270px}}
+</style></head>
 <body>
-<main class="home" aria-label="Escape from Tarkov Information">
+<main class="home" aria-label="Escape from Tarkov Information"><nav class="home-nav" aria-label="Main navigation"><a class="home-brand" href="index.html">TARKOV INFO</a><div class="home-navlinks"><a href="index.html">Home</a><a href="news.html">News</a><a href="patch-notes.html">Patch Notes</a><a href="changes.html">Latest Game Changes</a><a href="maps.html">Maps</a><a href="bosses.html">Bosses</a><a href="extracts.html">Extracts</a><a href="keys.html">Keys</a><a href="quests.html">Quests</a><a href="loot.html">Loot</a><a href="items.html">Items</a><a href="ammo.html">Ammo</a><a href="hideout.html">Hideout</a><a href="crafts.html">Crafts</a><a href="barters.html">Barters</a><a href="guides.html">Guides</a></div></nav>
 <div class="flare-scene" aria-hidden="true"><div class="flare-projectile"></div><div class="flare-burst"></div></div>
 <a class="creator-link" href="https://www.twitch.tv/clownprince" target="_blank" rel="noopener noreferrer">by ClownPrince ↗</a>
 <a class="donation-credit-home" href="https://streamelements.com/clownprinceoftarkov/tip" target="_blank" rel="noopener noreferrer"color:#bf8bed;text-decoration:none;font-size:11px;font-weight:750;letter-spacing:.06em">Support me here ↗</a><a class="discord-link-home" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">DISCORD ↗</a>
