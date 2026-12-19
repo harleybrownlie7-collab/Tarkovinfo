@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refresh cached @tarkov posts using public RSS mirrors; preserve cache on failure."""
+"""Refresh cached @tarkov posts from public RSS and enrich links/media."""
 import json
 import re
 import urllib.request
@@ -15,6 +15,7 @@ FEED_URLS = [
     "https://rsshub.app/twitter/user/tarkov",
 ]
 OUTPUT = Path("data/tarkov-posts.json")
+HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}
 
 def lname(tag):
     return tag.rsplit("}", 1)[-1].split(":")[-1].lower()
@@ -26,18 +27,45 @@ def first_text(node, names):
     return ""
 
 def clean(value):
-    value = re.sub(r"<br\s*/?>", "\n", value or "", flags=re.I)
+    value = re.sub(r"<br\\s*/?>", "\\n", value or "", flags=re.I)
     value = re.sub(r"<[^>]+>", " ", value)
-    return re.sub(r"\s+", " ", unescape(value)).strip()
+    return re.sub(r"\\s+", " ", unescape(value)).strip()
+
+def canonical_post_url(value, base_url):
+    value = urljoin(base_url, value) if value else ""
+    match = re.search(r"/(?:status|statuses)/(\\d+)", value)
+    if match:
+        return "https://x.com/tarkov/status/" + match.group(1)
+    return value
+
+def fetch_post_image(post_url):
+    match = re.search(r"/status/(\\d+)", post_url)
+    if not match:
+        return ""
+    api = "https://cdn.syndication.twimg.com/tweet-result?id=" + match.group(1) + "&lang=en"
+    try:
+        request = urllib.request.Request(api, headers={**HEADERS, "Referer": "https://x.com/"})
+        with urllib.request.urlopen(request, timeout=12) as response:
+            tweet = json.loads(response.read().decode("utf-8"))
+        photos = tweet.get("photos") or []
+        if photos:
+            return photos[0].get("url") or photos[0].get("media_url_https") or ""
+        for media in tweet.get("mediaDetails") or []:
+            if media.get("media_url_https"):
+                return media["media_url_https"]
+    except Exception as exc:
+        print("Media lookup failed for " + post_url + ": " + str(exc))
+    return ""
 
 def parse_feed(raw, base_url):
     root = ET.fromstring(raw)
-    entries = [e for e in root.iter() if lname(e.tag) in ("item", "entry")]
+    entries = [entry for entry in root.iter() if lname(entry.tag) in ("item", "entry")]
     posts = []
     for entry in entries:
         title = first_text(entry, {"title"})
         description = first_text(entry, {"description", "summary", "encoded", "content"})
-        body = clean(description or title)
+        raw_body = description or title
+        body = clean(raw_body)
         link = ""
         published = ""
         image = ""
@@ -55,17 +83,21 @@ def parse_feed(raw, base_url):
             elif tag in {"thumbnail", "content", "enclosure"} and child.attrib.get("url") and not image:
                 image = child.attrib["url"]
         if description:
-            img_match = re.search(r'<img[^>]+src=["\\']([^"\\']+)["\\']', description, re.I)
-            if img_match and not image:
-                image = img_match.group(1)
+            image_match = re.search(r"""<img[^>]+src=["']([^"']+)["']""", description, re.I)
+            if image_match and not image:
+                image = image_match.group(1)
             if not link:
-                link_match = re.search(r'<a[^>]+href=["\\']([^"\\']+)["\\']', description, re.I)
+                link_match = re.search(r"""<a[^>]+href=["']([^"']+)["']""", description, re.I)
                 if link_match:
                     link = link_match.group(1)
-        link = urljoin(base_url, link) if link else ""
+        link = canonical_post_url(link, base_url)
         image = urljoin(base_url, image) if image else ""
-        if body and link.startswith(("https://", "http://")):
-            posts.append({"text": body, "url": link, "published": published, "image": image})
+        # Nitter rewrites t.co links under its own hostname; restore the real short-link domain.
+        body = re.sub(r"https?://[^/]+/t\\.co/", "https://t.co/", body)
+        if body and link.startswith(("https://x.com/", "https://twitter.com/")):
+            if not image:
+                image = fetch_post_image(link)
+            posts.append({"text": body, "url": link.replace("https://twitter.com/", "https://x.com/"), "published": published, "image": image})
         if len(posts) >= 5:
             break
     return posts
@@ -74,11 +106,8 @@ def main():
     errors = []
     for feed_url in FEED_URLS:
         try:
-            req = urllib.request.Request(feed_url, headers={
-                "User-Agent": "Mozilla/5.0 (compatible; TarkovInfoFeedBot/1.0)",
-                "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml"
-            })
-            with urllib.request.urlopen(req, timeout=25) as response:
+            request = urllib.request.Request(feed_url, headers={**HEADERS, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml"})
+            with urllib.request.urlopen(request, timeout=25) as response:
                 raw = response.read()
             posts = parse_feed(raw, feed_url)
             if not posts:
@@ -90,8 +119,9 @@ def main():
                 "updated_at": datetime.now(timezone.utc).isoformat(),
                 "posts": posts
             }
-            OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            print(f"Saved {len(posts)} posts from {feed_url}")
+            OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            image_count = sum(bool(post["image"]) for post in posts)
+            print(f"Saved {len(posts)} posts from {feed_url}; {image_count} with images")
             return
         except Exception as exc:
             errors.append(f"{feed_url}: {exc}")
