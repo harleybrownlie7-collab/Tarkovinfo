@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0f0b12"><title>TARKOV INFO | Gun Builder</title>
-<link rel="stylesheet" href="layout-consistency.css?v=gun-builder-20261219-v2">
+<link rel="stylesheet" href="layout-consistency.css?v=gun-builder-20261219-v3">
 <style>
 :root{--bg:#0d0a10;--panel:#18131c;--line:#3e3446;--lime:#bf8bed;--text:#e9e3ee;--muted:#9e94a6}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#392d43 0,#0d0a10 58%);color:var(--text);font:15px/1.5 "Segoe UI",Arial,sans-serif}
@@ -49,18 +49,28 @@ function readable(v,fallback=""){
  if(s.endsWith(" Name"))return fallback||s.slice(0,-5).replace(/([a-z])([A-Z])/g,"$1 $2").replace(/[-_]/g," ");
  return s.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/[-_]/g," ").replace(/\b\w/g,x=>x.toUpperCase());
 }
-function itemName(x){return readable(x.name,readable(x.shortName,readable(x.normalizedName,x.id||"Unknown item")))}
+function itemName(x){
+ const wiki=String(x.wikiLink||"").split("/").pop().replace(/_/g," ").replace(/\\s*\\([^)]*\\)\\s*/g," ").trim();
+ if(wiki)return decodeURIComponent(wiki).replace(/\\s+/g," ");
+ const slug=String(x.normalizedName||"").replace(/-/g," ").trim();
+ if(slug)return slug.replace(/\\b\\w/g,ch=>ch.toUpperCase());
+ const raw=String(x.name||"");
+ if(raw&&raw!==String(x.id||"")+" Name"&&!raw.endsWith(" Name"))return raw;
+ return "Unknown item";
+}
 function valuesOf(payload){
  const data=payload?.data??payload;
  if(Array.isArray(data))return data;
- if(data&&typeof data==="object")return Object.entries(data).map(([id,v])=>({id,...v}));
+ if(data&&typeof data==="object")return Object.entries(data).filter(([,v])=>v&&typeof v==="object").map(([id,v])=>({...v,id:v.id||id}));
  return [];
 }
 function looksLikeGun(x){
- const p=x.properties||{},types=Array.isArray(x.types)?x.types.map(v=>String(v).toLowerCase()):[];
- const category=String(x.bsgCategory?.name||x.category?.name||x._parent||"").toLowerCase();
- return types.includes("gun")||category.includes("weapon")||
-   (Boolean(p.caliber)&&Array.isArray(p.slots)&&p.slots.length>0);
+ const p=x.properties||{};
+ const category=String(x.bsgCategory?.name||x.category?.name||"").toLowerCase();
+ const slug=String(x.normalizedName||x.wikiLink||"").toLowerCase();
+ const weaponWords=/(assault-rifle|battle-rifle|marksman-rifle|sniper-rifle|submachine-gun|machine-gun|shotgun|pistol|revolver|carbine|grenade-launcher)/;
+ return category.includes("weapon")||weaponWords.test(slug)||
+   (Boolean(p.caliber)&&(p.fireRate!=null||Array.isArray(p.fireModes)||Array.isArray(p.slots)));
 }
 async function fetchItems(){
  $("weaponList").innerHTML='<div class="empty">Connecting to the PvE weapon database…</div>';
