@@ -1,0 +1,36 @@
+name: Monitor Tarkov game data changes
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/monitor_tarkov_changes.py"
+      - ".github/workflows/monitor-tarkov-changes.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tarkov-game-data-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare public Tarkov game data
+        run: python3 scripts/monitor_tarkov_changes.py
+      - name: Publish changes when data or feed changes
+        run: |
+          if git diff --quiet -- data/tarkov-game-baseline.json.gz data/tarkov-game-changes.json; then
+            echo "No game-data or feed changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/tarkov-game-baseline.json.gz data/tarkov-game-changes.json
+          git commit -m "Update automatic Tarkov game data monitor"
+          git push
