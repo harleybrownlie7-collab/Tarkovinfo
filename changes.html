@@ -6,7 +6,7 @@
 <main><section class="hero"><div class="eyebrow">INDEPENDENT DATA COMPARISON</div><h1>LATEST GAME CHANGES</h1><p>Automatic monitor for changes detected in public Tarkov game data. The website checks its published change feed regularly and shows updates across PvE, PvP and PvP Season.</p></section>
 <div class="toolbar"><span class="status" id="status">Connecting to automatic game-data monitor…</span><span class="status" id="snapshot">Waiting for first scheduled check</span></div>
 <section class="stats"><div class="stat"><strong id="total">—</strong><span>CHANGES FOUND</span></div><div class="stat"><strong id="added">—</strong><span>ADDED RECORDS</span></div><div class="stat"><strong id="modified">—</strong><span>MODIFIED RECORDS</span></div><div class="stat"><strong id="removed">—</strong><span>REMOVED RECORDS</span></div></section>
-<section class="panel"><div class="panel-head"><h2>DETECTED DATA CHANGES</h2><div class="feed-controls"><select id="filter-mode" aria-label="Filter game mode"><option value="all">All modes</option><option value="pve">PvE</option><option value="regular">PvP</option><option value="pvp-season">PvP Season</option></select><select id="filter-source" aria-label="Filter data type"><option value="all">All categories</option><option value="maps">Maps & bosses</option><option value="tasks">Quests</option><option value="items">Items & equipment</option><option value="traders">Traders</option></select><span class="status" id="snapshot">Waiting for first check</span></div></div><div class="change-list" id="results" tabindex="0" aria-label="Scrollable list of detected game changes"><div class="empty">Waiting for automatic game-data changes…</div></div></section>
+<section class="panel"><div class="panel-head"><h2>DETECTED DATA CHANGES</h2><div class="feed-controls"><select id="filter-mode" aria-label="Filter game mode"><option value="all">All modes</option><option value="pve">PvE</option><option value="regular">PvP</option><option value="pvp-season">PvP Season</option></select><select id="filter-source" aria-label="Filter data type"><option value="all">All categories</option><option value="maps">Maps & bosses</option><option value="tasks">Quests</option><option value="items">Items & equipment</option><option value="traders">Traders</option></select><span class="status" id="snapshot-panel">Waiting for first check</span></div></div><div class="change-list" id="results" tabindex="0" aria-label="Scrollable list of detected game changes"><div class="empty">Waiting for automatic game-data changes…</div></div></section>
 <div class="notice"><strong>Coverage:</strong> The monitor checks Tarkov.dev public JSON feeds for PvE, PvP and PvP Season every 15 minutes. The first successful run establishes its baseline; changes detected after that are published here automatically. This cannot see private Battlestate server files or data that the public feeds do not expose.</div>
 <section class="panel"><div class="panel-head"><h2>DATA SOURCES & COVERAGE</h2></div><div class="panel-body"><div class="change"><div class="change-top"><strong>Maps & boss configuration</strong><span class="tag">MODE-SPECIFIC</span></div><div class="detail">Public maps feed: spawn configuration, extracts and map records where exposed by the data source.</div></div><div class="change"><div class="change-top"><strong>Quests & objectives</strong><span class="tag">MODE-SPECIFIC</span></div><div class="detail">Public tasks feed: task records, requirements, objectives and rewards where exposed.</div></div><div class="change"><div class="change-top"><strong>Items & equipment</strong><span class="tag">MODE-SPECIFIC</span></div><div class="detail">Public items feed: item attributes and catalogue changes.</div></div><div class="change"><div class="change-top"><strong>Traders & related data</strong><span class="tag">MODE-SPECIFIC</span></div><div class="detail">Public traders feed: trader data available through the API.</div></div></div></section></main><footer>TARKOV INFO · UNOFFICIAL COMMUNITY DATABASE · DATA MAY BE INCOMPLETE OR DELAYED</footer>
 <script>
@@ -24,14 +24,22 @@ function render(data){
  $("added").textContent=readable.filter(x=>x.kind==="ADDED").length;
  $("modified").textContent=readable.filter(x=>x.kind==="MODIFIED").length;
  $("removed").textContent=readable.filter(x=>x.kind==="REMOVED").length;
- $("snapshot").textContent=data.checked_at?"Checked "+new Date(data.checked_at*1000).toLocaleString():"Waiting for first check";
+ const checked=data.checked_at?"Last successful check: "+new Date(data.checked_at*1000).toLocaleString():"Waiting for first check";
+ $("snapshot").textContent=checked;
+ if($("snapshot-panel"))$("snapshot-panel").textContent=checked;
  drawList();
 }
 function drawList(){
  const changes=(feedData.changes||[]).filter(x=>x.summary);
  const mode=$("filter-mode").value,source=$("filter-source").value;
  const shown=changes.filter(x=>(mode==="all"||x.mode===mode)&&(source==="all"||x.source===source));
- if(!shown.length){$("results").innerHTML='<div class="empty">No readable changes match these filters. The list updates automatically when new game data is detected.</div>';return}
+ if(!shown.length){
+  const hasLegacy=(feedData.changes||[]).some(x=>x.details&&!x.summary);
+  const message=hasLegacy
+   ?"The monitor has established its new field-level baseline. Older detections used a whole-feed format and cannot be reliably translated into individual changes. New changes will appear here with readable before-and-after values."
+   :"No new field-level changes have been detected since the baseline. The monitor is checking automatically every 15 minutes.";
+  $("results").innerHTML='<div class="empty">'+esc(message)+'</div>';return
+ }
  $("results").innerHTML=shown.slice(0,1000).map(x=>{
   const kind=String(x.kind||"MODIFIED").toLowerCase();
   const date=new Date(x.time*1000).toLocaleString();
