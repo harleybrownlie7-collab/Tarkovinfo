@@ -11,7 +11,7 @@ API="https://json.tarkov.dev/"
 MODES=("pve","regular","pvp-season")
 SOURCES=("maps","tasks","items","traders")
 UA="TarkovInfoChangeMonitor/2.1"
-IGNORED_FIELDS={"updated","updatedat","lastupdated","lastupdatedat","timestamp","lastmodified","lastmodifiedat","createdat","created","modifiedat","syncedat","lastseen","lastseenat","avg24hprice","changelast48h","changelast48hpercent"}
+IGNORED_FIELDS={"updated","updatedat","lastupdated","lastupdatedat","timestamp","lastmodified","lastmodifiedat","createdat","created","modifiedat","syncedat","lastseen","lastseenat","avg24hprice","changelast48h","changelast48hpercent","lastscan","lastlowprice","lastoffercount","low24hprice","high24hprice","avgprice","fleaoffers","offerscount","change48h","change48hpercent"}
 
 def get_json(url):
     req=urllib.request.Request(url,headers={"User-Agent":UA,"Accept":"application/json"})
@@ -46,12 +46,18 @@ def normalise(payload, source):
         return {str(v.get("id") or v.get("uid") or k):v for k,v in obj.items()}
     return {str(k):v for k,v in obj.items()}
 
-def display_name(source,key,obj):
+def display_name(source,key,obj,translations=None):
     if isinstance(obj,dict):
         for field in ("name","shortName","nickname","mapName","title"):
             value=obj.get(field)
             if value and str(value).strip().lower() not in {"name","nickname","unknown","null","none"}:
+                if translations and isinstance(value,str) and value in translations:
+                    return str(translations[value])
                 return str(value)
+        if translations:
+            for suffix in ("Name","ShortName"):
+                translated=translations.get(str(key)+" "+suffix)
+                if translated: return str(translated)
     prefix={"maps":"Map data","tasks":"Quest","items":"Item","traders":"Trader"}.get(source,"Game data")
     short=str(key)
     return f"{prefix} · {short[:8]}…" if len(short)>12 else f"{prefix} · {short}"
@@ -87,6 +93,12 @@ def main():
             if saved.get("_format")==2: previous=saved.get("records",{})
         except Exception: previous={}
     current={}; detected=[]; now=int(time.time())
+    translations={}
+    try:
+        raw_translations=get_json(API+"regular/items_en")
+        if isinstance(raw_translations,dict): translations=raw_translations.get("data",raw_translations)
+    except Exception as exc:
+        print(f"Could not load English item names: {exc}")
     for mode in MODES:
         current[mode]={}
         for source in SOURCES:
@@ -96,23 +108,25 @@ def main():
             old=previous.get(mode,{}).get(source)
             if old is None: continue
             for key,obj in indexed.items():
-                name=display_name(source,key,obj)
+                name=display_name(source,key,obj,translations if source=="items" else None)
                 if key not in old:
                     detected.append({"time":now,"mode":mode,"source":source,"kind":"ADDED","name":name,"summary":f"New {source[:-1] if source.endswith('s') else source} record added.","field":"New record"})
                 else:
                     fields=changed_fields(old[key],obj)
+                    if source=="items":
+                        fields=[x for x in fields if x[0].split(".")[-1].replace("_","").replace("-","").lower() not in IGNORED_FIELDS]
                     for path,before,after,kind in fields:
                         detected.append({"time":now,"mode":mode,"source":source,"kind":"MODIFIED" if kind=="modified" else kind.upper(),"name":name,"field":title(path),"summary":summarise_field(path,before,after,kind),"before":nice(before),"after":nice(after)})
             for key,obj in old.items():
                 if key not in indexed:
-                    detected.append({"time":now,"mode":mode,"source":source,"kind":"REMOVED","name":display_name(source,key,obj),"field":"Record","summary":f"{display_name(source,key,obj)} no longer appears in the public feed."})
+                    detected.append({"time":now,"mode":mode,"source":source,"kind":"REMOVED","name":display_name(source,key,obj,translations if source=="items" else None),"field":"Record","summary":f"{display_name(source,key,obj)} no longer appears in the public feed."})
             print(f"{mode}/{source}: {len(indexed)} records; compared")
     history=[]
     if FEED.exists():
         try:
             history=json.loads(FEED.read_text(encoding="utf-8")).get("changes",[])
             # Drop legacy whole-feed dumps and metadata-only noise from the old monitor.
-            history=[x for x in history if x.get("summary") and x.get("field","").replace("_","").replace("-","").lower() not in IGNORED_FIELDS]
+            history=[x for x in history if x.get("summary") and x.get("source")!="items" and x.get("field","").replace("_","").replace("-","").lower() not in IGNORED_FIELDS]
         except Exception: history=[]
     if detected: history=detected+history
     history=history[:1500]
