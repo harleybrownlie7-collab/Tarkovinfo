@@ -8,6 +8,7 @@ on:
     paths:
       - "scripts/monitor_tarkov_changes.py"
       - ".github/workflows/monitor-tarkov-changes.yml"
+      - "changes.html"
 
 permissions:
   contents: write
