@@ -511,3 +511,12 @@ body a.donation-credit-home:hover{
  body[data-page] header a.support-link,
  body a.donation-credit-home{font-size:7px!important;padding:3px 6px!important}
 }
+
+
+/* Final spacing override: keep Support clearly below Discord at every viewport size. */
+body[data-page] header .discord-link{top:10px!important}
+body[data-page] header .support-link{top:42px!important}
+@media(max-width:600px){
+ body[data-page] header .discord-link{top:8px!important}
+ body[data-page] header .support-link{top:39px!important}
+}
