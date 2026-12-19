@@ -91,6 +91,14 @@ main{max-width:1380px;margin:auto;padding:26px 22px 70px}.hero{padding:35px 0 27
 .map-place-label span{display:inline-block;padding:1px 4px;background:#141018c9;border:1px solid #816a96;border-radius:2px;color:#dfcfed;font-size:10px;font-weight:800;letter-spacing:.6px;text-shadow:0 1px 2px #000;white-space:nowrap;transform:translate(-50%,-50%);box-shadow:0 1px 4px #0009}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#1d1723;color:#e9e3ee}
 .leaflet-popup-content{margin:9px 12px}
+.leaflet-tooltip.intel-boss-tooltip{max-width:min(360px,calc(100vw - 32px));min-width:245px;padding:10px 12px;background:rgba(24,17,30,.98);border:1px solid #a36dc8;border-radius:7px;color:#f4edf9;box-shadow:0 5px 22px #000b;white-space:normal;pointer-events:none}
+.leaflet-tooltip.intel-boss-tooltip:before{border-top-color:#a36dc8}
+.intel-boss-tooltip .intel-popup{min-width:0;font-size:12px;line-height:1.55}
+.intel-boss-tooltip .intel-popup strong{display:block;margin-bottom:7px;padding-bottom:5px;border-bottom:1px solid #594468;color:#e0baff;font-size:14px}
+.intel-boss-tooltip .intel-popup-detail{padding:4px 0;border-bottom:1px solid #3b2d47;color:#f4edf9;font-size:11px}
+.intel-boss-tooltip .intel-popup-detail:last-of-type{border-bottom:0}
+.intel-boss-tooltip .intel-popup-coords{color:#c3b3d0}
+
 .navlinks a.active{color:var(--lime);border-bottom:2px solid var(--lime);padding-bottom:5px}
 .page-mode-control{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1px;white-space:nowrap}.page-mode-control select{background:#0f0b12;border:1px solid #4e3d5c;color:var(--text);padding:9px;border-radius:4px}
 body[data-page="maps"] #database,body[data-page="maps"] #guides{display:none!important}
