@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0f0b12"><title>TARKOV INFO | Gun Builder</title>
-<link rel="stylesheet" href="layout-consistency.css?v=gun-builder-20261219-v9">
+<link rel="stylesheet" href="layout-consistency.css?v=gun-builder-20261219-v10">
 <style>
 :root{--bg:#0d0a10;--panel:#18131c;--line:#3e3446;--lime:#bf8bed;--text:#e9e3ee;--muted:#9e94a6}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#392d43 0,#0d0a10 58%);color:var(--text);font:15px/1.5 "Segoe UI",Arial,sans-serif}
@@ -82,24 +82,36 @@ function valuesOf(payload){
  }finally{clearTimeout(timer)}
 }
 async function fetchItems(){
- $("weaponList").innerHTML='<div class="empty">Loading Tarkov weapons…</div>';
+ $("weaponList").innerHTML='<div class="empty">Loading the full Tarkov weapon catalogue…</div>';
  $("weaponCount").textContent="Loading…";
  try{
-  const payload=await fetchJson(API_PRIMARY,20000);
-  const data=payload?.data??payload;
-  const itemObject=data?.items??data;
-  if(!itemObject||typeof itemObject!=="object")throw new Error("The item feed did not contain an items catalogue.");
-  allItems=Array.isArray(itemObject)?itemObject:Object.entries(itemObject).filter(([,v])=>v&&typeof v==="object").map(([id,v])=>({...v,id:v.id||id}));
-  if(!allItems.length)throw new Error("The item catalogue was empty.");
+  // The Lite API supports tags=gun and returns already-filtered, English weapon records.
+  const [gunPayload,itemPayload]=await Promise.all([
+   fetchJson("https://api.tarkov.dev/api/v1/items?tags=gun&lang=en",20000),
+   fetchJson("https://json.tarkov.dev/regular/items",25000)
+  ]);
+  const gunData=gunPayload?.data??gunPayload;
+  const gunRecords=Array.isArray(gunData)?gunData:Array.isArray(gunData?.items)?gunData.items:[];
+  if(!gunRecords.length)throw new Error("Tarkov.dev returned no gun records from its tags=gun endpoint.");
+  const raw=itemPayload?.data??itemPayload;
+  const rawItems=raw?.items??raw;
+  allItems=Array.isArray(rawItems)?rawItems:Object.entries(rawItems||{}).filter(([,v])=>v&&typeof v==="object").map(([id,v])=>({...v,id:v.id||id}));
+  if(!allItems.length)throw new Error("The full item catalogue could not be read.");
   itemById=Object.fromEntries(allItems.filter(x=>x.id).map(x=>[x.id,x]));
-  weapons=allItems.filter(looksLikeGun).map(x=>({...x,name:itemName(x)})).filter(x=>x.name&&x.name!=="Unknown item").sort((a,b)=>a.name.localeCompare(b.name));
-  if(!weapons.length)throw new Error("Loaded "+allItems.length+" items but no weapons matched. Check the gun type/category fields.");
+  // English Lite API records are authoritative for weapon names; use raw item data for attachment lookup.
+  weapons=gunRecords.map(g=>{
+   const rawItem=itemById[g.id]||{};
+   return {...rawItem,...g,id:g.id||rawItem.id,name:g.name||g.shortName||itemName(rawItem),shortName:g.shortName||rawItem.shortName};
+  }).filter(x=>x.id&&x.name).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!weapons.length)throw new Error("Gun records were returned but did not contain usable weapon IDs and names.");
+  // Merge Lite API weapon objects into lookup so their slot and stat data are available.
+  for(const w of weapons)itemById[w.id]=w;
   $("weaponCount").textContent=weapons.length+" weapons found";
   renderWeapons();
  }catch(error){
   console.error("Gun Builder load failed:",error);
   $("weaponCount").textContent="Feed unavailable";
-  $("weaponList").innerHTML='<div class="empty">Could not load weapons.<br><small>'+esc(error.name==="AbortError"?"Tarkov.dev timed out.":error.message)+'</small><br><br><button class="btn" id="retry" type="button">TRY AGAIN</button></div>';
+  $("weaponList").innerHTML='<div class="empty">Could not load Tarkov weapons.<br><small>'+esc(error.name==="AbortError"?"The Tarkov data source timed out.":error.message)+'</small><br><br><button class="btn" id="retry" type="button">TRY AGAIN</button></div>';
   $("retry")?.addEventListener("click",fetchItems);
  }
 }>
