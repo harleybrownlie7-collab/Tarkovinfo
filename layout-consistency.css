@@ -221,3 +221,47 @@ body[data-page] header .donation-credit:hover{
   color:#fff!important;
   text-decoration:underline!important;
 }
+
+
+/* Give the stacked site title and creator links proper breathing room. */
+body[data-page] header .nav,
+body[data-page] header nav.nav{
+  grid-template-rows:minmax(76px,auto) auto!important;
+  row-gap:14px!important;
+  align-items:start!important;
+  padding:16px 0 14px!important;
+}
+body[data-page] header .nav > .brand,
+body[data-page] header nav.nav > .brand{
+  min-height:76px!important;
+  height:auto!important;
+  max-height:none!important;
+  justify-content:flex-start!important;
+  gap:5px!important;
+  line-height:1.25!important;
+  padding-top:2px!important;
+}
+body[data-page] header .brand-credit,
+body[data-page] header .donation-credit{
+  margin-top:3px!important;
+  font-size:11px!important;
+  line-height:1.35!important;
+}
+body[data-page] header .nav > .navlinks,
+body[data-page] header nav.nav > .navlinks{
+  height:auto!important;
+  min-height:36px!important;
+  align-self:start!important;
+}
+@media(max-width:600px){
+  body[data-page] header .nav,
+  body[data-page] header nav.nav{
+    grid-template-rows:auto auto!important;
+    row-gap:12px!important;
+    padding:14px 0 12px!important;
+  }
+  body[data-page] header .nav > .brand,
+  body[data-page] header nav.nav > .brand{
+    min-height:76px!important;
+  }
+}
