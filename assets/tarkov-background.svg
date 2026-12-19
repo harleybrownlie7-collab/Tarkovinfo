@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
 <defs>
+<style>@keyframes cloud-drift { from { transform: translateX(-38px); opacity: .10; } to { transform: translateX(38px); opacity: .19; } } @keyframes haze-breathe { 0%,100% { opacity: .78; } 50% { opacity: 1; } } #clouds { animation: cloud-drift 100s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; } #haze-glow { animation: haze-breathe 28s ease-in-out infinite; }</style>
 <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#171020"/><stop offset=".48" stop-color="#513365"/><stop offset="1" stop-color="#24152f"/></linearGradient>
 <radialGradient id="haze"><stop stop-color="#a477bd" stop-opacity=".48"/><stop offset="1" stop-color="#a477bd" stop-opacity="0"/></radialGradient>
 <linearGradient id="fade" x2="0" y2="1"><stop stop-color="#120d19" stop-opacity="0"/><stop offset="1" stop-color="#09070f" stop-opacity=".92"/></linearGradient>
 </defs>
 <rect width="1600" height="900" fill="url(#sky)"/>
-<ellipse cx="790" cy="520" rx="900" ry="300" fill="url(#haze)"/>
-<g fill="#88709a" opacity=".14">
+<ellipse id="haze-glow" cx="790" cy="520" rx="900" ry="300" fill="url(#haze)"/>
+<g id="clouds" fill="#88709a" opacity=".14">
 <path d="M0 290Q110 210 210 265T430 235T650 275T890 225T1130 260T1370 220T1600 260V480H0Z"/>
 <path d="M0 390Q160 330 310 370T610 345T920 385T1220 340T1600 370V540H0Z" opacity=".65"/>
 </g>
