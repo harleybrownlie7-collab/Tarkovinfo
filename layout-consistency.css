@@ -265,3 +265,109 @@ body[data-page] header nav.nav > .navlinks{
     min-height:76px!important;
   }
 }
+
+
+/* Unified header proportions: one compact brand row, one full-width nav row. */
+body[data-page] header .nav,
+body[data-page] header nav.nav{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-rows:76px 38px!important;
+  column-gap:24px!important;
+  row-gap:10px!important;
+  align-items:center!important;
+  min-height:0!important;
+  padding:12px 0 14px!important;
+}
+body[data-page] header .nav > .brand,
+body[data-page] header nav.nav > .brand{
+  grid-column:1!important;
+  grid-row:1!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  justify-self:start!important;
+  align-self:center!important;
+  width:max-content!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  gap:4px!important;
+  overflow:visible!important;
+  white-space:nowrap!important;
+  line-height:1.2!important;
+  padding:0!important;
+}
+body[data-page] header .brand-title{
+  display:block!important;
+  white-space:nowrap!important;
+  line-height:1.15!important;
+  font-size:20px!important;
+  letter-spacing:2px!important;
+}
+body[data-page] header .brand-credit,
+body[data-page] header .donation-credit{
+  display:block!important;
+  position:static!important;
+  margin:0!important;
+  font-size:11px!important;
+  line-height:1.25!important;
+  white-space:nowrap!important;
+  text-decoration:none!important;
+}
+body[data-page] header .nav > .status{
+  grid-column:2!important;
+  grid-row:1!important;
+  justify-self:end!important;
+  align-self:start!important;
+}
+body[data-page] header .nav > .navlinks,
+body[data-page] header nav.nav > .navlinks{
+  grid-column:1 / -1!important;
+  grid-row:2!important;
+  display:grid!important;
+  grid-template-columns:repeat(14,minmax(0,1fr))!important;
+  grid-auto-rows:38px!important;
+  gap:6px!important;
+  width:100%!important;
+  height:38px!important;
+  min-height:38px!important;
+  flex:none!important;
+  align-items:stretch!important;
+  align-self:stretch!important;
+  overflow:visible!important;
+}
+body[data-page] header .navlinks a,
+body[data-page] header nav.nav > .navlinks a{
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  height:38px!important;
+  min-height:38px!important;
+  max-height:38px!important;
+  padding:0 4px!important;
+  margin:0!important;
+  font-size:11px!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+@media(max-width:1000px){
+ body[data-page] header .nav > .navlinks,
+ body[data-page] header nav.nav > .navlinks{grid-template-columns:repeat(7,minmax(0,1fr))!important;height:auto!important}
+ body[data-page] header .nav,
+ body[data-page] header nav.nav{grid-template-rows:76px auto!important}
+}
+@media(max-width:600px){
+ body[data-page] header .nav,
+ body[data-page] header nav.nav{grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:76px auto!important;row-gap:8px!important}
+ body[data-page] header .nav > .navlinks,
+ body[data-page] header nav.nav > .navlinks{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:34px!important}
+ body[data-page] header .navlinks a,
+ body[data-page] header nav.nav > .navlinks a{height:34px!important;min-height:34px!important;font-size:10px!important}
+}
