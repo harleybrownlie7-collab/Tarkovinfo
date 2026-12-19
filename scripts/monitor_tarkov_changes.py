@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Poll public Tarkov.dev datasets and publish a compact automatic change log."""
-import gzip, hashlib, json, os, time, urllib.request
+"""Poll public Tarkov.dev datasets and publish human-readable data changes."""
+import gzip, hashlib, json, time, urllib.request
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -10,67 +10,106 @@ FEED=DATA/"tarkov-game-changes.json"
 API="https://json.tarkov.dev/"
 MODES=("pve","regular","pvp-season")
 SOURCES=("maps","tasks","items","traders")
-UA="TarkovInfoChangeMonitor/1.0 (public game-data comparison)"
+UA="TarkovInfoChangeMonitor/2.0"
 
 def get_json(url):
     req=urllib.request.Request(url,headers={"User-Agent":UA,"Accept":"application/json"})
-    with urllib.request.urlopen(req,timeout=90) as response:
-        return json.load(response)
+    with urllib.request.urlopen(req,timeout=90) as response: return json.load(response)
 
-def records(payload):
-    if isinstance(payload,list): return payload
-    if isinstance(payload,dict):
-        for key in ("maps","tasks","items","traders","data"):
-            if isinstance(payload.get(key),list): return payload[key]
-        if isinstance(payload.get("data"),dict): return records(payload["data"])
-        return [dict({"id":k},**v) if isinstance(v,dict) else {"id":k,"value":v} for k,v in payload.items()]
+def canonical(obj): return json.dumps(obj,sort_keys=True,separators=(",",":"),ensure_ascii=False)
+def digest(obj): return hashlib.sha256(canonical(obj).encode()).hexdigest()
+def nice(value):
+    if value is None: return "None"
+    if isinstance(value,bool): return "Yes" if value else "No"
+    if isinstance(value,(dict,list)): return f"{len(value)} entries"
+    s=str(value)
+    return s if len(s)<100 else s[:97]+"..."
+
+def title(value):
+    return str(value).replace("_"," ").replace("-"," ").strip().title()
+
+def normalise(payload, source):
+    # API feeds may wrap records in source/data keys or return dictionaries keyed by IDs.
+    obj=payload
+    for _ in range(4):
+        if isinstance(obj,dict) and source in obj and isinstance(obj[source],(dict,list)):
+            obj=obj[source]; continue
+        if isinstance(obj,dict) and "data" in obj and isinstance(obj["data"],(dict,list)):
+            obj=obj["data"]; continue
+        break
+    if isinstance(obj,list):
+        return {str(x.get("id") or x.get("uid") or x.get("name") or i):x for i,x in enumerate(obj) if isinstance(x,dict)}
+    if not isinstance(obj,dict): return {}
+    # A keyed catalogue (most commonly items) is a set of individual records.
+    if obj and all(isinstance(v,dict) for v in obj.values()):
+        return {str(v.get("id") or v.get("uid") or k):v for k,v in obj.items()}
+    return {str(k):v for k,v in obj.items()}
+
+def display_name(source,key,obj):
+    if isinstance(obj,dict):
+        for field in ("name","shortName","nickname","mapName","title"):
+            if obj.get(field): return str(obj[field])
+    if source=="maps": return title(key)
+    if source=="traders": return title(key)
+    return title(key)
+
+def changed_fields(before,after,prefix=""):
+    if isinstance(before,dict) and isinstance(after,dict):
+        out=[]
+        for k in sorted(set(before)|set(after)):
+            p=f"{prefix}.{k}" if prefix else str(k)
+            if k not in before: out.append((p,None,after[k],"added"))
+            elif k not in after: out.append((p,before[k],None,"removed"))
+            else: out.extend(changed_fields(before[k],after[k],p))
+            if len(out)>=8: break
+        return out
+    if canonical(before)!=canonical(after): return [(prefix,before,after,"modified")]
     return []
 
-def canonical(obj):
-    return json.dumps(obj,sort_keys=True,separators=(",",":"),ensure_ascii=False)
-
-def record_key(obj):
-    if isinstance(obj,dict):
-        for key in ("id","uid","bsgId","name","normalizedName"):
-            if obj.get(key) is not None: return str(obj[key])
-    return hashlib.sha256(canonical(obj).encode()).hexdigest()[:24]
-
-def compact_value(v):
-    s=canonical(v)
-    return s if len(s)<=700 else s[:697]+"..."
+def summarise_field(path,before,after,kind):
+    leaf=path.split(".")[-1]
+    label=title(leaf)
+    if kind=="added": return f"{label} added: {nice(after)}"
+    if kind=="removed": return f"{label} removed (previously {nice(before)})"
+    return f"{label}: {nice(before)} → {nice(after)}"
 
 def main():
     previous={}
     if STATE.exists():
-        with gzip.open(STATE,"rt",encoding="utf-8") as f: previous=json.load(f)
+        try:
+            with gzip.open(STATE,"rt",encoding="utf-8") as f: saved=json.load(f)
+            if saved.get("_format")==2: previous=saved.get("records",{})
+        except Exception: previous={}
     current={}; detected=[]; now=int(time.time())
     for mode in MODES:
         current[mode]={}
         for source in SOURCES:
             payload=get_json(API+mode+"/"+source)
-            items=records(payload.get("data") if isinstance(payload,dict) and "data" in payload else payload)
-            indexed={record_key(x):x for x in items}
-            current[mode][source]={k:hashlib.sha256(canonical(v).encode()).hexdigest() for k,v in indexed.items()}
+            indexed=normalise(payload,source)
+            current[mode][source]=indexed
             old=previous.get(mode,{}).get(source)
             if old is None: continue
             for key,obj in indexed.items():
+                name=display_name(source,key,obj)
                 if key not in old:
-                    detected.append({"time":now,"mode":mode,"source":source,"kind":"ADDED","id":key,"name":str(obj.get("name",key)) if isinstance(obj,dict) else key,"details":compact_value(obj)})
-                elif old[key] != current[mode][source][key]:
-                    detected.append({"time":now,"mode":mode,"source":source,"kind":"MODIFIED","id":key,"name":str(obj.get("name",key)) if isinstance(obj,dict) else key,"details":compact_value(obj)})
-            for key in old.keys()-indexed.keys():
-                detected.append({"time":now,"mode":mode,"source":source,"kind":"REMOVED","id":key,"name":key,"details":"Record no longer appears in the public feed."})
+                    detected.append({"time":now,"mode":mode,"source":source,"kind":"ADDED","name":name,"summary":f"New {source[:-1] if source.endswith('s') else source} record added.","field":"New record"})
+                else:
+                    fields=changed_fields(old[key],obj)
+                    for path,before,after,kind in fields:
+                        detected.append({"time":now,"mode":mode,"source":source,"kind":"MODIFIED" if kind=="modified" else kind.upper(),"name":name,"field":title(path),"summary":summarise_field(path,before,after,kind),"before":nice(before),"after":nice(after)})
+            for key,obj in old.items():
+                if key not in indexed:
+                    detected.append({"time":now,"mode":mode,"source":source,"kind":"REMOVED","name":display_name(source,key,obj),"field":"Record","summary":f"{display_name(source,key,obj)} no longer appears in the public feed."})
             print(f"{mode}/{source}: {len(indexed)} records; compared")
-    # Preserve a rolling public history; first run intentionally establishes baseline only.
     history=[]
     if FEED.exists():
         try: history=json.loads(FEED.read_text(encoding="utf-8")).get("changes",[])
         except Exception: history=[]
     if detected: history=detected+history
-    history=history[:1000]
-    with gzip.open(STATE,"wt",encoding="utf-8",compresslevel=9) as f: json.dump(current,f,separators=(",",":"))
-    out={"checked_at":now,"source":"Tarkov.dev public JSON feeds","modes":list(MODES),"sources":list(SOURCES),"baseline_ready":bool(previous),"last_scan_changes":len(detected),"changes":history}
+    history=history[:1500]
+    with gzip.open(STATE,"wt",encoding="utf-8",compresslevel=9) as f: json.dump({"_format":2,"records":current},f,separators=(",",":"),ensure_ascii=False)
+    out={"checked_at":now,"source":"Tarkov.dev public JSON feeds","modes":list(MODES),"sources":list(SOURCES),"baseline_ready":True,"last_scan_changes":len(detected),"changes":history}
     FEED.write_text(json.dumps(out,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
-    print(f"Published {len(detected)} changes; history contains {len(history)} records.")
+    print(f"Published {len(detected)} readable field changes; history contains {len(history)} records.")
 
 if __name__=="__main__": main()
