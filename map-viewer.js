@@ -75,6 +75,16 @@ function bossChanceLabel(value){
  const percent=number<=1?number*100:number;
  return (Number.isInteger(percent)?percent:Math.round(percent*10)/10)+"%";
 }
+// PvE-only fallback from the latest verified game-data snapshot.
+const PVE_CULTIST_RATES={customs:30,woods:20,shoreline:17,nightfactory:12,groundzero21plus:2};
+function bossRaidChance(boss,mapKey){
+ const supplied=boss?.spawnChance??boss?.BossChance;
+ if(supplied!==null&&supplied!==undefined&&supplied!=="")return supplied;
+ const id=mapDataToken(bossIdFor(boss)),name=mapDataToken(bossDisplayName(boss));
+ if(live.mode!=="pve"||!(id.includes("cultist")||id.includes("sectant")||name.includes("cultist")))return null;
+ const key=mapDataToken(mapKey||"");
+ return Object.prototype.hasOwnProperty.call(PVE_CULTIST_RATES,key)?PVE_CULTIST_RATES[key]:null;
+}
 function bossHoverDetails(entries){
  return entries.map(entry=>{
   const parts=[entry.name+" — Raid spawn chance: "+bossChanceLabel(entry.raidChance),"Spawn area: "+(entry.location||"Not specified")];
@@ -443,7 +453,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
     // BossSpawnLocation.chance is the share of this boss's possible
     // locations, not the boss's overall raid spawn probability.
     locationShare:location.chance??location.spawnChance??null,
-    raidChance:boss.spawnChance??boss.BossChance??null
+    raidChance:bossRaidChance(boss,mapName)
    };
    // Customs Stronghold is reserved for Cultists and the complete Goons group.
    if(isCustoms&&isCustomsStrongholdZone(spawnKey)&&!isCustomsStrongholdBoss(entry))continue;
@@ -518,8 +528,8 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
   ];
   const bossRateForName=name=>{
    const matches=recordsOf(record.bosses||record.bossSpawns||record.BossLocationSpawn)
-    .filter(boss=>isDisplayableBossEntry(boss)&&mapDataToken(bossDisplayName(boss))===mapDataToken(name));
-   const values=[...new Set(matches.map(boss=>boss.spawnChance??boss.BossChance)
+    .filter(boss=>isDisplayableBossEntry(boss)&&(mapDataToken(bossDisplayName(boss))===mapDataToken(name)||(mapDataToken(name)==="cultists"&&mapDataToken(bossDisplayName(boss)).includes("cultist"))));
+   const values=[...new Set(matches.map(boss=>bossRaidChance(boss,mapName))
     .filter(value=>value!==null&&value!==undefined&&value!=="")
     .map(value=>{
      const n=Number(value);
