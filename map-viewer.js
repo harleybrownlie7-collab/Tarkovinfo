@@ -549,6 +549,9 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
 
  // Ordinary PMC, Scav, sniper and special spawn markers. A boss marker
  // replaces only the same coordinate; a shared zone does not hide other pins.
+ // Compare ordinary spawn coordinates against the actual boss-pin positions.
+ // bossPoints is indexed by zone name, not by coordinate.
+ const bossPositionKeys=new Set([...bossPoints.values()].map(point=>positionKey(point.position)).filter(Boolean));
  const ordinarySpawnPoints=new Set();
  for(const spawn of spawns){
   if(!spawn||typeof spawn!=="object")continue;
@@ -560,7 +563,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
   const key=positionKey(spawn.position);
   const zone=readableMapLabel([spawn.zoneName,spawn.name,spawn.spawnName,spawn.locationName,spawn.label,spawn.description],"Spawn location");
   if(!key)continue;
-  if(bossPoints.has(key))continue;
+  if(bossPositionKeys.has(key))continue;
 
   const bossTagged=categories.includes("boss");
   const bossEntries=(bossZones.get(spawnZoneKeyVariants(spawn.zoneName||spawn.spawnKey)[0])?.entries)||[];
