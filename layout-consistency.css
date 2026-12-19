@@ -371,3 +371,23 @@ body[data-page] header nav.nav > .navlinks a{
  body[data-page] header .navlinks a,
  body[data-page] header nav.nav > .navlinks a{height:34px!important;min-height:34px!important;font-size:10px!important}
 }
+
+
+/* Keep the two-part wordmark on one line so every page uses the same header height. */
+body[data-page] header .brand{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  width:max-content!important;
+  max-width:none!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+}
+body[data-page] header .brand span{
+  display:inline!important;
+  white-space:nowrap!important;
+}
+body[data-page] header .brand > a{
+  white-space:nowrap!important;
+}
