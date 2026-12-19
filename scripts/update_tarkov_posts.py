@@ -1,130 +1,122 @@
 #!/usr/bin/env python3
-"""Refresh cached @tarkov posts from public RSS and enrich links/media."""
+"""Refresh the cached @tarkov feed from the public Sotwe profile.
+
+The cache is only replaced after a page has been fetched and at least one
+usable post with a real status ID has been extracted. A failed scrape leaves
+the last known-good cache untouched.
+"""
 import json
 import re
 import urllib.request
-import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from html import unescape
 from pathlib import Path
 from urllib.parse import urljoin
 
-FEED_URLS = [
-    "https://nitter.gq/tarkov/rss",
-    "https://nitter.cf/tarkov/rss",
-    "https://rsshub.app/twitter/user/tarkov",
-]
+from bs4 import BeautifulSoup
+
+PROFILE_URL = "https://www.sotwe.com/tarkov"
 OUTPUT = Path("data/tarkov-posts.json")
-HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+}
 
-def lname(tag):
-    return tag.rsplit("}", 1)[-1].split(":")[-1].lower()
 
-def first_text(node, names):
-    for child in node.iter():
-        if lname(child.tag) in names and child.text:
-            return child.text.strip()
+def clean_text(value):
+    value = unescape(value or "")
+    value = re.sub(r"\s+", " ", value)
+    return value.strip()
+
+
+def status_id(href):
+    match = re.search(r"/(?:tarkov/)?status/(\d+)", href or "")
+    return match.group(1) if match else ""
+
+
+def image_url(node):
+    for img in node.find_all("img"):
+        for attr in ("src", "data-src", "data-original"):
+            value = (img.get(attr) or "").strip()
+            if "pbs.twimg.com/media/" in value:
+                return value.replace("&amp;", "&")
+        srcset = img.get("srcset") or ""
+        for candidate in srcset.split(","):
+            value = candidate.strip().split(" ")[0]
+            if "pbs.twimg.com/media/" in value:
+                return value
     return ""
 
-def clean(value):
-    value = re.sub(r"<br\s*/?>", "\n", value or "", flags=re.I)
-    value = re.sub(r"<[^>]+>", " ", value)
-    return re.sub(r"\s+", " ", unescape(value)).strip()
 
-def canonical_post_url(value, base_url):
-    value = urljoin(base_url, value) if value else ""
-    match = re.search(r"/(?:status|statuses)/(\d+)", value)
-    if match:
-        return "https://x.com/tarkov/status/" + match.group(1)
-    return value
+def extract_posts(raw_html):
+    soup = BeautifulSoup(raw_html, "html.parser")
+    found = {}
+    for anchor in soup.find_all("a", href=True):
+        sid = status_id(anchor["href"])
+        if not sid or sid in found:
+            continue
 
-def fetch_post_image(post_url):
-    match = re.search(r"/status/(\d+)", post_url)
-    if not match:
-        return ""
-    api = "https://cdn.syndication.twimg.com/tweet-result?id=" + match.group(1) + "&lang=en"
-    try:
-        request = urllib.request.Request(api, headers={**HEADERS, "Referer": "https://x.com/"})
-        with urllib.request.urlopen(request, timeout=12) as response:
-            tweet = json.loads(response.read().decode("utf-8"))
-        photos = tweet.get("photos") or []
-        if photos:
-            return photos[0].get("url") or photos[0].get("media_url_https") or ""
-        for media in tweet.get("mediaDetails") or []:
-            if media.get("media_url_https"):
-                return media["media_url_https"]
-    except Exception as exc:
-        print("Media lookup failed for " + post_url + ": " + str(exc))
-    return ""
+        # Sotwe's post body and media are nested around the status permalink.
+        # Walk upward and use the smallest useful ancestor to avoid collecting
+        # the entire profile page as one post.
+        node = anchor
+        chosen = None
+        for _ in range(9):
+            if node is None:
+                break
+            text = clean_text(node.get_text(" ", strip=True))
+            media = image_url(node)
+            if len(text) >= 35 and (media or len(text) >= 90):
+                chosen = (node, text, media)
+                if media or len(text) >= 180:
+                    break
+            node = node.parent
 
-def parse_feed(raw, base_url):
-    root = ET.fromstring(raw)
-    entries = [entry for entry in root.iter() if lname(entry.tag) in ("item", "entry")]
-    posts = []
-    for entry in entries:
-        title = first_text(entry, {"title"})
-        description = first_text(entry, {"description", "summary", "encoded", "content"})
-        body = clean(description or title)
-        link = ""
-        published = ""
-        image = ""
-        for child in entry.iter():
-            tag = lname(child.tag)
-            value = (child.text or "").strip()
-            if tag == "link":
-                candidate = child.attrib.get("href") or value
-                if candidate and not link:
-                    link = candidate
-            elif tag in {"guid", "id"} and value and not link:
-                link = value
-            elif tag in {"pubdate", "published", "updated"}:
-                published = value
-            elif tag in {"thumbnail", "content", "enclosure"} and child.attrib.get("url") and not image:
-                image = child.attrib["url"]
-        if description:
-            image_match = re.search(r"""<img[^>]+src=["']([^"']+)["']""", description, re.I)
-            if image_match and not image:
-                image = image_match.group(1)
-            if not link:
-                link_match = re.search(r"""<a[^>]+href=["']([^"']+)["']""", description, re.I)
-                if link_match:
-                    link = link_match.group(1)
-        link = canonical_post_url(link, base_url)
-        image = urljoin(base_url, image) if image else ""
-        body = re.sub(r"https?://[^/]+/t\.co/", "https://t.co/", body)
-        if body and link.startswith(("https://x.com/", "https://twitter.com/")):
-            if not image:
-                image = fetch_post_image(link)
-            posts.append({"text": body, "url": link.replace("https://twitter.com/", "https://x.com/"), "published": published, "image": image})
-        if len(posts) >= 5:
-            break
-    return posts
+        if not chosen:
+            continue
+
+        node, text, media = chosen
+        # Remove obvious profile/action labels and keep the actual post copy.
+        text = re.sub(r"\bSee More\b", " ", text, flags=re.I)
+        text = re.sub(r"\s+", " ", text).strip()
+        if len(text) < 25:
+            continue
+
+        # Avoid accidentally treating engagement counters as part of the post.
+        text = re.split(r"\s+\d{1,3}(?:\.\d+)?[KMB]?\s+\d{1,3}(?:\.\d+)?[KMB]?\s+\d{1,3}(?:\.\d+)?[KMB]?\s*$", text)[0].strip()
+        found[sid] = {
+            "text": text,
+            "url": f"https://x.com/tarkov/status/{sid}",
+            "published": "",
+            "image": media,
+        }
+
+    return list(found.values())
+
 
 def main():
-    errors = []
-    for feed_url in FEED_URLS:
-        try:
-            request = urllib.request.Request(feed_url, headers={**HEADERS, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml"})
-            with urllib.request.urlopen(request, timeout=25) as response:
-                raw = response.read()
-            posts = parse_feed(raw, feed_url)
-            if not posts:
-                raise RuntimeError("feed returned no usable posts")
-            OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-            payload = {
-                "account": "tarkov",
-                "source": feed_url,
-                "updated_at": datetime.now(timezone.utc).isoformat(),
-                "posts": posts
-            }
-            OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            image_count = sum(bool(post["image"]) for post in posts)
-            print(f"Saved {len(posts)} posts from {feed_url}; {image_count} with images")
-            return
-        except Exception as exc:
-            errors.append(f"{feed_url}: {exc}")
-            print(errors[-1])
-    raise RuntimeError("All public feed sources failed; previous cache left unchanged. " + " | ".join(errors))
+    request = urllib.request.Request(PROFILE_URL, headers=HEADERS)
+    with urllib.request.urlopen(request, timeout=35) as response:
+        raw_html = response.read().decode("utf-8", errors="replace")
+
+    posts = extract_posts(raw_html)
+    if not posts:
+        raise RuntimeError(
+            "Sotwe loaded, but no usable post permalinks were found. "
+            "Keeping the previous cache unchanged."
+        )
+
+    posts = posts[:5]
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "account": "tarkov",
+        "source": PROFILE_URL,
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "posts": posts,
+    }
+    OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Saved {len(posts)} posts from {PROFILE_URL}; {sum(bool(p['image']) for p in posts)} with images")
+
 
 if __name__ == "__main__":
     main()
