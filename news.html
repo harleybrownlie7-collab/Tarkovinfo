@@ -167,13 +167,11 @@ main{max-width:1100px;margin:0 auto;padding:42px 22px 80px}.hero{margin-bottom:2
 <section class="hero"><h1>News</h1></section>
 <section class="official-x-feed" aria-labelledby="official-x-heading">
   <div class="official-x-head">
-    <div><span class="eyebrow">OFFICIAL UPDATES</span><h2 id="official-x-heading">LATEST FROM ESCAPE FROM TARKOV</h2><p>Live timeline showing the five newest posts from the official @tarkov X account.</p></div>
+    <div><span class="eyebrow">OFFICIAL UPDATES</span><h2 id="official-x-heading">LATEST FROM ESCAPE FROM TARKOV</h2><p>Latest available posts from the official @tarkov X account.</p></div>
     <a class="official-x-follow" href="https://x.com/tarkov" target="_blank" rel="noopener noreferrer">FOLLOW @TARKOV ↗</a>
   </div>
-  <div class="official-x-timeline">
-    <a class="twitter-timeline" data-theme="dark" data-chrome="noheader nofooter noborders transparent" data-tweet-limit="5" data-width="100%" data-height="650" data-dnt="true" href="https://twitter.com/tarkov?ref_src=twsrc%5Etfw">Latest five posts by @tarkov</a>
-  </div>
-  <p class="official-x-note">X supplies the latest five posts automatically. When a new post is published, it appears at the top and the oldest post drops off. The timeline refreshes when this page is loaded; X may require its scripts and cookies to be allowed by your browser.</p>
+  <div id="tarkov-posts" class="official-x-posts" aria-live="polite"><p class="feed-status">Loading the latest posts…</p></div>
+  <p class="official-x-note">Posts are retrieved through a public RSS feed and cached for up to five minutes. Feed availability depends on the external provider.</p>
 </section>
 </main>
 <style>
@@ -184,11 +182,52 @@ main{max-width:1100px;margin:0 auto;padding:42px 22px 80px}.hero{margin-bottom:2
 .official-x-head p,.official-x-note{margin:0;color:#b7aabd;font-size:12px;line-height:1.55}
 .official-x-follow{display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;border:1px solid #76558d;border-radius:5px;color:#d9b8fa;text-decoration:none;font-size:11px;font-weight:800;letter-spacing:.6px;white-space:nowrap}
 .official-x-follow:hover{background:#2b2033;border-color:#bf8bed;color:#fff}
-.official-x-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:16px 0}
-.official-x-card{min-width:0;overflow:hidden;background:#100c14;border:1px solid #392c43;border-radius:7px;padding:8px}
-.official-x-card .twitter-tweet{margin:0 auto!important;min-width:0!important;max-width:100%!important}
-.official-x-card iframe{max-width:100%!important}
+.official-x-posts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:16px 0}
+.official-x-post{min-width:0;background:#100c14;border:1px solid #392c43;border-radius:7px;padding:15px;color:#eee7f3}
+.official-x-post p{margin:0 0 12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.official-x-post a{color:#d9b8fa;text-decoration:none;font-size:12px;font-weight:700}
+.official-x-post a:hover{text-decoration:underline}
+.official-x-post time{display:block;color:#aa9caf;font-size:11px;margin-bottom:10px}
 .official-x-note{padding-top:12px;border-top:1px solid #493653}
-@media(max-width:700px){.official-x-feed{padding:14px}.official-x-grid{grid-template-columns:1fr;gap:12px}.official-x-head h2{font-size:15px}}
+.feed-status{grid-column:1/-1;color:#c8bbd0;font-size:13px;margin:0;padding:12px 2px}
+@media(max-width:700px){.official-x-feed{padding:14px}.official-x-posts{grid-template-columns:1fr;gap:12px}.official-x-head h2{font-size:15px}}
 </style>
-<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script></body></html>
+<script>
+(async function(){
+  const target=document.getElementById("tarkov-posts");
+  const cleanText=(value)=>{
+    const doc=new DOMParser().parseFromString(value||"","text/html");
+    return (doc.body.textContent||"").replace(/\\s+/g," ").trim();
+  };
+  try{
+    const response=await fetch("/api/tarkov-feed",{cache:"no-store"});
+    if(!response.ok) throw new Error(await response.text());
+    const xml=await response.text();
+    const doc=new DOMParser().parseFromString(xml,"application/xml");
+    if(doc.querySelector("parsererror")) throw new Error("The feed returned invalid XML.");
+    const entries=Array.from(doc.querySelectorAll("item, entry")).slice(0,5);
+    if(!entries.length) throw new Error("The feed currently contains no posts.");
+    target.replaceChildren();
+    entries.forEach(entry=>{
+      const title=entry.querySelector("title")?.textContent||"";
+      const description=entry.getElementsByTagName("content:encoded")[0]?.textContent||entry.querySelector("description, summary, content")?.textContent||title;
+      const linkNode=entry.querySelector("link");
+      const link=linkNode?.textContent?.trim()||linkNode?.getAttribute("href")||"https://x.com/tarkov";
+      const date=entry.querySelector("pubDate, published, updated")?.textContent||"";
+      const card=document.createElement("article");card.className="official-x-post";
+      const time=document.createElement("time");
+      const parsedDate=new Date(date);
+      if(date&&!Number.isNaN(parsedDate.getTime())){time.dateTime=parsedDate.toISOString();time.textContent=parsedDate.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});card.append(time);}
+      const body=document.createElement("p");body.textContent=cleanText(description)||cleanText(title)||"View this post on X.";
+      const anchor=document.createElement("a");anchor.href=link;anchor.target="_blank";anchor.rel="noopener noreferrer";anchor.textContent="VIEW POST ON X ↗";
+      card.append(body,anchor);target.append(card);
+    });
+  }catch(error){
+    target.replaceChildren();
+    const message=document.createElement("p");message.className="feed-status";
+    message.textContent="The latest posts could not be loaded right now. The external feed provider may be unavailable. You can still view the official account on X.";
+    const link=document.createElement("a");link.href="https://x.com/tarkov";link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open @tarkov on X ↗";
+    target.append(message,link);
+  }
+})();
+</script></body></html>
