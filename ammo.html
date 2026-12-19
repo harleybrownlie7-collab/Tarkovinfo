@@ -322,7 +322,10 @@ $id("keyRows").innerHTML=records.length?records.map(r=>{const uses=r.key.propert
 function ammoProperties(item){return item?.properties||item?.ammo||{}}
 function ammoValue(item,...keys){const p=ammoProperties(item);for(const key of keys){const value=p[key]??item?.[key];if(value!==undefined&&value!==null&&value!=="")return value}return null}
 function ammoNumber(item,...keys){const value=ammoValue(item,...keys);const n=Number(value);return Number.isFinite(n)?n:null}
-function ammoImage(item){return item?.imageLink||item?.image512pxLink||item?.iconLink||item?.image8xLink||item?.inspectImageLink||""}
+function ammoImage(item){
+ const source=item?.item||item||{};
+ return [source.iconLink,source.imageLink,source.image512pxLink,source.baseImageLink,source.gridImageLink,source.image8xLink,source.inspectImageLink,source.iconLinkFallback,source.imageLinkFallback,source.gridImageLinkFallback].filter((v,i,a)=>typeof v==="string"&&/^https?:\/\//i.test(v)&&a.indexOf(v)===i);
+}
 function renderAmmo(){
  const rows=$id("ammoRows");if(!rows)return;
  if(!live.keysLoaded||!live.items){$id("ammoCount").textContent="Load item data to begin";rows.innerHTML='<div class="data-empty">Load ammunition data to display ammo images and ballistic statistics.</div>';return}
@@ -342,7 +345,7 @@ function renderAmmo(){
  rows.innerHTML=ammo.length?ammo.slice(0,300).map(item=>{
   const p=ammoProperties(item),cal=p.ammoCaliber||p.caliber||item.ammoCaliber||"Unknown calibre";
   const image=ammoImage(item),damage=ammoValue(item,"damage"),armour=ammoValue(item,"armorDamage","armourDamage"),frag=ammoValue(item,"fragmentationChance"),fragText=frag===null?"—":(Number(frag)<=1?(Number(frag)*100).toFixed(0):Number(frag).toFixed(0))+"%",pen=ammoValue(item,"penetrationPower","penetration"),penChance=ammoValue(item,"penetrationChance");
-  const imageHtml=image?'<img class="ammo-thumb" src="'+safe(image)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<div class="ammo-thumb ammo-thumb-empty" aria-hidden="true">AMMO</div>';
+  const imageHtml=image.length?'<img class="ammo-thumb" src="'+safe(image[0])+'" alt="'+safe(item.name||"Ammunition")+'" loading="lazy" onerror="this.src=this.dataset.fallback||\'\';if(!this.src)this.style.display=\'none\'" data-fallback="'+safe(image[1]||"")+'">':'<div class="ammo-thumb ammo-thumb-empty" aria-hidden="true">AMMO</div>';
   return '<article class="ammo-row">'+imageHtml+'<div class="ammo-name"><strong>'+safe(item.name||"Unknown ammunition")+'</strong><div class="data-detail">'+safe(cal)+' · '+safe((item.types||[]).join(", ")||"Bullet")+'</div></div><div class="ammo-stats"><span>Damage <b>'+safe(damage??"—")+'</b></span><span>Armour <b>'+safe(armour??"—")+'</b></span><span>Frag <b>'+fragText+'</b></span></div><div class="ammo-pen"><strong>'+safe(pen??"—")+' PEN</strong>'+(penChance!==null?'<small>'+safe(penChance)+'% chance</small>':"")+'</div></article>';
  }).join(""):'<div class="data-empty">No ammunition matches those filters.</div>';
 }
