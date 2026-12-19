@@ -125,3 +125,54 @@ body[data-page] header nav.nav > .navlinks a.active{
     font-size:10px!important;
   }
 }
+
+/* Final nav alignment: keep the brand row a fixed height so page-specific
+   brand details never push the navigation tabs up or down. */
+body[data-page] header .nav,
+body[data-page] header nav.nav{
+  grid-template-rows:40px 36px!important;
+  row-gap:8px!important;
+  align-items:center!important;
+}
+body[data-page] header .nav > .brand,
+body[data-page] header nav.nav > .brand{
+  box-sizing:border-box!important;
+  height:40px!important;
+  min-height:40px!important;
+  max-height:40px!important;
+  display:flex!important;
+  align-items:center!important;
+  align-self:center!important;
+  overflow:hidden!important;
+  line-height:1!important;
+}
+body[data-page] header .brand-credit{display:none!important}
+body[data-page] header .nav > .navlinks,
+body[data-page] header nav.nav > .navlinks{
+  height:36px!important;
+  min-height:36px!important;
+  grid-auto-rows:36px!important;
+  align-self:start!important;
+}
+body[data-page] header .navlinks a,
+body[data-page] header nav.nav > .navlinks a{
+  height:36px!important;
+  min-height:36px!important;
+  max-height:36px!important;
+  padding:0 3px!important;
+  margin:0!important;
+  transform:none!important;
+}
+@media(max-width:600px){
+  body[data-page] header .nav,
+  body[data-page] header nav.nav{
+    grid-template-rows:40px auto!important;
+    row-gap:8px!important;
+  }
+  body[data-page] header .nav > .navlinks,
+  body[data-page] header nav.nav > .navlinks{
+    height:auto!important;
+    min-height:0!important;
+  }
+}
+
