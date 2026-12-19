@@ -53,7 +53,7 @@ function popupText(value,fallback){
  text=text.replace(/\s*[·|,]\s*/g," · ").replace(/^(?:\s*[·|,]\s*)+|(?:\s*[·|,]\s*)+$/g,"").trim();
  return text||fallback;
 }
-function popupMarker(layer,p,color,title,detail,radius){
+function popupMarker(layer,p,color,title,detail,radius,options={}){
  const ll=pointFor(p);
  if(!ll)return null;
  const x=Number(p.x),z=Number(p.z);
@@ -63,9 +63,24 @@ function popupMarker(layer,p,color,title,detail,radius){
  const description=detailLines.map(value=>'<div class="intel-popup-detail">'+esc(value)+'</div>').join("");
  const html='<div class="intel-popup"><strong>'+esc(heading)+'</strong>'+description+coords+'</div>';
  const marker=L.circleMarker(ll,{pane:"intelMarkerPane",radius:radius||7,color:color,weight:2,fillColor:color,fillOpacity:.95});
- marker.bindPopup(html,{maxWidth:260,minWidth:180,closeButton:true,autoPan:true});
+ marker.bindPopup(html,{maxWidth:320,minWidth:220,closeButton:true,autoPan:true});
+ if(options.hover)marker.bindTooltip(html,{className:"intel-boss-tooltip",direction:"top",opacity:1,sticky:true,offset:[0,-8]});
  marker.addTo(layer);
  return marker;
+}
+function bossChanceLabel(value){
+ if(value===null||value===undefined||value==="")return "Not published";
+ const number=Number(value);
+ if(!Number.isFinite(number))return String(value);
+ const percent=number<=1?number*100:number;
+ return (Number.isInteger(percent)?percent:Math.round(percent*10)/10)+"%";
+}
+function bossHoverDetails(entries){
+ return entries.map(entry=>{
+  const parts=[entry.name+" — Raid spawn chance: "+bossChanceLabel(entry.raidChance),"Spawn area: "+(entry.location||"Not specified")];
+  if(entry.locationShare!==null&&entry.locationShare!==undefined&&entry.locationShare!=="")parts.push("Location share: "+bossChanceLabel(entry.locationShare)+" of this boss's listed spawn areas");
+  return parts.join(" · ");
+ });
 }
 function makeGroup(){return L.layerGroup()}
 function recordsOf(value){
@@ -485,18 +500,8 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
  for(const point of bossPoints.values()){
   const entries=point.entries;
   const names=[...new Set(entries.map(entry=>entry.name))];
-  const details=[...new Set(entries.map(entry=>{
-   const share=entry.locationShare===null||entry.locationShare===undefined||entry.locationShare===""?"":(()=>{
-    const n=Number(entry.locationShare);
-    return Number.isFinite(n)?" · "+Math.round(n*(n<=1?100:1))+"% location share":"";
-   })();
-   const raid=entry.raidChance===null||entry.raidChance===undefined||entry.raidChance===""?"":(()=>{
-    const n=Number(entry.raidChance);
-    return Number.isFinite(n)?" · "+Math.round(n*(n<=1?100:1))+"% raid chance":"";
-   })();
-   return entry.location+share+raid;
-  }))];
-  popupMarker(markerGroup("boss",point.position,entries),point.position,"#ff4d6d",names.join(" / "),details.join(" · "),10);
+  const details=bossHoverDetails(entries);
+  popupMarker(markerGroup("boss",point.position,entries),point.position,"#ff4d6d",names.join(" / "),details,10,{hover:true});
  }
 
  // Customs area markers explicitly requested by the site owner.
@@ -528,7 +533,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
     "Spawn area: "+area.area,
     ...area.bosses.map(name=>name+" — Raid spawn chance: "+bossRateForName(name))
    ];
-   popupMarker(groups.boss,position,"#ff4d6d",area.bosses.join(" + "),details,11);
+   popupMarker(groups.boss,position,"#ff4d6d",area.bosses.join(" + "),details,11,{hover:true});
   }
  }
 
