@@ -12,15 +12,15 @@ with urllib.request.urlopen(request, timeout=30) as response:
     root = ET.fromstring(response.read())
 
 def clean(value):
-    value = re.sub(r"(?is)<(script|style).*?>.*?</\\1>", " ", value or "")
-    value = re.sub(r"(?i)<br\\s*/?>|</p>|</li>", " ", value)
+    value = re.sub(r"(?is)<(script|style).*?>.*?</\1>", " ", value or "")
+    value = re.sub(r"(?i)<br\s*/?>|</p>|</li>", " ", value)
     value = re.sub(r"<[^>]+>", " ", value)
-    return re.sub(r"\\s+", " ", html.unescape(value)).strip()
+    return re.sub(r"\s+", " ", html.unescape(value)).strip()
 
 found = {}
 for item in root.findall(".//item"):
     title = (item.findtext("title") or "").strip()
-    match = re.search(r"\\bPatch\\s+(\\d+(?:\\.\\d+)+)\\b", title, re.I)
+    match = re.search(r"\bPatch\s+(\d+(?:\.\d+)+)\b", title, re.I)
     if not match:
         continue
     url = (item.findtext("link") or "").strip()
@@ -51,7 +51,7 @@ if start not in page or end not in page:
     raise SystemExit("Automatic update markers missing; refusing to overwrite page.")
 left, rest = page.split(start, 1)
 _, right = rest.split(end, 1)
-updated = left + start + "\\n" + "\\n".join(cards) + "\\n" + end + right
+updated = left + start + "\n" + "\n".join(cards) + "\n" + end + right
 if updated != page:
     PAGE.write_text(updated, encoding="utf-8")
     print("Updated latest " + str(len(patches)) + " official patch releases.")
