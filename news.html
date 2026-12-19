@@ -195,37 +195,36 @@ main{max-width:1100px;margin:0 auto;padding:42px 22px 80px}.hero{margin-bottom:2
 <script>
 (async function(){
   const target=document.getElementById("tarkov-posts");
-  const cleanText=(value)=>{
-    const doc=new DOMParser().parseFromString(value||"","text/html");
-    return (doc.body.textContent||"").replace(/\\s+/g," ").trim();
-  };
+  const clean=(value)=>String(value||"").trim();
   try{
-    const response=await fetch("/api/tarkov-feed",{cache:"no-store"});
-    if(!response.ok) throw new Error(await response.text());
-    const xml=await response.text();
-    const doc=new DOMParser().parseFromString(xml,"application/xml");
-    if(doc.querySelector("parsererror")) throw new Error("The feed returned invalid XML.");
-    const entries=Array.from(doc.querySelectorAll("item, entry")).slice(0,5);
-    if(!entries.length) throw new Error("The feed currently contains no posts.");
+    const response=await fetch("/data/tarkov-posts.json?v="+Date.now(),{cache:"no-store"});
+    if(!response.ok) throw new Error("Cached posts file returned HTTP "+response.status);
+    const feed=await response.json();
+    if(!Array.isArray(feed.posts)||!feed.posts.length) throw new Error("No successful feed refresh has been cached yet.");
     target.replaceChildren();
-    entries.forEach(entry=>{
-      const title=entry.querySelector("title")?.textContent||"";
-      const description=entry.getElementsByTagName("content:encoded")[0]?.textContent||entry.querySelector("description, summary, content")?.textContent||title;
-      const linkNode=entry.querySelector("link");
-      const link=linkNode?.textContent?.trim()||linkNode?.getAttribute("href")||"https://x.com/tarkov";
-      const date=entry.querySelector("pubDate, published, updated")?.textContent||"";
+    feed.posts.slice(0,5).forEach(post=>{
       const card=document.createElement("article");card.className="official-x-post";
-      const time=document.createElement("time");
-      const parsedDate=new Date(date);
-      if(date&&!Number.isNaN(parsedDate.getTime())){time.dateTime=parsedDate.toISOString();time.textContent=parsedDate.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});card.append(time);}
-      const body=document.createElement("p");body.textContent=cleanText(description)||cleanText(title)||"View this post on X.";
-      const anchor=document.createElement("a");anchor.href=link;anchor.target="_blank";anchor.rel="noopener noreferrer";anchor.textContent="VIEW POST ON X ↗";
-      card.append(body,anchor);target.append(card);
+      if(post.image){
+        const img=document.createElement("img");img.src=post.image;img.alt="";img.loading="lazy";
+        img.style.cssText="display:block;width:100%;height:auto;max-height:260px;object-fit:cover;border-radius:5px;margin-bottom:12px";
+        card.append(img);
+      }
+      const body=document.createElement("p");body.textContent=clean(post.text)||"View this post on X.";
+      card.append(body);
+      if(post.published){
+        const time=document.createElement("time");const d=new Date(post.published);
+        time.textContent=Number.isNaN(d.getTime())?post.published:d.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
+        card.prepend(time);
+      }
+      const link=document.createElement("a");link.href=post.url||"https://x.com/tarkov";link.target="_blank";link.rel="noopener noreferrer";link.textContent="VIEW POST ON X ↗";
+      card.append(link);target.append(card);
     });
+    const stamp=document.createElement("p");stamp.className="feed-status";
+    if(feed.updated_at){const d=new Date(feed.updated_at);stamp.textContent="Last successful refresh: "+(Number.isNaN(d.getTime())?feed.updated_at:d.toLocaleString());target.append(stamp);}
   }catch(error){
     target.replaceChildren();
     const message=document.createElement("p");message.className="feed-status";
-    message.textContent="Feed error: "+(error&&error.message?error.message:"Unknown error")+". You can still view the official account on X.";
+    message.textContent="No cached posts are available yet. The scheduled feed updater must complete one successful refresh before posts can appear.";
     const link=document.createElement("a");link.href="https://x.com/tarkov";link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open @tarkov on X ↗";
     target.append(message,link);
   }
