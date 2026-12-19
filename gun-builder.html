@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0f0b12"><title>TARKOV INFO | Gun Builder</title>
-<link rel="stylesheet" href="layout-consistency.css?v=gun-builder-20261219-v5">
+<link rel="stylesheet" href="layout-consistency.css?v=gun-builder-20261219-v6">
 <style>
 :root{--bg:#0d0a10;--panel:#18131c;--line:#3e3446;--lime:#bf8bed;--text:#e9e3ee;--muted:#9e94a6}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#392d43 0,#0d0a10 58%);color:var(--text);font:15px/1.5 "Segoe UI",Arial,sans-serif}
@@ -38,7 +38,8 @@ main{max-width:1380px;margin:auto;padding:28px 22px 70px}.hero{padding:25px 0 28
 <div class="note"><strong>Compatibility note:</strong> Available parts are filtered using the weapon's published slot compatibility. Some nested mod combinations and in-raid restrictions may not be represented by the public feed. Prices and stats are estimates from the selected game-mode data.</div>
 </main>
 <script>
-const API="https://json.tarkov.dev/pve/items";
+const API_PRIMARY="https://api.tarkov.dev/api/v1/pve/items?tags=gun&lang=en";
+const API_FALLBACK="https://json.tarkov.dev/pve/items";
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let allItems=[],itemById={},weapons=[],chosen=null,selected={},slots=[];
@@ -63,84 +64,38 @@ function valuesOf(payload){
  if(Array.isArray(data))return data;
  if(data&&typeof data==="object")return Object.entries(data).filter(([,v])=>v&&typeof v==="object").map(([id,v])=>({...v,id:v.id||id}));
  return [];
-}
-function looksLikeGun(x){
- const p=x.properties||{};
+}function looksLikeGun(x){
+ const types=Array.isArray(x.types)?x.types.map(v=>String(v).toLowerCase()):[];
  const category=String(x.bsgCategory?.name||x.category?.name||"").toLowerCase();
- const slug=String(x.normalizedName||x.wikiLink||"").toLowerCase();
- const weaponWords=/(assault[- ]rifle|battle[- ]rifle|marksman[- ]rifle|sniper[- ]rifle|submachine[- ]gun|machine[- ]gun|shotgun|pistol|revolver|carbine|grenade[- ]launcher)/;
- return category.includes("weapon")||weaponWords.test(category)||weaponWords.test(slug)||
-   (Boolean(p.caliber)&&(p.fireRate!=null||Array.isArray(p.fireModes)||Array.isArray(p.slots)));
-}
-async function fetchItems(){
- $("weaponList").innerHTML='<div class="empty">Connecting to the PvE weapon database…</div>';
+ const parent=String(x._parent||x.parent||"").toLowerCase();
+ const normalized=String(x.normalizedName||"").toLowerCase();
+ const name=String(x.name||"").toLowerCase();
+ const weaponCategory=/(assault rifle|battle rifle|marksman rifle|sniper rifle|submachine gun|machine gun|shotgun|pistol|revolver|carbine|grenade launcher)/;
+ return types.includes("gun")||category==="weapon"||weaponCategory.test(category)||weaponCategory.test(parent)||
+        (Boolean(x.properties?.caliber)&&Boolean(x.properties?.fireRate||x.properties?.fireModes))||
+        (Boolean(normalized)&&/(^|[- ])(ak|m4|hk|g36|mp|saiga|svd|sv|mosin|rpk|ash|ks|sr|glock|colt|fn|benelli|remington|scar|vss|val|mcx|aug|rd|mk)([- 0-9]|$)/.test(normalized))||
+        (Boolean(name)&&weaponCategory.test(name));
+}async function fetchItems(){
+ $("weaponList").innerHTML='<div class="empty">Loading PvE weapons…</div>';
  $("weaponCount").textContent="Loading…";
- try{
-  const response=await fetch(API,{cache:"no-cache",headers:{Accept:"application/json"}});
-  if(!response.ok)throw new Error("Tarkov.dev returned HTTP "+response.status);
-  const payload=await response.json();
-  allItems=valuesOf(payload);
-  itemById=Object.fromEntries(allItems.map(x=>[x.id,x]));
-  weapons=allItems.filter(looksLikeGun).map(x=>({...x,name:itemName(x)})).sort((a,b)=>a.name.localeCompare(b.name));
-  $("weaponCount").textContent=weapons.length+" weapons found";
-  if(!weapons.length){
-   $("weaponList").innerHTML='<div class="empty">The item feed loaded, but its weapon records did not match the expected structure. Please try again later.</div>';
+ let lastError=null;
+ for(const url of [API_PRIMARY,API_FALLBACK]){
+  try{
+   const response=await fetch(url,{cache:"no-cache",headers:{Accept:"application/json"}});
+   if(!response.ok)throw new Error("Data source returned HTTP "+response.status);
+   const payload=await response.json();
+   const records=valuesOf(payload);
+   if(!records.length)throw new Error("The data source returned no item records");
+   allItems=records;
+   itemById=Object.fromEntries(allItems.filter(x=>x.id).map(x=>[x.id,x]));
+   weapons=allItems.filter(looksLikeGun).map(x=>({...x,name:itemName(x)})).filter(x=>x.name&&x.name!=="Unknown item").sort((a,b)=>a.name.localeCompare(b.name));
+   if(!weapons.length)throw new Error("No weapon records were recognised in this feed");
+   $("weaponCount").textContent=weapons.length+" weapons found";
+   renderWeapons();
    return;
-  }
-  renderWeapons();
- }catch(error){
-  $("weaponCount").textContent="Feed unavailable";
-  $("weaponList").innerHTML='<div class="empty">Could not load the weapon database.<br><small>'+esc(error.message)+'</small><br><br><button class="btn" id="retry" type="button">TRY AGAIN</button></div>';
-  $("retry")?.addEventListener("click",fetchItems);
+  }catch(error){lastError=error;console.warn("Gun Builder source failed:",url,error)}
  }
-}
-function renderWeapons(){
- const q=$("search").value.trim().toLowerCase();
- const rows=weapons.filter(w=>(w.name+" "+(w.shortName||"")+" "+(w.properties?.caliber||"")).toLowerCase().includes(q));
- $("weaponList").innerHTML=rows.slice(0,150).map(w=>'<button class="slot weapon-choice" type="button" style="width:100%;text-align:left;cursor:pointer;color:inherit;background:#17121b;border:1px solid '+(chosen?.id===w.id?'#bf8bed':'#352b3e')+'" data-id="'+esc(w.id)+'"><span><strong>'+esc(w.name)+'</strong><br><small style="color:#9e94a6">'+esc(w.properties?.caliber||"Weapon")+' · '+money(w.basePrice)+'</small></span><span style="color:#bf8bed;font-size:11px">BUILD →</span></button>').join("")||'<div class="empty">No weapons match that search.</div>';
- $("weaponList").querySelectorAll("[data-id]").forEach(b=>b.addEventListener("click",()=>chooseWeapon(b.dataset.id)));
-}
-function allowedIds(slot){
- const allowed=slot.filters?.allowedItems||slot.allowedItems||[];
- return allowed.map(x=>typeof x==="string"?x:x?.id).filter(Boolean);
-}
-function chooseWeapon(id){
- chosen=itemById[id];selected={};slots=chosen?.properties?.slots||[];
- chosen={...chosen,name:itemName(chosen)};
- renderWeapons();renderBuild();
-}
-function compatible(slot){
- const ids=allowedIds(slot);
- let parts=ids.map(id=>itemById[id]).filter(Boolean);
- if(!ids.length){
-  const excluded=(slot.filters?.excludedItems||[]).map(x=>typeof x==="string"?x:x?.id);
-  parts=allItems.filter(x=>(Array.isArray(x.types)&&x.types.some(t=>String(t).toLowerCase().includes("mod")))&&!excluded.includes(x.id));
- }
- return parts.sort((a,b)=>itemName(a).localeCompare(itemName(b)));
-}
-function renderBuild(){
- if(!chosen){$("buildName").textContent="No weapon selected";$("buildBody").innerHTML='<div class="empty">Choose a weapon to start building.</div>';return}
- $("buildName").textContent=chosen.name;
- const props=chosen.properties||{},image=chosen.imageLink||chosen.iconLink||chosen.image512pxLink||"";
- const slotHtml=slots.map((s,i)=>{
-  const parts=compatible(s),current=selected[i]||"";
-  return '<div class="slot"><label>'+esc(readable(s.name||s.id,"Attachment slot"))+'<br><small style="color:#9e94a6">'+parts.length+' compatible options</small></label><select data-slot="'+i+'"><option value="">Empty slot</option>'+parts.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===current?'selected':'')+'>'+esc(itemName(p))+'</option>').join("")+'</select></div>';
- }).join("");
- const chosenParts=slots.map((s,i)=>selected[i]?itemById[selected[i]]:null).filter(Boolean);
- const total=Number(chosen.basePrice||0)+chosenParts.reduce((sum,p)=>sum+Number(p.basePrice||0),0);
- const stats=[["ERGONOMICS",props.ergonomics],["VERTICAL RECOIL",props.recoilVertical],["HORIZONTAL RECOIL",props.recoilHorizontal],["WEIGHT",chosen.weight??props.weight]];
- $("buildBody").innerHTML='<div class="weapon-summary">'+(image?'<img class="weapon-image" src="'+esc(image)+'" alt="'+esc(chosen.name)+'">':'<div class="weapon-image"></div>')+'<div><h3>'+esc(chosen.name)+'</h3><p>'+esc(props.caliber||"Caliber unavailable")+' · Base price '+money(chosen.basePrice)+'</p></div></div><div class="stats">'+stats.map(([n,v])=>'<div class="stat"><small>'+n+'</small><strong>'+(v==null?'—':esc(v))+'</strong></div>').join("")+'<div class="stat"><small>ESTIMATED TOTAL</small><strong>'+money(total)+'</strong></div></div><div class="slot-list">'+(slotHtml||'<div class="empty">No attachment slots are listed for this weapon.</div>')+'</div><div class="selected-list">'+(chosenParts.map(p=>'<div class="selected-part"><span>'+esc(itemName(p))+'</span><span>'+money(p.basePrice)+'</span></div>').join("")||'<div class="empty">No parts selected yet.</div>')+'</div>';
- $("buildBody").querySelectorAll("[data-slot]").forEach(sel=>sel.addEventListener("change",()=>{if(sel.value)selected[sel.dataset.slot]=sel.value;else delete selected[sel.dataset.slot];renderBuild()}));
-}
-function buildText(){
- if(!chosen)return "No weapon selected.";
- const lines=[chosen.name,"Mode: PvE","Caliber: "+(chosen.properties?.caliber||"Unknown"),"Base price: "+money(chosen.basePrice)];
- slots.forEach((s,i)=>lines.push(readable(s.name||s.id,"Slot")+": "+(selected[i]?itemName(itemById[selected[i]]):"Empty")));
- lines.push("Estimated total: "+money(Number(chosen.basePrice||0)+slots.reduce((n,s,i)=>n+Number(itemById[selected[i]]?.basePrice||0),0)));
- return lines.join("\n");
-}
-$("search").addEventListener("input",renderWeapons);
-$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(buildText());$("copy").textContent="COPIED!";setTimeout(()=>$("copy").textContent="COPY BUILD",1600)}catch(e){alert(buildText())}};
-$("reset").onclick=()=>{selected={};renderBuild()};
-fetchItems();
-</script></body></html>
+ $("weaponCount").textContent="Feed unavailable";
+ $("weaponList").innerHTML='<div class="empty">The weapon database could not be loaded.<br><small>'+esc(lastError?.message||"Unknown data error")+'</small><br><br><button class="btn" id="retry" type="button">TRY AGAIN</button></div>';
+ $("retry")?.addEventListener("click",fetchItems);
+}>
