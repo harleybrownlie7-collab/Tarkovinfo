@@ -11,7 +11,7 @@ API="https://json.tarkov.dev/"
 MODES=("pve","regular","pvp-season")
 SOURCES=("maps","tasks","items","traders")
 UA="TarkovInfoChangeMonitor/2.1"
-IGNORED_FIELDS={"updated","updatedat","lastupdated","lastupdatedat","timestamp","lastmodified","lastmodifiedat","createdat","created","modifiedat","syncedat","lastseen","lastseenat","avg24hprice","changelast48h","changelast48hpercent","lastscan","lastlowprice","lastoffercount","low24hprice","high24hprice","avgprice","fleaoffers","offerscount","change48h","change48hpercent"}
+IGNORED_FIELDS={"updated","updatedat","lastupdated","lastupdatedat","timestamp","lastmodified","lastmodifiedat","createdat","created","modifiedat","syncedat","lastseen","lastseenat","avg24hprice","changelast48h","changelast48hpercent","lastscan","lastlowprice","lastoffercount","low24hprice","high24hprice","avgprice","fleaoffers","offerscount","change48h","change48hpercent","resettime","nickname"}
 
 def get_json(url):
     req=urllib.request.Request(url,headers={"User-Agent":UA,"Accept":"application/json"})
@@ -48,7 +48,10 @@ def normalise(payload, source):
         return {str(v.get("id") or v.get("uid") or k):v for k,v in obj.items()}
     return {str(k):v for k,v in obj.items()}
 
+TRADER_NAMES={"54cb50c76803fa8b248b4571":"Prapor","54cb57776803fa99248b456e":"Therapist","579dc571d53a0658a154fbec":"Fence","58330581ace78e27b8b10cee":"Skier","5935c25fb3acc3127c3d8cd9":"Peacekeeper","5a7c2eca46aef81a7ca2145d":"Mechanic","5ac3b934156ae10c4430e83c":"Ragman","5c0647fdd443bc2504c2d371":"Jaeger"}
+
 def display_name(source,key,obj,translations=None):
+    if source=="traders" and str(key) in TRADER_NAMES: return TRADER_NAMES[str(key)]
     if isinstance(obj,dict):
         for field in ("name","shortName","nickname","mapName","title"):
             value=obj.get(field)
@@ -60,7 +63,8 @@ def display_name(source,key,obj,translations=None):
             for suffix in ("Name","ShortName"):
                 translated=translations.get(str(key)+" "+suffix)
                 if translated: return str(translated)
-    prefix={"maps":"Map data","tasks":"Quest","items":"Item","traders":"Trader"}.get(source,"Game data")
+    prefix={"maps":"Map data","tasks":"Quest","items":"Item","traders":"Trader data"}.get(source,"Game data")
+    if source=="traders": return prefix
     short=str(key)
     return f"{prefix} · {short[:8]}…" if len(short)>12 else f"{prefix} · {short}"
 
@@ -128,7 +132,7 @@ def main():
         try:
             history=json.loads(FEED.read_text(encoding="utf-8")).get("changes",[])
             # Drop legacy whole-feed dumps and metadata-only noise from the old monitor.
-            history=[x for x in history if x.get("summary") and x.get("source")!="items" and x.get("field","").replace("_","").replace("-","").lower() not in IGNORED_FIELDS]
+            history=[x for x in history if x.get("summary") and x.get("source") not in {"items","traders"} and x.get("field","").replace("_","").replace("-","").lower() not in IGNORED_FIELDS]
         except Exception: history=[]
     if detected: history=detected+history
     history=history[:1500]
