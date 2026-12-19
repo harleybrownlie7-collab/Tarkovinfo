@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f0b12"><title>TARKOV INFO | Gun Builder</title>
+<link rel="stylesheet" href="layout-consistency.css?v=gun-builder-20261219">
+<style>
+:root{--bg:#0d0a10;--panel:#18131c;--line:#3e3446;--lime:#bf8bed;--text:#e9e3ee;--muted:#9e94a6}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#392d43 0,#0d0a10 58%);color:var(--text);font:15px/1.5 "Segoe UI",Arial,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#0f0b12ef;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+.nav{max-width:1380px;margin:auto;padding:14px 22px;display:flex;align-items:center;gap:28px}.brand{font-weight:950;letter-spacing:2px;font-size:20px;color:var(--lime);white-space:nowrap}.brand span{color:#efe9f4}.navlinks{display:flex;gap:22px;flex:1}.nav a{color:var(--muted);text-decoration:none}.nav a:hover{color:var(--lime)}
+main{max-width:1380px;margin:auto;padding:28px 22px 70px}.hero{padding:25px 0 28px}.eyebrow{font-size:11px;color:var(--lime);letter-spacing:3px;font-weight:850}.hero h1{font-size:clamp(34px,5vw,58px);line-height:1;margin:10px 0}.hero p{color:var(--muted);max-width:720px;margin:0}
+.builder{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,.8fr);gap:15px}.panel{background:linear-gradient(145deg,#1d1722,#141017);border:1px solid var(--line);border-radius:7px;overflow:hidden;min-width:0}.panel-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.panel-head h2{font-size:14px;letter-spacing:1.4px;color:var(--lime);margin:0}.panel-head small{font-size:11px;color:var(--muted)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;padding:12px;border-bottom:1px solid #302737}.controls input,.controls select,.slot select{min-width:0;background:#0e0a11;color:var(--text);border:1px solid #51405f;border-radius:4px;padding:10px}
+.controls input{flex:1;min-width:180px}.controls select{min-width:150px}
+.weapon-summary{display:grid;grid-template-columns:120px 1fr;gap:15px;align-items:center;padding:16px;border-bottom:1px solid #302737}.weapon-image{width:120px;height:86px;object-fit:contain;background:#100c13;border:1px solid #302737;border-radius:5px}.weapon-summary h3{margin:0 0 4px;font-size:19px}.weapon-summary p{margin:0;color:var(--muted);font-size:12px}
+.slot-list{padding:12px;display:grid;gap:8px}.slot{display:grid;grid-template-columns:minmax(130px,.8fr) minmax(0,1.5fr);gap:10px;align-items:center;padding:10px;background:#17121b;border:1px solid #352b3e;border-radius:5px}.slot label{font-size:12px;color:#d9cfe2;font-weight:750}.slot select{width:100%}
+.empty{padding:25px;text-align:center;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}.stat{background:#17121b;border:1px solid #352b3e;border-radius:5px;padding:11px}.stat small{display:block;color:var(--muted);font-size:9px;letter-spacing:1px}.stat strong{display:block;color:var(--lime);font-size:20px;font-variant-numeric:tabular-nums}
+.build-actions{display:flex;gap:8px;flex-wrap:wrap;padding:12px;border-top:1px solid #302737}.btn{background:#2e2535;border:1px solid #624a75;color:var(--text);padding:9px 12px;border-radius:4px;cursor:pointer;font-weight:750;font-size:11px;letter-spacing:.5px}.btn:hover{border-color:var(--lime);color:var(--lime)}.selected-list{padding:12px;display:grid;gap:7px}.selected-part{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;background:#17121b;border:1px solid #352b3e;border-radius:4px;font-size:12px}.selected-part span:last-child{color:var(--muted);text-align:right}
+.note{margin-top:14px;padding:12px 14px;border:1px solid #51405f;background:#1b1520;border-radius:5px;color:var(--muted);font-size:12px}.note strong{color:var(--lime)}
+@media(max-width:850px){.builder{grid-template-columns:1fr}}@media(max-width:540px){main{padding:18px 12px 45px}.slot{grid-template-columns:1fr}.weapon-summary{grid-template-columns:90px 1fr}.weapon-image{width:90px;height:72px}.stats{grid-template-columns:1fr 1fr}.navlinks{display:none}}
+</style></head>
+<body data-page="gun-builder">
+<header><div class="nav"><a class="brand" href="index.html">TARKOV <span>INFO</span></a><nav class="navlinks">
+<a href="news.html">News</a><a href="patch-notes.html">Patch Notes</a><a href="changes.html">Game Changes</a><a href="maps.html">Maps</a><a href="bosses.html">Bosses</a><a href="extracts.html">Extracts</a><a href="keys.html">Keys</a><a href="quests.html">Quests</a><a href="loot.html">Loot</a><a href="items.html">Items</a><a href="ammo.html">Ammo</a><a href="hideout.html">Hideout</a><a href="crafts.html">Crafts</a><a href="barters.html">Barters</a><a href="guides.html">Guides</a><a class="active" href="gun-builder.html">Gun Builder</a>
+</nav><a class="discord-link" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">DISCORD ↗</a><a class="support-link" href="https://streamelements.com/clownprinceoftarkov/tip" target="_blank" rel="noopener noreferrer">SUPPORT ↗</a></div></header>
+<main>
+<section class="hero"><div class="eyebrow">WEAPON WORKSHOP</div><h1>GUN <span style="color:var(--lime)">BUILDER</span></h1><p>Choose a weapon, fit compatible parts and put together a Tarkov loadout. Part choices are based on the live public item database.</p></section>
+<div class="builder">
+<section class="panel"><div class="panel-head"><h2>1 · CHOOSE YOUR WEAPON</h2><small id="weaponCount">Loading weapons…</small></div>
+<div class="controls"><input id="search" placeholder="Search weapons…" autocomplete="off"><select id="mode"><option value="pve">PvE</option><option value="regular">PvP</option><option value="pvp-season">PvP Season</option></select></div>
+<div id="weaponList" class="slot-list"><div class="empty">Loading Tarkov weapons…</div></div>
+</section>
+<section class="panel"><div class="panel-head"><h2>2 · YOUR BUILD</h2><small id="buildName">No weapon selected</small></div>
+<div id="buildBody"><div class="empty">Choose a weapon to start building.</div></div>
+<div class="build-actions"><button class="btn" id="copy" type="button">COPY BUILD</button><button class="btn" id="reset" type="button">RESET PARTS</button></div>
+</section></div>
+<div class="note"><strong>Compatibility note:</strong> Available parts are filtered using the weapon's published slot compatibility. Some nested mod combinations and in-raid restrictions may not be represented by the public feed. Prices and stats are estimates from the selected game-mode data.</div>
+</main>
+<script>
+const API="https://json.tarkov.dev/";
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let allItems=[],weapons=[],chosen=null,selected={},slots=[];
+const money=v=>Number.isFinite(Number(v))?Number(v).toLocaleString("en-US")+"₽":"—";
+async function fetchItems(){
+ $("weaponList").innerHTML='<div class="empty">Connecting to Tarkov.dev…</div>';
+ try{
+  const mode=$("mode").value;const r=await fetch(API+mode+"/items",{cache:"no-cache"});
+  if(!r.ok)throw Error("Item feed returned "+r.status);
+  allItems=await r.json();
+  try{const tr=await fetch(API+mode+"/items_en",{cache:"no-cache"});if(tr.ok){const dict=await tr.json();const d=dict.data||dict;const apply=v=>{if(Array.isArray(v))v.forEach(apply);else if(v&&typeof v==="object")Object.keys(v).forEach(k=>v[k]=apply(v[k]));else if(typeof v==="string"&&d[v])return d[v];return v};apply(allItems)}}catch(e){console.warn("Translation feed unavailable",e)}
+  if(!Array.isArray(allItems))allItems=Object.values(allItems.data||allItems);
+  weapons=allItems.filter(x=>(x.types||[]).includes("gun")||x.category?.name==="Weapon");
+  $("weaponCount").textContent=weapons.length+" weapons found";
+  renderWeapons();
+ }catch(e){$("weaponCount").textContent="Feed unavailable";$("weaponList").innerHTML='<div class="empty">Could not load the live weapon database. Please refresh and try again.<br><small>'+esc(e.message)+'</small></div>'}
+}
+function renderWeapons(){
+ const q=$("search").value.trim().toLowerCase();const rows=weapons.filter(w=>(w.name+" "+w.shortName+" "+(w.properties?.caliber||"")).toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+ $("weaponList").innerHTML=rows.slice(0,100).map(w=>'<button class="slot" style="width:100%;text-align:left;cursor:pointer;color:inherit;background:#17121b;border:1px solid '+(chosen?.id===w.id?'#bf8bed':'#352b3e')+'" data-id="'+esc(w.id)+'"><span><strong>'+esc(w.name)+'</strong><br><small style="color:#9e94a6">'+esc(w.properties?.caliber||"Weapon")+' · '+money(w.basePrice)+'</small></span><span style="color:#bf8bed;font-size:11px">BUILD →</span></button>').join("")||'<div class="empty">No weapons match that search.</div>';
+ $("weaponList").querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>chooseWeapon(b.dataset.id));
+}
+function allowedIds(slot){return (slot.filters?.allowedItems||slot.allowedItems||[]).map(x=>typeof x==="string"?x:x.id).filter(Boolean)}
+function chooseWeapon(id){
+ chosen=weapons.find(x=>x.id===id);selected={};slots=chosen?.properties?.slots||[];renderWeapons();renderBuild();
+}
+function compatible(slot){
+ const ids=allowedIds(slot);let parts=ids.map(id=>allItems.find(x=>x.id===id)).filter(Boolean);
+ if(!ids.length){const excluded=(slot.filters?.excludedItems||[]).map(x=>typeof x==="string"?x:x.id);parts=allItems.filter(x=>(x.types||[]).includes("mod")&&!excluded.includes(x.id))}
+ return parts.sort((a,b)=>a.name.localeCompare(b.name));
+}
+function renderBuild(){
+ if(!chosen){$("buildName").textContent="No weapon selected";$("buildBody").innerHTML='<div class="empty">Choose a weapon to start building.</div>';return}
+ $("buildName").textContent=chosen.shortName||chosen.name;
+ const props=chosen.properties||{};const image=chosen.iconLink||chosen.imageLink||"";
+ const slotHtml=slots.map((s,i)=>{const parts=compatible(s);const current=selected[i]||"";return '<div class="slot"><label>'+esc(s.name||s.id||"Attachment slot")+'<br><small style="color:#9e94a6">'+parts.length+' compatible options</small></label><select data-slot="'+i+'"><option value="">Empty slot</option>'+parts.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===current?'selected':'')+'>'+esc(p.name)+'</option>').join("")+'</select></div>'}).join("");
+ const chosenParts=slots.map((s,i)=>selected[i]?allItems.find(x=>x.id===selected[i]):null).filter(Boolean);
+ const total=Number(chosen.basePrice||0)+chosenParts.reduce((sum,p)=>sum+Number(p.basePrice||0),0);
+ const stats=[["ERGONOMICS",props.ergonomics],["VERTICAL RECOIL",props.recoilVertical],["HORIZONTAL RECOIL",props.recoilHorizontal],["WEIGHT",props.weight]];
+ $("buildBody").innerHTML='<div class="weapon-summary">'+(image?'<img class="weapon-image" src="'+esc(image)+'" alt="'+esc(chosen.name)+'">':'<div class="weapon-image"></div>')+'<div><h3>'+esc(chosen.name)+'</h3><p>'+esc(props.caliber||"Caliber unavailable")+' · Base price '+money(chosen.basePrice)+'</p></div></div><div class="stats">'+stats.map(([n,v])=>'<div class="stat"><small>'+n+'</small><strong>'+(v==null?'—':esc(v))+'</strong></div>').join("")+'<div class="stat"><small>ESTIMATED TOTAL</small><strong>'+money(total)+'</strong></div></div><div class="slot-list">'+(slotHtml||'<div class="empty">No attachment slots were supplied for this weapon.</div>')+'</div><div class="selected-list">'+(chosenParts.map(p=>'<div class="selected-part"><span>'+esc(p.name)+'</span><span>'+money(p.basePrice)+'</span></div>').join("")||'<div class="data-empty">No parts selected yet.</div>')+'</div>';
+ $("buildBody").querySelectorAll("[data-slot]").forEach(sel=>sel.onchange=()=>{if(sel.value)selected[sel.dataset.slot]=sel.value;else delete selected[sel.dataset.slot];renderBuild()});
+}
+function buildText(){if(!chosen)return "No weapon selected.";const lines=[chosen.name,"Caliber: "+(chosen.properties?.caliber||"Unknown"),"Base price: "+money(chosen.basePrice)];slots.forEach((s,i)=>{const p=allItems.find(x=>x.id===selected[i]);lines.push((s.name||s.id)+": "+(p?.name||"Empty"))});lines.push("Estimated total: "+money(Number(chosen.basePrice||0)+slots.reduce((n,s,i)=>n+Number(allItems.find(x=>x.id===selected[i])?.basePrice||0),0)));return lines.join("\n")}
+$("search").addEventListener("input",renderWeapons);$("mode").addEventListener("change",fetchItems);
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(buildText());$("copy").textContent="COPIED!";setTimeout(()=>$("copy").textContent="COPY BUILD",1600)}catch(e){alert(buildText())}};
+$("reset").onclick=()=>{selected={};renderBuild()};
+fetchItems();
+</script></body></html>
