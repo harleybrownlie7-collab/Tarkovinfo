@@ -1,0 +1,18 @@
+/* Subtle Tarkov-inspired artwork used across the site. */
+body {
+  background-image: linear-gradient(rgba(9, 10, 15, .78), rgba(9, 10, 15, .86)), url("assets/tarkov-background.svg") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-attachment: fixed !important;
+  background-repeat: no-repeat !important;
+  background-color: #0d0a10;
+}
+.home {
+  background-image: linear-gradient(rgba(9, 10, 15, .72), rgba(9, 10, 15, .84)), url("assets/tarkov-background.svg") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-attachment: fixed !important;
+}
+@media (max-width: 700px) {
+  body, .home { background-attachment: scroll !important; }
+}
