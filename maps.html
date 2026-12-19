@@ -636,6 +636,8 @@ document.querySelectorAll("[data-page-link]").forEach(link=>{if(link.dataset.pag
 for(const id of ["mapModeSelect","guideModeSelect"]){$id(id).value=$id("modeSelect").value;$id(id).addEventListener("change",()=>{$id("modeSelect").value=$id(id).value;loadRaidPlan();if(document.body.dataset.page==="maps")loadLiveData()})}
 $id("modeSelect").addEventListener("change",()=>{for(const id of ["mapModeSelect","guideModeSelect"])$id(id).value=$id("modeSelect").value});
 list();
+const requestedMap=new URLSearchParams(window.location.search).get("map");
+if(requestedMap){const requestedIndex=maps.findIndex(m=>m.name.toLowerCase()===requestedMap.toLowerCase());if(requestedIndex>=0)select(requestedIndex)}
 if(document.body.dataset.page==="guides")setStatus("Raid planner ready · saved plans are stored in this browser.");
 else {
  const viewer=document.createElement("script");
