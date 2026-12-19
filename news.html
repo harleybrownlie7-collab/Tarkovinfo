@@ -211,7 +211,7 @@ main{max-width:1100px;margin:0 auto;padding:42px 22px 80px}.hero{margin-bottom:2
       }
       const body=document.createElement("p");
       const text=clean(post.text);
-      const urlPattern=/https?:\\/\\/\\S+/g;
+      const urlPattern=/https?:\/\/\S+/g;
       let lastIndex=0;
       for(const match of text.matchAll(urlPattern)){
         const raw=match[0];
