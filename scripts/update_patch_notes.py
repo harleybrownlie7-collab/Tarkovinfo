@@ -90,6 +90,18 @@ for item in payload.get("appnews", {}).get("newsitems", []):
     if version in found:
         continue
     contents = item.get("contents") or ""
+    # Steam announcements use BBCode rather than HTML; normalize common tags.
+    conversions = [
+        (r"\[h[1-6]\]", "<h3>"), (r"\[/h[1-6]\]", "</h3>"),
+        (r"\[list(?:=[^\]]+)?\]", "<ul>"), (r"\[/list\]", "</ul>"),
+        (r"\[\*\]", "<li>"), (r"\[/\*\]", "</li>"),
+        (r"\[p\]", "<p>"), (r"\[/p\]", "</p>"),
+        (r"\[b\]", "<strong>"), (r"\[/b\]", "</strong>"),
+        (r"\[i\]", "<em>"), (r"\[/i\]", "</em>"),
+    ]
+    for pattern, replacement in conversions:
+        contents = re.sub(pattern, replacement, contents, flags=re.I)
+    contents = re.sub(r"\[/?(?:img|url|video|preview)[^\]]*\]", "", contents, flags=re.I)
     parser = NotesParser()
     parser.feed(contents)
     body = parser.result()
