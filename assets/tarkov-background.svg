@@ -1,51 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
 <defs>
- <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#30243d"/><stop offset=".55" stop-color="#1b1724"/><stop offset="1" stop-color="#090b10"/></linearGradient>
- <linearGradient id="fog" x2="0" y2="1"><stop stop-color="#b8a9c8" stop-opacity=".12"/><stop offset="1" stop-color="#15131d" stop-opacity="0"/></linearGradient>
- <linearGradient id="ground" x2="0" y2="1"><stop stop-color="#24202b"/><stop offset="1" stop-color="#080a0e"/></linearGradient>
- <radialGradient id="glow"><stop stop-color="#bda8d2" stop-opacity=".18"/><stop offset="1" stop-color="#bda8d2" stop-opacity="0"/></radialGradient>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#171020"/><stop offset=".48" stop-color="#513365"/><stop offset="1" stop-color="#24152f"/></linearGradient>
+<radialGradient id="haze"><stop stop-color="#a477bd" stop-opacity=".48"/><stop offset="1" stop-color="#a477bd" stop-opacity="0"/></radialGradient>
+<linearGradient id="fade" x2="0" y2="1"><stop stop-color="#120d19" stop-opacity="0"/><stop offset="1" stop-color="#09070f" stop-opacity=".92"/></linearGradient>
 </defs>
 <rect width="1600" height="900" fill="url(#sky)"/>
-<ellipse cx="820" cy="500" rx="780" ry="250" fill="url(#glow)"/>
-<path d="M0 540 80 400 125 480 205 320 250 470 330 380 405 525 510 430 600 550 720 455 820 555 920 430 1010 550 1130 390 1210 540 1320 410 1410 550 1510 365 1600 520V900H0Z" fill="#100e17" opacity=".9"/>
-<g fill="#100e17" opacity=".9">
- <path d="M0 0h14l-6 170 20-90-13 110 32-60-25 93 46-47-40 76H0Z"/>
- <path d="M100 0h18l-9 220 28-112-16 140 43-85-33 118 52-58-48 94H100Z"/>
- <path d="M1450 0h15l-6 175 26-91-12 124 38-72-30 106 49-46-43 82h-37Z"/>
- <path d="M1530 0h18l-8 210 30-105-16 135 38-76-30 115 38-47v90h-70Z"/>
+<ellipse cx="790" cy="520" rx="900" ry="300" fill="url(#haze)"/>
+<g fill="#88709a" opacity=".14">
+<path d="M0 290Q110 210 210 265T430 235T650 275T890 225T1130 260T1370 220T1600 260V480H0Z"/>
+<path d="M0 390Q160 330 310 370T610 345T920 385T1220 340T1600 370V540H0Z" opacity=".65"/>
 </g>
-<g fill="#171320" stroke="#3a3544" stroke-width="3" opacity=".85">
- <path d="M420 560V380h75v180M510 560V330h95v230M620 560V410h70v150M710 560V365h120v195M850 560V430h80v130M970 560V390h150v170M1140 560V450h100v110"/>
- <path d="M470 380h35v-26h-35zM540 330h34v-34h-34zM735 365h34v-42h-34zM1000 390h42v-35h-42z"/>
- <path d="M390 560h900v65H390z" fill="#0d0e14"/>
+<!-- distant low skyline -->
+<path fill="#21152d" d="M0 585L42 585V540H60V585H92V558H118V585H155V530H178V585H220V560H252V585H286V520H302V585H344V550H370V585H410V535H434V585H472V560H506V585H548V525H568V585H604V550H630V585H670V530H690V585H725V560H760V585H800V535H822V585H860V550H890V585H930V520H950V585H990V555H1020V585H1060V535H1080V585H1120V550H1150V585H1190V530H1210V585H1250V560H1280V585H1320V525H1340V585H1380V550H1410V585H1450V535H1470V585H1510V555H1540V585H1600V900H0Z"/>
+<!-- mid-rise silhouette -->
+<path fill="#170f22" d="M0 620Q65 610 125 620V900H0ZM115 630Q175 600 235 620V900H115ZM230 610Q300 590 370 620V900H230ZM360 635Q425 610 500 625V900H360ZM480 615Q565 590 650 620V900H480ZM635 625Q710 600 790 620V900H635ZM780 610Q865 590 945 620V900H780ZM930 630Q1010 600 1090 620V900H930ZM1070 615Q1150 585 1230 615V900H1070ZM1210 630Q1300 600 1380 620V900H1210ZM1360 610Q1470 580 1600 615V900H1360Z"/>
+<!-- central Tarkov-like tower cluster -->
+<g fill="#100b18">
+<path d="M610 585V455Q610 440 625 440H664V585Z"/>
+<path d="M666 585V365Q666 350 680 350H704V585Z"/>
+<path d="M710 585V300L726 282L741 300V585Z"/>
+<path d="M744 585V390Q744 375 760 375H789V585Z"/>
+<path d="M795 585V345L811 328L829 345V585Z"/>
+<path d="M834 585V430Q834 415 850 415H878V585Z"/>
+<path d="M885 585V470H921V585Z"/>
 </g>
-<g stroke="#51495c" stroke-width="5" fill="none" opacity=".65">
- <path d="M900 300 1120 300 1040 300 1040 500M930 300l-40 200M1120 300l-20 200"/>
- <path d="M900 300h220M1040 300v-55m-95 55 95-55 95 55"/>
+<g fill="#100b18" opacity=".9">
+<path d="M560 585V510Q560 495 576 495H604V585Z"/>
+<path d="M930 585V500Q930 485 946 485H976V585Z"/>
+<path d="M1000 585V525H1045V585Z"/>
 </g>
-<g fill="#181323" stroke="#493857" stroke-width="4" opacity=".85">
- <path d="M1320 270a95 95 0 0 1 190 0v95h-190z"/>
- <path d="M1290 365h250l-45 28h-160z"/>
-</g>
-<rect y="570" width="1600" height="330" fill="url(#ground)"/>
-<path d="M0 680Q350 620 700 700T1600 660V900H0Z" fill="#0a0c11" opacity=".8"/>
-<g fill="#090b10">
- <path d="M0 570h28l-10 140 40-100-25 145 50-83-42 132H0z"/>
- <path d="M120 620h22l-8 110 30-70-18 110 34-70-30 110h-30z"/>
- <path d="M1450 580h24l-10 130 35-90-22 125 42-76-34 135h-35z"/>
- <path d="M1540 560h24l-8 150 34-105-20 150 30-75v120h-60z"/>
-</g>
-<!-- crouched operator silhouette -->
-<g fill="#080a0f" stroke="#2b2037" stroke-width="8" stroke-linejoin="round">
- <path d="M170 690q15-125 100-190l80-38q58-18 105 18l64 67q35 35 25 92l-30 125H160z"/>
- <path d="M290 485q-28-65 4-118 30-47 95-40 60 7 78 57l-12 76-65 42z"/>
- <path d="M255 560q-70 32-92 110l-35 145h130l80-145z"/>
- <path d="M420 550q70 15 95 85l58 135-92 30-94-150z"/>
- <path d="M300 730q-40 65-28 125h175l-12-100z"/>
- <path d="M445 745q45 55 50 110h150q-5-65-75-130z"/>
- <path d="M520 590l185 185-18 22-205-166z"/>
- <path d="M650 755l180 55-8 18-188-34z"/>
-</g>
-<g stroke="#574366" stroke-width="3" opacity=".35" fill="none"><path d="M270 520l120 40M245 600l160 30M350 460l35 90M180 710l120 5M510 690l55 55"/></g>
-<rect width="1600" height="900" fill="#090a10" opacity=".24"/>
+<!-- foreground rooftops and trees, kept as a single dark silhouette -->
+<path fill="#0b0811" d="M0 690Q95 675 180 692L180 900H0ZM170 720Q255 680 345 710L345 900H170ZM320 700Q430 670 540 705L540 900H320ZM520 730Q625 690 740 720L740 900H520ZM720 710Q825 675 930 710L930 900H720ZM910 730Q1030 690 1140 720L1140 900H910ZM1120 700Q1240 665 1360 705L1360 900H1120ZM1340 715Q1470 675 1600 700V900H1340Z"/>
+<path fill="#09070e" d="M0 790Q45 730 95 785Q135 720 180 790Q230 735 270 800Q320 725 370 800Q420 745 465 805Q520 730 575 805Q620 745 675 810Q725 740 775 810Q830 735 885 805Q940 740 995 810Q1045 740 1100 810Q1150 735 1210 805Q1260 740 1320 805Q1375 735 1430 805Q1490 740 1540 800L1600 780V900H0Z"/>
+<rect width="1600" height="900" fill="url(#fade)"/>
+<rect width="1600" height="900" fill="#160d20" opacity=".12"/>
 </svg>
