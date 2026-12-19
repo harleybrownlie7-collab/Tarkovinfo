@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from html import unescape
 from pathlib import Path
+from urllib.parse import urljoin
 
 FEED_URLS = [
     "https://nitter.gq/tarkov/rss",
@@ -29,7 +30,7 @@ def clean(value):
     value = re.sub(r"<[^>]+>", " ", value)
     return re.sub(r"\s+", " ", unescape(value)).strip()
 
-def parse_feed(raw):
+def parse_feed(raw, base_url):
     root = ET.fromstring(raw)
     entries = [e for e in root.iter() if lname(e.tag) in ("item", "entry")]
     posts = []
@@ -42,12 +43,27 @@ def parse_feed(raw):
         image = ""
         for child in entry.iter():
             tag = lname(child.tag)
+            value = (child.text or "").strip()
             if tag == "link":
-                link = child.attrib.get("href") or (child.text or "").strip() or link
+                candidate = child.attrib.get("href") or value
+                if candidate and not link:
+                    link = candidate
+            elif tag in {"guid", "id"} and value and not link:
+                link = value
             elif tag in {"pubdate", "published", "updated"}:
-                published = (child.text or "").strip()
-            elif tag in {"thumbnail", "content"} and child.attrib.get("url") and not image:
+                published = value
+            elif tag in {"thumbnail", "content", "enclosure"} and child.attrib.get("url") and not image:
                 image = child.attrib["url"]
+        if description:
+            img_match = re.search(r'<img[^>]+src=["\\']([^"\\']+)["\\']', description, re.I)
+            if img_match and not image:
+                image = img_match.group(1)
+            if not link:
+                link_match = re.search(r'<a[^>]+href=["\\']([^"\\']+)["\\']', description, re.I)
+                if link_match:
+                    link = link_match.group(1)
+        link = urljoin(base_url, link) if link else ""
+        image = urljoin(base_url, image) if image else ""
         if body and link.startswith(("https://", "http://")):
             posts.append({"text": body, "url": link, "published": published, "image": image})
         if len(posts) >= 5:
@@ -64,7 +80,7 @@ def main():
             })
             with urllib.request.urlopen(req, timeout=25) as response:
                 raw = response.read()
-            posts = parse_feed(raw)
+            posts = parse_feed(raw, feed_url)
             if not posts:
                 raise RuntimeError("feed returned no usable posts")
             OUTPUT.parent.mkdir(parents=True, exist_ok=True)
