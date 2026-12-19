@@ -14,19 +14,18 @@ with urllib.request.urlopen(request, timeout=45) as response:
     payload = json.loads(response.read().decode("utf-8"))
 
 class NotesParser(HTMLParser):
-    """Keep the announcement's headings, paragraphs and lists readable."""
+    """Preserve announcement headings, paragraphs, emphasis and bullet lists."""
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.out = []
         self.current = []
-        self.list_depth = 0
         self.skip_depth = 0
 
-    def flush(self, tag):
-        value = html.escape("".join(self.current).strip())
+    def flush(self):
+        value = html.escape("".join(self.current))
         self.current = []
         if value:
-            self.out.append(f"<{tag}>{value}</{tag}>")
+            self.out.append(value)
 
     def handle_starttag(self, tag, attrs):
         if tag in ("script", "style"):
@@ -34,24 +33,13 @@ class NotesParser(HTMLParser):
             return
         if self.skip_depth:
             return
-        if tag in ("h1", "h2", "h3", "h4"):
-            self.flush("p")
-            self.current = []
-            self.block_tag = tag
-        elif tag == "p":
-            self.flush("p")
-            self.current = []
-            self.block_tag = "p"
-        elif tag in ("ul", "ol"):
-            self.flush("p")
-            self.out.append("<ul>")
-            self.list_depth += 1
-        elif tag == "li":
-            self.flush("p")
-            self.current = []
-            self.block_tag = "li"
+        if tag in ("p", "h3", "ul", "ol", "li", "strong", "b", "em", "i"):
+            self.flush()
+            mapped = {"b": "strong", "i": "em"}.get(tag, tag)
+            self.out.append(f"<{mapped}>")
         elif tag == "br":
-            self.current.append(" ")
+            self.flush()
+            self.out.append("<br>")
 
     def handle_endtag(self, tag):
         if tag in ("script", "style") and self.skip_depth:
@@ -59,23 +47,18 @@ class NotesParser(HTMLParser):
             return
         if self.skip_depth:
             return
-        if tag in ("h1", "h2", "h3", "h4", "p", "li"):
-            self.flush("li" if tag == "li" else ("h3" if tag in ("h1", "h2", "h3", "h4") else "p"))
-        elif tag in ("ul", "ol") and self.list_depth:
-            self.flush("p")
-            self.out.append("</ul>")
-            self.list_depth -= 1
+        if tag in ("p", "h3", "ul", "ol", "li", "strong", "b", "em", "i"):
+            self.flush()
+            mapped = {"b": "strong", "i": "em"}.get(tag, tag)
+            self.out.append(f"</{mapped}>")
 
     def handle_data(self, data):
         if not self.skip_depth:
             self.current.append(data)
 
     def result(self):
-        self.flush("p")
-        while self.list_depth:
-            self.out.append("</ul>")
-            self.list_depth -= 1
-        return "\n".join(self.out)
+        self.flush()
+        return "".join(self.out)
 
 def esc(value):
     return html.escape(str(value or ""), quote=True)
