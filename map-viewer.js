@@ -922,7 +922,7 @@ function renderKeyLinks(){
  for(const r of locks){if(!r.key)continue;const id=r.key.id||r.keyId;if(!keyed.has(id))keyed.set(id,{key:r.key,maps:new Map(),locks:[]});keyed.get(id).maps.set(r.m.normalizedName,r.m.name);keyed.get(id).locks.push({l:r.l,m:r.m})}
  let records=[];
  if(type==="marked"){
-  for(const item of Object.values(live.items)){const n=(item.name||"").toLowerCase(),slug=(item.normalizedName||"").toLowerCase();if(n.includes("marked")||slug.includes("marked")){const v=keyed.get(item.id);records.push({key:item,maps:v?[...v.maps.entries()]:[],locks:v?.locks||[]})}}
+  for(const item of Object.values(live.items)){const n=(item.name||"").toLowerCase(),slug=(item.normalizedName||"").toLowerCase();if((n.includes("marked")||slug.includes("marked"))&&(n.includes("key")||n.includes("keycard")||slug.includes("key")||slug.includes("keycard"))&&!n.includes("dogtag")&&!slug.includes("dogtag")){const v=keyed.get(item.id);records.push({key:item,maps:v?[...v.maps.entries()]:[],locks:v?.locks||[]})}}
  }else for(const v of keyed.values())records.push({key:v.key,maps:[...v.maps.entries()],locks:v.locks});
  records=records.filter(r=>((r.key.name||"")+" "+r.maps.map(x=>x[1]).join(" ")+" "+(r.key.normalizedName||"")).toLowerCase().includes(q)).sort((a,b)=>(a.key.name||"").localeCompare(b.key.name||""));
  $("keyCount").textContent=records.length+(type==="marked"?" marked keys":" keyed locks / keys");
