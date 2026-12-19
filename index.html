@@ -41,7 +41,8 @@ h1{margin:0;color:#e9e3ee;font-size:clamp(43px,8.3vw,118px);font-weight:950;line
 .flare-burst:before{content:"";position:absolute;inset:-16px;border-radius:50%;background:radial-gradient(circle,#ff435522 0 32%,#ff263b18 52%,transparent 72%);filter:blur(8px)}
 @keyframes flare-launch{0%,.2%{opacity:0;transform:translate(0,0) rotate(18deg) scale(.45)}.3%{opacity:1;transform:translate(0,-1vh) rotate(18deg) scale(.7);animation-timing-function:cubic-bezier(.16,.72,.22,1)}2.8%{opacity:1;transform:translate(3vw,-56vh) rotate(18deg) scale(1)}2.95%,100%{opacity:0;transform:translate(3vw,-56vh) rotate(18deg) scale(.7)}}
 @keyframes flare-open{0%,2.7%{opacity:0;transform:scale(.12)}2.95%{opacity:1;transform:scale(.75)}3.25%{opacity:.98;transform:scale(1.05)}10.35%{opacity:.98;transform:scale(1)}10.8%{opacity:0;transform:scale(.72)}100%{opacity:0;transform:scale(.12)}}
-.home>.hero-copy,.home>.creator-link,.home>.top-label,.home>.bottom-note{position:relative;z-index:1}
+.home>.hero-copy,.home>.top-label,.home>.bottom-note{position:relative;z-index:1}
+.home>.creator-link{position:absolute;z-index:3;top:28px;left:34px}
 @media(max-width:600px){.flare-projectile{left:51%;bottom:36%}.flare-burst{left:calc(51% + 3vw);bottom:calc(36% + 56vh);width:46px;height:46px;margin:-23px 0 0 -23px}}
 @media(prefers-reduced-motion:reduce){.flare-projectile,.flare-burst{animation:none;opacity:0}}
 
