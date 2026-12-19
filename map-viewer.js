@@ -1266,7 +1266,7 @@ $("craftSearch").addEventListener("input",renderCraftLinks);
 async function jumpToMap(key,p,label){
  const index=maps.findIndex(m=>mapNameToKey[m.name]===key||m.name===key||m.normalizedName===key);if(index<0){alert("Map data is not available for this entry yet.");return}
  if(document.body.dataset.page!=="maps"){
-  const target=new URL("index.html",window.location.href);target.searchParams.set("map",mapNameToKey[maps[index].name]||key);
+  const target=new URL("maps.html",window.location.href);target.searchParams.set("map",mapNameToKey[maps[index].name]||key);
   if(p&&Number.isFinite(Number(p.x))&&Number.isFinite(Number(p.z))){target.searchParams.set("x",String(p.x));target.searchParams.set("z",String(p.z))}
   if(label)target.searchParams.set("label",label);
   window.location.href=target.href;return;
