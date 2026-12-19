@@ -125,7 +125,15 @@ body[data-page="ammo"] #database > .data-grid > .data-panel:not(#ammo){display:n
 body[data-page="hideout"] #database > .data-grid > .data-panel:not(#hideout){display:none!important}
 body[data-page="crafts"] #database > .data-grid > .data-panel:not(#crafts){display:none!important}
 body[data-page="barters"] #database > .data-grid > .data-panel:not(#barters){display:none!important}
-.brand-credit{display:block;margin-top:2px;color:#d0d2c8;font-size:10px;font-weight:550;letter-spacing:.7px;line-height:1.2;text-decoration:none;text-transform:none;opacity:.82}.brand-credit:hover,.brand-credit:focus-visible{color:var(--lime,var(--accent,#bf8bed));opacity:1;text-decoration:underline;outline:none}</style>  <link rel="stylesheet" href="tarkov-background.css">
+.brand-credit{display:block;margin-top:2px;color:#d0d2c8;font-size:10px;font-weight:550;letter-spacing:.7px;line-height:1.2;text-decoration:none;text-transform:none;opacity:.82}.brand-credit:hover,.brand-credit:focus-visible{color:var(--lime,var(--accent,#bf8bed));opacity:1;text-decoration:underline;outline:none}
+/* Ammunition catalogue thumbnails and aligned ballistic rows. */
+.ammo-row{display:grid;grid-template-columns:58px minmax(180px,1.25fr) minmax(180px,1fr) minmax(90px,.45fr);gap:13px;align-items:center;padding:10px 14px;border-bottom:1px solid #2c2632;min-width:0}
+.ammo-row:hover{background:#241d2b}.ammo-thumb{display:block;width:54px;height:54px;object-fit:contain;padding:3px;border:1px solid #403448;border-radius:5px;background:linear-gradient(145deg,#211a27,#100d13)}
+.ammo-thumb-empty{display:grid;place-items:center;color:#9885a7;font-size:9px;font-weight:800;letter-spacing:.5px}
+.ammo-name{min-width:0}.ammo-name strong{display:block;color:#e6dfed;font-size:13px;line-height:1.3}.ammo-stats{display:flex;flex-wrap:wrap;gap:5px 13px;color:var(--muted);font-size:11px}.ammo-stats span{white-space:nowrap}.ammo-stats b{color:#d9cfdf;font-weight:650}.ammo-pen{text-align:right;color:var(--lime);font-size:12px;font-weight:850;white-space:nowrap}.ammo-pen small{display:block;color:var(--muted);font-size:10px;font-weight:500}
+@media(max-width:760px){.ammo-row{grid-template-columns:50px minmax(0,1fr) auto;gap:9px}.ammo-thumb{width:46px;height:46px}.ammo-stats{grid-column:2/-1;grid-row:2}.ammo-pen{grid-column:3;grid-row:1}}
+@media(max-width:480px){.ammo-row{grid-template-columns:44px minmax(0,1fr);gap:8px}.ammo-thumb{width:42px;height:42px}.ammo-pen{grid-column:2;grid-row:2;text-align:left}.ammo-stats{grid-column:1/-1;grid-row:3;padding-left:52px}.ammo-name strong{font-size:12px}}
+</style>  <link rel="stylesheet" href="tarkov-background.css">
   <link rel="stylesheet" href="layout-consistency.css?v=unified-nav-20261219">
 </head>
 <body data-page="ammo"><header><nav class="nav"><a class="brand" href="index.html"><span class="brand-title">TARKOV INFO</span><span class="brand-credit">by ClownPrince ↗</span></a><div class="navlinks"><a href="index.html">Home</a><a href="news.html">News</a><a href="patch-notes.html">Patch Notes</a><a href="changes.html">Game Changes</a><a href="maps.html">Maps</a><a href="bosses.html">Bosses</a><a href="extracts.html">Extracts</a><a href="keys.html">Keys</a><a href="quests.html">Quests</a><a href="loot.html">Loot</a><a href="items.html">Items</a><a href="ammo.html" class="active" aria-current="page">Ammo</a><a href="hideout.html">Hideout</a><a href="crafts.html">Crafts</a><a href="barters.html">Barters</a></div><a class="discord-link" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">DISCORD ↗</a><a class="support-link" href="https://streamelements.com/clownprinceoftarkov/tip" target="_blank" rel="noopener noreferrer">SUPPORT ↗</a></nav></header>
@@ -311,7 +319,33 @@ else{for(const item of keyed.values())records.push({key:item.key,maps:[...item.m
 records=records.filter(r=>((r.key.name||"")+" "+r.maps.join(" ")+" "+(r.key.normalizedName||"")).toLowerCase().includes(q)).sort((a,b)=>(a.key.name||"").localeCompare(b.key.name||""));
 $id("keyCount").textContent=records.length+" "+(type==="marked"?"marked keys":"keyed locks / keys");
 $id("keyRows").innerHTML=records.length?records.map(r=>{const uses=r.key.properties?.uses??r.key.uses;const mapText=r.maps.length?r.maps.join(", "):"No lock coordinate in current map data";const locksText=r.locks.length?r.locks.length+" lock location"+(r.locks.length===1?"":"s"):"";return '<div class="data-row"><div><strong>'+safe(r.key.name||"Unknown key")+'</strong>'+(type==="marked"?' <span class="pilltag">MARKED</span>':'')+'<div class="data-detail">'+safe(locksText)+'</div></div><div class="muted">'+safe(mapText)+'</div><div class="right chance">'+(uses?safe(uses)+" uses":"—")+'</div></div>'}).join(""):'<div class="data-empty">No keys matched. Try All mapped key locks or a shorter search.</div>'}
-function renderAmmo(){if(!$id("ammoRows"))return;$id("ammoRows").innerHTML='<div class="data-empty">Load the item catalogue from the Marked Keys panel to unlock ammunition search.</div>'}
+function ammoProperties(item){return item?.properties||item?.ammo||{}}
+function ammoValue(item,...keys){const p=ammoProperties(item);for(const key of keys){const value=p[key]??item?.[key];if(value!==undefined&&value!==null&&value!=="")return value}return null}
+function ammoNumber(item,...keys){const value=ammoValue(item,...keys);const n=Number(value);return Number.isFinite(n)?n:null}
+function ammoImage(item){return item?.imageLink||item?.image512pxLink||item?.iconLink||item?.image8xLink||item?.inspectImageLink||""}
+function renderAmmo(){
+ const rows=$id("ammoRows");if(!rows)return;
+ if(!live.keysLoaded||!live.items){$id("ammoCount").textContent="Load item data to begin";rows.innerHTML='<div class="data-empty">Load ammunition data to display ammo images and ballistic statistics.</div>';return}
+ const q=($id("ammoSearch").value||"").trim().toLowerCase(),calibre=$id("ammoCaliber").value,minPen=Number($id("ammoMinPen").value)||0,minDamage=Number($id("ammoMinDamage").value)||0,sort=$id("ammoSort").value;
+ let ammo=Object.values(live.items).filter(item=>{
+  const p=ammoProperties(item),cal=p.ammoCaliber||p.caliber||item.ammoCaliber||"";
+  const pen=ammoNumber(item,"penetrationPower","penetration"),damage=ammoNumber(item,"damage");
+  const type=(item.types||[]).join(" ").toLowerCase();
+  const isAmmo=Boolean(cal||p.projectileCount!==undefined||p.fragmentationChance!==undefined||type.includes("ammo")||type.includes("ammunition"));
+  return isAmmo&&((item.name||"")+" "+cal+" "+(item.normalizedName||"")).toLowerCase().includes(q)&&(!calibre||String(cal)===calibre)&&(pen??0)>=minPen&&(damage??0)>=minDamage;
+ });
+ const calibres=[...new Set(Object.values(live.items).map(item=>{const p=ammoProperties(item);return p.ammoCaliber||p.caliber||item.ammoCaliber}).filter(Boolean).map(String))].sort();
+ const select=$id("ammoCaliber"),previous=select.value;
+ if(select.options.length!==calibres.length+1){select.innerHTML='<option value="">All calibres</option>'+calibres.map(v=>'<option value="'+safe(v)+'">'+safe(v)+'</option>').join("");select.value=previous}
+ ammo.sort((a,b)=>sort==="name"?(a.name||"").localeCompare(b.name||""):sort==="damage"?(ammoNumber(b,"damage")??-1)-(ammoNumber(a,"damage")??-1):(ammoNumber(b,"penetrationPower","penetration")??-1)-(ammoNumber(a,"penetrationPower","penetration")??-1));
+ $id("ammoCount").textContent=ammo.length+" ammunition types · "+calibres.length+" calibres";
+ rows.innerHTML=ammo.length?ammo.slice(0,300).map(item=>{
+  const p=ammoProperties(item),cal=p.ammoCaliber||p.caliber||item.ammoCaliber||"Unknown calibre";
+  const image=ammoImage(item),damage=ammoValue(item,"damage"),armour=ammoValue(item,"armorDamage","armourDamage"),frag=ammoValue(item,"fragmentationChance"),fragText=frag===null?"—":(Number(frag)<=1?(Number(frag)*100).toFixed(0):Number(frag).toFixed(0))+"%",pen=ammoValue(item,"penetrationPower","penetration"),penChance=ammoValue(item,"penetrationChance");
+  const imageHtml=image?'<img class="ammo-thumb" src="'+safe(image)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<div class="ammo-thumb ammo-thumb-empty" aria-hidden="true">AMMO</div>';
+  return '<article class="ammo-row">'+imageHtml+'<div class="ammo-name"><strong>'+safe(item.name||"Unknown ammunition")+'</strong><div class="data-detail">'+safe(cal)+' · '+safe((item.types||[]).join(", ")||"Bullet")+'</div></div><div class="ammo-stats"><span>Damage <b>'+safe(damage??"—")+'</b></span><span>Armour <b>'+safe(armour??"—")+'</b></span><span>Frag <b>'+fragText+'</b></span></div><div class="ammo-pen"><strong>'+safe(pen??"—")+' PEN</strong>'+(penChance!==null?'<small>'+safe(penChance)+'% chance</small>':"")+'</div></article>';
+ }).join(""):'<div class="data-empty">No ammunition matches those filters.</div>';
+}
 function renderItems(){if(!$id("itemRows"))return;$id("itemRows").innerHTML='<div class="data-empty">Press LOAD ITEM DATABASE to retrieve items.</div>'}
 function renderHideout(){if(!$id("hideoutRows"))return;$id("hideoutRows").innerHTML='<div class="data-empty">Press LOAD HIDEOUT DATA to retrieve station upgrade requirements.</div>'}
 function renderCrafts(){if(!$id("craftRows"))return;$id("craftRows").innerHTML='<div class="data-empty">Press LOAD CRAFT RECIPES to retrieve current station crafts.</div>'}
@@ -401,6 +435,8 @@ async function loadKeyData(){const btn=$id("loadKeys");btn.disabled=true;btn.tex
 ["lootSearch","lootMap"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderLoot));
 ["keySearch","keyFilter"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderKeys));
 $id("modeSelect").addEventListener("change",loadLiveData);$id("reloadData").addEventListener("click",loadLiveData);$id("loadKeys").addEventListener("click",loadKeyData);
+$id("loadAmmoData").addEventListener("click",async()=>{const button=$id("loadAmmoData");button.disabled=true;button.textContent="LOADING…";$id("ammoRows").innerHTML='<div class="data-loading">Loading ammunition and image data…</div>';try{await ensureItemsData(true);renderAmmo()}catch(error){$id("ammoRows").innerHTML='<div class="data-empty">Could not load ammunition data: '+safe(error.message)+'</div>'}finally{button.disabled=false;button.textContent="REFRESH AMMUNITION DATA"}});
+["ammoSearch","ammoCaliber","ammoMinPen","ammoMinDamage","ammoSort"].forEach(id=>$id(id).addEventListener(id==="ammoSearch"||id.startsWith("ammoMin")?"input":"change",renderAmmo));
 
 function guideMode(){return $id("modeSelect")?.value||"pve"}
 const RAID_PLAN_KEY="tarkovIntelRaidPlans.v1",RAID_CHECK_KEY="tarkovIntelPreRaidChecklist.v1";
