@@ -1,138 +1,112 @@
 #!/usr/bin/env python3
-"""Refresh the cached @tarkov feed from the public Sotwe profile.
+"""Refresh the cached official @tarkov feed through the FxTwitter timeline API.
 
-The cache is only replaced after a page has been fetched and at least one
-usable post with a real status ID has been extracted. A failed scrape leaves
-the last known-good cache untouched.
+The previous Sotwe HTML scraper was blocked with HTTP 403. This version uses
+FxTwitter's documented JSON timeline endpoint. The cache is only replaced
+after a valid response containing usable posts has been received.
 """
 import json
-import re
-import urllib.request
 import urllib.error
+import urllib.request
 from datetime import datetime, timezone
-from html import unescape
 from pathlib import Path
-from urllib.parse import urljoin
 
-from bs4 import BeautifulSoup
-
-PROFILE_URL = "https://www.sotwe.com/tarkov"
+API_URL = "https://api.fxtwitter.com/2/profile/tarkov/statuses?count=20"
 OUTPUT = Path("data/tarkov-posts.json")
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36",
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "User-Agent": "TarkovInfo/1.0 (+https://tarkovinfo.pages.dev)",
+    "Accept": "application/json",
 }
 
 
-def clean_text(value):
-    value = unescape(value or "")
-    value = re.sub(r"\s+", " ", value)
-    return value.strip()
+def first_image(status):
+    media = status.get("media") or {}
+    photos = media.get("photos") or []
+    for photo in photos:
+        url = photo.get("url")
+        if url:
+            return url
+    videos = media.get("videos") or []
+    for video in videos:
+        url = video.get("thumbnail_url")
+        if url:
+            return url
+    external = media.get("external") or {}
+    return external.get("thumbnail_url") or ""
 
 
-def status_id(href):
-    match = re.search(r"/(?:tarkov/)?status/(\d+)", href or "")
-    return match.group(1) if match else ""
+def fetch_posts():
+    request = urllib.request.Request(API_URL, headers=HEADERS)
+    try:
+        with urllib.request.urlopen(request, timeout=35) as response:
+            payload = json.loads(response.read().decode("utf-8", errors="replace"))
+    except urllib.error.HTTPError as exc:
+        print(
+            f"WARNING: FxTwitter returned HTTP {exc.code}. "
+            "Keeping the last known-good feed; no update was made."
+        )
+        return []
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+        print(
+            f"WARNING: Could not retrieve a valid FxTwitter response: {exc}. "
+            "Keeping the last known-good feed; no update was made."
+        )
+        return []
 
+    if payload.get("code") != 200 or not isinstance(payload.get("results"), list):
+        print(
+            f"WARNING: FxTwitter returned an unexpected response "
+            f"(code={payload.get('code')!r}). Keeping the previous feed."
+        )
+        return []
 
-def image_url(node):
-    for img in node.find_all("img"):
-        for attr in ("src", "data-src", "data-original"):
-            value = (img.get(attr) or "").strip()
-            if "pbs.twimg.com/media/" in value:
-                return value.replace("&amp;", "&")
-        srcset = img.get("srcset") or ""
-        for candidate in srcset.split(","):
-            value = candidate.strip().split(" ")[0]
-            if "pbs.twimg.com/media/" in value:
-                return value
-    return ""
-
-
-def extract_posts(raw_html):
-    soup = BeautifulSoup(raw_html, "html.parser")
-    found = {}
-    for anchor in soup.find_all("a", href=True):
-        sid = status_id(anchor["href"])
-        if not sid or sid in found:
+    posts = []
+    for status in payload["results"]:
+        if not isinstance(status, dict) or status.get("type", "status") != "status":
+            continue
+        post_id = str(status.get("id") or "").strip()
+        text = (status.get("text") or "").strip()
+        if not post_id.isdigit() or not text:
             continue
 
-        # Sotwe's post body and media are nested around the status permalink.
-        # Walk upward and use the smallest useful ancestor to avoid collecting
-        # the entire profile page as one post.
-        node = anchor
-        chosen = None
-        for _ in range(9):
-            if node is None:
-                break
-            text = clean_text(node.get_text(" ", strip=True))
-            media = image_url(node)
-            if len(text) >= 35 and (media or len(text) >= 90):
-                chosen = (node, text, media)
-                if media or len(text) >= 180:
-                    break
-            node = node.parent
-
-        if not chosen:
+        author = status.get("author") or {}
+        handle = (author.get("screen_name") or "").lower()
+        if handle and handle != "tarkov":
             continue
 
-        node, text, media = chosen
-        # Remove obvious profile/action labels and keep the actual post copy.
-        text = re.sub(r"\bSee More\b", " ", text, flags=re.I)
-        text = re.sub(r"\s+", " ", text).strip()
-        if len(text) < 25:
-            continue
-
-        # Avoid accidentally treating engagement counters as part of the post.
-        text = re.split(r"\s+\d{1,3}(?:\.\d+)?[KMB]?\s+\d{1,3}(?:\.\d+)?[KMB]?\s+\d{1,3}(?:\.\d+)?[KMB]?\s*$", text)[0].strip()
-        found[sid] = {
+        posts.append({
             "text": text,
-            "url": f"https://x.com/tarkov/status/{sid}",
-            "published": "",
-            "image": media,
-        }
+            "url": f"https://x.com/tarkov/status/{post_id}",
+            "published": status.get("created_at") or "",
+            "image": first_image(status),
+        })
+        if len(posts) == 5:
+            break
 
-    return list(found.values())
+    return posts
 
 
 def main():
-    request = urllib.request.Request(PROFILE_URL, headers=HEADERS)
-    try:
-        with urllib.request.urlopen(request, timeout=35) as response:
-            raw_html = response.read().decode("utf-8", errors="replace")
-    except urllib.error.HTTPError as exc:
-        if exc.code == 403:
-            print(
-                f"WARNING: {PROFILE_URL} returned HTTP 403 (source blocked automated access). "
-                "Keeping the last known-good feed; this scheduled refresh is treated as a "
-                "successful no-op so it does not create repeated failed workflow runs."
-            )
-            return
-        raise
-    except (urllib.error.URLError, TimeoutError) as exc:
-        print(
-            f"WARNING: Could not reach {PROFILE_URL}: {exc}. "
-            "Keeping the last known-good feed; no update was made."
-        )
+    posts = fetch_posts()
+    if not posts:
+        print("No usable official posts received. Existing cache left untouched.")
         return
 
-    posts = extract_posts(raw_html)
-    if not posts:
-        raise RuntimeError(
-            "Sotwe loaded, but no usable post permalinks were found. "
-            "Keeping the previous cache unchanged."
-        )
-
-    posts = posts[:5]
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "account": "tarkov",
-        "source": PROFILE_URL,
+        "source": API_URL,
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "posts": posts,
     }
-    OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Saved {len(posts)} posts from {PROFILE_URL}; {sum(bool(p['image']) for p in posts)} with images")
+    OUTPUT.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(
+        f"Saved {len(posts)} official @tarkov posts; "
+        f"{sum(bool(post['image']) for post in posts)} with images."
+    )
 
 
 if __name__ == "__main__":
