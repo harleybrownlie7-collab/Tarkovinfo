@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0f0b12"><title>TARKOV INFO | Gun Builder</title>
-<link rel="stylesheet" href="layout-consistency.css?v=gun-builder-20261219-v7">
+<link rel="stylesheet" href="layout-consistency.css?v=gun-builder-20261219-v8">
 <style>
 :root{--bg:#0d0a10;--panel:#18131c;--line:#3e3446;--lime:#bf8bed;--text:#e9e3ee;--muted:#9e94a6}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#392d43 0,#0d0a10 58%);color:var(--text);font:15px/1.5 "Segoe UI",Arial,sans-serif}
@@ -39,7 +39,7 @@ main{max-width:1380px;margin:auto;padding:28px 22px 70px}.hero{padding:25px 0 28
 </main>
 <script>
 const API_PRIMARY="https://json.tarkov.dev/pve/items";
-const API_TRANSLATIONS="https://json.tarkov.dev/regular/items_en";
+
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let allItems=[],itemById={},weapons=[],chosen=null,selected={},slots=[];
@@ -85,26 +85,21 @@ async function fetchItems(){
  $("weaponList").innerHTML='<div class="empty">Loading PvE weapons…</div>';
  $("weaponCount").textContent="Loading…";
  try{
-  const [payload,dictPayload]=await Promise.all([
-   fetchJson(API_PRIMARY,18000),
-   fetchJson(API_TRANSLATIONS,18000).catch(error=>{console.warn("Item translations unavailable",error);return {}})
-  ]);
-  const records=valuesOf(payload);
-  if(!records.length)throw new Error("Tarkov.dev returned no item records");
-  const translations=dictPayload?.data??dictPayload??{};
-  allItems=records.map(x=>{
-   const rawName=String(x.name||"");
-   const rawShort=String(x.shortName||"");
-   return {...x,name:translations[rawName]||itemName(x),shortName:translations[rawShort]||x.shortName};
-  });
+  const payload=await fetchJson(API_PRIMARY,20000);
+  const data=payload?.data??payload;
+  const itemObject=data?.items??data;
+  if(!itemObject||typeof itemObject!=="object")throw new Error("The item feed did not contain an items catalogue.");
+  allItems=Array.isArray(itemObject)?itemObject:Object.entries(itemObject).filter(([,v])=>v&&typeof v==="object").map(([id,v])=>({...v,id:v.id||id}));
+  if(!allItems.length)throw new Error("The item catalogue was empty.");
   itemById=Object.fromEntries(allItems.filter(x=>x.id).map(x=>[x.id,x]));
-  weapons=allItems.filter(looksLikeGun).sort((a,b)=>a.name.localeCompare(b.name));
-  if(!weapons.length)throw new Error("Loaded "+allItems.length+" items, but none matched Tarkov's gun type or weapon category.");
+  weapons=allItems.filter(looksLikeGun).map(x=>({...x,name:itemName(x)})).filter(x=>x.name&&x.name!=="Unknown item").sort((a,b)=>a.name.localeCompare(b.name));
+  if(!weapons.length)throw new Error("Loaded "+allItems.length+" items but no weapons matched. Check the gun type/category fields.");
   $("weaponCount").textContent=weapons.length+" weapons found";
   renderWeapons();
  }catch(error){
+  console.error("Gun Builder load failed:",error);
   $("weaponCount").textContent="Feed unavailable";
-  $("weaponList").innerHTML='<div class="empty">Could not load the weapon database.<br><small>'+esc(error.name==="AbortError"?"Tarkov.dev took too long to respond.":error.message)+'</small><br><br><button class="btn" id="retry" type="button">TRY AGAIN</button></div>';
+  $("weaponList").innerHTML='<div class="empty">Could not load weapons.<br><small>'+esc(error.name==="AbortError"?"Tarkov.dev timed out.":error.message)+'</small><br><br><button class="btn" id="retry" type="button">TRY AGAIN</button></div>';
   $("retry")?.addEventListener("click",fetchItems);
  }
 }>
