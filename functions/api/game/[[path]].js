@@ -53,6 +53,19 @@ async function newSession(userId, env) {
     .bind(await digest(token), userId, expires, Math.floor(Date.now() / 1000)).run();
   return token;
 }
+async function rateLimited(request, env, username) {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const key = await digest(String(username).toLowerCase() + "|" + ip);
+  const now = Math.floor(Date.now() / 1000);
+  const row = await env.GAME_DB.prepare("SELECT attempts,window_start FROM game_auth_limits WHERE rate_key=?").bind(key).first();
+  if (row && now - row.window_start < 900 && row.attempts >= 10) return true;
+  if (row && now - row.window_start < 900) {
+    await env.GAME_DB.prepare("UPDATE game_auth_limits SET attempts=attempts+1 WHERE rate_key=?").bind(key).run();
+  } else {
+    await env.GAME_DB.prepare("INSERT INTO game_auth_limits (rate_key,attempts,window_start) VALUES (?,1,?) ON CONFLICT(rate_key) DO UPDATE SET attempts=1,window_start=excluded.window_start").bind(key, now).run();
+  }
+  return false;
+}
 function validateState(state) {
   if (!state || typeof state !== "object" || Array.isArray(state)) return false;
   if (!Array.isArray(state.inventory) || !Array.isArray(state.stash) || !Array.isArray(state.quests) || !state.reputation || typeof state.scene !== "string") return false;
@@ -75,6 +88,7 @@ export async function onRequest(context) {
       const password = String(input.password || "");
       if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) return fail("Username must be 3–20 characters using letters, numbers or underscores.");
       if (password.length < 12 || password.length > 128) return fail("Password must be at least 12 characters.");
+      if (await rateLimited(request, env, username)) return fail("Too many account attempts. Try again in 15 minutes.", 429);
       const exists = await env.GAME_DB.prepare("SELECT id FROM game_users WHERE username=? COLLATE NOCASE").bind(username).first();
       if (exists) return fail("That username is already taken.", 409);
       const id = randomHex(16), salt = randomHex(16);
@@ -90,6 +104,7 @@ export async function onRequest(context) {
       const username = String(input.username || "").trim();
       const password = String(input.password || "");
       if (username.length > 40 || password.length > 128) return fail("Invalid username or password.", 401);
+      if (await rateLimited(request, env, username)) return fail("Too many sign-in attempts. Try again in 15 minutes.", 429);
       const row = await env.GAME_DB.prepare("SELECT id,username,password_hash,password_salt FROM game_users WHERE username=? COLLATE NOCASE").bind(username).first();
       if (!row || await passwordHash(password, row.password_salt) !== row.password_hash) return fail("Incorrect username or password.", 401);
       const token = await newSession(row.id, env);
