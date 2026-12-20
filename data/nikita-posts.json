@@ -1,0 +1,37 @@
+{
+  "account": "nikgeneburn",
+  "source": "https://api.fxtwitter.com/2/profile/nikgeneburn/statuses?count=20",
+  "updated_at": "2026-12-20T00:32:14.290295+00:00",
+  "posts": [
+    {
+      "text": "#UNTARControl",
+      "url": "https://x.com/nikgeneburn/status/2134339589095494078",
+      "published": "Sat Dec 19 17:26:26 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HZ6yalDWgAAOWpl.jpg?name=orig"
+    },
+    {
+      "text": "Shnyr",
+      "url": "https://x.com/nikgeneburn/status/2133975881714655580",
+      "published": "Fri Dec 18 17:21:12 +0000 2026",
+      "image": ""
+    },
+    {
+      "text": "Every ritual is a rehearsal. The real one hasn't happened yet.",
+      "url": "https://x.com/nikgeneburn/status/2133964837071868125",
+      "published": "Fri Dec 18 16:37:18 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HZ1cHU2XUAAyRaF.jpg?name=orig"
+    },
+    {
+      "text": "🫶",
+      "url": "https://x.com/nikgeneburn/status/2133935759182721249",
+      "published": "Fri Dec 18 14:41:46 +0000 2026",
+      "image": ""
+    },
+    {
+      "text": "👀",
+      "url": "https://x.com/nikgeneburn/status/2133918196583330206",
+      "published": "Fri Dec 18 13:31:59 +0000 2026",
+      "image": "https://pbs.twimg.com/amplify_video_thumb/2133918128467742721/img/KNxbL8bCCk6TqVMR.jpg"
+    }
+  ]
+}
