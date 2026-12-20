@@ -73,7 +73,7 @@ footer{color:#81768a;font-size:11px;margin-top:35px;border-top:1px solid var(--l
 @media(max-width:650px){.location-image-space{min-height:110px}}
 
 
-.location-images{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:12px}
+.map-selector{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 20px;padding:13px 15px;background:#18131c;border:1px solid #493653;border-radius:5px}.map-selector label{color:#e9d8f7;font-size:12px;font-weight:850;letter-spacing:.06em;text-transform:uppercase}.map-selector select{min-width:210px;max-width:100%;padding:10px 12px;background:#0f0b12;border:1px solid #62467a;border-radius:4px;color:#e9e3ee;font:inherit;font-weight:700}.map-selector select:focus{outline:2px solid #bf8bed;outline-offset:2px}.location-map-group[hidden]{display:none!important}.location-images{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:12px}
 .location-shot{margin:0;min-width:0}
 .location-shot figcaption{margin:0 0 7px;color:#e9d8f7;font-size:13px;font-weight:850;letter-spacing:.06em}
 .location-shot img{display:block;width:100%;height:auto;align-self:start;object-fit:contain}
@@ -102,9 +102,10 @@ footer{color:#81768a;font-size:11px;margin-top:35px;border-top:1px solid var(--l
     <h2 id="location-screenshots-title">Location screenshots</h2>
     <p class="intro">Map screenshot spaces for the exact figurine spawn locations.</p>
   </div>
-  <p class="location-guidance">Screenshots are grouped by map. Multiple images can be added beneath each heading.</p>
+  <p class="location-guidance">Choose a map to view only its figurine spawn screenshots, or select All Maps to see everything.</p>
+  <div class="map-selector"><label for="figurineMapSelect">Show map</label><select id="figurineMapSelect"><option value="all">All Maps</option><option value="factory">Factory</option><option value="customs">Customs</option><option value="woods">Woods</option><option value="lighthouse">Lighthouse</option><option value="shoreline">Shoreline</option><option value="reserve">Reserve</option><option value="interchange">Interchange</option><option value="streets">Streets</option><option value="ground-zero">Ground Zero</option></select></div>
   <div class="location-map-list">
-    <section class="location-map-group"><h3>Factory</h3><div class="location-images">
+    <section class="location-map-group" data-map="factory"><h3>Factory</h3><div class="location-images">
       <figure class="location-shot"><figcaption>1. First floor offices 2</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/First%20floor%20offices%202.png" alt="Factory figurine spawn location 1" loading="lazy"></figure>
       <figure class="location-shot"><figcaption>2. First floor offices 3</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/First%20floor%20offices%203.png" alt="Factory figurine spawn location 2" loading="lazy"></figure>
       <figure class="location-shot"><figcaption>3. First floor offices</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/First%20floor%20offices.png" alt="Factory figurine spawn location 3" loading="lazy"></figure>
@@ -115,7 +116,7 @@ footer{color:#81768a;font-size:11px;margin-top:35px;border-top:1px solid var(--l
       <figure class="location-shot"><figcaption>8. Rafters shack, gate zero</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/Rafters%20shack%2C%20gate%20zero.JPG" alt="Factory figurine spawn location 8" loading="lazy"></figure>
       <figure class="location-shot"><figcaption>9. Transit to customs</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/Transit%20to%20customs.png" alt="Factory figurine spawn location 9" loading="lazy"></figure>
     </div></section>
-    <section class="location-map-group"><h3>Customs</h3><div class="location-images">
+    <section class="location-map-group" data-map="customs"><h3>Customs</h3><div class="location-images">
       <figure class="location-shot"><figcaption>1. Bunkbed, Fortress</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/custom.png" alt="Customs figurine spawn location 1" loading="lazy"></figure>
       <figure class="location-shot"><figcaption>2. Garages (behind Big Red)</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/custom%202.png" alt="Customs figurine spawn location 2" loading="lazy"></figure>
       <figure class="location-shot"><figcaption>3. Depot / Chemical Warehouse</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/custom%203.png" alt="Customs figurine spawn location 3" loading="lazy"></figure>
@@ -130,14 +131,15 @@ footer{color:#81768a;font-size:11px;margin-top:35px;border-top:1px solid var(--l
       <figure class="location-shot"><figcaption>12. Three-Story Guard Room</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/custom%2012.png" alt="Customs figurine spawn location 12" loading="lazy"></figure>
       <figure class="location-shot"><figcaption>13. Dorms — Three-Story, Room 204</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/custom%2013.png" alt="Customs figurine spawn location 13" loading="lazy"></figure>
     </div></section>
-    <section class="location-map-group"><h3>Woods</h3><div class="location-image-space" aria-label="Woods screenshot area"></div></section>
-    <section class="location-map-group"><h3>Lighthouse</h3><div class="location-image-space" aria-label="Lighthouse screenshot area"></div></section>
-    <section class="location-map-group"><h3>Shoreline</h3><div class="location-image-space" aria-label="Shoreline screenshot area"></div></section>
-    <section class="location-map-group"><h3>Reserve</h3><div class="location-image-space" aria-label="Reserve screenshot area"></div></section>
-    <section class="location-map-group"><h3>Interchange</h3><div class="location-image-space" aria-label="Interchange screenshot area"></div></section>
-    <section class="location-map-group"><h3>Streets</h3><div class="location-image-space" aria-label="Streets screenshot area"></div></section>
-    <section class="location-map-group"><h3>Ground Zero</h3><div class="location-image-space" aria-label="Ground Zero screenshot area"></div></section>
+    <section class="location-map-group" data-map="woods"><h3>Woods</h3><div class="location-image-space" aria-label="Woods screenshot area"></div></section>
+    <section class="location-map-group" data-map="lighthouse"><h3>Lighthouse</h3><div class="location-image-space" aria-label="Lighthouse screenshot area"></div></section>
+    <section class="location-map-group" data-map="shoreline"><h3>Shoreline</h3><div class="location-image-space" aria-label="Shoreline screenshot area"></div></section>
+    <section class="location-map-group" data-map="reserve"><h3>Reserve</h3><div class="location-image-space" aria-label="Reserve screenshot area"></div></section>
+    <section class="location-map-group" data-map="interchange"><h3>Interchange</h3><div class="location-image-space" aria-label="Interchange screenshot area"></div></section>
+    <section class="location-map-group" data-map="streets"><h3>Streets</h3><div class="location-image-space" aria-label="Streets screenshot area"></div></section>
+    <section class="location-map-group" data-map="ground-zero"><h3>Ground Zero</h3><div class="location-image-space" aria-label="Ground Zero screenshot area"></div></section>
   </div>
 </section>
 </main>
+<script>(function(){const selector=document.getElementById("figurineMapSelect");const groups=[...document.querySelectorAll(".location-map-group[data-map]")];if(!selector||!groups.length)return;selector.addEventListener("change",function(){const chosen=selector.value;groups.forEach(group=>{group.hidden=chosen!=="all"&&group.dataset.map!==chosen});if(chosen!=="all"){const target=groups.find(group=>group.dataset.map===chosen);if(target)target.scrollIntoView({behavior:"smooth",block:"start"})}})})();</script>
 </body></html>
