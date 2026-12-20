@@ -1030,7 +1030,7 @@ function renderBarterLinks(){
   const traderId=referenceId(barter.trader);
   const trader=traderLabel(barter.trader);
   if(traderFilter&&String(traderId)!==traderFilter)continue;
-  const required=(Array.isArray(barter.requiredItems)?barter.requiredItems:[]).filter(req=>req!==null&&req!==undefined).map(req=>({name:barterItemName(req?.item??req),count:req?.count??req?.quantity??1}));
+  const required=(Array.isArray(barter.requiredItems)?barter.requiredItems:[]).filter(req=>req!==null&&req!==undefined).map(req=>({name:barterItemName(req?.item??req),ref:req?.item??req,count:req?.count??req?.quantity??1}));
   const rewardRefs=Array.isArray(barter.rewardItems)?barter.rewardItems:(barter.offeredItem?[barter.offeredItem]:[]);
   const rewards=rewardRefs.filter(req=>req!==null&&req!==undefined).map(req=>({name:barterItemName(req?.item??req),count:req?.count??req?.quantity??1}));
   const taskRef=barter.taskUnlock;
