@@ -23,3 +23,9 @@ CREATE TABLE IF NOT EXISTS game_saves (
   state_json TEXT NOT NULL,
   updated_at INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS game_auth_limits (
+  rate_key TEXT PRIMARY KEY,
+  attempts INTEGER NOT NULL,
+  window_start INTEGER NOT NULL
+);
