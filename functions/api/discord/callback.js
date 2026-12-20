@@ -28,7 +28,10 @@ export async function onRequestGet({ request, env }) {
     if (!Array.isArray(member.roles) || !member.roles.includes(env.DISCORD_PREMIUM_ROLE_ID)) return new Response("Premium member role required. Subscribe in the Escape From Clowns Discord server, then try again.", { status: 403, headers: { "Set-Cookie": clear } });
     const session = await makeSession(user, env.DISCORD_SESSION_SECRET);
     const next = safeReturnPath(saved.next);
-    return new Response(null, { status: 302, headers: { Location: next, "Set-Cookie": [sessionCookie(session), clear].join(", "), "Cache-Control": "no-store" } });
+    const responseHeaders = new Headers({ Location: next, "Cache-Control": "no-store" });
+    responseHeaders.append("Set-Cookie", sessionCookie(session));
+    responseHeaders.append("Set-Cookie", clear);
+    return new Response(null, { status: 302, headers: responseHeaders });
   } catch {
     return new Response("Discord sign-in encountered an error. Please try again.", { status: 502, headers: { "Set-Cookie": clear } });
   }
