@@ -61,6 +61,26 @@ Map bounds, transforms, SVG/tile paths and floor metadata are stored in `map-con
 
 Map artwork is loaded from `assets.tarkov.dev`. Artwork and map metadata remain the property of their respective creators and contributors. This is an unofficial community reference.
 
+## Behind Enemy Lines accounts and cloud saves
+
+The Story Game includes ten Tarkov trader contacts: Prapor, Therapist, Fence, Skier, Peacekeeper, Mechanic, Ragman, Jaeger, Ref and Lightkeeper. Trader contracts award reputation, roubles and equipment. Reputation unlocks loyalty levels and shop stock; Ref unlocks in Chapter 2 and Lightkeeper unlocks through Jaeger's Pathfinder contract. Purchased weapons and armour are delivered to the player's stash.
+
+Each player registers a unique username and password. Passwords are salted and hashed with PBKDF2; the browser receives an HttpOnly, Secure session cookie. The D1 database stores accounts, hashed sessions and one campaign save per user. The save includes character state, stash, raid inventory, trader reputation, completed contracts and progress. The client keeps an account-specific local backup, but the cloud save is authoritative.
+
+### One-time Cloudflare setup
+
+The API code and SQL migration are in the repository, but the database must be created and connected in Cloudflare before account registration can work:
+
+1. Open Cloudflare Dashboard → **Workers & Pages** → **D1 SQL Database** and create a database named `tarkovinfo-game`.
+2. Open the new database's **Console** and run the complete SQL in `migrations/0001_game_accounts.sql`.
+3. Open **Workers & Pages** → the `tarkovinfo` Pages project → **Settings** → **Bindings** → **Add** → **D1 database**.
+4. Set the variable name to exactly `GAME_DB`, select `tarkovinfo-game`, and save.
+5. Trigger a new Pages deployment so the binding becomes available to the Functions runtime.
+
+The Pages Function at `functions/api/game/[[path]].js` implements registration, sign-in, sign-out and per-account save/load endpoints. Until the D1 binding is connected, the account screen displays a database setup message and registration is unavailable.
+
+This initial account release does not yet have email verification or password-reset emails. Players should use a unique password and keep it safe. A lost password cannot currently be recovered.
+
 ## Deploy with GitHub Pages
 
 1. Open repository **Settings → Pages**.
