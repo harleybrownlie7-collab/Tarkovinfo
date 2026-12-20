@@ -78,7 +78,7 @@ The API code and SQL migration are in the repository, but the database must be c
 4. Set the variable name to exactly `GAME_DB`, select `tarkovinfo-game`, and save.
 5. Trigger a new Pages deployment so the binding becomes available to the Functions runtime.
 
-The Pages Function at `functions/api/game/[[path]].js` implements registration, sign-in, sign-out and per-account save/load endpoints. Until the D1 binding is connected, the account screen displays a database setup message and registration is unavailable.
+The Pages Function at `functions/api/game/[[path]].js` implements registration, sign-in, sign-out and per-account save/load endpoints. Until the D1 binding is connected, the account screen displays a database setup message and registration is unavailable. The account and cloud-save features run on the Cloudflare Pages deployment (`tarkovinfo.pages.dev`); a plain GitHub Pages mirror cannot run Pages Functions or connect to this D1 binding.
 
 This initial account release does not yet have email verification or password-reset emails. Players should use a unique password and keep it safe. A lost password cannot currently be recovered.
 
