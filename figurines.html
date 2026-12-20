@@ -64,9 +64,13 @@ footer{color:#81768a;font-size:11px;margin-top:35px;border-top:1px solid var(--l
 @media(max-width:650px){.location-grid{grid-template-columns:1fr}.screenshot-space{min-height:155px}}
 
 
-/* Keep screenshot section open-ended: multiple images can be added per map */
-.location-guidance{margin:0;color:#a99eaf;font-size:12px}
-.location-grid,.location-map,.screenshot-space{display:none!important}
+/* Plain map headings with open space for multiple screenshots; no image boxes */
+.location-guidance{margin:0 0 22px;color:#a99eaf;font-size:12px}
+.location-map-list{display:block}
+.location-map-group{padding:0 0 22px;margin:0 0 20px;border-bottom:1px solid #33283b}
+.location-map-group h3{margin:0;color:#e9d8f7;font-size:17px;font-weight:850;letter-spacing:.04em;text-transform:uppercase}
+.location-image-space{min-height:150px}
+@media(max-width:650px){.location-image-space{min-height:110px}}
 
 </style>
 </head>
@@ -93,7 +97,20 @@ footer{color:#81768a;font-size:11px;margin-top:35px;border-top:1px solid var(--l
     <h2 id="location-screenshots-title">Location screenshots</h2>
     <p class="intro">Map screenshot spaces for the exact figurine spawn locations.</p>
   </div>
-  <p class="location-guidance">Add as many location screenshots as needed for each map below.</p>
+  <p class="location-guidance">Screenshots are grouped by map. Multiple images can be added beneath each heading.</p>
+  <div class="location-map-list">
+    <section class="location-map-group"><h3>Factory (Day)</h3><div class="location-image-space" aria-label="Factory (Day) screenshot area"></div></section>
+    <section class="location-map-group"><h3>Customs</h3><div class="location-image-space" aria-label="Customs screenshot area"></div></section>
+    <section class="location-map-group"><h3>Woods</h3><div class="location-image-space" aria-label="Woods screenshot area"></div></section>
+    <section class="location-map-group"><h3>Lighthouse</h3><div class="location-image-space" aria-label="Lighthouse screenshot area"></div></section>
+    <section class="location-map-group"><h3>Shoreline</h3><div class="location-image-space" aria-label="Shoreline screenshot area"></div></section>
+    <section class="location-map-group"><h3>Reserve</h3><div class="location-image-space" aria-label="Reserve screenshot area"></div></section>
+    <section class="location-map-group"><h3>Interchange</h3><div class="location-image-space" aria-label="Interchange screenshot area"></div></section>
+    <section class="location-map-group"><h3>Streets</h3><div class="location-image-space" aria-label="Streets screenshot area"></div></section>
+    <section class="location-map-group"><h3>Factory (Night)</h3><div class="location-image-space" aria-label="Factory (Night) screenshot area"></div></section>
+    <section class="location-map-group"><h3>Ground Zero 21</h3><div class="location-image-space" aria-label="Ground Zero 21 screenshot area"></div></section>
+    <section class="location-map-group"><h3>Ground Zero</h3><div class="location-image-space" aria-label="Ground Zero screenshot area"></div></section>
+  </div>
 </section>
 </main>
 </body></html>
