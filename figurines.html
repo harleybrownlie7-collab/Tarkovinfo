@@ -49,6 +49,20 @@ footer{color:#81768a;font-size:11px;margin-top:35px;border-top:1px solid var(--l
 @media(max-width:1100px){.spawn-map-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:800px){.spawn-map-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.spawn-map-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.spawn-map-title{font-size:12px;padding:7px 5px}.spawn-map ul{padding:7px 8px 9px}.spawn-map li{font-size:11px;padding-left:12px}}
 
+
+/* Location screenshot spaces */
+.location-screenshots{margin:38px 0 12px;padding-top:25px;border-top:2px solid #493653}
+.location-title{margin-bottom:18px}
+.location-title h2{margin:4px 0 7px;font-size:clamp(23px,3vw,32px);letter-spacing:-.02em}
+.location-title .intro{margin-bottom:0}
+.location-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.location-map{min-width:0;padding:12px;background:linear-gradient(145deg,#1d1723,#110e15);border:1px solid #493b53;border-radius:7px}
+.location-map h3{margin:0 0 10px;color:#e9d8f7;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+.screenshot-space{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px dashed #76598c;border-radius:5px;background:repeating-linear-gradient(135deg,#17121c,#17121c 12px,#1b1521 12px,#1b1521 24px);color:#c5a9dc;text-align:center}
+.screenshot-space span{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.screenshot-space small{color:#95869f;font-size:11px}
+@media(max-width:650px){.location-grid{grid-template-columns:1fr}.screenshot-space{min-height:155px}}
+
 </style>
 </head>
 <body>
@@ -68,5 +82,25 @@ footer{color:#81768a;font-size:11px;margin-top:35px;border-top:1px solid var(--l
 <article class="spawn-map"><h2 class="spawn-map-title">Factory (Night)</h2><ul><li>Cultist</li><li>Mechanic</li><li>Tagilla</li></ul></article>
 <article class="spawn-map"><h2 class="spawn-map-title">GZ 21</h2><ul><li>Den</li><li>Mutkevich</li><li>Elvisvista</li><li>Ref</li><li>Therapist</li></ul></article>
 <article class="spawn-map"><h2 class="spawn-map-title">GZ</h2><ul><li>Den</li><li>Mutkevich</li><li>Ref</li><li>Scav</li><li>Therapist</li></ul></article></div>
+<section class="location-screenshots" aria-labelledby="location-screenshots-title">
+  <div class="location-title">
+    <span class="eyebrow">Map-by-map reference</span>
+    <h2 id="location-screenshots-title">Location screenshots</h2>
+    <p class="intro">Map screenshot spaces for the exact figurine spawn locations.</p>
+  </div>
+  <div class="location-grid">
+    <article class="location-map" id="location-1"><h3>Factory (Day)</h3><div class="screenshot-space"><span>Map screenshot</span><small>Location image to be added</small></div></article>
+    <article class="location-map" id="location-2"><h3>Customs</h3><div class="screenshot-space"><span>Map screenshot</span><small>Location image to be added</small></div></article>
+    <article class="location-map" id="location-3"><h3>Woods</h3><div class="screenshot-space"><span>Map screenshot</span><small>Location image to be added</small></div></article>
+    <article class="location-map" id="location-4"><h3>Lighthouse</h3><div class="screenshot-space"><span>Map screenshot</span><small>Location image to be added</small></div></article>
+    <article class="location-map" id="location-5"><h3>Shoreline</h3><div class="screenshot-space"><span>Map screenshot</span><small>Location image to be added</small></div></article>
+    <article class="location-map" id="location-6"><h3>Reserve</h3><div class="screenshot-space"><span>Map screenshot</span><small>Location image to be added</small></div></article>
+    <article class="location-map" id="location-7"><h3>Interchange</h3><div class="screenshot-space"><span>Map screenshot</span><small>Location image to be added</small></div></article>
+    <article class="location-map" id="location-8"><h3>Streets</h3><div class="screenshot-space"><span>Map screenshot</span><small>Location image to be added</small></div></article>
+    <article class="location-map" id="location-9"><h3>Factory (Night)</h3><div class="screenshot-space"><span>Map screenshot</span><small>Location image to be added</small></div></article>
+    <article class="location-map" id="location-10"><h3>Ground Zero 21</h3><div class="screenshot-space"><span>Map screenshot</span><small>Location image to be added</small></div></article>
+    <article class="location-map" id="location-11"><h3>Ground Zero</h3><div class="screenshot-space"><span>Map screenshot</span><small>Location image to be added</small></div></article>
+  </div>
+</section>
 </main>
 </body></html>
