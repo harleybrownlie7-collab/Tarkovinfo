@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="612" viewBox="0 0 512 612">
+<defs>
+ <linearGradient id="ivory" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#f4f0e8"/><stop offset="1" stop-color="#c9c4bd"/></linearGradient>
+ <linearGradient id="red" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#ff3737"/><stop offset=".45" stop-color="#c90008"/><stop offset="1" stop-color="#760009"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1688ee"/><stop offset="1" stop-color="#002b78"/></linearGradient>
+ <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f0f1f2"/><stop offset=".3" stop-color="#555d66"/><stop offset=".65" stop-color="#171b20"/><stop offset="1" stop-color="#858b91"/></linearGradient>
+ <radialGradient id="nose" cx=".35" cy=".25"><stop stop-color="#ff8c8c"/><stop offset=".35" stop-color="#f31b24"/><stop offset="1" stop-color="#87000a"/></radialGradient>
+ <filter id="shadow" x="-.3" y="-.3" width="1.6" height="1.7"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<path d="M104 84 Q256 7 408 84 Q473 148 467 320 Q457 500 256 594 Q55 500 45 320 Q39 148 104 84Z" fill="#000" opacity=".35" filter="url(#shadow)"/>
+<!-- mask shell -->
+<path d="M108 77 Q256 15 404 77 Q461 133 455 306 Q449 485 256 583 Q63 485 57 306 Q51 133 108 77Z" fill="url(#ivory)" stroke="#17191d" stroke-width="13"/>
+<path d="M108 77 Q256 15 404 77 Q461 133 455 306 Q449 485 256 583 Q63 485 57 306 Q51 133 108 77Z" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4"/>
+<!-- red brows and blue triangles -->
+<path d="M112 173 Q145 112 211 139 Q181 142 155 194 Q139 185 112 173Z" fill="url(#red)"/>
+<path d="M400 173 Q367 112 301 139 Q331 142 357 194 Q373 185 400 173Z" fill="url(#red)"/>
+<path d="M163 192 L222 310 L116 310Z" fill="url(#blue)"/>
+<path d="M349 192 L396 310 L290 310Z" fill="url(#blue)"/>
+<path d="M166 207 L218 301 M346 207 L294 301" fill="none" stroke="#5bb6ff" stroke-width="5" opacity=".55"/>
+<!-- eye sockets -->
+<ellipse cx="166" cy="330" rx="73" ry="39" fill="#090d11" stroke="#555b60" stroke-width="8"/>
+<ellipse cx="346" cy="330" rx="73" ry="39" fill="#090d11" stroke="#555b60" stroke-width="8"/>
+<ellipse cx="166" cy="321" rx="62" ry="27" fill="#020405"/>
+<ellipse cx="346" cy="321" rx="62" ry="27" fill="#020405"/>
+<!-- red nose -->
+<path d="M256 367 C226 367 213 391 216 415 C219 442 243 451 256 451 C269 451 293 442 296 415 C299 391 286 367 256 367Z" fill="url(#nose)" stroke="#79000a" stroke-width="5"/>
+<ellipse cx="239" cy="391" rx="12" ry="7" fill="#fff" opacity=".5"/>
+<!-- broad grin -->
+<path d="M91 405 Q256 520 421 405 Q397 535 256 551 Q115 535 91 405Z" fill="url(#red)" stroke="#710008" stroke-width="7"/>
+<path d="M105 415 Q256 490 407 415" fill="none" stroke="#ff8a8a" stroke-width="7" opacity=".8"/>
+<path d="M120 446 Q256 519 392 446" fill="none" stroke="#9b0008" stroke-width="5" opacity=".8"/>
+<!-- lower cheek contour -->
+<path d="M78 348 Q77 468 146 520 M434 348 Q435 468 366 520" fill="none" stroke="#9d9992" stroke-width="5" opacity=".65"/>
+<!-- metal side clamps -->
+<g fill="url(#steel)" stroke="#11151a" stroke-width="7">
+ <rect x="39" y="261" width="43" height="85" rx="12"/><rect x="430" y="261" width="43" height="85" rx="12"/>
+ <rect x="57" y="390" width="38" height="73" rx="10" transform="rotate(-16 76 426)"/>
+ <rect x="417" y="390" width="38" height="73" rx="10" transform="rotate(16 436 426)"/>
+ <rect x="93" y="42" width="91" height="48" rx="11" transform="rotate(-29 138 66)"/>
+ <rect x="328" y="42" width="91" height="48" rx="11" transform="rotate(29 373 66)"/>
+</g>
+<g fill="#d4d8dc" stroke="#11151a" stroke-width="5">
+ <circle cx="60" cy="283" r="7"/><circle cx="60" cy="326" r="7"/><circle cx="452" cy="283" r="7"/><circle cx="452" cy="326" r="7"/>
+ <circle cx="76" cy="408" r="6"/><circle cx="436" cy="408" r="6"/>
+ <circle cx="117" cy="65" r="7"/><circle cx="158" cy="50" r="7"/><circle cx="354" cy="50" r="7"/><circle cx="395" cy="65" r="7"/>
+</g>
+<!-- top locking buckles -->
+<g fill="url(#steel)" stroke="#090d11" stroke-width="8">
+ <path d="M111 8 L168 8 Q180 8 180 21 L180 51 Q180 64 168 64 L111 64 Q99 64 99 51 L99 21 Q99 8 111 8Z" transform="rotate(-24 139 36)"/>
+ <path d="M344 8 L401 8 Q413 8 413 21 L413 51 Q413 64 401 64 L344 64 Q332 64 332 51 L332 21 Q332 8 344 8Z" transform="rotate(24 372 36)"/>
+</g>
+<g fill="none" stroke="#cbd0d4" stroke-width="5" opacity=".9"><path d="M111 22 L165 22 M347 22 L401 22"/></g>
+</svg>
