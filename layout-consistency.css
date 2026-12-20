@@ -21,3 +21,6 @@ footer{width:100%;margin:0;padding:24px 18px;text-align:center}
 @media(max-width:1050px){:root{--site-gutter:20px}header .nav,header nav.nav{column-gap:10px}header .navlinks,header nav.nav>.navlinks{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:35px}header .navlinks a,header nav.nav>.navlinks a{height:35px;min-height:35px;font-size:11px}}
 @media(max-width:600px){:root{--site-gutter:14px}header{position:relative}header .nav,header nav.nav{grid-template-columns:minmax(0,1fr) auto auto;column-gap:6px;row-gap:10px;padding:11px 0 12px}header .nav>.brand,header nav.nav>.brand{font-size:17px;letter-spacing:1.4px}header .brand-title{font-size:17px;letter-spacing:1.4px}header .brand-credit,header .donation-credit{font-size:9px}header .discord-link,header .support-link{min-height:27px;padding:4px 6px;font-size:8px}header .navlinks,header nav.nav>.navlinks{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:34px;gap:5px}header .navlinks a,header nav.nav>.navlinks a{height:34px;min-height:34px;padding:0 5px;font-size:10px}main{padding:22px 0 48px}main>.hero{min-height:0;padding:20px 0}}
 @media(prefers-reduced-motion:reduce){header .navlinks a{transition:none}}
+
+/* Hide the small live boss-data status message shown across the site. */
+.data-status{display:none!important}
