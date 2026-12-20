@@ -327,7 +327,7 @@ $id("keyRows").querySelectorAll(".key-thumb-slot").forEach(slot=>{
  const key=slot.dataset.keyImageId;let node=keyThumbNodes.get(key);
  if(!node){
   const item=records.find(x=>String(x.key.id||x.key.normalizedName||x.key.name||"")===key)?.key;
-  const urls=[item?.iconLink,item?.iconLinkFallback,item?.gridImageLink,item?.imageLink,item?.imageLinkFallback,item?.image8xLink,item?.image512pxLink,item?.baseImageLink].filter((v,i,a)=>typeof v==="string"&&/^https?:\\/\\//i.test(v)&&a.indexOf(v)===i);
+  const urls=[item?.iconLink,item?.iconLinkFallback,item?.gridImageLink,item?.imageLink,item?.imageLinkFallback,item?.image8xLink,item?.image512pxLink,item?.baseImageLink].filter((v,i,a)=>typeof v==="string"&&v.startsWith("http")&&a.indexOf(v)===i);
   if(urls.length){node=document.createElement("img");node.className="key-thumb";node.alt=item?.name||"Key";node.loading="eager";node.decoding="async";let next=0;node.onerror=()=>{if(next<urls.length)node.src=urls[next++];else node.style.visibility="hidden"};node.src=urls[next++]}
   else{node=document.createElement("div");node.className="key-thumb key-thumb-empty";node.setAttribute("aria-hidden","true");node.textContent="KEY"}
   keyThumbNodes.set(key,node);
