@@ -38,18 +38,35 @@ h1{margin:5px 0 8px;font-size:clamp(28px,4vw,44px);line-height:1.1;letter-spacin
 .small{font-size:11px;color:#81768a;margin-top:8px}
 footer{color:#81768a;font-size:11px;margin-top:35px;border-top:1px solid var(--line);padding-top:14px}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.navlinks{gap:12px;font-size:12px}.cards{grid-template-columns:1fr 1fr}}@media(max-width:540px){.nav{padding:12px;gap:10px}.navlinks{display:none}main{padding:22px 14px 34px}.cards{grid-template-columns:1fr}}
+
+/* Figurine map cards — crisp, responsive text instead of a raster poster */
+.spawn-map-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0 40px}
+.spawn-map{min-width:0;overflow:hidden;border:1px solid #42e51c;border-radius:9px;background:linear-gradient(155deg,#071508,#090d0a 62%);box-shadow:0 0 0 1px #1a7219 inset,0 8px 24px #0005}
+.spawn-map-title{margin:0;padding:10px 12px;background:linear-gradient(90deg,#22e900,#70ff20 52%,#1ac900);color:#071006;text-align:center;text-transform:uppercase;font-size:clamp(15px,1.5vw,20px);font-weight:950;letter-spacing:.035em;line-height:1.2}
+.spawn-map ul{list-style:none;margin:0;padding:13px 18px 17px;display:grid;grid-template-columns:1fr;gap:4px}
+.spawn-map li{position:relative;padding-left:18px;color:#f1f3ef;font-size:15px;font-weight:700;line-height:1.32;overflow-wrap:anywhere}
+.spawn-map li:before{content:"•";position:absolute;left:2px;color:#8aff59;font-size:17px}
+@media(max-width:950px){.spawn-map-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.spawn-map-grid{grid-template-columns:1fr;gap:12px}.spawn-map-title{font-size:18px}.spawn-map li{font-size:15px}}
+
 </style>
 </head>
 <body>
 <header><nav class="nav"><a class="brand" href="index.html"><span class="brand-title">TARKOV INFO</span><span class="brand-credit">by ClownPrince ↗</span></a><div class="navlinks"><a href="index.html">Home</a><a href="news.html">News</a><a href="patch-notes.html">Patch Notes</a><a href="changes.html">Game Changes</a><a href="maps.html">Maps</a><a href="bosses.html">Bosses</a><a href="extracts.html">Extracts</a><a href="keys.html">Keys</a><a href="quests.html">Quests</a><a href="loot.html">Loot</a><a href="items.html">Items</a><a href="ammo.html">Ammo</a><a href="hideout.html">Hideout</a><a href="crafts.html">Crafts</a><a href="barters.html">Barters</a><a href="figurines.html" class="active" aria-current="page">Figurine Spawns</a></div><a class="discord-link" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">DISCORD ↗</a><a class="support-link" href="https://streamelements.com/clownprinceoftarkov/tip" target="_blank" rel="noopener noreferrer">SUPPORT ↗</a></nav></header><div class="refresh-hint" role="note">If something doesn’t load or work, please press the Refresh tab.</div>
 <main>
-<section class="figurine-infographic" aria-label="Figurine spawn locations infographic">
-<a href="/figurine-spawn-locations.webp?v=8daab13" target="_blank" rel="noopener noreferrer" aria-label="Open full-size figurine spawn locations infographic"><img src="/figurine-spawn-locations.webp?v=8daab13" alt="Escape from Tarkov figurine spawn locations by map" loading="eager"></a>
-</section>
-<section class="map-section" id="factory"><div class="map-heading"><h2>Factory</h2></div></section>
-<section class="map-section" id="customs"><div class="map-heading"><h2>Customs</h2></div></section>
-<section class="map-section" id="woods"><div class="map-heading"><h2>Woods</h2></div></section>
-<section class="map-section" id="interchange"><div class="map-heading"><h2>Interchange</h2></div></section>
-<section class="map-section" id="reserve"><div class="map-heading"><h2>Reserve</h2></div></section>
+<div class="eyebrow">Tarkov collectible reference</div>
+<h1>Figurine Spawn Locations</h1>
+<p class="intro">Figurines reported on each map, grouped by location.</p>
+<div class="spawn-map-grid"><article class="spawn-map"><h2 class="spawn-map-title">Factory (Day)</h2><ul><li>Mechanic</li><li>Scav</li><li>Tagilla</li></ul></article>
+<article class="spawn-map"><h2 class="spawn-map-title">Customs</h2><ul><li>BEAR</li><li>Cultist</li><li>Elvisvista</li><li>Fence</li><li>Prapor</li><li>Reshala</li><li>Scav</li><li>Skier</li></ul></article>
+<article class="spawn-map"><h2 class="spawn-map-title">Woods</h2><ul><li>BTR</li><li>Cultist</li><li>Jaegar</li><li>Rzhy</li><li>Scav</li><li>Mastichin</li><li>USEC</li></ul></article>
+<article class="spawn-map"><h2 class="spawn-map-title">Lighthouse</h2><ul><li>BD Leader</li><li>BTR</li><li>Jaegar</li><li>Lightkeeper</li><li>Peacekeeper</li><li>Rzhy</li><li>Scav</li><li>Walking Tank</li><li>Wedge</li><li>USEC</li></ul></article>
+<article class="spawn-map"><h2 class="spawn-map-title">Shoreline</h2><ul><li>BD Operator</li><li>Cultist</li><li>Jaegar</li><li>Peacekeeper</li><li>Scav</li><li>Wedge</li><li>Therapist</li></ul></article>
+<article class="spawn-map"><h2 class="spawn-map-title">Reserve</h2><ul><li>BEAR</li><li>BD Operator</li><li>BD Team Leader</li><li>Den</li><li>Prapor</li><li>Scav</li><li>Walking Tank</li></ul></article>
+<article class="spawn-map"><h2 class="spawn-map-title">Interchange</h2><ul><li>Cat</li><li>Jaegar</li><li>Killa</li><li>Mechanic</li><li>Peacekeeper</li><li>Ragman</li><li>Scav</li><li>Skier</li></ul></article>
+<article class="spawn-map"><h2 class="spawn-map-title">Streets</h2><ul><li>BTR</li><li>Cat</li><li>Mutkevich</li><li>Elvisvista</li><li>Fence</li><li>Ragman</li><li>Ref</li><li>Scav</li><li>Mastichin</li></ul></article>
+<article class="spawn-map"><h2 class="spawn-map-title">Factory (Night)</h2><ul><li>Cultist</li><li>Mechanic</li><li>Tagilla</li></ul></article>
+<article class="spawn-map"><h2 class="spawn-map-title">GZ 21</h2><ul><li>Den</li><li>Mutkevich</li><li>Elvisvista</li><li>Ref</li><li>Therapist</li></ul></article>
+<article class="spawn-map"><h2 class="spawn-map-title">GZ</h2><ul><li>Den</li><li>Mutkevich</li><li>Ref</li><li>Scav</li><li>Therapist</li></ul></article></div>
 </main>
 </body></html>
