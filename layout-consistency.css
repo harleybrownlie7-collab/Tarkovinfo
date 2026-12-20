@@ -27,3 +27,17 @@ footer{width:100%;margin:0;padding:24px 18px;text-align:center}
 
 /* Small site-wide help note for refreshing pages when data fails to load. */
 .refresh-hint{width:min(var(--site-width,1380px),calc(100% - 2 * var(--site-gutter,24px)));margin:10px auto 0;padding:7px 12px;border:1px solid #59436b;border-radius:4px;background:#bf8bed0d;color:#c9b9d4;font-size:12px;line-height:1.4;text-align:center;letter-spacing:.01em}
+
+/* Gold outline marks the Game Changes tab as supporter access (visual test only). */
+header .navlinks a[href="changes.html"]{
+  border:1px solid #d5a83e!important;
+  color:#f3d27a!important;
+  background:linear-gradient(135deg,rgba(213,168,62,.16),rgba(213,168,62,.06))!important;
+  box-shadow:inset 0 -2px 0 #d5a83e,0 0 9px rgba(213,168,62,.12);
+}
+header .navlinks a[href="changes.html"]:hover,
+header .navlinks a[href="changes.html"]:focus-visible{
+  border-color:#f3cf68!important;
+  color:#ffe7a2!important;
+  background:rgba(213,168,62,.2)!important;
+}
