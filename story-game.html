@@ -55,6 +55,57 @@ const SAVE_KEY="tarkovInfoBehindEnemyLines_v1";
 const initial=()=>({chapter:1,scene:"wake",health:440,maxHealth:440,energy:100,water:100,cash:12000,raidSeconds:0,location:"Customs - Apartment Block",weapon:"Makarov PM",mag:8,magSize:8,ammoReserve:24,armour:"None",armourDurability:0,inventory:[{id:"bandage",name:"Aseptic Bandage",qty:1,value:2500},{id:"painkillers",name:"Analgin",qty:1,value:1800},{id:"ammo9",name:"9x18mm PM PST gzh",qty:16,value:18}],stash:[{id:"food",name:"Crackers",qty:1,value:1200}],quests:[{name:"No Way Out",detail:"Reach the Customs warehouse and recover the sealed package.",status:"ACTIVE"}],reputation:{prapor:0,therapist:0,skier:0},flags:{searched:false,radio:false,package:false,warehouseScav:false,officeKey:false,extracted:false},dead:false,log:["You regain consciousness in a dark apartment. Your squad is missing."]});
 let g=initial(), view="inventory", authUser=null, selectedTrader="prapor", cloudTimer=null;
 const $=id=>document.getElementById(id), fmt=n=>Math.max(0,Math.floor(n)).toLocaleString("en-GB");
+const TRADERS=[
+{id:"prapor",name:"Prapor",role:"Military supplies · weapons · ammunition",unlock:1,goods:[["weapon_aks74u","AKS-74U",45000,0,"weapon",30],["ammo545","5.45×39 PP",2800,0,"item"],["weapon_ak74m","AK-74M",85000,20,"weapon",30],["weapon_rpk16","RPK-16",155000,50,"weapon",95],["weapon_svd","SVD-S",210000,90,"weapon",10]]},
+{id:"therapist",name:"Therapist",role:"Medical supplies · recovery · provisions",unlock:1,goods:[["salewa","Salewa First Aid Kit",22000,0,"item"],["ifak","IFAK",18000,0,"item"],["grizzly","Grizzly First Aid Kit",65000,20,"item"],["surv12","Surv12 Field Surgical Kit",48000,50,"item"],["sj6","SJ6 TGLabs",52000,90,"item"]]},
+{id:"fence",name:"Fence",role:"Scavenger market · oddities · recovered gear",unlock:1,goods:[["bandage","Aseptic Bandage",1500,0,"item"],["crackers","Crackers",1200,0,"item"],["ammo9","9×18mm PST gzh · 24 rounds",600,0,"ammo"],["weapon_vpo136","VPO-136",30000,20,"weapon",30],["weapon_vepr12","Vepr-12",52000,50,"weapon",8]]},
+{id:"skier",name:"Skier",role:"Weapons · imports · black-market equipment",unlock:1,goods:[["weapon_vpo209","VPO-209",28000,0,"weapon",10],["weapon_ak103","AK-103",80000,20,"weapon",30],["weapon_scarL","SCAR-L",165000,50,"weapon",30],["weapon_mp7","MP7A2",195000,90,"weapon",40]]},
+{id:"peacekeeper",name:"Peacekeeper",role:"Western weapons · NATO ammunition · tactical gear",unlock:1,goods:[["weapon_mp5","MP5",48000,0,"weapon",30],["weapon_m4a1","M4A1",125000,20,"weapon",30],["weapon_mk18","MK-18",290000,50,"weapon",10],["weapon_sr25","SR-25",220000,90,"weapon",20]]},
+{id:"mechanic",name:"Mechanic",role:"Weapon systems · parts · specialist firearms",unlock:1,goods:[["weapon_mp153","MP-153",36000,0,"weapon",8],["weapon_ak101","AK-101",95000,20,"weapon",30],["weapon_tx15","TX-15 DML",145000,50,"weapon",30],["weapon_rsass","RSASS",240000,90,"weapon",20]]},
+{id:"ragman",name:"Ragman",role:"Armour · helmets · rigs · clothing",unlock:1,goods:[["paca","PACA Soft Armour",32000,0,"armour"],["6b47","6B47 Helmet",26000,20,"armour"],["trooper","5.11 Tactical TacTec",125000,50,"armour"],["slick","LBT 6094A Slick",240000,90,"armour"]]},
+{id:"jaeger",name:"Jaeger",role:"Hunting rifles · shotguns · survival equipment",unlock:1,goods:[["weapon_mosin","Mosin Infantry",48000,0,"weapon",5],["weapon_mp133","MP-133",26000,20,"weapon",6],["weapon_svt","SVT-40",88000,50,"weapon",10],["weapon_m700","M700",155000,90,"weapon",5]]},
+{id:"ref",name:"Ref",role:"Arena rewards · specialist equipment · rare stock",unlock:2,goods:[["weapon_mk47","Mk47 Mutant",210000,20,"weapon",30],["weapon_p90","P90",145000,20,"weapon",50],["weapon_g28","G28",255000,50,"weapon",20],["weapon_famas","FAMAS",190000,90,"weapon",25]]},
+{id:"lightkeeper",name:"Lightkeeper",role:"Classified technology · endgame equipment",unlock:99,goods:[["weapon_hk416","HK 416A5",230000,20,"weapon",30],["weapon_ash12","ASh-12",210000,50,"weapon",20],["weapon_mdr762","Mk 17 MDR",260000,90,"weapon",20],["intel","Intelligence Folder",125000,90,"item"]]}
+];
+const TRADER_QUESTS=[
+["p_welcome","prapor","Debut Contract","Deploy once and report back.", "raids",1,15,12000,["ammo545","5.45×39 PP",30]],
+["p_scavs","prapor","Checking","Eliminate one hostile Scav.", "scavKills",1,20,18000,["weapon_aks74u","AKS-74U",1]],
+["p_extract","prapor","Delivery from the East","Complete two successful extractions.", "extractions",2,30,35000,["weapon_ak74m","AK-74M",1]],
+["treatment","therapist","Shortage","Recover supplies during a raid.", "itemsFound",2,15,14000,["salewa","Salewa First Aid Kit",1]],
+["t_recovery","therapist","Painkiller","Survive one extraction.", "extractions",1,20,22000,["grizzly","Grizzly First Aid Kit",1]],
+["t_records","therapist","Health Care Privacy","Reach the second campaign chapter.", "chapter",2,35,50000,["surv12","Surv12 Surgical Kit",1]],
+["fence_intro","fence","Collector","Bring back three pieces of loot.", "itemsFound",3,15,10000,["bandage","Aseptic Bandage",3]],
+["fence_raid","fence","No Questions Asked","Complete three deployments.", "raids",3,25,25000,["weapon_vpo136","VPO-136",1]],
+["fence_hunt","fence","Local Trouble","Eliminate two Scavs.", "scavKills",2,30,32000,["weapon_vepr12","Vepr-12",1]],
+["skier_intro","skier","Supplier","Complete two deployments.", "raids",2,15,16000,["weapon_vpo209","VPO-209",1]],
+["skier_tech","skier","Chemical Trail","Recover four useful items.", "itemsFound",4,25,32000,["weapon_ak103","AK-103",1]],
+["skier_deal","skier","Loyal Customer","Reach the second chapter.", "chapter",2,35,55000,["weapon_scarL","SCAR-L",1]],
+["peace_intro","peacekeeper","Fishing Gear","Extract from a raid.", "extractions",1,15,18000,["weapon_mp5","MP5",1]],
+["peace_contact","peacekeeper","Humanitarian Supplies","Complete two extractions.", "extractions",2,25,38000,["weapon_m4a1","M4A1",1]],
+["peace_elite","peacekeeper","Wet Job","Eliminate one hostile PMC.", "pmcKills",1,40,70000,["weapon_sr25","SR-25",1]],
+["mechanic_intro","mechanic","Gunsmith: Field Test","Recover three items in the field.", "itemsFound",3,15,16000,["weapon_mp153","MP-153",1]],
+["mechanic_parts","mechanic","Signal","Complete three deployments.", "raids",3,25,40000,["weapon_ak101","AK-101",1]],
+["mechanic_master","mechanic","A Shooter Born","Reach the second chapter.", "chapter",2,40,65000,["weapon_tx15","TX-15 DML",1]],
+["ragman_intro","ragman","Only Business","Survive one extraction.", "extractions",1,15,16000,["paca","PACA Soft Armour",1]],
+["ragman_stock","ragman","Sew It Good","Complete two deployments.", "raids",2,25,35000,["6b47","6B47 Helmet",1]],
+["ragman_kit","ragman","A Well-Dressed Operator","Eliminate two Scavs.", "scavKills",2,35,52000,["trooper","TacTec Armour",1]],
+["jaeger_intro","jaeger","The Survivalist","Complete two deployments.", "raids",2,15,18000,["weapon_mosin","Mosin Infantry",1]],
+["jaeger_hunt","jaeger","Huntsman Path","Eliminate two Scavs.", "scavKills",2,30,42000,["weapon_svt","SVT-40",1]],
+["jaeger_pathfinder","jaeger","Pathfinder","Complete three deployments and reach Chapter 2.", "raids",3,50,80000,["weapon_m700","M700",1]],
+["ref_intro","ref","Arena Invitation","Reach the second chapter.", "chapter",2,20,30000,["weapon_p90","P90",1]],
+["ref_champion","ref","Proving Ground","Complete two extractions.", "extractions",2,35,55000,["weapon_mk47","Mk47 Mutant",1]],
+["ref_elite","ref","Arena Champion","Eliminate one hostile PMC.", "pmcKills",1,45,85000,["weapon_g28","G28",1]],
+["light_intro","lightkeeper","Network Provider","Complete three extractions.", "extractions",3,30,90000,["intel","Intelligence Folder",1]],
+["light_signal","lightkeeper","Getting Acquainted","Reach Chapter 2 and complete four deployments.", "raids",4,45,125000,["weapon_hk416","HK 416A5",1]],
+["light_final","lightkeeper","Knights of the Lighthouse","Eliminate two hostile PMCs.", "pmcKills",2,60,180000,["weapon_mdr762","Mk 17 MDR",1]]
+];
+function traderLevel(rep){return rep>=90?4:rep>=50?3:rep>=20?2:1}
+function traderUnlocked(id){if(id==="ref")return g.chapter>=2;if(id==="lightkeeper")return g.completedTraderQuests.includes("jaeger_pathfinder");return true}
+function questProgress(q){const v=q.goal==="chapter"?g.chapter:Number(g.stats[q.goal]||0);return Math.min(q.amount,v)}
+function questDone(q){return questProgress(q)>=q.amount}
+function traderRep(id,amount){g.traders[id]=Math.max(0,Math.min(100,Number(g.traders[id]||0)+amount));g.reputation[id]=g.traders[id]}
+function traderQuestCards(id){return TRADER_QUESTS.filter(q=>q[1]===id)}
+function grantTraderReward(q){const [id,trader,name,desc,goal,amount,rep,cash,reward]=q;g.completedTraderQuests.push(id);traderRep(trader,rep);g.cash+=cash;const [itemId,itemName,qty]=reward;g.stash.push({id:itemId,name:itemName,qty:qty,value:Math.round(cash*.4),type:itemId.startsWith("weapon_")?"weapon":"item",capacity:TRADERS.flatMap(t=>t.goods).find(x=>x[0]===itemId)?.[5]||30});log(name+" completed: +"+rep+" "+TRADERS.find(t=>t.id===trader).name+" reputation, ₽"+fmt(cash)+", "+itemName+" secured in stash.","good");save();renderView();renderStats()}
 function localKey(){return SAVE_KEY+"::"+(authUser||"guest")}
 function saveLocal(){try{localStorage.setItem(localKey(),JSON.stringify(g));}catch(e){}}
 async function api(route,method="GET",payload){const response=await fetch("/api/game/"+route,{method,credentials:"same-origin",headers:payload?{"Content-Type":"application/json"}:{},body:payload?JSON.stringify(payload):undefined});let data={};try{data=await response.json()}catch(e){}if(!response.ok){const error=new Error(data.error||"Game service unavailable.");error.status=response.status;throw error}return data}
