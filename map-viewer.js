@@ -1338,7 +1338,7 @@ async function jumpToMap(key,p,label){
 async function init(){
  install();
  if(document.body.dataset.page!=="maps"){
-  window.TarkovIntel={jumpToMap:jumpToMap,refreshMap:()=>{},getActiveMap:()=>null,loadBarters:loadBarterData};
+  window.TarkovIntel={jumpToMap:jumpToMap,refreshMap:()=>{},getActiveMap:()=>null,loadBarters:loadBarterData,loadHideout:loadHideoutData};
   if(live.maps?.length)renderAll();
   return;
  }
