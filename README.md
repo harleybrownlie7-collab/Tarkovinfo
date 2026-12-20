@@ -18,7 +18,8 @@ Unofficial Escape from Tarkov community database, progression tracker and intera
 - **Hideout upgrades:** station levels, required items, trader levels and station prerequisites.
 - **Hideout crafts:** searchable recipes by station, materials, rewards and craft duration.
 - **Trader barters:** searchable trader exchanges, loyalty level, required items and rewards.
-- **Field Guides:** practical map, quest-routing, keys/loot and ammunition preparation guides linked to the database.\n- **Behind Enemy Lines story game:** a hardcore, choice-driven single-player campaign with branching story decisions, combat, loot, a persistent browser save, stash, trader reputation, quests and hideout upgrades.
+- **Field Guides:** practical map, quest-routing, keys/loot and ammunition preparation guides linked to the database.
+- **Behind Enemy Lines story game:** a hardcore, choice-driven single-player campaign with branching story decisions, combat, loot, a persistent browser save, stash, trader reputation, quests and hideout upgrades.
 - **Raid planner:** save a map, objective, keys/loadout, extraction plan and squad notes separately for PvE, regular PvP and PvP Season. Plan edits are saved in the browser; selected maps can be opened directly in the tactical viewer.
 - **Pre-raid checklist:** ten deployment checks with browser-saved progress.
 - **Responsive black and military-green theme.**
