@@ -322,6 +322,14 @@ const activeMap=mapSelect.value;
 records=records.filter(r=>!isDogtagItem(r.key)&&(!activeMap||r.maps.includes(activeMap))&&((r.key.name||"")+" "+r.maps.join(" ")+" "+(r.key.normalizedName||"")).toLowerCase().includes(q)).sort((a,b)=>(a.key.name||"").localeCompare(b.key.name||""));
 $id("keyCount").textContent=records.length+" "+(type==="marked"?"marked keys":"keyed locks / keys");
 $id("keyRows").innerHTML=records.length?records.map(r=>{const uses=r.key.properties?.uses??r.key.uses;const mapText=r.maps.length?r.maps.join(", "):"No lock coordinate in current map data";const locksText=r.locks.length?r.locks.length+" lock location"+(r.locks.length===1?"":"s"):"";return '<div class="data-row"><div><strong>'+safe(r.key.name||"Unknown key")+'</strong>'+(type==="marked"?' <span class="pilltag">MARKED</span>':'')+'<div class="data-detail">'+safe(locksText)+'</div></div><div class="muted">'+safe(mapText)+'</div><div class="right chance">'+(uses?safe(uses)+" uses":"—")+'</div></div>'}).join(""):'<div class="data-empty">No keys matched. Try All mapped key locks or a shorter search.</div>'}
+$id("keyRows").querySelectorAll(".data-row").forEach((row,index)=>{
+ const item=records[index]?.key;if(!item)return;
+ const urls=[item.iconLink,item.iconLinkFallback,item.gridImageLink,item.imageLink,item.imageLinkFallback,item.image8xLink,item.image512pxLink,item.baseImageLink].filter((url,i,all)=>typeof url==="string"&&url.startsWith("http")&&all.indexOf(url)===i);
+ const img=document.createElement("img");img.className="key-thumb";img.alt=item.name||"Key";img.loading="eager";img.decoding="async";
+ let next=0;img.onerror=()=>{if(next<urls.length)img.src=urls[next++];else{const fallback=document.createElement("div");fallback.className="key-thumb key-thumb-empty";fallback.textContent="KEY";img.replaceWith(fallback)}};
+ if(urls.length){img.src=urls[next++]}else{img.style.visibility="hidden"}
+ row.classList.add("key-image-row");row.insertBefore(img,row.firstChild);
+});
 function renderAmmo(){if(!$id("ammoRows"))return;$id("ammoRows").innerHTML='<div class="data-empty">Load the item catalogue from the Marked Keys panel to unlock ammunition search.</div>'}
 function renderItems(){if(!$id("itemRows"))return;$id("itemRows").innerHTML='<div class="data-empty">Press LOAD ITEM DATABASE to retrieve items.</div>'}
 function renderHideout(){if(!$id("hideoutRows"))return;$id("hideoutRows").innerHTML='<div class="data-empty">Press LOAD HIDEOUT DATA to retrieve station upgrade requirements.</div>'}
