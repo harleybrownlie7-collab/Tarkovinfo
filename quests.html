@@ -69,6 +69,7 @@ select,input,button{font:inherit}
 .badge-lightkeeper{background:#17373b;border:1px solid #327d80;color:var(--teal)}
 .quest-meta{margin-top:4px;color:var(--muted);font-size:10px;line-height:1.45}
 .quest-other-maps{margin-top:3px;color:#867991;font-size:9px}
+.quest-map-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.quest-map-link{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid #695080;border-radius:4px;background:#251c2d;color:#d9b8f5;text-decoration:none;font-size:9px;font-weight:850;letter-spacing:.35px}.quest-map-link:hover,.quest-map-link:focus-visible{border-color:var(--accent);background:#352642;color:#fff;outline:none}
 .quest-level{text-align:right;color:#c6b8d0;font-size:10px;white-space:nowrap}
 .quest-check{display:flex;align-items:center;justify-content:flex-end;gap:6px;color:#b9adbf;font-size:10px;white-space:nowrap;cursor:pointer}
 .quest-check input{width:14px;height:14px;margin:0;accent-color:var(--accent);cursor:pointer}
@@ -192,6 +193,44 @@ footer{padding:23px 18px;text-align:center;border-top:1px solid var(--line);colo
   }
   return [...names];
  }
+ function taskLocationTargets(task){
+  const targets=[],seen=new Set(),lookups=mapLookups();
+  const add=(reference,position,label)=>{
+   if(!reference||!position||typeof position!=="object")return;
+   const x=Number(position.x),z=Number(position.z);
+   if(position.x===null||position.x===undefined||position.z===null||position.z===undefined||!Number.isFinite(x)||!Number.isFinite(z))return;
+   const mapName=resolveMap(reference,lookups);
+   const refId=typeof reference==="object"?(reference.id??reference.map_id??reference.mapId):reference;
+   const map=state.maps.find(item=>String(item.name||"").toLowerCase()===mapName.toLowerCase()||String(item.normalizedName||"").toLowerCase()===String(reference?.normalizedName||reference?.name||reference).toLowerCase()||String(item.id||"")===String(refId||""));
+   if(!map)return;
+   const key=String(map.id||map.normalizedName||map.name)+"|"+x+"|"+z;
+   if(seen.has(key))return;
+   seen.add(key);
+   const mapKey=map.normalizedName||String(map.name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+   targets.push({mapKey,mapName:map.name||map.normalizedName,x,z,label:label||task.name||"Quest objective"});
+  };
+  for(const objective of asList(task.objectives)){
+   if(!objective||typeof objective!=="object")continue;
+   for(const location of asList(objective.possibleLocations)){
+    const reference=location?.map??location?.map_id??location?.mapId;
+    for(const position of asList(location?.positions))add(reference,position,objective.description||task.name);
+   }
+   for(const zone of asList(objective.zones)){
+    const reference=zone?.map??zone?.map_id??zone?.mapId;
+    add(reference,zone?.position,objective.description||zone?.name||task.name);
+   }
+  }
+  return targets;
+ }
+ function questMapLinks(task){
+  const targets=taskLocationTargets(task);
+  if(!targets.length)return "";
+  return '<div class="quest-map-links">'+targets.map((target,index)=>{
+   const label=target.label+" · "+target.mapName;
+   const href="maps.html?map="+encodeURIComponent(target.mapKey)+"&x="+encodeURIComponent(target.x)+"&z="+encodeURIComponent(target.z)+"&label="+encodeURIComponent(label);
+   return '<a class="quest-map-link" href="'+safe(href)+'" title="Open '+safe(label)+' at the exact objective coordinates">⌖ VIEW OBJECTIVE ON MAP'+(targets.length>1?" "+(index+1):"")+'</a>';
+  }).join("")+'</div>';
+ }
  function traderReference(task){
   return task?.trader??task?.trader_id??task?.traderId??task?.traderName??"";
  }
@@ -313,7 +352,7 @@ footer{padding:23px 18px;text-align:center;border-top:1px solid var(--line);colo
     const badges=(isKappa(task)?'<span class="badge badge-kappa">KAPPA REQUIRED</span>':"")+(isLightkeeper(task)?'<span class="badge badge-lightkeeper">LIGHTKEEPER REQUIRED</span>':"");
     const allMaps=questMaps(task),otherMaps=allMaps.filter(name=>name!==mapName);
     const otherMapText=otherMaps.length?'<div class="quest-other-maps">Also appears on: '+safe(otherMaps.join(", "))+'</div>':"";
-    return '<article class="quest-card'+(done?" is-done":"")+'"><div class="quest-main"><div class="quest-title"><strong>'+safe(task.name||"Unnamed quest")+'</strong>'+badges+'</div><div class="quest-meta">'+safe(trader)+' · '+safe(objectiveText)+'</div>'+otherMapText+'</div><div class="quest-level">LEVEL '+safe(task.minPlayerLevel??"—")+'</div><label class="quest-check"><input type="checkbox" data-quest-id="'+safe(key)+'"'+(done?" checked":"")+'><span>Done</span></label></article>';
+    return '<article class="quest-card'+(done?" is-done":"")+'"><div class="quest-main"><div class="quest-title"><strong>'+safe(task.name||"Unnamed quest")+'</strong>'+badges+'</div><div class="quest-meta">'+safe(trader)+' · '+safe(objectiveText)+'</div>'+otherMapText+questMapLinks(task)+'</div><div class="quest-level">LEVEL '+safe(task.minPlayerLevel??"—")+'</div><label class="quest-check"><input type="checkbox" data-quest-id="'+safe(key)+'"'+(done?" checked":"")+'><span>Done</span></label></article>';
    }).join("");
    return '<section class="map-section"><header class="map-heading"><h3>'+safe(mapName)+'</h3><small>'+rows.length+' QUEST'+(rows.length===1?"":"S")+'</small></header><div class="quest-list">'+cards+'</div></section>';
   }).join("");
