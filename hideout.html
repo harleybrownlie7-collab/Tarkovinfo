@@ -169,9 +169,9 @@ header{position:sticky;top:0;z-index:30;background:#0d0a10f5;border-bottom:1px s
 <div class="data-list" id="ammoRows"><div class="data-empty">Load the item catalogue from the Marked Keys panel to unlock ammunition search.</div></div>
 <div class="data-note">Penetration power, damage, armour damage and fragmentation values are shown from the selected mode’s current item data. Performance in-game also depends on armour, hit zones and other combat factors.</div></section>
 
-<section class="data-panel wide" id="hideout"><div class="data-head"><h3>HIDEOUT UPGRADES</h3><small id="hideoutCount">Load hideout data to begin</small></div>
-<div class="data-controls"><input class="intel-search" id="hideoutSearch" placeholder="Search station or required item…"><select class="intel-filter" id="hideoutStation"><option value="">All stations</option></select><select class="intel-filter" id="hideoutLevel"><option value="">All levels</option></select><button id="loadHideout">LOAD HIDEOUT DATA</button></div>
-<div class="data-list" id="hideoutRows"><div class="data-empty">Load the hideout database to view station levels, required items, trader levels and station prerequisites.</div></div>
+<section class="data-panel wide" id="hideout"><div class="data-head"><h3>HIDEOUT UPGRADES</h3><small id="hideoutCount">Loading hideout data…</small></div>
+<div class="data-controls"><input class="intel-search" id="hideoutSearch" placeholder="Search station or required item…"><select class="intel-filter" id="hideoutStation"><option value="">All stations</option></select><select class="intel-filter" id="hideoutLevel"><option value="">All levels</option></select><button id="loadHideout">REFRESH HIDEOUT DATA</button></div>
+<div class="data-list" id="hideoutRows"><div class="data-empty">Hideout station levels, required items, trader levels and prerequisites will load automatically.</div></div>
 <div class="data-note">Upgrade requirements are selected by PvE/PvP mode. Item names are resolved when the item catalogue has also been loaded.</div></section>
 <section class="data-panel wide" id="crafts"><div class="data-head"><h3>HIDEOUT CRAFTS</h3><small id="craftCount">Load craft data to begin</small></div>
 <div class="data-controls"><input class="intel-search" id="craftSearch" placeholder="Search craft or required item…"><select class="intel-filter" id="craftStation"><option value="">All stations</option></select><button id="loadCrafts">LOAD CRAFT RECIPES</button></div>
@@ -410,6 +410,7 @@ async function loadLiveData(){
  if(document.body.dataset.page==="barters"&&window.TarkovIntel?.loadBarters)await window.TarkovIntel.loadBarters();
  if(window.TarkovIntel)window.TarkovIntel.refreshMap();
  setStatus('<strong>'+safe(modeLabel)+' boss data loaded</strong> · '+live.maps.length+' maps · '+live.maps.reduce((sum,map)=>sum+bossRecordsForMap(map).length,0)+' boss/map entries · '+live.tasks.length+' quests'+(warnings.length?' · Other feeds: '+safe(warnings.join("; ")):"")+' · '+new Date().toLocaleTimeString());
+ if(document.body.dataset.page==="hideout"&&window.TarkovIntel?.loadHideout)await window.TarkovIntel.loadHideout();
 }
 async function ensureItemsData(force=false){if(live.keysLoaded&&live.items&&!force)return;const r=await apiData(live.mode+"/items");live.items=r.data.items||{};live.itemCategories=r.data.itemCategories||{};live.keysLoaded=true;renderKeys();if(typeof renderItems==="function")renderItems();if(typeof renderAmmo==="function")renderAmmo();if(typeof renderHideout==="function")renderHideout();if(typeof renderCrafts==="function")renderCrafts();if(typeof renderBarters==="function")renderBarters();if(window.TarkovIntel)window.TarkovIntel.refreshMap()}
 async function loadKeyData(){const btn=$id("loadKeys");btn.disabled=true;btn.textContent="LOADING…";$id("keyRows").innerHTML='<div class="data-loading">Loading item catalogue and matching keys to map locks…</div>';try{await ensureItemsData(true);}catch(error){console.error(error);$id("keyRows").innerHTML='<div class="data-empty">Could not load the item catalogue: '+safe(error.message)+'</div>'}finally{btn.disabled=false;btn.textContent="REFRESH KEYS & AMMO DATA"}}
