@@ -138,6 +138,10 @@ body[data-page="barters"] #database > .data-grid > .data-panel:not(#barters){dis
 .barter-trader{font-weight:700;color:#d0c5d8!important}
 .barter-level{text-align:right}
 @media(max-width:700px){.barter-data-row{grid-template-columns:minmax(0,1fr) auto;gap:7px}.barter-trader{grid-column:1;grid-row:2}.barter-level{grid-column:2;grid-row:1}.barter-item-icon{width:30px;height:30px;flex-basis:30px}}
+
+/* These utility tabs use the default PvE data feed; keep the internal selector for the loader but hide the mode control. */
+body[data-page="barters"] .intel-toolbar label[for="modeSelect"],
+body[data-page="barters"] .intel-toolbar #modeSelect{display:none!important}
 </style>  <link rel="stylesheet" href="tarkov-background.css">
   <link rel="stylesheet" href="layout-consistency.css?v=unified-nav-20261219">
 </head>
