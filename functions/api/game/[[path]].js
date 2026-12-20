@@ -5,7 +5,16 @@ const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache
 function json(data, status = 200, headers = {}) {
   const responseHeaders = new Headers(JSON_HEADERS);
   if (headers instanceof Headers) {
-    for (const [key, value] of headers.entries()) responseHeaders.append(key, value);
+    // Preserve Set-Cookie as separate headers; combining them can make browsers reject the session cookie.
+    const cookies = typeof headers.getSetCookie === "function" ? headers.getSetCookie() : null;
+    if (cookies && cookies.length) {
+      for (const cookie of cookies) responseHeaders.append("Set-Cookie", cookie);
+      for (const [key, value] of headers.entries()) {
+        if (key.toLowerCase() !== "set-cookie") responseHeaders.append(key, value);
+      }
+    } else {
+      for (const [key, value] of headers.entries()) responseHeaders.append(key, value);
+    }
   } else {
     for (const [key, value] of Object.entries(headers || {})) responseHeaders.set(key, value);
   }
