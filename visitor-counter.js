@@ -2,7 +2,7 @@
    Counts one visit per browser profile, across all pages, using a shared public counter. */
 (() => {
   const COUNTER_KEY = "tarkovinfo_all_time_unique_visitors_20261220";
-  const STORAGE_KEY = "tarkovinfo_visitor_counted_v1";
+  const STORAGE_KEY = "tarkovinfo_visit_counted_this_session_v1";
   const API = "https://countapi.mileshilliard.com/api/v1";
   const output = document.getElementById("visitor-count");
 
@@ -14,7 +14,7 @@
 
   async function run() {
     let counted = false;
-    try { counted = localStorage.getItem(STORAGE_KEY) === "1"; } catch (_) {}
+    try { counted = sessionStorage.getItem(STORAGE_KEY) === "1"; } catch (_) {}
     const endpoint = counted ? "get" : "hit";
     const response = await fetch(API + "/" + endpoint + "/" + COUNTER_KEY, {
       method: "GET",
@@ -27,7 +27,7 @@
     const value = Number(data.value);
     if (!Number.isFinite(value)) throw new Error("Counter response did not contain a number");
     if (!counted) {
-      try { localStorage.setItem(STORAGE_KEY, "1"); } catch (_) {}
+      try { sessionStorage.setItem(STORAGE_KEY, "1"); } catch (_) {}
     }
     show(value);
   }
