@@ -934,10 +934,10 @@ function renderKeyLinks(){
   const uses=r.key.properties?.uses??r.key.uses;
   const buttons=r.locks.slice(0,5).map((l,i)=>jumpButton(l.m.normalizedName,l.l.position,l.m.name+" · "+r.key.name+" · Lock "+(i+1))).join("");
   const positions=r.locks.length?r.locks.map(l=>l.m.name+" ("+posLabel(l.l.position)+")").join(" · "):"No mapped lock coordinate found";
-  const candidates=[r.key.iconLink,r.key.imageLink,r.key.image512pxLink,r.key.gridImageLink,r.key.baseImageLink].filter((v,i,a)=>typeof v==="string"&&/^https?:\/\//i.test(v)&&a.indexOf(v)===i);
+  const candidates=[r.key.iconLink,r.key.iconLinkFallback,r.key.gridImageLink,r.key.imageLink,r.key.imageLinkFallback,r.key.image8xLink,r.key.image512pxLink,r.key.baseImageLink].filter((v,i,a)=>typeof v==="string"&&/^https?:\/\//i.test(v)&&a.indexOf(v)===i);
   const image=candidates[0]||"";
   const fallback=JSON.stringify(candidates.slice(1));
-  const thumb=image?'<img class="key-thumb" src="'+esc(image)+'" data-fallbacks=\''+esc(fallback)+'\' alt="'+esc(r.key.name||"Key")+'" loading="lazy" onerror="const a=JSON.parse(this.dataset.fallbacks||"[]");if(a.length){this.src=a.shift();this.dataset.fallbacks=JSON.stringify(a)}else{this.style.visibility="hidden"}">':'<div class="key-thumb key-thumb-empty" aria-hidden="true">KEY</div>';
+  const thumb=image?'<img class="key-thumb" src="'+esc(image)+'" data-fallbacks=\''+esc(fallback)+'\' alt="'+esc(r.key.name||"Key")+'" loading="eager" decoding="async" onerror="const a=JSON.parse(this.dataset.fallbacks||"[]");if(a.length){this.src=a.shift();this.dataset.fallbacks=JSON.stringify(a)}else{this.style.visibility="hidden"}">':'<div class="key-thumb key-thumb-empty" aria-hidden="true">KEY</div>';
   return '<div class="data-row jump-row key-image-row">'+thumb+'<div><strong>'+esc(r.key.name||"Unknown key")+'</strong>'+(type==="marked"?' <span class="pilltag">MARKED</span>':'')+'<div class="data-detail">'+esc(r.locks.length+" lock location(s)")+'</div><div class="data-detail">'+esc(positions)+'</div></div><div class="muted">'+esc(r.maps.map(x=>x[1]).join(", ")||"No lock coordinate in current map data")+'</div><div class="right">'+(uses?'<span class="chance">'+esc(uses)+' uses</span>':"")+buttons+'</div></div>';
  }).join(""):'<div class="data-empty">No keys matched. Try All mapped key locks or a shorter search.</div>';
 }
