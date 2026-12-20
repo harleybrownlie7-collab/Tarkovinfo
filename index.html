@@ -47,10 +47,11 @@ h1{margin:0;color:#e9e3ee;font-size:clamp(43px,8.3vw,118px);font-weight:950;line
 @media(prefers-reduced-motion:reduce){.flare-projectile,.flare-burst{animation:none;opacity:0}}
 
 .donation-credit-home{position:absolute;z-index:4;top:58px;right:34px;display:inline-flex;align-items:center;justify-content:center;padding:3px 7px;border:1px solid #62467a;border-radius:3px;background:#bf8bed14;color:#d5b0f5;text-decoration:none;font-size:8px;font-weight:750;letter-spacing:.45px;line-height:1}.donation-credit-home:hover,.donation-credit-home:focus-visible{background:#bf8bed2b;color:#fff;border-color:#d5b0f5;outline:none}@media(max-width:600px){.donation-credit-home{top:53px;right:22px;font-size:7px;padding:3px 6px}}.discord-link-home{position:absolute;z-index:4;top:27px;right:34px;display:inline-flex;align-items:center;padding:3px 7px;border:1px solid #62467a;border-radius:3px;background:#bf8bed14;color:#d5b0f5;text-decoration:none;font-size:8px;font-weight:750;letter-spacing:.45px;line-height:1}.discord-link-home:hover{background:#bf8bed2b;color:#fff;border-color:#d5b0f5}@media(max-width:600px){.discord-link-home{top:22px;right:22px;font-size:7px;padding:3px 6px}} 
-.visitor-counter-panel{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:9px;margin-top:clamp(5px,1vh,10px);padding:5px 10px;border:1px solid #62467a66;background:#100d15a8;box-shadow:none;max-width:max-content}
-.visitor-counter-number{display:inline-flex;align-items:center;justify-content:center;color:#d5b0f5;font-size:12px;font-weight:850;letter-spacing:.02em;font-variant-numeric:tabular-nums;min-width:20px}
-.visitor-counter-thanks{margin:0;color:#8f8598;font-size:9px;letter-spacing:0;text-align:center}
-@media(max-width:600px){.visitor-counter-panel{margin-top:4px;padding:4px 8px;gap:7px}.visitor-counter-number{font-size:11px}.visitor-counter-thanks{font-size:8px}}
+.visitor-counter-panel{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:clamp(6px,1.2vh,12px);padding:8px 15px 7px;border:1px solid #62467a88;background:#100d15b8;box-shadow:0 5px 16px #0004;min-width:190px}
+.visitor-counter-label{color:#b99acb;font-size:9px;font-weight:850;letter-spacing:.2em}
+.visitor-counter-number{display:flex;align-items:center;justify-content:center;color:#e9e3ee;font-size:20px;font-weight:900;letter-spacing:.04em;font-variant-numeric:tabular-nums;line-height:1.2}
+.visitor-counter-thanks{margin:0;color:#a99caf;font-size:10px;letter-spacing:0;text-align:center}
+@media(max-width:600px){.visitor-counter-panel{margin-top:5px;padding:7px 12px 6px}.visitor-counter-number{font-size:18px}.visitor-counter-thanks{font-size:9px}}.visitor-counter-thanks{font-size:8px}}
 </style>
   <link rel="stylesheet" href="tarkov-background.css">
 </head>
@@ -65,32 +66,17 @@ h1{margin:0;color:#e9e3ee;font-size:clamp(43px,8.3vw,118px);font-weight:950;line
 <h1><span class="title-line">Escape from Tarkov</span><span class="subtitle">Information</span></h1>
 <a class="enter-link" href="news.html">Enter Website</a>
 <div class="feature-strip"><span>Maps</span><span>Bosses</span><span>Quests</span></div>
-<div class="visitor-counter-panel" aria-label="Website visitor counter">
-  <span class="visitor-counter-number" id="visitor-count" aria-live="polite">—</span>
-  <span class="visitor-counter-thanks">Thank you for visiting — have good raids :)</span>
+<div class="visitor-counter-panel" aria-label="Total website visitors">
+  <span class="visitor-counter-label">TOTAL VISITORS</span>
+  <div class="counterapi visitor-counter-number" key="total-site-visitors" unique="true" style="min-height:24px">Loading…</div>
+  <p class="visitor-counter-thanks">Thank you for visiting — have good raids :)</p>
 </div>
 
 </section>
 
 
 </main>
-<script>
-window.tarkovInfoVisitorCallback=function(data){
-  const output=document.getElementById("visitor-count");
-  const count=Number(data&&data.value);
-  if(output&&Number.isFinite(count))output.textContent=count.toLocaleString();
-  else if(output){output.textContent="—";output.title="Visitor count temporarily unavailable";}
-};
-(function(){
-  const script=document.createElement("script");
-  script.src="https://counterapi.com/api/tarkovinfo.pages.dev/view/website-visitors?callback=tarkovInfoVisitorCallback";
-  script.async=true;
-  script.onerror=function(){
-    const output=document.getElementById("visitor-count");
-    if(output){output.textContent="—";output.title="Visitor count temporarily unavailable";}
-  };
-  document.head.appendChild(script);
-})();
-</script>
+
+<script async src="https://counterapi.com/c.js?ns=tarkovinfo.pages.dev"></script>
 </body>
 </html>
