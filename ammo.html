@@ -138,6 +138,9 @@ body[data-page="barters"] #database > .data-grid > .data-panel:not(#barters){dis
 .key-map-jump{display:inline-flex;align-items:center;justify-content:center;margin:7px 5px 0 0;padding:5px 9px;border:1px solid #62467a;border-radius:4px;background:#bf8bed18;color:#d5b0f5;font-size:9px;font-weight:850;letter-spacing:.7px;cursor:pointer}
 .key-map-jump:hover{border-color:var(--lime);background:#bf8bed30;color:#fff}
 @media(max-width:600px){.key-data-row{grid-template-columns:minmax(0,1fr) auto}.key-data-row>div:nth-child(2){grid-column:1/-1;grid-row:2}.key-data-row>div:nth-child(3){grid-column:2;grid-row:1}}
+
+/* These database pages are PvE-only: keep the selector and global refresh out of the UI. */
+body[data-page="ammo"] .intel-toolbar label[for="modeSelect"],body[data-page="ammo"] #modeSelect,body[data-page="ammo"] #reloadData{display:none!important}
 </style>  <link rel="stylesheet" href="tarkov-background.css">
   <link rel="stylesheet" href="layout-consistency.css?v=unified-nav-20261219">
 </head>
@@ -380,7 +383,17 @@ $id("questRows").innerHTML=tasks.length?tasks.slice(0,180).map(t=>{const maps=qu
 function renderLoot(){const q=$id("lootSearch").value.toLowerCase(),mapId=$id("lootMap").value;const rows=[];for(const m of live.maps){if(mapId&&String(m.id)!==mapId)continue;const containers=m.lootContainers||[],loose=m.lootLoose||[];const names=containers.map(x=>{const ref=x.lootContainer,id=typeof ref==="object"?ref.id:ref;return (typeof ref==="object"?ref.name:undefined)||live.lootContainers[id]?.name||x.name||"Loot container"});const text=names.join(" ");if((m.name+" "+text).toLowerCase().includes(q))rows.push({m,containers,loose,names})}
 $id("lootCount").textContent=rows.length+" map summaries";
 $id("lootRows").innerHTML=rows.length?rows.map(({m,containers,loose,names})=>'<div class="data-row"><div><strong>'+safe(m.name)+'</strong><div class="data-detail">'+safe(names.slice(0,4).join(", ")||"No named container entries")+'</div></div><div class="muted">'+containers.length+' containers</div><div class="right chance">'+loose.length+' loose-loot spots</div></div>').join(""):'<div class="data-empty">No loot entries match that search.</div>'}
-function renderAll(){renderBosses();renderExtracts();renderQuests();renderLoot();if(live.keysLoaded){renderKeys();if(typeof renderAmmo==="function")renderAmmo()}if(typeof renderItems==="function")renderItems();if(typeof renderHideout==="function")renderHideout();if(typeof renderCrafts==="function")renderCrafts();if(typeof renderBarters==="function")renderBarters()}
+function renderAll(){
+ const page=document.body.dataset.page;
+ if(page==="loot"){renderLoot();return}
+ if(page==="items"){if(typeof renderItems==="function")renderItems();return}
+ if(page==="ammo"){if(typeof renderAmmo==="function")renderAmmo();return}
+ renderBosses();renderExtracts();renderQuests();renderLoot();
+ if(live.keysLoaded&&page==="keys")renderKeys();
+ if(typeof renderHideout==="function")renderHideout();
+ if(typeof renderCrafts==="function")renderCrafts();
+ if(typeof renderBarters==="function")renderBarters();
+}
 async function loadLiveData(){
  const mode=$id("modeSelect").value,requestId=++liveRequestId;
  live={mode,maps:[],mobs:{},lootContainers:{},tasks:[],traders:{},items:null,itemCategories:{},hideout:[],hideoutLoaded:false,crafts:[],craftsLoaded:false,barters:[],bartersLoaded:false,loadedAt:null,keysLoaded:false};
@@ -450,7 +463,19 @@ async function loadLiveData(){
  if(window.TarkovIntel)window.TarkovIntel.refreshMap();
  setStatus('<strong>'+safe(modeLabel)+' boss data loaded</strong> · '+live.maps.length+' maps · '+live.maps.reduce((sum,map)=>sum+bossRecordsForMap(map).length,0)+' boss/map entries · '+live.tasks.length+' quests'+(warnings.length?' · Other feeds: '+safe(warnings.join("; ")):"")+' · '+new Date().toLocaleTimeString());
 }
-async function ensureItemsData(force=false){if(live.keysLoaded&&live.items&&!force)return;const r=await apiData(live.mode+"/items");live.items=r.data.items||{};live.itemCategories=r.data.itemCategories||{};live.keysLoaded=true;renderKeys();if(typeof renderItems==="function")renderItems();if(typeof renderAmmo==="function")renderAmmo();if(typeof renderHideout==="function")renderHideout();if(typeof renderCrafts==="function")renderCrafts();if(typeof renderBarters==="function")renderBarters();if(window.TarkovIntel)window.TarkovIntel.refreshMap()}
+async function ensureItemsData(force=false){
+ if(live.keysLoaded&&live.items&&!force)return;
+ const r=await apiData(live.mode+"/items"),payload=r.data||{};
+ live.items=payload.items||{};live.itemCategories=payload.itemCategories||{};live.keysLoaded=true;
+ const page=document.body.dataset.page;
+ if(page==="keys"&&typeof renderKeys==="function")renderKeys();
+ if(page==="items"&&typeof renderItems==="function")renderItems();
+ if(page==="ammo"&&typeof renderAmmo==="function")renderAmmo();
+ if(page==="hideout"&&typeof renderHideout==="function")renderHideout();
+ if(page==="crafts"&&typeof renderCrafts==="function")renderCrafts();
+ if(page==="barters"&&typeof renderBarters==="function")renderBarters();
+ if(window.TarkovIntel)window.TarkovIntel.refreshMap();
+}
 async function loadKeyData(){const btn=$id("loadKeys");btn.disabled=true;btn.textContent="LOADING…";$id("keyRows").innerHTML='<div class="data-loading">Loading item catalogue and matching keys to map locks…</div>';try{await ensureItemsData(true);}catch(error){console.error(error);$id("keyRows").innerHTML='<div class="data-empty">Could not load the item catalogue: '+safe(error.message)+'</div>'}finally{btn.disabled=false;btn.textContent="REFRESH KEYS & AMMO DATA"}}
 ["bossSearch","bossMap"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderBosses));
 ["extractSearch","extractMap"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderExtracts));
@@ -525,7 +550,7 @@ if(document.body.dataset.page==="guides")setStatus("Raid planner ready · saved 
 else {
  const viewer=document.createElement("script");
  viewer.id="mapViewerScript";
- viewer.src="map-viewer.js?v=20261220-database-tabs-recovery-v17";
+ viewer.src="map-viewer.js?v=20261220-database-pages-pve-fix-v18";
  viewer.addEventListener("load",async()=>{await loadLiveData();try{await ensureItemsData()}catch(error){console.error("Item catalogue failed to load:",error);const target=$id(document.body.dataset.page==="items"?"itemRows":"ammoRows");target.innerHTML='<div class="data-empty">Could not load the item catalogue: '+safe(error.message||"Network request failed")+'</div>'}},{once:true});
  document.body.appendChild(viewer);
 }
