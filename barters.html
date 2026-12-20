@@ -125,7 +125,20 @@ body[data-page="ammo"] #database > .data-grid > .data-panel:not(#ammo){display:n
 body[data-page="hideout"] #database > .data-grid > .data-panel:not(#hideout){display:none!important}
 body[data-page="crafts"] #database > .data-grid > .data-panel:not(#crafts){display:none!important}
 body[data-page="barters"] #database > .data-grid > .data-panel:not(#barters){display:none!important}
-.brand-credit{display:block;margin-top:2px;color:#d0d2c8;font-size:10px;font-weight:550;letter-spacing:.7px;line-height:1.2;text-decoration:none;text-transform:none;opacity:.82}.brand-credit:hover,.brand-credit:focus-visible{color:var(--lime,var(--accent,#bf8bed));opacity:1;text-decoration:underline;outline:none}</style>  <link rel="stylesheet" href="tarkov-background.css">
+.brand-credit{display:block;margin-top:2px;color:#d0d2c8;font-size:10px;font-weight:550;letter-spacing:.7px;line-height:1.2;text-decoration:none;text-transform:none;opacity:.82}.brand-credit:hover,.brand-credit:focus-visible{color:var(--lime,var(--accent,#bf8bed));opacity:1;text-decoration:underline;outline:none}
+/* Trader barter rows: readable item names, icons and compact requirements */
+.barter-data-row{grid-template-columns:minmax(0,2.1fr) minmax(105px,.75fr) minmax(65px,.35fr);gap:14px;align-items:center;padding:13px 14px}
+.barter-reward-cell{min-width:0}
+.barter-reward-list{display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px}
+.barter-item-chip{display:inline-flex;align-items:center;gap:7px;min-width:0;color:#e8e0ed}
+.barter-item-chip strong{font-size:12px;line-height:1.3}
+.barter-item-chip>span:last-child{color:#c69be8;font-size:11px;font-weight:800}
+.barter-item-icon{width:34px;height:34px;flex:0 0 34px;object-fit:contain;padding:2px;background:#100c14;border:1px solid #44364f;border-radius:4px}
+.barter-detail-label{color:#b88bda;font-size:9px;font-weight:850;letter-spacing:1px;margin-right:4px}
+.barter-trader{font-weight:700;color:#d0c5d8!important}
+.barter-level{text-align:right}
+@media(max-width:700px){.barter-data-row{grid-template-columns:minmax(0,1fr) auto;gap:7px}.barter-trader{grid-column:1;grid-row:2}.barter-level{grid-column:2;grid-row:1}.barter-item-icon{width:30px;height:30px;flex-basis:30px}}
+</style>  <link rel="stylesheet" href="tarkov-background.css">
   <link rel="stylesheet" href="layout-consistency.css?v=unified-nav-20261219">
 </head>
 <body data-page="barters"><header><nav class="nav"><a class="brand" href="index.html"><span class="brand-title">TARKOV INFO</span><span class="brand-credit">by ClownPrince ↗</span></a><div class="navlinks"><a href="index.html">Home</a><a href="news.html">News</a><a href="patch-notes.html">Patch Notes</a><a href="changes.html">Game Changes</a><a href="maps.html">Maps</a><a href="bosses.html">Bosses</a><a href="extracts.html">Extracts</a><a href="keys.html">Keys</a><a href="quests.html">Quests</a><a href="loot.html">Loot</a><a href="items.html">Items</a><a href="ammo.html">Ammo</a><a href="hideout.html">Hideout</a><a href="crafts.html">Crafts</a><a href="barters.html" class="active" aria-current="page">Barters</a></div><a class="discord-link" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">DISCORD ↗</a><a class="support-link" href="https://streamelements.com/clownprinceoftarkov/tip" target="_blank" rel="noopener noreferrer">SUPPORT ↗</a></nav></header>
@@ -466,7 +479,7 @@ if(document.body.dataset.page==="guides")setStatus("Raid planner ready · saved 
 else {
  const viewer=document.createElement("script");
  viewer.id="mapViewerScript";
- viewer.src="map-viewer.js?v=20261218-boss-area-groups-v11";
+ viewer.src="map-viewer.js?v=20261220-barter-fix-v20";
  viewer.addEventListener("load",loadLiveData,{once:true});
  document.body.appendChild(viewer);
 }
