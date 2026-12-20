@@ -39,7 +39,8 @@ The website navigation uses separate GitHub Pages routes rather than one long pa
 - `hideout.html` — Hideout upgrades
 - `crafts.html` — Hideout crafts
 - `barters.html` — Trader barters
-- `guides.html` — Field guides and raid planner\n- `story-game.html` — Behind Enemy Lines single-player survival campaign
+- `guides.html` — Field guides and raid planner
+- `story-game.html` — Behind Enemy Lines single-player survival campaign
 
 The header navigation is shared across every page. Database pages keep the selected game-mode controls, filters and saved browser progress. Links to map locations open the Maps page with the chosen location and coordinates.
 
