@@ -986,10 +986,32 @@ function referenceId(ref){
  if(typeof ref==="object")return String(ref.id||ref.normalizedName||ref.name||"");
  return String(ref);
 }
-function barterItemName(ref){
+function barterItemRecord(ref){
  const id=referenceId(ref);
- const directName=ref&&typeof ref==="object"?(ref.name||ref.shortName):"";
- return directName||live.items?.[id]?.name||id||"Unknown item";
+ if(ref&&typeof ref==="object"&&(ref.name||ref.shortName||ref.normalizedName||ref.iconLink||ref.imageLink))return ref;
+ const items=live.items;
+ if(Array.isArray(items))return items.find(item=>String(item?.id||item?._id||"")===id)||null;
+ return items?.[id]||Object.values(items||{}).find(item=>String(item?.id||item?._id||"")===id)||null;
+}
+function readableBarterItemName(value){
+ const candidates=[value?.name,value?.shortName,value?.normalizedName,value?.id];
+ for(const candidate of candidates){
+  if(!candidate)continue;
+  const text=String(candidate).trim();
+  if(/^[a-f0-9]{24}(?:\\s+name)?$/i.test(text)||/^[a-f0-9]{32}$/i.test(text))continue;
+  if(/^[a-f0-9]{24}\\s+name$/i.test(text))continue;
+  if(candidate===value?.normalizedName)return text.replace(/[-_]+/g," ").replace(/\\b[a-z]/g,ch=>ch.toUpperCase());
+  return text;
+ }
+ return "Unknown item";
+}
+function barterItemName(ref){
+ const item=barterItemRecord(ref);
+ return readableBarterItemName(item||ref);
+}
+function barterItemImage(ref){
+ const item=barterItemRecord(ref)||{};
+ return item.iconLink||item.iconLinkFallback||item.imageLink||item.imageLinkFallback||item.baseImageLink||item.image512pxLink||"";
 }
 function traderLabel(ref){
  const id=referenceId(ref);
@@ -1024,7 +1046,15 @@ function renderBarterLinks(){
  }
  rows.sort((a,b)=>a.trader.localeCompare(b.trader)||a.rewardText.localeCompare(b.rewardText));
  $("barterCount").textContent=rows.length+" trader exchanges";
- $("barterRows").innerHTML=rows.length?rows.slice(0,300).map(row=>'<div class="data-row"><div><strong>'+esc(row.rewardText||"Unknown reward")+'</strong><div class="data-detail">Requires: '+esc(row.details||"No required items listed")+'</div></div><div class="muted">'+esc(row.trader)+(row.barter.taskUnlock?' · Quest locked':"")+'</div><div class="right"><span class="chance">LL '+esc(row.level)+'</span></div></div>').join("")+(rows.length>300?'<div class="data-note">Showing first 300 exchanges. Narrow the search or trader filter.</div>':""):'<div class="data-empty">No trader exchanges match that search.</div>';
+ $("barterRows").innerHTML=rows.length?rows.slice(0,300).map(row=>{
+  const rewardHtml=row.rewards.map(item=>{
+   const image=barterItemImage(item.ref||item.name);
+   return '<span class="barter-item-chip">'+(image?'<img class="barter-item-icon" loading="lazy" src="'+esc(image)+'" alt="" onerror="this.style.display=\'none\'">':'')+'<strong>'+esc(item.name)+'</strong><span>×'+esc(item.count)+'</span></span>';
+  }).join("");
+  const requirements=row.required.map(item=>esc(item.name)+" ×"+esc(item.count)).join(" · ")||"No required items listed";
+  const quest=row.barter.taskUnlock?' · Quest locked':"";
+  return '<div class="data-row barter-data-row"><div class="barter-reward-cell"><div class="barter-reward-list">'+(rewardHtml||'<strong>Unknown reward</strong>')+'</div><div class="data-detail"><span class="barter-detail-label">REQUIRES</span> '+requirements+(row.details.includes("Quest:")?'<div class="data-detail">'+esc(row.details.slice(row.details.indexOf("Quest:")))+'</div>':"")+'</div></div><div class="muted barter-trader">'+esc(row.trader)+quest+'</div><div class="right barter-level"><span class="chance">LL '+esc(row.level)+'</span></div></div>';
+ }).join("")+(rows.length>300?'<div class="data-note">Showing first 300 exchanges. Narrow the search or trader filter.</div>':""):'<div class="data-empty">No trader exchanges match that search.</div>';
 }
 async function loadBarterData(){
  const button=$("loadBarters");button.disabled=true;button.textContent="LOADING…";
