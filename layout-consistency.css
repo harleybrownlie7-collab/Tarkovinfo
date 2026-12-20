@@ -24,3 +24,6 @@ footer{width:100%;margin:0;padding:24px 18px;text-align:center}
 
 /* Hide the small live boss-data status message shown across the site. */
 .data-status{display:none!important}
+
+/* Small site-wide help note for refreshing pages when data fails to load. */
+.refresh-hint{width:min(var(--site-width,1380px),calc(100% - 2 * var(--site-gutter,24px)));margin:10px auto 0;padding:7px 12px;border:1px solid #59436b;border-radius:4px;background:#bf8bed0d;color:#c9b9d4;font-size:12px;line-height:1.4;text-align:center;letter-spacing:.01em}
