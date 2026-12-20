@@ -916,6 +916,7 @@ function renderExtractLinks(){
  rows.sort((a,b)=>a.m.name.localeCompare(b.m.name)||a.e.name.localeCompare(b.e.name));$("extractCount").textContent=rows.length+" extraction entries";
  $("extractRows").innerHTML=rows.length?rows.map(x=>'<div class="data-row jump-row"><div><strong>'+esc(x.e.name||"Unnamed extract")+'</strong><div class="data-detail">'+esc(x.detail)+' · '+esc(posLabel(x.e.position))+'</div></div><div class="muted">'+esc(x.m.name)+'</div><div class="right"><span class="pilltag">'+esc(x.faction.toUpperCase())+'</span>'+jumpButton(x.m.normalizedName,x.e.position,x.e.name||"Extract")+'</div></div>').join(""):'<div class="data-empty">No extraction entries match that search.</div>';
 }
+const keyThumbNodes=new Map();
 function renderKeyLinks(){
  if(!live.keysLoaded||!live.items){$("keyRows").innerHTML='<div class="data-empty">Press LOAD KEYS to retrieve the current key catalogue and match it to map locks.</div>';return}
  const q=$("keySearch").value.toLowerCase(),type=$("keyFilter").value,locks=buildLocks(),keyed=new Map();
@@ -934,12 +935,27 @@ function renderKeyLinks(){
   const uses=r.key.properties?.uses??r.key.uses;
   const buttons=r.locks.slice(0,5).map((l,i)=>jumpButton(l.m.normalizedName,l.l.position,l.m.name+" · "+r.key.name+" · Lock "+(i+1))).join("");
   const positions=r.locks.length?r.locks.map(l=>l.m.name+" ("+posLabel(l.l.position)+")").join(" · "):"No mapped lock coordinate found";
+  const imageKey=String(r.key.id||r.key.normalizedName||r.key.name||"");
   const candidates=[r.key.iconLink,r.key.iconLinkFallback,r.key.gridImageLink,r.key.imageLink,r.key.imageLinkFallback,r.key.image8xLink,r.key.image512pxLink,r.key.baseImageLink].filter((v,i,a)=>typeof v==="string"&&/^https?:\/\//i.test(v)&&a.indexOf(v)===i);
-  const image=candidates[0]||"";
-  const fallback=JSON.stringify(candidates.slice(1));
-  const thumb=image?'<img class="key-thumb" src="'+esc(image)+'" data-fallbacks=\''+esc(fallback)+'\' alt="'+esc(r.key.name||"Key")+'" loading="eager" decoding="async" onerror="const a=JSON.parse(this.dataset.fallbacks||"[]");if(a.length){this.src=a.shift();this.dataset.fallbacks=JSON.stringify(a)}else{this.style.visibility="hidden"}">':'<div class="key-thumb key-thumb-empty" aria-hidden="true">KEY</div>';
+  const thumb='<div class="key-thumb-slot" data-key-image-id="'+esc(imageKey)+'"></div>';
   return '<div class="data-row jump-row key-image-row">'+thumb+'<div><strong>'+esc(r.key.name||"Unknown key")+'</strong>'+(type==="marked"?' <span class="pilltag">MARKED</span>':'')+'<div class="data-detail">'+esc(r.locks.length+" lock location(s)")+'</div><div class="data-detail">'+esc(positions)+'</div></div><div class="muted">'+esc(r.maps.map(x=>x[1]).join(", ")||"No lock coordinate in current map data")+'</div><div class="right">'+(uses?'<span class="chance">'+esc(uses)+' uses</span>':"")+buttons+'</div></div>';
  }).join(""):'<div class="data-empty">No keys matched. Try All mapped key locks or a shorter search.</div>';
+ $("keyRows").querySelectorAll(".key-thumb-slot").forEach(slot=>{
+  const key=slot.dataset.keyImageId;
+  let node=keyThumbNodes.get(key);
+  if(!node){
+   const row=records.find(x=>String(x.key.id||x.key.normalizedName||x.key.name||"")===key);
+   const item=row?.key;
+   const urls=[item?.iconLink,item?.iconLinkFallback,item?.gridImageLink,item?.imageLink,item?.imageLinkFallback,item?.image8xLink,item?.image512pxLink,item?.baseImageLink].filter((v,i,a)=>typeof v==="string"&&/^https?:\/\//i.test(v)&&a.indexOf(v)===i);
+   if(urls.length){
+    node=document.createElement("img");node.className="key-thumb";node.alt=item?.name||"Key";node.loading="eager";node.decoding="async";
+    let next=0;node.onerror=()=>{if(next<urls.length)node.src=urls[next++];else node.style.visibility="hidden"};
+    node.src=urls[next++];
+   }else{node=document.createElement("div");node.className="key-thumb key-thumb-empty";node.setAttribute("aria-hidden","true");node.textContent="KEY"}
+   keyThumbNodes.set(key,node);
+  }
+  slot.replaceWith(node);
+ });
 }
 function taskLocations(task){
  const out=[],add=(id,p,label)=>{if(!id||!pointFor(p))return;const m=live.maps.find(x=>String(x.id)===String(id));if(m)out.push({m,p,label})};
