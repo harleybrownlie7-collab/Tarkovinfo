@@ -26,7 +26,7 @@ function cookieValue(request) {
   return match ? decodeURIComponent(match[1]) : "";
 }
 function cookieHeader(value, maxAge = SESSION_SECONDS) {
-  return COOKIE + "=" + encodeURIComponent(value) + "; Path=/api/game; Max-Age=" + maxAge + "; HttpOnly; Secure; SameSite=Lax";
+  return COOKIE + "=" + encodeURIComponent(value) + "; Path=/; Max-Age=" + maxAge + "; HttpOnly; Secure; SameSite=Lax";
 }
 function sameOrigin(request) {
   const origin = request.headers.get("Origin");
