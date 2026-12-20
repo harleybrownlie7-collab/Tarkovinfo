@@ -78,7 +78,7 @@ def main():
             "updated_at": datetime.now(timezone.utc).isoformat(),
             "posts": posts,
         }
-        output.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        output.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"Saved {len(posts)} @{account} posts; {sum(bool(p['image']) for p in posts)} with images.")
 
 
