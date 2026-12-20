@@ -152,6 +152,11 @@ export async function onRequest(context) {
       return json({ ok: true, exists: true, state, updatedAt: row.updated_at });
     }
 
+    if (path === "/api/game/state" && method === "DELETE") {
+      await env.GAME_DB.prepare("DELETE FROM game_saves WHERE user_id=?").bind(user.id).run();
+      return json({ ok: true, deleted: true });
+    }
+
     if (path === "/api/game/state" && method === "PUT") {
       const input = await body(request);
       const state = input.state;
