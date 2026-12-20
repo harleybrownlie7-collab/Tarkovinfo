@@ -983,23 +983,27 @@ const TRADER_NAMES={
 };
 function referenceId(ref){
  if(ref===null||ref===undefined||ref==="")return "";
- if(typeof ref==="object")return String(ref.id||ref.normalizedName||ref.name||"");
- return String(ref);
+ if(typeof ref==="string"||typeof ref==="number")return String(ref);
+ if(typeof ref==="object"){
+  const direct=ref.id??ref._id??ref.itemId??ref.itemID??ref.item_id??ref.baseItemId??ref.normalizedName??ref.name;
+  if(direct!==undefined&&direct!==null&&direct!=="")return typeof direct==="object"?referenceId(direct):String(direct);
+  if(ref.item!==undefined)return referenceId(ref.item);
+ }
+ return "";
 }
 function barterItemRecord(ref){
- const id=referenceId(ref);
- if(ref&&typeof ref==="object"&&(ref.name||ref.shortName||ref.normalizedName||ref.iconLink||ref.imageLink))return ref;
- const items=live.items;
- if(Array.isArray(items))return items.find(item=>String(item?.id||item?._id||"")===id)||null;
- return items?.[id]||Object.values(items||{}).find(item=>String(item?.id||item?._id||"")===id)||null;
+ const id=referenceId(ref),items=live.items||{};
+ if(ref&&typeof ref==="object"&&(ref.name||ref.shortName||ref.normalizedName||ref.iconLink||ref.iconLinkFallback||ref.imageLink))return ref;
+ if(!id)return null;
+ if(Array.isArray(items))return items.find(item=>[item?.id,item?._id,item?.itemId,item?.normalizedName].some(value=>String(value||"")===id))||null;
+ return items[id]||Object.values(items).find(item=>[item?.id,item?._id,item?.itemId,item?.normalizedName].some(value=>String(value||"")===id))||null;
 }
 function readableBarterItemName(value){
- const candidates=[value?.name,value?.shortName,value?.normalizedName,value?.id];
+ const candidates=[value?.name,value?.shortName,value?.normalizedName,value?.id,value?._id];
  for(const candidate of candidates){
-  if(!candidate)continue;
+  if(candidate===null||candidate===undefined||candidate==="")continue;
   const text=String(candidate).trim();
   if(/^[a-f0-9]{24}(?:\\s+name)?$/i.test(text)||/^[a-f0-9]{32}$/i.test(text))continue;
-  if(/^[a-f0-9]{24}\\s+name$/i.test(text))continue;
   if(candidate===value?.normalizedName)return text.replace(/[-_]+/g," ").replace(/\\b[a-z]/g,ch=>ch.toUpperCase());
   return text;
  }
