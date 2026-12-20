@@ -20,10 +20,21 @@ async function passwordHash(password, salt) {
   const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new Uint8Array(salt.match(/../g).map(x => parseInt(x, 16))), iterations: 100000 }, key, 256);
   return hex(bits);
 }
-function cookieValue(request) {
+function cookieValues(request) {
   const raw = request.headers.get("Cookie") || "";
-  const match = raw.match(new RegExp("(?:^|;\\s*)" + COOKIE + "=([^;]+)"));
-  return match ? decodeURIComponent(match[1]) : "";
+  return raw.split(";").map(part => part.trim()).filter(part => part.startsWith(COOKIE + "="))
+    .map(part => {
+      try { return decodeURIComponent(part.slice(COOKIE.length + 1)); }
+      catch { return ""; }
+    }).filter(Boolean);
+}
+function sessionCookieHeaders(value, maxAge = SESSION_SECONDS) {
+  const headers = new Headers();
+  headers.append("Set-Cookie", cookieHeader(value, maxAge));
+  // Remove the legacy cookie previously scoped to /api/game, which can otherwise
+  // be sent alongside the site-wide cookie after an upgrade.
+  headers.append("Set-Cookie", COOKIE + "=; Path=/api/game; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
+  return headers;
 }
 function cookieHeader(value, maxAge = SESSION_SECONDS) {
   return COOKIE + "=" + encodeURIComponent(value) + "; Path=/; Max-Age=" + maxAge + "; HttpOnly; Secure; SameSite=Lax";
@@ -38,13 +49,17 @@ async function body(request) {
   return await request.json();
 }
 async function currentUser(request, env) {
-  const token = cookieValue(request);
-  if (!token) return null;
-  const tokenHash = await digest(token);
-  const row = await env.GAME_DB.prepare(
-    "SELECT u.id, u.username FROM game_sessions s JOIN game_users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? LIMIT 1"
-  ).bind(tokenHash, Math.floor(Date.now() / 1000)).first();
-  return row || null;
+  const tokens = cookieValues(request);
+  if (!tokens.length) return null;
+  const now = Math.floor(Date.now() / 1000);
+  for (const token of tokens) {
+    const tokenHash = await digest(token);
+    const row = await env.GAME_DB.prepare(
+      "SELECT u.id, u.username FROM game_sessions s JOIN game_users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? LIMIT 1"
+    ).bind(tokenHash, now).first();
+    if (row) return row;
+  }
+  return null;
 }
 async function newSession(userId, env) {
   const token = randomHex(32);
@@ -96,7 +111,7 @@ export async function onRequest(context) {
       await env.GAME_DB.prepare("INSERT INTO game_users (id,username,password_hash,password_salt,created_at) VALUES (?,?,?,?,?)")
         .bind(id, username, hash, salt, Math.floor(Date.now() / 1000)).run();
       const token = await newSession(id, env);
-      return json({ ok: true, username }, 201, { "Set-Cookie": cookieHeader(token) });
+      return json({ ok: true, username }, 201, sessionCookieHeaders(token));
     }
 
     if (path === "/api/game/login" && method === "POST") {
@@ -112,9 +127,10 @@ export async function onRequest(context) {
     }
 
     if (path === "/api/game/logout" && method === "POST") {
-      const token = cookieValue(request);
-      if (token) await env.GAME_DB.prepare("DELETE FROM game_sessions WHERE token_hash=?").bind(await digest(token)).run();
-      return json({ ok: true }, 200, { "Set-Cookie": cookieHeader("", 0) });
+      for (const token of cookieValues(request)) {
+        await env.GAME_DB.prepare("DELETE FROM game_sessions WHERE token_hash=?").bind(await digest(token)).run();
+      }
+      return json({ ok: true }, 200, sessionCookieHeaders("", 0));
     }
 
     const user = await currentUser(request, env);
