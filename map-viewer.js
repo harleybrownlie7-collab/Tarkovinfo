@@ -923,7 +923,12 @@ function renderKeyLinks(){
  let records=[];
  if(type==="marked"){for(const item of Object.values(live.items)){const n=(item.name||"").toLowerCase(),slug=(item.normalizedName||"").toLowerCase();if((n.includes("marked")||slug.includes("marked"))&&(n.includes("key")||n.includes("keycard")||slug.includes("key")||slug.includes("keycard"))&&!n.includes("dogtag")&&!slug.includes("dogtag")){const v=keyed.get(item.id);records.push({key:item,maps:v?[...v.maps.entries()]:[],locks:v?.locks||[]})}}}
  else for(const v of keyed.values())records.push({key:v.key,maps:[...v.maps.entries()],locks:v.locks});
- records=records.filter(r=>!isDogtagItem(r.key)&&((r.key.name||"")+" "+r.maps.map(x=>x[1]).join(" ")+" "+(r.key.normalizedName||"")).toLowerCase().includes(q)).sort((a,b)=>(a.key.name||"").localeCompare(b.key.name||""));
+ const mapSelect=$("keyMap"),selectedMap=mapSelect.value;
+ const availableMaps=[...new Map(records.flatMap(r=>r.maps).map(([key,name])=>[key,name])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
+ mapSelect.innerHTML='<option value="">All maps</option>'+availableMaps.map(([key,name])=>'<option value="'+esc(key)+'">'+esc(name)+'</option>').join("");
+ if(availableMaps.some(([key])=>key===selectedMap))mapSelect.value=selectedMap;
+ const activeMap=mapSelect.value;
+ records=records.filter(r=>!isDogtagItem(r.key)&&(!activeMap||r.maps.some(([key])=>key===activeMap))&&((r.key.name||"")+" "+r.maps.map(x=>x[1]).join(" ")+" "+(r.key.normalizedName||"")).toLowerCase().includes(q)).sort((a,b)=>(a.key.name||"").localeCompare(b.key.name||""));
  $("keyCount").textContent=records.length+(type==="marked"?" marked keys":" keyed locks / keys");
  $("keyRows").innerHTML=records.length?records.map(r=>{
   const uses=r.key.properties?.uses??r.key.uses;
