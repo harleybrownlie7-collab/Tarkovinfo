@@ -32,7 +32,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/tarkov-game-baseline.json.gz data/tarkov-game-changes.json
+          git add data/tarkov-game-baseline.json.gz data/tarkov-game-changes.json game-changes/
           git commit -m "Update automatic Tarkov game data monitor"
           # Another website edit or scheduled job may update main while this run is scanning.
           # Rebase the generated data commit onto the newest main and retry the push.
