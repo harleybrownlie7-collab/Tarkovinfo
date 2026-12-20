@@ -141,6 +141,14 @@ body[data-page="barters"] #database > .data-grid > .data-panel:not(#barters){dis
 
 /* These database pages are PvE-only: keep the selector and global refresh out of the UI. */
 body[data-page="ammo"] .intel-toolbar label[for="modeSelect"],body[data-page="ammo"] #modeSelect,body[data-page="ammo"] #reloadData{display:none!important}
+
+/* Ammunition catalogue thumbnails */
+.ammo-data-row{grid-template-columns:minmax(240px,1.35fr) minmax(190px,1fr) minmax(76px,.35fr);align-items:center;gap:14px}
+.ammo-name-cell{display:flex;align-items:center;gap:12px;min-width:0}
+.ammo-thumb{width:54px;height:54px;flex:0 0 54px;object-fit:contain;padding:4px;border:1px solid #554260;border-radius:6px;background:#0d0a12}
+.ammo-thumb-empty{display:flex;align-items:center;justify-content:center;color:#796c82;font-size:12px}
+.ammo-name-text{min-width:0}
+@media(max-width:700px){.ammo-data-row{grid-template-columns:minmax(0,1fr) auto;gap:8px}.ammo-data-row>div:nth-child(2){grid-column:1/-1;grid-row:2;padding-left:66px}.ammo-data-row>div:nth-child(3){grid-column:2;grid-row:1}.ammo-thumb{width:48px;height:48px;flex-basis:48px}}
 </style>  <link rel="stylesheet" href="tarkov-background.css">
   <link rel="stylesheet" href="layout-consistency.css?v=unified-nav-20261219">
 </head>
@@ -550,7 +558,7 @@ if(document.body.dataset.page==="guides")setStatus("Raid planner ready · saved 
 else {
  const viewer=document.createElement("script");
  viewer.id="mapViewerScript";
- viewer.src="map-viewer.js?v=20261220-database-pages-pve-fix-v18";
+ viewer.src="map-viewer.js?v=20261220-ammo-images-v19";
  viewer.addEventListener("load",async()=>{await loadLiveData();try{await ensureItemsData()}catch(error){console.error("Item catalogue failed to load:",error);const target=$id(document.body.dataset.page==="items"?"itemRows":"ammoRows");target.innerHTML='<div class="data-empty">Could not load the item catalogue: '+safe(error.message||"Network request failed")+'</div>'}},{once:true});
  document.body.appendChild(viewer);
 }
