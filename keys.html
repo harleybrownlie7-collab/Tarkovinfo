@@ -142,7 +142,7 @@ body[data-page="barters"] #database > .data-grid > .data-panel:not(#barters){dis
 <div class="data-grid">
 <section class="data-panel wide" id="bosses"><div class="data-head"><h3>BOSSES & SPAWN CHANCES</h3><small id="bossCount">Waiting for game data</small></div><div class="data-controls"><input class="intel-search" id="bossSearch" placeholder="Search boss or map…"><select class="intel-filter" id="bossMap"><option value="">All maps</option></select></div><div class="data-list" id="bossRows"><div class="data-loading">Loading boss spawns…</div></div><div class="data-note">Shows overall chance per raid, each estimated spawn-location split, and escort group-size chances where supplied. Location splits are rough estimates and may be inaccurate. Data comes from the selected PvE, PvP or PvP Season feed.</div></section>
 <section class="data-panel" id="extracts"><div class="data-head"><h3>EXTRACTION POINTS</h3><small id="extractCount">Waiting for game data</small></div><div class="data-controls"><input class="intel-search" id="extractSearch" placeholder="Search extract or map…"><select class="intel-filter" id="extractMap"><option value="">All maps</option></select></div><div class="data-list" id="extractRows"><div class="data-loading">Loading extracts…</div></div><div class="data-note">Faction, switch and item requirements are shown when supplied by the game data.</div></section>
-<section class="data-panel" id="keys"><div class="data-head"><h3>MARKED KEYS & LOCKS</h3><small id="keyCount">Loaded on request</small></div><div class="data-controls"><input class="intel-search" id="keySearch" placeholder="Search key or map…"><select class="intel-filter" id="keyFilter"><option value="marked">Marked keys</option><option value="all">All mapped key locks</option></select><button id="loadKeys">LOAD KEYS & AMMO DATA</button></div><div class="data-list" id="keyRows"><div class="data-empty">Load the key database to retrieve current key names and map locks.</div></div><div class="data-note">Key-to-map links are built from the map lock records. Dogtags are excluded from this key database.</div></section>
+<section class="data-panel" id="keys"><div class="data-head"><h3>MARKED KEYS & LOCKS</h3><small id="keyCount">Loaded on request</small></div><div class="data-controls"><input class="intel-search" id="keySearch" placeholder="Search key or map…"><select class="intel-filter" id="keyFilter"><option value="marked">Marked keys</option><option value="all">All mapped key locks</option></select><select class="intel-filter" id="keyMap"><option value="">All maps</option></select><button id="loadKeys">LOAD KEYS & AMMO DATA</button></div><div class="data-list" id="keyRows"><div class="data-empty">Load the key database to retrieve current key names and map locks.</div></div><div class="data-note">Key-to-map links are built from the map lock records. Dogtags are excluded from this key database.</div></section>
 
 <section class="data-panel wide" id="items"><div class="data-head"><h3>ITEM DATABASE</h3><small id="itemCount">Load item data to begin</small></div>
 <div class="data-controls"><input class="intel-search" id="itemSearch" placeholder="Search item name…"><select class="intel-filter" id="itemCategory"><option value="">All categories</option></select><select class="intel-filter" id="itemSort"><option value="name">Name A–Z</option><option value="price">Highest flea price</option><option value="base">Highest base value</option><option value="weight">Lowest weight</option></select><button id="loadItems">LOAD ITEM DATABASE</button></div>
@@ -402,7 +402,7 @@ async function loadKeyData(){const btn=$id("loadKeys");btn.disabled=true;btn.tex
 ["extractSearch","extractMap"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderExtracts));
 ["questSearch","questMap"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderQuests));
 ["lootSearch","lootMap"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderLoot));
-["keySearch","keyFilter"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderKeys));
+["keySearch","keyFilter","keyMap"].forEach(id=>$id(id).addEventListener(id==="keySearch"?"input":"change",renderKeys));
 $id("modeSelect").addEventListener("change",async()=>{await loadLiveData();if(document.body.dataset.page==="keys")await loadKeyData()});$id("reloadData").addEventListener("click",async()=>{await loadLiveData();if(document.body.dataset.page==="keys")await loadKeyData()});$id("loadKeys").addEventListener("click",loadKeyData);
 
 function guideMode(){return $id("modeSelect")?.value||"pve"}
@@ -469,7 +469,7 @@ if(document.body.dataset.page==="guides")setStatus("Raid planner ready · saved 
 else {
  const viewer=document.createElement("script");
  viewer.id="mapViewerScript";
- viewer.src="map-viewer.js?v=20261219-key-thumbnails-modefix-v14";
+ viewer.src="map-viewer.js?v=20261220-key-map-filter-v15";
  viewer.addEventListener("load",async()=>{await loadLiveData();if(document.body.dataset.page==="keys")await loadKeyData()},{once:true});
  document.body.appendChild(viewer);
 }
