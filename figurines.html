@@ -10,11 +10,11 @@
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:100px}
 body{margin:0;background:radial-gradient(ellipse at 50% -20%,#392d43 0,#0d0a10 58%);color:var(--text);font:14px/1.5 "Segoe UI",Arial,sans-serif}
 header{position:sticky;top:0;z-index:20;background:#0f0b12ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
-.nav{max-width:1380px;margin:auto;padding:13px 22px;display:flex;align-items:center;gap:26px}
-.brand{font-weight:950;letter-spacing:2px;font-size:20px;color:var(--accent);white-space:nowrap;text-decoration:none}.brand span{color:#efe9f4}
-.navlinks{display:flex;gap:19px;flex:1;flex-wrap:wrap}
-.navlinks a,.discord-link,.support-link{color:var(--muted);text-decoration:none;font-size:12px;font-weight:700;white-space:nowrap}
-.navlinks a:hover,.navlinks a.active{color:var(--accent)}.navlinks a.active{border-bottom:2px solid var(--accent);padding-bottom:4px}
+.nav{max-width:1380px;margin:auto;padding:14px 22px;display:flex;align-items:center;gap:28px}
+.brand{font-weight:950;letter-spacing:2px;font-size:20px;color:var(--accent);white-space:nowrap;text-decoration:none}.brand span{color:#efe9f4}.brand-credit{display:block;margin-top:2px;color:#d0d2c8;font-size:10px;font-weight:550;letter-spacing:.7px;line-height:1.2;text-decoration:none;text-transform:none;opacity:.82}
+.navlinks{display:flex;gap:22px;flex:1}
+.nav a{color:var(--muted);text-decoration:none}.nav a:hover{color:var(--accent)}.navlinks a,.discord-link,.support-link{font-size:12px;font-weight:700;white-space:nowrap}
+.navlinks a.active{color:var(--accent);border-bottom:2px solid var(--accent);padding-bottom:5px}
 .discord-link,.support-link{color:var(--accent);border:1px solid #62467a;padding:7px 9px;border-radius:4px}
 main{max-width:1500px;margin:0 auto;padding:30px 22px 48px}
 .eyebrow{color:var(--accent);font-size:11px;font-weight:850;letter-spacing:.22em;text-transform:uppercase}
@@ -36,18 +36,11 @@ h1{margin:5px 0 8px;font-size:clamp(28px,4vw,44px);line-height:1.1;letter-spacin
 .note{border:1px solid var(--line);border-left:3px solid var(--accent);background:#18131c;padding:12px 15px;color:#c9bfce;border-radius:4px;margin:18px 0 22px}
 .small{font-size:11px;color:#81768a;margin-top:8px}
 footer{color:#81768a;font-size:11px;margin-top:35px;border-top:1px solid var(--line);padding-top:14px}
-@media(max-width:850px){.nav{align-items:flex-start;flex-wrap:wrap;gap:12px}.navlinks{order:3;flex-basis:100%;gap:12px}.navlinks a{font-size:11px}main{padding:22px 14px 34px}.cards{grid-template-columns:1fr}}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.navlinks{gap:12px;font-size:12px}.cards{grid-template-columns:1fr 1fr}}@media(max-width:540px){.nav{padding:12px;gap:10px}.navlinks{display:none}main{padding:22px 14px 34px}.cards{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header><nav class="nav">
-<a class="brand" href="index.html"><span>TARKOV INFO</span></a>
-<div class="navlinks">
-<a href="index.html">Home</a><a href="news.html">News</a><a href="patch-notes.html">Patch Notes</a><a href="changes.html">Game Changes</a><a href="maps.html">Maps</a><a href="bosses.html">Bosses</a><a href="extracts.html">Extracts</a><a href="keys.html">Keys</a><a href="quests.html">Quests</a><a href="figurines.html" class="active" aria-current="page">Figurine Spawns</a><a href="loot.html">Loot</a><a href="items.html">Items</a><a href="ammo.html">Ammo</a><a href="hideout.html">Hideout</a><a href="crafts.html">Crafts</a><a href="barters.html">Barters</a>
-</div>
-<a class="discord-link" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">DISCORD ↗</a>
-<a class="support-link" href="https://streamelements.com/clownprinceoftarkov/tip" target="_blank" rel="noopener noreferrer">SUPPORT ↗</a>
-</nav></header>
+<header><nav class="nav"><a class="brand" href="index.html"><span class="brand-title">TARKOV INFO</span><span class="brand-credit">by ClownPrince ↗</span></a><div class="navlinks"><a href="index.html">Home</a><a href="news.html">News</a><a href="patch-notes.html">Patch Notes</a><a href="changes.html">Game Changes</a><a href="maps.html">Maps</a><a href="bosses.html">Bosses</a><a href="extracts.html">Extracts</a><a href="keys.html">Keys</a><a href="quests.html">Quests</a><a href="loot.html">Loot</a><a href="items.html">Items</a><a href="ammo.html">Ammo</a><a href="hideout.html">Hideout</a><a href="crafts.html">Crafts</a><a href="barters.html">Barters</a><a href="figurines.html" class="active" aria-current="page">Figurine Spawns</a></div><a class="discord-link" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">DISCORD ↗</a><a class="support-link" href="https://streamelements.com/clownprinceoftarkov/tip" target="_blank" rel="noopener noreferrer">SUPPORT ↗</a></nav></header>
 <main>
 <div class="eyebrow">Tarkov collectible reference</div>
 <h1>Figurine Spawn Locations</h1>
