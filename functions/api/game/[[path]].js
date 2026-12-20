@@ -75,7 +75,7 @@ function validateState(state) {
 export async function onRequest(context) {
   const { request, env } = context;
   if (!env.GAME_DB) return fail("The game database is not connected yet. The site owner must add the GAME_DB D1 binding in Cloudflare Pages.", 503);
-  const path = new URL(request.url).pathname.replace(/\\/+$/, "");
+  const path = new URL(request.url).pathname.replace(/\/+$/, "");
   const method = request.method.toUpperCase();
 
   if (method === "OPTIONS") return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": new URL(request.url).origin, "Access-Control-Allow-Credentials": "true", "Vary": "Origin" } });
