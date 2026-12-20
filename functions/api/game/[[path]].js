@@ -1,9 +1,15 @@
-const COOKIE = "tarkov_game_session";
+const COOKIE = "__Host-tarkov_game_session";
 const SESSION_SECONDS = 60 * 60 * 24 * 30;
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
 
 function json(data, status = 200, headers = {}) {
-  return new Response(JSON.stringify(data), { status, headers: { ...JSON_HEADERS, ...headers } });
+  const responseHeaders = new Headers(JSON_HEADERS);
+  if (headers instanceof Headers) {
+    for (const [key, value] of headers.entries()) responseHeaders.append(key, value);
+  } else {
+    for (const [key, value] of Object.entries(headers || {})) responseHeaders.set(key, value);
+  }
+  return new Response(JSON.stringify(data), { status, headers: responseHeaders });
 }
 function fail(message, status = 400) { return json({ error: message }, status); }
 function hex(bytes) { return [...new Uint8Array(bytes)].map(x => x.toString(16).padStart(2, "0")).join(""); }
@@ -31,9 +37,9 @@ function cookieValues(request) {
 function sessionCookieHeaders(value, maxAge = SESSION_SECONDS) {
   const headers = new Headers();
   headers.append("Set-Cookie", cookieHeader(value, maxAge));
-  // Remove the legacy cookie previously scoped to /api/game, which can otherwise
-  // be sent alongside the site-wide cookie after an upgrade.
-  headers.append("Set-Cookie", COOKIE + "=; Path=/api/game; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
+  // Expire both older cookie scopes and the previous cookie name.
+  headers.append("Set-Cookie", "tarkov_game_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
+  headers.append("Set-Cookie", "tarkov_game_session=; Path=/api/game; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
   return headers;
 }
 function cookieHeader(value, maxAge = SESSION_SECONDS) {
@@ -123,7 +129,7 @@ export async function onRequest(context) {
       const row = await env.GAME_DB.prepare("SELECT id,username,password_hash,password_salt FROM game_users WHERE username=? COLLATE NOCASE").bind(username).first();
       if (!row || await passwordHash(password, row.password_salt) !== row.password_hash) return fail("Incorrect username or password.", 401);
       const token = await newSession(row.id, env);
-      return json({ ok: true, username: row.username }, 200, { "Set-Cookie": cookieHeader(token) });
+      return json({ ok: true, username: row.username }, 200, sessionCookieHeaders(token));
     }
 
     if (path === "/api/game/logout" && method === "POST") {
