@@ -66,9 +66,7 @@ h1{margin:0;color:#e9e3ee;font-size:clamp(43px,8.3vw,118px);font-weight:950;line
 <h1><span class="title-line">Escape from Tarkov</span><span class="subtitle">Information</span></h1>
 <a class="enter-link" href="news.html">Enter Website</a>
 <div class="feature-strip"><span>Maps</span><span>Bosses</span><span>Quests</span></div>
-<div class="visitor-counter-panel" aria-label="Total website visitors">
-  <span class="visitor-counter-label">TOTAL VISITORS</span>
-  <div class="counterapi visitor-counter-number" key="total-site-visitors" unique="true" style="min-height:24px">Loading…</div>
+<div class="visitor-counter-panel" aria-label="All-time website visitors"><span class="visitor-counter-label">TOTAL VISITORS</span><div class="visitor-counter-number" id="visitor-count" aria-live="polite">Loading…</div><p class="visitor-counter-thanks">Thank you for visiting — have good raids :)</p></div>
   <p class="visitor-counter-thanks">Thank you for visiting — have good raids :)</p>
 </div>
 
@@ -77,6 +75,7 @@ h1{margin:0;color:#e9e3ee;font-size:clamp(43px,8.3vw,118px);font-weight:950;line
 
 </main>
 
-<script async src="https://counterapi.com/c.js?ns=tarkovinfo.pages.dev"></script>
+
+<script src="visitor-counter.js?v=20261220-v1" defer></script>
 </body>
 </html>
