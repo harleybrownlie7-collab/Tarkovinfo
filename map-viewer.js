@@ -924,7 +924,7 @@ function renderKeyLinks(){
  if(type==="marked"){for(const item of Object.values(live.items)){const n=(item.name||"").toLowerCase(),slug=(item.normalizedName||"").toLowerCase();if((n.includes("marked")||slug.includes("marked"))&&(n.includes("key")||n.includes("keycard")||slug.includes("key")||slug.includes("keycard"))&&!n.includes("dogtag")&&!slug.includes("dogtag")){const v=keyed.get(item.id);records.push({key:item,maps:v?[...v.maps.entries()]:[],locks:v?.locks||[]})}}}
  else for(const v of keyed.values())records.push({key:v.key,maps:[...v.maps.entries()],locks:v.locks});
  const mapSelect=$("keyMap"),selectedMap=mapSelect.value;
- const availableMaps=[...new Map(records.flatMap(r=>r.maps).map(([key,name])=>[key,name])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
+ const availableMaps=Object.entries(mapNameToKey).map(([name,key])=>[key,name]).sort((a,b)=>a[1].localeCompare(b[1]));
  mapSelect.innerHTML='<option value="">All maps</option>'+availableMaps.map(([key,name])=>'<option value="'+esc(key)+'">'+esc(name)+'</option>').join("");
  if(availableMaps.some(([key])=>key===selectedMap))mapSelect.value=selectedMap;
  const activeMap=mapSelect.value;
