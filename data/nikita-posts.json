@@ -1,8 +1,14 @@
 {
   "account": "nikgeneburn",
   "source": "https://api.fxtwitter.com/2/profile/nikgeneburn/statuses?count=20",
-  "updated_at": "2026-12-20T05:02:01.537830+00:00",
+  "updated_at": "2026-12-20T08:32:04.945121+00:00",
   "posts": [
+    {
+      "text": "#UNTARControl",
+      "url": "https://x.com/nikgeneburn/status/2134545959480938695",
+      "published": "Sun Dec 20 07:06:29 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HZ9uIo-WoAANjN9.jpg?name=orig"
+    },
     {
       "text": "#UNTARControl",
       "url": "https://x.com/nikgeneburn/status/2134339589095494078",
@@ -26,12 +32,6 @@
       "url": "https://x.com/nikgeneburn/status/2133935759182721249",
       "published": "Fri Dec 18 14:41:46 +0000 2026",
       "image": ""
-    },
-    {
-      "text": "👀",
-      "url": "https://x.com/nikgeneburn/status/2133918196583330206",
-      "published": "Fri Dec 18 13:31:59 +0000 2026",
-      "image": "https://pbs.twimg.com/amplify_video_thumb/2133918128467742721/img/KNxbL8bCCk6TqVMR.jpg"
     }
   ]
 }
