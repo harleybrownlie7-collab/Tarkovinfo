@@ -495,6 +495,5 @@ else {
  viewer.addEventListener("load",async()=>{await loadLiveData();try{await ensureItemsData()}catch(error){console.error("Item catalogue failed to load:",error);const target=$id(document.body.dataset.page==="items"?"itemRows":"ammoRows");target.innerHTML='<div class="data-empty">Could not load the item catalogue: '+safe(error.message||"Network request failed")+'</div>'}},{once:true});
  document.body.appendChild(viewer);
 }
-</script><div class="counterapi" key="total-site-visitors" unique="true" style="display:none" aria-hidden="true"></div>
-<script async src="https://counterapi.com/c.js?ns=tarkovinfo.pages.dev"></script>
+</script><script src="visitor-counter.js?v=20261220-v1" defer></script>
 </body></html>
