@@ -75,21 +75,21 @@ h1{margin:0;color:#e9e3ee;font-size:clamp(43px,8.3vw,118px);font-weight:950;line
 
 </main>
 <script>
-(async function(){
+window.tarkovInfoVisitorCallback=function(data){
   const output=document.getElementById("visitor-count");
-  if(!output)return;
-  try{
-    const response=await fetch("https://counterapi.com/api/tarkovinfo.pages.dev/view/website-visitors",{cache:"no-store"});
-    if(!response.ok)throw new Error("Counter service returned "+response.status);
-    const data=await response.json();
-    const count=Number(data.value??data.count??data.data?.value);
-    if(!Number.isFinite(count))throw new Error("Counter service returned no count");
-    output.textContent=count.toLocaleString();
-  }catch(error){
-    output.textContent="—";
-    output.title="Visitor count temporarily unavailable";
-    console.warn("TarkovInfo visitor counter unavailable:",error);
-  }
+  const count=Number(data&&data.value);
+  if(output&&Number.isFinite(count))output.textContent=count.toLocaleString();
+  else if(output){output.textContent="—";output.title="Visitor count temporarily unavailable";}
+};
+(function(){
+  const script=document.createElement("script");
+  script.src="https://counterapi.com/api/tarkovinfo.pages.dev/view/website-visitors?callback=tarkovInfoVisitorCallback";
+  script.async=true;
+  script.onerror=function(){
+    const output=document.getElementById("visitor-count");
+    if(output){output.textContent="—";output.title="Visitor count temporarily unavailable";}
+  };
+  document.head.appendChild(script);
 })();
 </script>
 </body>
