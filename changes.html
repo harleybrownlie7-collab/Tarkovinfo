@@ -101,7 +101,7 @@ async function refresh(){
    if(localType.includes("application/json")){
     try{
      const local=await localResponse.json();
-     data.changes=[...(local.changes||[]).map(x=>({...x,source:"local-files",mode:"local",name:x.name||"Tarkov game file"})),...(data.changes||[])];
+     data.changes=[...(local.changes||[]).map(x=>({...x,source:"local-files",mode:"local",name:x.name||"Tarkov game file",page:x.page||("local-change.html?time="+encodeURIComponent(x.time)+"&file="+encodeURIComponent(x.name||"Tarkov game file"))})),...(data.changes||[])];
     }catch(localError){console.warn("Local game-file feed could not be parsed:",localError)}
    }else{console.warn("Ignoring non-JSON local game-file response:",localType)}
   }
