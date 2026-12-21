@@ -89,9 +89,9 @@ def main():
         if response.status not in (200, 204):
             raise SystemExit(f"Discord webhook returned unexpected HTTP status {response.status}.")
 
-    # Persist only after Discord confirms acceptance. The workflow commits this
-    # file so later scheduled runs retain the sent-event ledger.
-    # Also remember the previous feed baseline so old history is never sent\n    # as if it were newly detected when the ledger is first created.\n    sent.update(already_in_previous_feed)\n    sent.update(fresh_ids)
+    # Persist only after Discord confirms acceptance.
+    sent.update(already_in_previous_feed)
+    sent.update(fresh_ids)
     SENT.parent.mkdir(parents=True, exist_ok=True)
     SENT.write_text(json.dumps({"sent": sorted(sent)}, separators=(",", ":")), encoding="utf-8")
     print(f"Sent one PvE summary for {len(fresh)} new change(s); recorded {len(fresh_ids)} event IDs.")
