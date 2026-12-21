@@ -762,7 +762,27 @@ const handins=g.inventory.filter(it=>it.questItem&&(!it.turnInTo||it.turnInTo.in
 const unlockNote=t.id==="ref"?"Reach Chapter 2 to unlock Ref.":"Complete the Jaeger Pathfinder contract to earn Lightkeeper trust.";
 return '<div style="display:grid;grid-template-columns:minmax(115px,.8fr) minmax(0,1.6fr);gap:12px"><div><div class="panel-head" style="padding:0 0 9px;border:0"><b>ALL TRADERS</b><small>10 CONTACTS</small></div>'+cards+'</div><div><div class="panel-head" style="padding:0 0 9px;border:0"><b>'+t.name.toUpperCase()+' // TRADER PROFILE</b><small>'+(unlocked?'LOYALTY LEVEL '+level:'CONTACT LOCKED')+'</small></div><p class="empty" style="padding-top:0">'+t.role+'</p>'+handinHtml+(unlocked?'<div class="trader-meta">REPUTATION '+rep+' / 100 · NEXT LEVEL '+(level===4?'MAX':next)+'</div><div class="rep-track"><i style="width:'+percent+'%"></i></div>':'<div class="account-warning">'+unlockNote+'</div>')+'<h4 style="color:var(--accent);font-size:11px;letter-spacing:1px;margin:16px 0 4px">AVAILABLE STOCK</h4>'+stock+'</div></div><div style="margin-top:14px"><button class="action" id="sell-valuables">SELL VALUABLES</button></div><p class="empty">Complete contracts to earn reputation. Loyalty levels unlock better weapons, armour and supplies. Purchased equipment is delivered to your stash.</p>';
 }
-function stashSize(it){const id=String(it.id||"").toLowerCase(),type=it.type||"";let z;if(type==="weapon"||id.startsWith("weapon_"))z={w:2,h:1};else if(type==="armour"||type==="container"||["slick","trooper","paca","6b47"].includes(id)||/case|container/.test(id))z={w:2,h:2};else if(/key|folder|drive|pass|tag|document|intelligence/.test(id)||/ammo|food|drink|bandage|pain|salewa|ifak|med/.test(id))z={w:1,h:1};else z={w:1,h:2};return it.rotated?{w:z.h,h:z.w}:z}
+function stashSize(it){
+const id=String(it.id||"").toLowerCase(),name=String(it.name||"").toLowerCase(),type=String(it.type||"").toLowerCase();
+let z;
+const weapon=type==="weapon"||/^(weapon_|gun_)/.test(id)||/makarov|pistol|rifle|shotgun|smg|ak[-s]?\d|m4a1|adar|mosin|svd|mp-\d/.test(name);
+if(weapon){
+const pistol=/pistol|makarov|glock|usp|p226|five.?seven|fn.?57|tt-33|mp-443|sr-1mp|deagle|aps|pm/.test(name)||/pistol|makarov|glock|usp|p226|five.?seven|mp443/.test(id);
+const sniper=/mosin|m700|sv-98|axmc|t-5000|sniper|bolt.?action/.test(name)||/mosin|m700|sv98|axmc|t5000/.test(id);
+const dmr=/svd|svt|sr-25|rsass|m1a|g28|mk.?17|vss|val|dmr/.test(name)||/svd|svt|sr25|rsass|m1a|g28|mk17/.test(id);
+const shotgun=/shotgun|mp-133|mp-153|mp-155|saiga|toz|ks-23|590a1/.test(name)||/shotgun|mp133|mp153|mp155|saiga|toz|ks23/.test(id);
+const smg=/mp5|mp7|mp9|p90|ump|pp-19|kedr|klin|vector|stm-9|sr-2m|smg/.test(name)||/mp5|mp7|mp9|p90|ump|pp19|kedr|klin|vector|stm9|sr2m/.test(id);
+const compact=/aks-?74u|ak-?105|ak-?102|m4.?cq|short|compact|sub.?compact/.test(name)||/aks74u|ak105|ak102/.test(id);
+if(pistol)z={w:1,h:2};
+else if(sniper)z={w:2,h:5};
+else if(dmr||shotgun)z={w:2,h:4};
+else if(smg||compact)z={w:2,h:2};
+else z={w:2,h:4};
+}else if(type==="armour"||type==="container"||["slick","trooper","paca","6b47"].includes(id)||/case|container/.test(id))z={w:2,h:2};
+else if(/key|folder|drive|pass|tag|document|intelligence/.test(id)||/ammo|food|drink|bandage|pain|salewa|ifak|med/.test(id))z={w:1,h:1};
+else z={w:1,h:2};
+return it.rotated?{w:z.h,h:z.w}:z
+}
 function modSlot(it){const id=String(it.id||"").toLowerCase(),n=String(it.name||"").toLowerCase();if(/suppressor|muzzle/.test(n)||id.startsWith("suppressor_"))return "muzzle";if(/scope|optic/.test(n)||id.startsWith("scope_"))return "optic";if(/laser/.test(n)||id==="laser")return "laser";if(/foregrip|grip/.test(n)||id.startsWith("grip_"))return "grip";if(/stock/.test(n)||id.startsWith("stock_"))return "stock";if(/magazine/.test(n)||id.startsWith("mag_"))return "magazine";return it.slot||"misc"}
 function weaponMods(){g.weaponMods=g.weaponMods||{};return g.weaponMods}
 function modBonus(){const m=weaponMods();let damage=0,accuracy=0;Object.entries(m).forEach(([slot,x])=>{if(slot==="muzzle"){damage+=1;accuracy+=.015}else if(slot==="optic")accuracy+=.045;else if(slot==="grip")accuracy+=.035;else if(slot==="stock")accuracy+=.02;else if(slot==="laser")accuracy+=.025});return {damage:damage+Object.values(m).reduce((v,x)=>v+(x.damage||0),0),accuracy:accuracy+Object.values(m).reduce((v,x)=>v+(x.accuracy||0),0)}}
