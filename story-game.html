@@ -172,11 +172,32 @@ const TRADER_QUESTS=[
 ["ref_marksman","ref","Precision Trial","Deal 1200 damage to hostiles.","damageDealt",1200,55,140000,["weapon_g28","G28",1]],
 ["lightkeeper_archive","lightkeeper","Classified Archive","Recover 3 items and complete 5 extractions.","itemsFound",3,55,160000,["intel_folder","Intelligence Folder",2]],
 ["lightkeeper_bounty","lightkeeper","Island Threat","Eliminate 3 bosses or boss guards.","bossKills",3,75,260000,["iridium","Iridium Military Thermal Vision",1]]
-
+,
+["p_supplyline","prapor","Supply Line","Recover 8 raid items after completing Roadblock Sweep.","itemsFound",8,35,52000,["weapon_parts","Weapon Parts",2]],
+["p_sweep2","prapor","Secure the Perimeter","Eliminate 8 Scavs after completing Supply Line.","scavKills",8,45,78000,["ammo762bp","7.62×39mm BP",90]],
+["t_fieldhospital","therapist","Field Hospital","Find 5 medical items after completing Triage.","itemsFound",5,40,62000,["afak","AFAK",2]],
+["t_cleanexit","therapist","Clean Extraction","Complete 6 successful extractions after Surgical Supplies.","extractions",6,50,95000,["cms","CMS Surgical Kit",3]],
+["fence_scavenger","fence","Scavenger's Trail","Search 20 containers after Keys to the City.","searches",20,40,65000,["lion","Golden Lion",1]],
+["fence_survivor","fence","Last One Standing","Survive 5 raids after Scavenger's Trail.","extractions",5,50,100000,["key_customs","Dorm Room 114 Key",2]],
+["skier_blackmarket","skier","Black Market Stock","Recover 10 items after Imported Modifications.","itemsFound",10,40,72000,["scope_elcan","ELCAN Specter Scope",1]],
+["skier_contract","skier","Contract Termination","Eliminate 8 hostile operators after No Witnesses.","pmcKills",8,55,125000,["ammo762bp","7.62×39mm BP",120]],
+["peace_patrol","peacekeeper","Joint Patrol","Complete 5 successful extractions after Peacekeeping Mission.","extractions",5,45,90000,["weapon_ump","UMP-45",1]],
+["peace_assessment","peacekeeper","Combat Assessment","Deal 1600 damage after Suppressor Test.","damageDealt",1600,55,130000,["ammo556m995","5.56×45mm M995",90]],
+["mechanic_reliability","mechanic","Reliability Trial","Fire 250 rounds after Optical Calibration.","ammoFired",250,45,85000,["scope_vudu","Vudu 1-6x Scope",1]],
+["mechanic_elimination","mechanic","Field Performance","Eliminate 7 hostile operators after Weapons Testing.","pmcKills",7,55,125000,["weapon_adar","ADAR 2-15",1]],
+["ragman_recovery","ragman","Armour Recovery","Complete 5 extractions after Rig Check.","extractions",5,40,72000,["rig_tv110","TV-110 Rig",1]],
+["ragman_veteran","ragman","Veteran's Kit","Survive 6 raids after Head Protection.","extractions",6,55,105000,["helmet_fast","FAST MT Helmet",1]],
+["jaeger_tracking","jaeger","Predator's Trail","Eliminate 10 Scavs after Long Walk.","scavKills",10,45,82000,["food_ration","Iskra Ration",5]],
+["jaeger_apex","jaeger","Apex Contract","Eliminate 3 bosses after Apex Predator.","bossKills",3,65,180000,["ammo76254bs","7.62×54R BS",60]],
+["ref_challenge","ref","Arena Champion","Eliminate 10 hostile operators after Arena Crossover.","pmcKills",10,60,155000,["arena_token","Arena GP Coin",5]],
+["ref_damage","ref","Proving Ground","Deal 2200 damage after Precision Trial.","damageDealt",2200,65,175000,["weapon_g28","G28",1]],
+["lightkeeper_deep","lightkeeper","Deep Reconnaissance","Complete 7 extractions after Classified Archive.","extractions",7,65,190000,["intel_folder","Intelligence Folder",3]],
+["lightkeeper_finale","lightkeeper","The Island's Last Word","Eliminate 4 bosses after Island Threat.","bossKills",4,85,300000,["iridium","Iridium Military Thermal Vision",2]]
 ];
 function traderLevel(rep){return rep>=90?4:rep>=50?3:rep>=20?2:1}
 function traderUnlocked(id){if(id==="ref")return g.chapter>=2;if(id==="lightkeeper")return g.completedTraderQuests.includes("jaeger_pathfinder");return true}
-function questProgress(q){const QUEST_PREREQUISITES={p_arms:["p_scavs"],p_operators:["p_arms"],t_surgical:["t_triage"],t_injectors:["t_surgical"],fence_trophies:["fence_keys"],skier_firefight:["skier_mods"],peace_suppress:["peacekeeping"],mechanic_weapon:["mechanic_optics"],ragman_helmet:["ragman_rig"],jaeger_bounty:["jaeger_survival"],ref_marksman:["ref_eliminations"],lightkeeper_bounty:["lightkeeper_archive"],p_marksman:["p_boss"],t_medcache:["t_fieldmed"],fence_loot:["fence_scav"],skier_pmcs:["skier_damage"],peace_marksman:["peace_ammo"],mechanic_elite:["mechanic_search"],ragman_damage:["ragman_survivor"],jaeger_blood:["jaeger_hunt"],ref_elite:["ref_champion"],light_final:["light_signal"]};
+function questProgress(q){const QUEST_PREREQUISITES={p_arms:["p_scavs"],p_operators:["p_arms"],t_surgical:["t_triage"],t_injectors:["t_surgical"],fence_trophies:["fence_keys"],skier_firefight:["skier_mods"],peace_suppress:["peacekeeping"],mechanic_weapon:["mechanic_optics"],ragman_helmet:["ragman_rig"],jaeger_bounty:["jaeger_survival"],ref_marksman:["ref_eliminations"],lightkeeper_bounty:["lightkeeper_archive"],p_marksman:["p_boss"],t_medcache:["t_fieldmed"],fence_loot:["fence_scav"],skier_pmcs:["skier_damage"],peace_marksman:["peace_ammo"],mechanic_elite:["mechanic_search"],ragman_damage:["ragman_survivor"],jaeger_blood:["jaeger_hunt"],ref_elite:["ref_champion"],light_final:["light_signal"],
+p_supplyline:["p_roadblock"],p_sweep2:["p_supplyline"],t_fieldhospital:["t_triage"],t_cleanexit:["t_surgical"],fence_scavenger:["fence_keys"],fence_survivor:["fence_scavenger"],skier_blackmarket:["skier_mods"],skier_contract:["skier_firefight"],peace_patrol:["peacekeeping"],peace_assessment:["peace_suppress"],mechanic_reliability:["mechanic_optics"],mechanic_elimination:["mechanic_weapon"],ragman_recovery:["ragman_rig"],ragman_veteran:["ragman_helmet"],jaeger_tracking:["jaeger_survival"],jaeger_apex:["jaeger_bounty"],ref_challenge:["ref_eliminations"],ref_damage:["ref_marksman"],lightkeeper_deep:["lightkeeper_archive"],lightkeeper_finale:["lightkeeper_bounty"]};
 function questPrerequisitesMet(id){return (QUEST_PREREQUISITES[id]||[]).every(x=>g.completedTraderQuests.includes(x))}
 const v=q.goal==="chapter"?g.chapter:Number(g.stats[q.goal]||0);return Math.min(q.amount,v)}
 function questDone(q){return questProgress(q)>=q.amount}
