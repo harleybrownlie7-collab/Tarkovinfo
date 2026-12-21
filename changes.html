@@ -56,7 +56,7 @@ function render(data){
  drawList();
 }
 function drawList(){
- const changes=(feedData.changes||[]).filter(x=>x.summary);
+ const changes=(feedData.changes||[]).filter(x=>x.summary).sort((a,b)=>Number(b.time||0)-Number(a.time||0));
  const mode=$("filter-mode").value,source=$("filter-source").value;
  const shown=changes.filter(x=>(mode==="all"||x.mode===mode)&&(source==="all"||x.source===source));
  if(!shown.length){
