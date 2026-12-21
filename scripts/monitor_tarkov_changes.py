@@ -13,7 +13,7 @@ API="https://json.tarkov.dev/"
 MODES=("pve","regular","pvp-season")
 SOURCES=("maps","tasks","items","traders")
 UA="TarkovInfoChangeMonitor/2.1"
-IGNORED_FIELDS={"updated","updatedat","lastupdated","lastupdatedat","timestamp","lastmodified","lastmodifiedat","createdat","created","modifiedat","syncedat","lastseen","lastseenat","avg24hprice","changelast48h","changelast48hpercent","lastscan","lastlowprice","lastoffercount","low24hprice","high24hprice","avgprice","fleaoffers","offerscount","change48h","change48hpercent","resettime","nickname"}
+IGNORED_FIELDS={"updated","updatedat","lastupdated","lastupdatedat","timestamp","lastmodified","lastmodifiedat","createdat","created","modifiedat","syncedat","lastseen","lastseenat","avg24hprice","changelast48h","changelast48hpercent","lastscan","lastlowprice","lastoffercount","low24hprice","high24hprice","avgprice","fleaoffers","offerscount","change48h","change48hpercent","resettime","nickname","buyfromtrader","sellfromtrader","selltoflea","traderoffers","barteroffers"}
 
 def get_json(url):
     req=urllib.request.Request(url,headers={"User-Agent":UA,"Accept":"application/json"})
@@ -160,7 +160,7 @@ def main():
         try:
             history=json.loads(FEED.read_text(encoding="utf-8")).get("changes",[])
             # Drop legacy whole-feed dumps and metadata-only noise from the old monitor.
-            history=[x for x in history if x.get("summary") and x.get("field","").replace("_","").replace("-","").lower() not in IGNORED_FIELDS]
+            history=[x for x in history if x.get("summary") and re.sub(r"[^a-z0-9]","",str(x.get("field","")).lower()) not in IGNORED_FIELDS]
         except Exception: history=[]
     if detected: history=detected+history
     history=history[:1500]
