@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create one clearly labelled synthetic PvE test change when its trigger token changes."""
+"""Create a clearly labelled end-to-end PvE boss spawn-rate test."""
 import importlib.util
 import json
 import time
@@ -29,20 +29,20 @@ def main():
         "mode": "pve",
         "source": "maps",
         "kind": "MODIFIED",
-        "name": "TEST ONLY — PvE Spawn Rate Notification",
+        "name": "TEST ONLY — All PvE Boss Spawn Rates",
         "field": "Boss Spawn Chance",
-        "summary": "TEST ONLY: Simulated PvE spawn-rate change from 15% to 25%. This is a pipeline test, not a real Escape from Tarkov game update.",
-        "before": "15%",
-        "after": "25%",
+        "summary": "TEST ONLY: Simulated change showing ALL PvE bosses changing to a 50% spawn rate. This is a notification pipeline test, NOT a real Escape from Tarkov update.",
+        "before": "Previous rates (simulated)",
+        "after": "50% for all bosses (simulated)",
         "test": True,
     }
     change["page"] = monitor.create_change_page(change)
     payload = json.loads(FEED.read_text(encoding="utf-8")) if FEED.exists() else {"changes": []}
-    payload["changes"] = [change] + payload.get("changes", [])
+    payload["changes"] = [change] + [x for x in payload.get("changes", []) if not x.get("test")]
     payload["last_scan_changes"] = int(payload.get("last_scan_changes", 0))
     FEED.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     LAST.write_text(token, encoding="utf-8")
-    print("Created test-only PvE detail page and feed entry: " + change["page"])
+    print("Created test-only all-bosses 50% PvE detail page and feed entry: " + change["page"])
 
 if __name__ == "__main__":
     main()
