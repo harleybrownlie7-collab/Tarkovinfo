@@ -177,6 +177,46 @@ labsarchive:{label:"TERRAGROUP LABS // MASTER ARCHIVE",art:"CENTRAL SERVER VAULT
 labsending:{label:"CAMPAIGN // FINAL DEBRIEF",art:"HIDEOUT · LAST TRANSMISSION",title:"Your Tarkov. Your ending.",body:"The operation is over. Your choices across Customs, Interchange, Reserve and Lighthouse shaped the final outcome. The people you helped, betrayed or ignored will remember. Your stash and character remain yours, and free raids are still available.",radio:"BEHIND ENEMY LINES — MAIN STORY COMPLETE",choices:[["Return to the hideout","Keep your character, stash and trader reputation. Free roam is unlocked.",()=>{secureChapter();g.chapter=6;g.scene="hideout";g.location="Hideout";g.quests.push({name:"Free Roam",detail:"The main story is complete. Continue building your stash and trader relationships.",status:"AVAILABLE"});log("Free roam unlocked. The campaign ending has been recorded.","good")}],["Replay from a new campaign","Start again and make different decisions.",()=>{g=initial();view="inventory";log("A new campaign begins.")}]]},
 
 };
+
+const AMMO_TYPES={
+ammo9:{name:"9×18mm PM PST gzh",calibre:"9×18mm",damage:50,penetration:12,price:18,pack:30},
+ammo9pbp:{name:"9×18mm PM PBM",calibre:"9×18mm",damage:40,penetration:28,price:95,pack:30},
+ammo9x19pst:{name:"9×19mm PST gzh",calibre:"9×19mm",damage:54,penetration:20,price:32,pack:30},
+ammo9x19ap:{name:"9×19mm AP 6.3",calibre:"9×19mm",damage:52,penetration:35,price:115,pack:30},
+ammo45acp:{name:".45 ACP Match FMJ",calibre:".45 ACP",damage:76,penetration:19,price:55,pack:30},
+ammo45ap:{name:".45 ACP AP",calibre:".45 ACP",damage:70,penetration:38,price:145,pack:30},
+ammo545pp:{name:"5.45×39mm PP",calibre:"5.45×39mm",damage:46,penetration:36,price:92,pack:30},
+ammo545bs:{name:"5.45×39mm BS",calibre:"5.45×39mm",damage:40,penetration:51,price:210,pack:30},
+ammo556m855:{name:"5.56×45mm M855",calibre:"5.56×45mm",damage:50,penetration:31,price:85,pack:30},
+ammo556m995:{name:"5.56×45mm M995",calibre:"5.56×45mm",damage:42,penetration:53,price:260,pack:30},
+ammo762ps:{name:"7.62×39mm PS",calibre:"7.62×39mm",damage:57,penetration:想,price:90,pack:30},
+ammo762bp:{name:"7.62×39mm BP",calibre:"7.62×39mm",damage:58,penetration:47,price:210,pack:30},
+ammo308m80:{name:".308 M80",calibre:".308",damage:80,penetration:41,price:175,pack:30},
+ammo308m62:{name:".308 M62",calibre:".308",damage:79,penetration:44,price:240,pack:30},
+ammo12x70:{name:"12/70 7mm Buckshot",calibre:"12/70",damage:8,penetration:3,price:45,pack:20},
+ammo12ap:{name:"12/70 AP-20 Slug",calibre:"12/70",damage:164,penetration:37,price:180,pack:20},
+ammo762x54:{name:"7.62×54mmR LPS",calibre:"7.62×54mmR",damage:81,penetration:42,price:145,pack:20},
+ammo338:{name:".338 Lapua Magnum FMJ",calibre:".338 LM",damage:122,penetration:47,price:420,pack:10}
+};
+const WEAPON_CALIBRES={
+"Makarov PM":"ammo9","TT":"ammo9","MP5":"ammo9x19pst","MP5SD":"ammo9x19pst","UMP-45":"ammo45acp",
+"AKS-74U":"ammo545pp","AKS-74N":"ammo545pp","AK-74M":"ammo545pp","AK-74M2":"ammo545pp","RPK-16":"ammo545pp",
+"AK-101":"ammo556m855","M4A1":"ammo556m855","HK 416A5":"ammo556m855","SCAR-L":"ammo556m855","ADAR 2-15":"ammo556m855","FAMAS":"ammo556m855",
+"AK-103":"ammo762ps","AKM":"ammo762ps","VPO-136":"ammo762ps","Mk47 Mutant":"ammo762ps",
+"VPO-209":"ammo762ps","SKS":"ammo762ps","MP7A2":"ammo9x19pst","P90":"ammo9x19pst",
+"UMP-45":"ammo45acp","SR-25":"ammo308m80","RSASS":"ammo308m80","G28":"ammo308m80","SCAR-H":"ammo308m80",
+"Mosin Infantry":"ammo762x54","Mosin":"ammo762x54","SVT-40":"ammo762x54","SVD-S":"ammo762x54",
+"M700":"ammo308m80","AXMC .338 LM":"ammo338","MP-153":"ammo12x70","MP-133":"ammo12x70","Vepr-12":"ammo12x70","TOZ-106":"ammo12x70",
+"VPO-215":"ammo762x54","VSS Vintorez":"ammo762ps","ASh-12":"ammo762bp","SIG MCX SPEAR":"ammo308m80"
+};
+function weaponAmmoId(name){return WEAPON_CALIBRES[name]||"ammo9"}
+function ammoInfo(id){return AMMO_TYPES[id]||null}
+function compatibleAmmo(id,weapon){const required=weaponAmmoId(weapon);return id===required||((id==="ammo545bs")&&required==="ammo545pp")||((id==="ammo556m995")&&required==="ammo556m855")||((id==="ammo762bp")&&required==="ammo762ps")||((id==="ammo9pbp")&&required==="ammo9")||((id==="ammo9x19ap")&&required==="ammo9x19pst")||((id==="ammo45ap")&&required==="ammo45acp")||((id==="ammo308m62")&&required==="ammo308m80")||((id==="ammo12ap")&&required==="ammo12x70")}
+function carriedAmmoCount(){return g.inventory.filter(x=>ammoInfo(x.id)&&compatibleAmmo(x.id,g.weapon)).reduce((n,x)=>n+(Number(x.qty)||0),0)}
+function consumeCarriedAmmo(){const stacks=g.inventory.filter(x=>ammoInfo(x.id)&&compatibleAmmo(x.id,g.weapon));if(!stacks.length){g.mag=0;g.ammoReserve=0;g.loadedAmmoId=weaponAmmoId(g.weapon);return}stacks.sort((a,b)=>(ammoInfo(b.id).penetration||0)-(ammoInfo(a.id).penetration||0));g.loadedAmmoId=stacks[0].id;let rounds=0;for(const stack of stacks){if(!compatibleAmmo(stack.id,g.weapon))continue;rounds+=Number(stack.qty)||0;g.inventory=g.inventory.filter(x=>x!==stack)}g.mag=Math.min(g.magSize,rounds);g.ammoReserve=Math.max(0,rounds-g.mag);log("Loaded "+g.mag+" rounds of "+ammoInfo(g.loadedAmmoId).name+" · "+g.ammoReserve+" spare rounds.");}
+function returnRaidAmmo(){if(!g.raidActive)return;const total=Math.max(0,g.mag||0)+Math.max(0,g.ammoReserve||0);if(total>0){const id=g.loadedAmmoId||weaponAmmoId(g.weapon),info=ammoInfo(id);if(info){const stack=g.inventory.find(x=>x.id===id);if(stack)stack.qty+=total;else g.inventory.push({id,name:info.name,qty:total,value:info.price,type:"ammo",calibre:info.calibre});}}g.mag=0;g.ammoReserve=0;}
+function reloadWeapon(){if(!g.raidActive)return;if(g.mag>=g.magSize){log("Magazine is already full.");return}if(g.ammoReserve<=0){log("OUT OF AMMUNITION — no compatible rounds left in your rig or pockets.","bad");return}const amount=Math.min(g.magSize-g.mag,g.ammoReserve);g.mag+=amount;g.ammoReserve-=amount;log("Reloaded "+amount+" rounds. "+g.ammoReserve+" compatible rounds remain.");save();render()}
+
 const WEAPON_STATS={"Makarov PM":{damage:26,accuracy:.68},"TT":{damage:34,accuracy:.7},"MP5":{damage:32,accuracy:.78},"MP5SD":{damage:32,accuracy:.8},"UMP-45":{damage:42,accuracy:.74},"AKS-74U":{damage:48,accuracy:.68},"AKS-74N":{damage:48,accuracy:.7},"AK-74M":{damage:52,accuracy:.76},"AK-74M2":{damage:52,accuracy:.76},"AK-101":{damage:49,accuracy:.8},"AK-103":{damage:61,accuracy:.72},"AKM":{damage:61,accuracy:.68},"RPK-16":{damage:52,accuracy:.78},"M4A1":{damage:49,accuracy:.82},"HK 416A5":{damage:49,accuracy:.85},"MP7A2":{damage:38,accuracy:.86},"P90":{damage:36,accuracy:.88},"VPO-136":{damage:61,accuracy:.72},"VPO-209":{damage:56,accuracy:.68},"VPO-215":{damage:74,accuracy:.76},"SKS":{damage:61,accuracy:.74},"Mosin Infantry":{damage:88,accuracy:.78},"Mosin":{damage:88,accuracy:.78},"SVT-40":{damage:82,accuracy:.75},"SR-25":{damage:84,accuracy:.84},"RSASS":{damage:84,accuracy:.86},"SVD-S":{damage:86,accuracy:.8},"Mk47 Mutant":{damage:66,accuracy:.82},"G28":{damage:90,accuracy:.88},"AXMC .338 LM":{damage:120,accuracy:.9},"ASh-12":{damage:105,accuracy:.7},"SCAR-L":{damage:49,accuracy:.82},"SCAR-H":{damage:82,accuracy:.8},"ADAR 2-15":{damage:49,accuracy:.8},"M700":{damage:88,accuracy:.88},"MP-153":{damage:58,accuracy:.68},"MP-133":{damage:58,accuracy:.68},"Vepr-12":{damage:58,accuracy:.68},"TOZ-106":{damage:55,accuracy:.65},"VSS Vintorez":{damage:68,accuracy:.86},"SIG MCX SPEAR":{damage:82,accuracy:.84},"FAMAS":{damage:49,accuracy:.84}};
 function xpForNextLevel(level){return Math.round(500*Math.pow(1.32,Math.max(0,(level||1)-1)))}
 function awardXP(amount,reason){g.xp=(Number(g.xp)||0)+amount;let needed=xpForNextLevel(g.level||1);while(g.xp>=needed){g.xp-=needed;g.level=(g.level||1)+1;g.maxHealth=Math.min(600,(g.maxHealth||440)+5);g.health=Math.min(g.maxHealth,g.health+5);log("CHARACTER LEVEL UP — LEVEL "+g.level+". Maximum health increased.","good");needed=xpForNextLevel(g.level)}if(reason)log("+"+amount+" XP · "+reason,"good")}
