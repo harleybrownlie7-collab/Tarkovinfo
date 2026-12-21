@@ -7,6 +7,7 @@ on:
   push:
     paths:
       - "scripts/monitor_tarkov_changes.py"
+      - "scripts/notify_pve_discord.py"
       - ".github/workflows/monitor-tarkov-changes.yml"
       - "changes.html"
 
@@ -22,11 +23,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Save previous published feed
+        run: |
+          if [ -f data/tarkov-game-changes.json ]; then
+            cp data/tarkov-game-changes.json /tmp/tarkov-game-changes-before.json
+          else
+            printf '{"changes":[]}' > /tmp/tarkov-game-changes-before.json
+          fi
       - name: Compare public Tarkov game data
         run: python3 scripts/monitor_tarkov_changes.py
       - name: Publish changes when data or feed changes
+        id: publish
         run: |
-          if git diff --quiet -- data/tarkov-game-baseline.json.gz data/tarkov-game-changes.json; then
+          if git diff --quiet -- data/tarkov-game-baseline.json.gz data/tarkov-game-changes.json game-changes/; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No game-data or feed changes."
             exit 0
           fi
@@ -34,11 +44,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/tarkov-game-baseline.json.gz data/tarkov-game-changes.json game-changes/
           git commit -m "Update automatic Tarkov game data monitor"
-          # Another website edit or scheduled job may update main while this run is scanning.
-          # Rebase the generated data commit onto the newest main and retry the push.
           for attempt in 1 2 3 4 5; do
             git pull --rebase origin main
             if git push; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
               echo "Published monitor data successfully."
               exit 0
             fi
@@ -47,3 +56,11 @@ jobs:
           done
           echo "Could not publish monitor data after 5 attempts."
           exit 1
+      - name: Send newly published PvE changes to Discord
+        if: steps.publish.outputs.changed == 'true' && secrets.TARKOV_PVE_DISCORD_WEBHOOK != ''
+        env:
+          TARKOV_PVE_DISCORD_WEBHOOK: ${{ secrets.TARKOV_PVE_DISCORD_WEBHOOK }}
+          BEFORE_FEED: /tmp/tarkov-game-changes-before.json
+          AFTER_FEED: data/tarkov-game-changes.json
+          SITE_BASE_URL: https://tarkovinfo.pages.dev
+        run: python3 scripts/notify_pve_discord.py
