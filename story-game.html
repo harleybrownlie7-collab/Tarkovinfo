@@ -233,7 +233,7 @@ ammo762ps:{name:"7.62×39mm PS",calibre:"7.62×39mm",damage:57,penetration:35,pr
 ammo762bp:{name:"7.62×39mm BP",calibre:"7.62×39mm",damage:58,penetration:47,price:210,pack:30},
 ammo308m80:{name:".308 M80",calibre:".308",damage:80,penetration:41,price:175,pack:30},
 ammo308m62:{name:".308 M62",calibre:".308",damage:79,penetration:44,price:240,pack:30},
-ammo12x70:{name:"12/70 7mm Buckshot",calibre:"12/70",damage:8,penetration:3,price:45,pack:20},
+ammo12x70:{name:"12/70 7mm Buckshot",calibre:"12/70",damage:56,penetration:3,price:45,pack:20},
 ammo12ap:{name:"12/70 AP-20 Slug",calibre:"12/70",damage:164,penetration:37,price:180,pack:20},
 ammo762x54:{name:"7.62×54mmR LPS",calibre:"7.62×54mmR",damage:81,penetration:42,price:145,pack:20},
 ammo338:{name:".338 Lapua Magnum FMJ",calibre:".338 LM",damage:122,penetration:47,price:420,pack:10},
@@ -258,7 +258,7 @@ const WEAPON_CALIBRES={
 function weaponAmmoId(name){return WEAPON_CALIBRES[name]||"ammo9"}
 AMMO_TYPES.ammo545=AMMO_TYPES.ammo545pp;AMMO_TYPES.ammo762=AMMO_TYPES.ammo762ps;
 function ammoInfo(id){return AMMO_TYPES[id]||null}
-function compatibleAmmo(id,weapon){const required=weaponAmmoId(weapon);return id===required||((id==="ammo545bs")&&required==="ammo545pp")||((id==="ammo556m995")&&required==="ammo556m855")||((id==="ammo762bp")&&required==="ammo762ps")||((id==="ammo9pbp")&&required==="ammo9")||((id==="ammo9x19ap")&&required==="ammo9x19pst")||((id==="ammo45ap")&&required==="ammo45acp")||((id==="ammo308m62")&&required==="ammo308m80")||((id==="ammo12ap")&&required==="ammo12x70")}
+function compatibleAmmo(id,weapon){const required=weaponAmmoId(weapon);return id===required||((id==="ammo545"||id==="ammo545bs")&&required==="ammo545pp")||((id==="ammo762"||id==="ammo762bp")&&required==="ammo762ps")||((id==="ammo9pbp")&&required==="ammo9")||((id==="ammo9x19ap")&&required==="ammo9x19pst")||((id==="ammo45ap")&&required==="ammo45acp")||((id==="ammo308m62")&&required==="ammo308m80")||((id==="ammo12ap")&&required==="ammo12x70")}
 function carriedAmmoCount(){return g.inventory.filter(x=>ammoInfo(x.id)&&compatibleAmmo(x.id,g.weapon)).reduce((n,x)=>n+(Number(x.qty)||0),0)}
 function consumeCarriedAmmo(){const stacks=g.inventory.filter(x=>ammoInfo(x.id)&&compatibleAmmo(x.id,g.weapon));if(!stacks.length){g.mag=0;g.ammoReserve=0;g.loadedAmmoId=weaponAmmoId(g.weapon);log("NO COMPATIBLE AMMUNITION — this raid will be dangerous.","bad");return}stacks.sort((a,b)=>(ammoInfo(b.id).penetration||0)-(ammoInfo(a.id).penetration||0));const selected=stacks[0],selectedId=selected.id;g.loadedAmmoId=selectedId;const rounds=Number(selected.qty)||0;g.inventory=g.inventory.filter(x=>x!==selected);g.mag=Math.min(g.magSize,rounds);g.ammoReserve=Math.max(0,rounds-g.mag);log("Loaded "+g.mag+" rounds of "+ammoInfo(g.loadedAmmoId).name+" · "+g.ammoReserve+" spare rounds. Other calibres remain in your inventory.");}
 function returnRaidAmmo(){if(!g.raidActive)return;const total=Math.max(0,g.mag||0)+Math.max(0,g.ammoReserve||0);if(total>0){const id=g.loadedAmmoId||weaponAmmoId(g.weapon),info=ammoInfo(id);if(info){const stack=g.inventory.find(x=>x.id===id);if(stack)stack.qty+=total;else g.inventory.push({id,name:info.name,qty:total,value:info.price,type:"ammo",calibre:info.calibre});}}g.mag=0;g.ammoReserve=0;}
