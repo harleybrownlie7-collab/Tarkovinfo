@@ -54,7 +54,7 @@ def main():
         if change.get("mode") != "pve" or not change.get("page"):
             continue
         event_id = fingerprint(change)
-        if event_id not in sent and event_id not in fresh_ids:
+        if event_id not in sent and event_id not in already_in_previous_feed and event_id not in fresh_ids:
             fresh.append(change)
             fresh_ids.append(event_id)
 
@@ -88,7 +88,7 @@ def main():
 
     # Persist only after Discord confirms acceptance. The workflow commits this
     # file so later scheduled runs retain the sent-event ledger.
-    sent.update(fresh_ids)
+    # Also remember the previous feed baseline so old history is never sent\n    # as if it were newly detected when the ledger is first created.\n    sent.update(already_in_previous_feed)\n    sent.update(fresh_ids)
     SENT.parent.mkdir(parents=True, exist_ok=True)
     SENT.write_text(json.dumps({"sent": sorted(sent)}, separators=(",", ":")), encoding="utf-8")
     print(f"Sent one PvE summary for {len(fresh)} new change(s); recorded {len(fresh_ids)} event IDs.")
