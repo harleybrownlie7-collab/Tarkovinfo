@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Read-only Tarkov install file monitor. Publishes metadata-only change reports to GitHub."""
-import base64, hashlib, json, os, time, urllib.error, urllib.request
+"""Read-only Tarkov install monitor. Publishes file metadata and safe text diffs."""
+import base64, difflib, hashlib, json, os, time, urllib.error, urllib.request
 from pathlib import Path
 
 API = "https://api.github.com"
@@ -12,6 +12,10 @@ STATE = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "TarkovInfoMoni
 REMOTE_PATH = "data/local-game-file-changes.json"
 POLL_SECONDS = int(os.environ.get("TARKOV_POLL_SECONDS", "60"))
 MAX_EVENTS = 500
+MAX_TEXT_BYTES = 256 * 1024
+MAX_DIFF_LINES = 240
+MAX_DIFF_CHARS = 18000
+TEXT_SUFFIXES = {".json", ".txt", ".ini", ".xml", ".yaml", ".yml", ".cfg"}
 SKIP_DIRS = {"logs", "crashdumps", "screenshots", "cache", "temp", ".git"}
 SKIP_SUFFIXES = {".log", ".tmp", ".dmp"}
 
@@ -44,13 +48,43 @@ def sha256_file(path):
             digest.update(chunk)
     return digest.hexdigest()
 
+def read_text_snapshot(path):
+    if path.suffix.lower() not in TEXT_SUFFIXES:
+        return None
+    try:
+        raw = path.read_bytes()
+        if len(raw) > MAX_TEXT_BYTES or b"\x00" in raw:
+            return None
+        return raw.decode("utf-8-sig")
+    except (OSError, UnicodeDecodeError):
+        return None
+
+def make_diff(old_text, new_text, name):
+    old_lines = old_text.splitlines()
+    new_lines = new_text.splitlines()
+    lines = list(difflib.unified_diff(
+        old_lines, new_lines,
+        fromfile="Before: " + name,
+        tofile="After: " + name,
+        lineterm=""
+    ))
+    if not lines:
+        return None
+    truncated = len(lines) > MAX_DIFF_LINES
+    result = "\n".join(lines[:MAX_DIFF_LINES])
+    if truncated:
+        result += "\n... diff truncated ..."
+    if len(result) > MAX_DIFF_CHARS:
+        result = result[:MAX_DIFF_CHARS] + "\n... diff truncated ..."
+    return result
+
 def load_state():
     try: return json.loads(STATE.read_text(encoding="utf-8"))
     except (OSError, ValueError): return None
 
 def save_state(index):
     STATE.parent.mkdir(parents=True, exist_ok=True)
-    STATE.write_text(json.dumps(index, separators=(",", ":")), encoding="utf-8")
+    STATE.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
 
 def remote_feed():
     url = f"{API}/repos/{REPO}/contents/{REMOTE_PATH}?ref={BRANCH}"
@@ -65,7 +99,7 @@ def remote_feed():
 def publish(events):
     feed, sha = remote_feed()
     history = events + feed.get("changes", [])
-    feed = {"updated_at": int(time.time()), "source": "Windows Tarkov installation monitor", "metadata_only": True, "changes": history[:MAX_EVENTS]}
+    feed = {"updated_at": int(time.time()), "source": "Windows Tarkov installation monitor", "metadata_only": False, "changes": history[:MAX_EVENTS]}
     content = base64.b64encode(json.dumps(feed, ensure_ascii=False, separators=(",", ":")).encode()).decode()
     payload = {"message": "Update local Tarkov game-file change report", "content": content, "branch": BRANCH}
     if sha: payload["sha"] = sha
@@ -75,31 +109,64 @@ def scan():
     current = file_index()
     previous = load_state()
     if previous is None:
+        # Establish hashes and text snapshots without publishing the initial install.
+        for name, meta in current.items():
+            path = GAME_DIR.joinpath(*name.split("/"))
+            try:
+                meta["sha256"] = sha256_file(path)
+                snapshot = read_text_snapshot(path)
+                if snapshot is not None: meta["text_snapshot"] = snapshot
+            except OSError:
+                continue
         save_state(current)
         print(f"Baseline created for {len(current)} files. No initial changes published.")
         return
+
     events = []
     now = int(time.time())
     for name, meta in current.items():
         old = previous.get(name)
+        path = GAME_DIR.joinpath(*name.split("/"))
         if old is None:
+            try:
+                meta["sha256"] = sha256_file(path)
+                snapshot = read_text_snapshot(path)
+                if snapshot is not None: meta["text_snapshot"] = snapshot
+            except OSError:
+                pass
             events.append({"time": now, "kind": "ADDED", "name": name, "summary": "New file detected in the Tarkov installation.", "size": meta["size"]})
         elif old.get("size") != meta["size"] or old.get("mtime_ns") != meta["mtime_ns"]:
-            path = GAME_DIR.joinpath(*name.split("/"))
             try: digest = sha256_file(path)
             except OSError: continue
             if old.get("sha256") != digest:
-                events.append({"time": now, "kind": "MODIFIED", "name": name, "summary": "Game file contents changed.", "before_size": old.get("size"), "after_size": meta["size"], "sha256": digest})
-            meta["sha256"] = digest
-        elif old.get("sha256"):
-            meta["sha256"] = old["sha256"]
+                event = {"time": now, "kind": "MODIFIED", "name": name, "summary": "Game file contents changed.", "before_size": old.get("size"), "after_size": meta["size"], "sha256": digest}
+                new_snapshot = read_text_snapshot(path)
+                old_snapshot = old.get("text_snapshot")
+                if old_snapshot is not None and new_snapshot is not None:
+                    diff = make_diff(old_snapshot, new_snapshot, name)
+                    if diff:
+                        event["diff"] = diff
+                        event["diff_format"] = "unified"
+                        event["summary"] = "Text file contents changed; showing the actual line-by-line difference."
+                events.append(event)
+                meta["sha256"] = digest
+                if new_snapshot is not None: meta["text_snapshot"] = new_snapshot
+            else:
+                meta["sha256"] = digest
+                if old.get("text_snapshot") is not None: meta["text_snapshot"] = old["text_snapshot"]
+        else:
+            if old.get("sha256"): meta["sha256"] = old["sha256"]
+            if old.get("text_snapshot") is not None: meta["text_snapshot"] = old["text_snapshot"]
+
     for name, old in previous.items():
         if name not in current:
             events.append({"time": now, "kind": "REMOVED", "name": name, "summary": "File no longer exists in the Tarkov installation.", "before_size": old.get("size")})
+
     save_state(current)
     if events:
         publish(events)
-        print(f"Published {len(events)} file change(s).")
+        with_diff = sum(1 for event in events if event.get("diff"))
+        print(f"Published {len(events)} file change(s); {with_diff} include actual text diffs.")
     else:
         print("No file changes detected.")
 
@@ -109,6 +176,7 @@ def main():
     if not GAME_DIR.is_dir():
         raise SystemExit("Set TARKOV_GAME_DIR to your actual EscapeFromTarkov installation folder.")
     print(f"Watching Tarkov folder: {GAME_DIR}")
+    print("Text diffs enabled for JSON, TXT, INI, XML, YAML, YML and CFG files (up to 256 KB each).")
     while True:
         try: scan()
         except Exception as exc: print(f"Monitor error: {exc}")
