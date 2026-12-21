@@ -57,7 +57,7 @@ jobs:
           echo "Could not publish monitor data after 5 attempts."
           exit 1
       - name: Send newly published PvE changes to Discord
-        if: steps.publish.outputs.changed == 'true' && secrets.TARKOV_PVE_DISCORD_WEBHOOK != ''
+        if: steps.publish.outputs.changed == 'true'
         env:
           TARKOV_PVE_DISCORD_WEBHOOK: ${{ secrets.TARKOV_PVE_DISCORD_WEBHOOK }}
           BEFORE_FEED: /tmp/tarkov-game-changes-before.json
