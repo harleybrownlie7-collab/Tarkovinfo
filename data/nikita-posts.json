@@ -1,8 +1,14 @@
 {
   "account": "nikgeneburn",
   "source": "https://api.fxtwitter.com/2/profile/nikgeneburn/statuses?count=20",
-  "updated_at": "2026-12-21T13:32:18.221390+00:00",
+  "updated_at": "2026-12-21T19:17:25.615211+00:00",
   "posts": [
+    {
+      "text": "😂😂",
+      "url": "https://x.com/nikgeneburn/status/2135014859083575612",
+      "published": "Mon Dec 21 14:09:43 +0000 2026",
+      "image": ""
+    },
     {
       "text": "just want to get more fixes in and make more stable alpha experience! Hold on",
       "url": "https://x.com/nikgeneburn/status/2134979637713473623",
@@ -26,12 +32,6 @@
       "url": "https://x.com/nikgeneburn/status/2134545959480938695",
       "published": "Sun Dec 20 07:06:29 +0000 2026",
       "image": "https://pbs.twimg.com/media/HZ9uIo-WoAANjN9.jpg?name=orig"
-    },
-    {
-      "text": "#UNTARControl",
-      "url": "https://x.com/nikgeneburn/status/2134339589095494078",
-      "published": "Sat Dec 19 17:26:26 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HZ6yalDWgAAOWpl.jpg?name=orig"
     }
   ]
 }
