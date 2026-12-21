@@ -397,11 +397,19 @@ Customs:[
 ],
 Factory:[
 {from:["factory"],a:["Push through the production floor","Move between the machinery and assembly lines.","factory"],b:["Take the lower service passage","Use the maintenance corridor. You lose a little energy.","factory",true]},
-{from:["factory"],a:["Climb to the overhead gantry","Cross above the production line.","factoryoffice",true],b:["Cut through the canteen","Search the staff area for food and supplies.","factoryexit"]},
-{from:["factory"],a:["Enter the boiler room","Risk the hot basement plant for useful equipment.","factorytunnels",true],b:["Move through the tool store","Search maintenance racks for spare parts.","factoryoffice"]},
+{from:["factory"],a:["Climb to the overhead gantry","Cross above the production line.","factorygantry",true],b:["Cut through the canteen","Search the staff area for food and supplies.","factorycanteen"]},
+{from:["factory"],a:["Enter the boiler room","Risk the hot basement plant for useful equipment.","factoryboiler",true],b:["Move through the tool store","Search maintenance racks for spare parts.","factorytools"]},
 {from:["factoryoffice"],a:["Check the records room","Look for manifests and trader evidence.","factorytunnels"],b:["Use the stairwell to reach the gantry","Take the upper route across the plant.","factory",true]},
 {from:["factorytunnels"],a:["Follow the drainage channel","Move towards the lower pump room.","factoryexit"],b:["Climb the maintenance ladder","Return to the production floor.","factory",true]},
-{from:["factoryexit"],a:["Search the loading office","Check dispatch desks for valuables.","factoryoffice"],b:["Cross the yard to the rail siding","Move between freight wagons.","factory",true]}
+{from:["factoryexit"],a:["Search the loading office","Check dispatch desks for valuables.","factoryoffice"],b:["Cross the yard to the rail siding","Move between freight wagons.","factory",true]},
+{from:["factorygantry"],a:["Cross to the office block","Reach administration from above.","factoryoffice"],b:["Descend to the assembly line","Return to the production floor.","factoryfloor"]},
+{from:["factorycanteen"],a:["Move into the kitchen store","Search the back room.","factorytools"],b:["Leave through the yard door","Head for the loading dock.","factoryexit"]},
+{from:["factoryboiler"],a:["Follow the pump corridor","Move deeper underground.","factorypump"],b:["Take the workshop stairs","Return to the tool store.","factorytools"]},
+{from:["factorytools"],a:["Climb to the overhead gantry","Use the maintenance stairs.","factorygantry"],b:["Return to the office block","Move through the internal corridor.","factoryoffice"]},
+{from:["factoryrecords"],a:["Return to administration","Leave the records room.","factoryoffice"],b:["Move to the dispatch office","Follow the rear corridor.","factorydispatch"]},
+{from:["factorypump"],a:["Climb to the loading yard","Reach the loading dock.","factoryexit"],b:["Return to the boiler room","Retrace your route.","factoryboiler"]},
+{from:["factorydispatch"],a:["Cross to the rail siding","Move between freight wagons.","factoryrail"],b:["Return to the loading dock","Stay inside the factory.","factoryexit"]},
+{from:["factoryrail"],a:["Search the rail office","Check the small office by the tracks.","factorydispatch"],b:["Cross back to the production floor","Take the perimeter route.","factoryfloor"]}
 ],
 Woods:[
 {from:["woods"],a:["Follow the treeline","Move through the forest towards the logging camp.","woods"],b:["Cross the open clearing","Take a faster but exposed route.","woods",true]}
