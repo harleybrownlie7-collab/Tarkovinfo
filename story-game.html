@@ -225,6 +225,7 @@ function traderRep(id,amount){g.traders[id]=Math.max(0,Math.min(100,Number(g.tra
 function traderQuestCards(id){return TRADER_QUESTS.filter(q=>q[1]===id)}
 function grantTraderReward(q){const [id,trader,name,desc,goal,amount,rep,cash,reward]=q;if(g.completedTraderQuests.includes(id)||!traderUnlocked(trader)||!questPrerequisitesMet(id)||!questDone(q))return false;g.completedTraderQuests.push(id);traderRep(trader,rep);g.cash+=cash;const [itemId,itemName,qty]=reward;g.stash.push({id:itemId,name:itemName,qty:qty,value:Math.round(cash*.4),type:itemId.startsWith("weapon_")?"weapon":ammoInfo(itemId)?"ammo":(["paca","6b47","trooper","slick"].includes(itemId)?"armour":"item"),capacity:TRADERS.flatMap(t=>t.goods).find(x=>x[0]===itemId)?.[5]||30});log(name+" completed: +"+rep+" "+TRADERS.find(t=>t.id===trader).name+" reputation, ₽"+fmt(cash)+", "+itemName+" secured in stash.","good");awardXP(120,"completed trader contract");save();render()}
 const TARKOV_ITEM_IMAGES={};
+const TARKOV_ITEM_DIMENSIONS={};
 let tarkovItemImagesReady=false,tarkovItemImagesLoading=false;
 function itemImageKey(name){return String(name||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"")}
 function itemImageUrl(itemOrName){
@@ -266,7 +267,7 @@ async function loadTarkovItemImages(){
 if(tarkovItemImagesReady||tarkovItemImagesLoading)return;
 tarkovItemImagesLoading=true;
 try{
-const cacheKey="tarkovinfo-item-image-catalog-v5";
+const cacheKey="tarkovinfo-item-image-catalog-v6";
 let rows=null;
 try{const cached=JSON.parse(sessionStorage.getItem(cacheKey)||"null");if(Array.isArray(cached)&&cached.length)rows=cached}catch(e){}
 if(!rows){
@@ -281,10 +282,16 @@ try{sessionStorage.setItem(cacheKey,JSON.stringify(rows))}catch(e){}
 for(const item of rows){
 const id=item.id||item._id;
 const names=[item.name,item.normalizedName,item.shortName,item.name_en,item.nameEn].filter(Boolean);
+const width=Math.max(0,Math.floor(Number(item.width)||0)),height=Math.max(0,Math.floor(Number(item.height)||0));
+if(width>0&&height>0){
+for(const name of names)TARKOV_ITEM_DIMENSIONS[itemImageKey(name)]={w:width,h:height};
+if(id)TARKOV_ITEM_DIMENSIONS["id"+String(id).replace(/[^a-z0-9]/gi,"").toLowerCase()]={w:width,h:height};
+}
 const url=item.image||item.iconLink||item.iconLinkFallback||item.gridImageLink||item.baseImageLink||item.imageLink||(id?"https://assets.tarkov.dev/"+id+"-icon.webp":"");
-if(!url)continue;
+if(url){
 for(const name of names)TARKOV_ITEM_IMAGES[itemImageKey(name)]=url;
 if(id)TARKOV_ITEM_IMAGES["id"+String(id).replace(/[^a-z0-9]/gi,"").toLowerCase()]=url;
+}
 }
 tarkovItemImagesReady=Object.keys(TARKOV_ITEM_IMAGES).length>0;
 if(!tarkovItemImagesReady)throw new Error("Tarkov catalogue contained no usable item image links");
@@ -839,10 +846,15 @@ return {repaired,removed};
 
 function stashSize(it){
 const id=String(it.id||"").toLowerCase(),name=itemDisplayName(it).toLowerCase(),type=String(it.type||"").toLowerCase();
+const keys=[id?"id"+id.replace(/[^a-z0-9]/g,""):"",itemImageKey(itemDisplayName(it)),itemImageKey(it.normalizedName||""),itemImageKey(it.shortName||"")].filter(Boolean);
+let official=null;
+if(Number(it.width)>0&&Number(it.height)>0)official={w:Math.floor(Number(it.width)),h:Math.floor(Number(it.height))};
+if(!official)for(const key of keys){if(TARKOV_ITEM_DIMENSIONS[key]){official=TARKOV_ITEM_DIMENSIONS[key];break}}
+if(official)return it.rotated?{w:official.h,h:official.w}:{w:official.w,h:official.h};
 let z;
-const weapon=type==="weapon"||/^(weapon_|gun_)/.test(id)||/makarov|pistol|rifle|shotgun|smg|ak|m4a1|adar|mosin|svd|mp-/.test(name);
+const weapon=type==="weapon"||/^(weapon_|gun_)/.test(id)||/\b(makarov|pistol|rifle|shotgun|smg|ak[- ]?(?:\d{2,3}|m|74|74n)|aks[- ]?\d{2,3}|m4a1|adar|mosin|svd|mp[- ]?\d{1,3}|mp5|mp7|mp9|p90|ump|pp-19|kedr|klin|vector)\b/i.test(name);
 if(weapon){
-const pistol=/pistol|makarov|glock|usp|p226|five.?seven|fn.?57|tt-33|mp-443|sr-1mp|deagle|aps|pm/.test(name)||/pistol|makarov|glock|usp|p226|five.?seven|mp443/.test(id);
+const pistol=/pistol|makarov|glock|usp|p226|five.?seven|fn.?57|tt-33|mp-443|sr-1mp|deagle|aps/.test(name)||/pistol|makarov|glock|usp|p226|five.?seven|mp443/.test(id);
 const sniper=/mosin|m700|sv-98|axmc|t-5000|sniper|bolt.?action/.test(name)||/mosin|m700|sv98|axmc|t5000/.test(id);
 const dmr=/svd|svt|sr-25|rsass|m1a|g28|mk.?17|vss|val|dmr/.test(name)||/svd|svt|sr25|rsass|m1a|g28|mk17/.test(id);
 const shotgun=/shotgun|mp-133|mp-153|mp-155|saiga|toz|ks-23|590a1/.test(name)||/shotgun|mp133|mp153|mp155|saiga|toz|ks23/.test(id);
@@ -850,11 +862,10 @@ const smg=/mp5|mp7|mp9|p90|ump|pp-19|kedr|klin|vector|stm-9|sr-2m|smg/.test(name
 const compact=/aks-?74u|ak-?105|ak-?102|m4.?cq|short|compact|sub.?compact/.test(name)||/aks74u|ak105|ak102/.test(id);
 if(pistol)z={w:1,h:2};else if(sniper)z={w:2,h:4};else if(dmr||shotgun)z={w:2,h:3};else if(smg||compact)z={w:2,h:2};else z={w:2,h:3};
 }else if(type==="armour"||type==="container"||["slick","trooper","paca","6b47"].includes(id)||/case|container/.test(id))z={w:2,h:2};
-else if(/key|folder|drive|pass|tag|document|intelligence/.test(id)||/ammo|food|drink|bandage|pain|salewa|ifak|med/.test(id))z={w:1,h:1};
+else if(/key|folder|drive|pass|tag|document|intelligence/.test(id)||/ammo|food|drink|bandage|pain|salewa|ifak|med/.test(name))z={w:1,h:1};
 else z={w:1,h:2};
 return it.rotated?{w:z.h,h:z.w}:z
 }
-
 function modSlot(it){const id=String(it.id||"").toLowerCase(),n=String(it.name||"").toLowerCase();if(/suppressor|muzzle/.test(n)||id.startsWith("suppressor_"))return "muzzle";if(/scope|optic/.test(n)||id.startsWith("scope_"))return "optic";if(/laser/.test(n)||id==="laser")return "laser";if(/foregrip|grip/.test(n)||id.startsWith("grip_"))return "grip";if(/stock/.test(n)||id.startsWith("stock_"))return "stock";if(/magazine/.test(n)||id.startsWith("mag_"))return "magazine";return it.slot||"misc"}
 function weaponMods(){g.weaponMods=g.weaponMods||{};return g.weaponMods}
 function modBonus(){const m=weaponMods();let damage=0,accuracy=0;Object.entries(m).forEach(([slot,x])=>{if(slot==="muzzle"){damage+=1;accuracy+=.015}else if(slot==="optic")accuracy+=.045;else if(slot==="grip")accuracy+=.035;else if(slot==="stock")accuracy+=.02;else if(slot==="laser")accuracy+=.025});return {damage:damage+Object.values(m).reduce((v,x)=>v+(x.damage||0),0),accuracy:accuracy+Object.values(m).reduce((v,x)=>v+(x.accuracy||0),0)}}
