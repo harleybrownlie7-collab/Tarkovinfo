@@ -25,7 +25,8 @@ header{position:sticky;top:0;z-index:30;background:#0d0a10f5;border-bottom:1px s
 </main><footer>TARKOV INFO · UNOFFICIAL COMMUNITY DATABASE · DATA MAY BE INCOMPLETE OR DELAYED</footer>
 <script>
 const $=id=>document.getElementById(id);
-const FEED="data/tarkov-game-changes.json";\nconst LOCAL_FEED="data/local-game-file-changes.json";
+const FEED="data/tarkov-game-changes.json";
+const LOCAL_FEED="data/local-game-file-changes.json";
 let feedData={changes:[]};
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function labelMode(m){return ({pve:"PvE",regular:"PvP","pvp-season":"PvP Season",local:"Local PC"})[m]||m}
