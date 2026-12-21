@@ -354,7 +354,7 @@ function resolveRaidEncounter(choice){
 const encounter=g.raidEncounters&&g.raidEncounters[g.scene];if(!encounter||encounter.done)return;
 const e=RAID_ENCOUNTERS[encounter.id]||RAID_ENCOUNTERS[0];encounter.done=true;
 if(choice==="a")e.runA();else e.runB();
-if(g.health>0){g.raidSeconds+=Math.floor(45+Math.random()*90);save();render()}
+g.raidSeconds+=Math.floor(45+Math.random()*90);save();render();
 }
 function renderRaidTools(){
 if(!g.raidActive||["hideout","debrief","campaignend","labsending","dead"].includes(g.scene))return "";
