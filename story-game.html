@@ -256,7 +256,7 @@ const WEAPON_CALIBRES={
 "M700":"ammo308m80","MK-18":"ammo338","Mk 17 MDR":"ammo308m80","HK 416A5":"ammo556m855","TX-15 DML":"ammo556m855","AXMC .338 LM":"ammo338","MP-153":"ammo12x70","MP-133":"ammo12x70","Vepr-12":"ammo12x70","TOZ-106":"ammo20x70",
 "VPO-215":"ammo366","VSS Vintorez":"ammo9x39","ASh-12":"ammo127","SIG MCX SPEAR":"ammo68"
 };
-function weaponAmmoId(name){return WEAPON_CALIBRES[name]||"ammo9"}
+function weaponAmmoId(name){return WEAPON_CALIBRES[name]||null}
 AMMO_TYPES.ammo545=AMMO_TYPES.ammo545pp;AMMO_TYPES.ammo762=AMMO_TYPES.ammo762ps;
 function ammoInfo(id){return AMMO_TYPES[id]||null}
 function compatibleAmmo(id,weapon){const required=weaponAmmoId(weapon);return id===required||((id==="ammo545"||id==="ammo545bs")&&required==="ammo545pp")||((id==="ammo762"||id==="ammo762bp")&&required==="ammo762ps")||((id==="ammo9pbp")&&required==="ammo9")||((id==="ammo9x19ap")&&required==="ammo9x19pst")||((id==="ammo45ap")&&required==="ammo45acp")||((id==="ammo308m62")&&required==="ammo308m80")||((id==="ammo12ap")&&required==="ammo12x70")}
