@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Send one compact summary notification for newly published PvE changes."""
+"""Send one small summary notification for newly published PvE changes."""
 import json
 import os
 import urllib.request
@@ -11,11 +11,11 @@ BEFORE = Path(os.environ.get("BEFORE_FEED", "/tmp/tarkov-game-changes-before.jso
 AFTER = Path(os.environ.get("AFTER_FEED", "data/tarkov-game-changes.json"))
 BASE = os.environ.get("SITE_BASE_URL", "https://tarkovinfo.pages.dev").rstrip("/")
 CATEGORY_NAMES = {
-    "maps": "Maps & bosses",
+    "maps": "Maps",
     "tasks": "Quests",
-    "items": "Items & equipment",
+    "items": "Items",
     "traders": "Traders",
-    "local-files": "Local game files",
+    "local-files": "Local files",
 }
 
 
@@ -40,36 +40,31 @@ def main():
         print("No newly published PvE changes to notify.")
         return
 
-    counts = Counter(CATEGORY_NAMES.get(str(x.get("source")), str(x.get("source") or "Other").title()) for x in fresh)
-    category_lines = [f"`{name}`: **{count}**" for name, count in sorted(counts.items())]
-    description = (
-        f"**{len(fresh)}** new PvE changes were found.\n\n"
-        f"[View changes]({BASE}/changes.html)"
-    )
+    counts = Counter(CATEGORY_NAMES.get(str(x.get("source")), "Other") for x in fresh)
+    breakdown = " · ".join(f"{name}: {count}" for name, count in sorted(counts.items()))
     embed = {
-        "title": "EFT Updates — PvE Information",
-        "description": description,
+        "title": "EFT Updates — PvE",
+        "description": f"**{len(fresh)}** new changes detected. [View changes]({BASE}/changes.html)",
         "color": 0xA855D8,
-        "fields": [
-            {"name": "Changes by File", "value": "\n".join(category_lines)[:1024], "inline": False}
-        ],
-        "footer": {"text": "TarkovInfo • PvE change monitor"}
     }
+    if breakdown:
+        embed["footer"] = {"text": breakdown[:2048]}
+
     payload = {
-        "username": "TarkovInfo PvE Monitor",
+        "username": "TarkovInfo",
         "embeds": [embed],
         "allowed_mentions": {"parse": []}
     }
     request = urllib.request.Request(
         WEBHOOK,
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-        headers={"Content-Type": "application/json", "User-Agent": "TarkovInfo-PvE-Discord-Notifier/1.2"},
+        headers={"Content-Type": "application/json", "User-Agent": "TarkovInfo-PvE-Discord-Notifier/1.3"},
         method="POST"
     )
     with urllib.request.urlopen(request, timeout=20) as response:
         if response.status not in (200, 204):
             raise SystemExit(f"Discord webhook returned unexpected HTTP status {response.status}.")
-    print(f"Sent one PvE summary for {len(fresh)} change(s): " + ", ".join(f"{k}={v}" for k, v in sorted(counts.items())))
+    print(f"Sent compact PvE summary for {len(fresh)} change(s).")
 
 
 if __name__ == "__main__":
