@@ -227,29 +227,58 @@ function grantTraderReward(q){const [id,trader,name,desc,goal,amount,rep,cash,re
 const TARKOV_ITEM_IMAGES={};
 let tarkovItemImagesReady=false,tarkovItemImagesLoading=false;
 function itemImageKey(name){return String(name||"").toLowerCase().replace(/[^a-z0-9]/g,"")}
-function itemImageUrl(name){return TARKOV_ITEM_IMAGES[itemImageKey(name)]||""}
+function itemImageUrl(name){
+const key=itemImageKey(name);
+if(TARKOV_ITEM_IMAGES[key])return TARKOV_ITEM_IMAGES[key];
+const aliases={
+asepticbandage:["asepticbandage","armybandage","bandage"],
+immobilizingsplint:["immobilizingsplint","splint"],
+analgin:["analginpainkillers","analgin"],
+salewafirstaidkit:["salewafirstaidkit","salewa"],
+aquawater:["aquamarine","aquamari"],
+capacitors:["capacitors"],
+crackers:["armycrackers","crackers"],
+makarovpm:["makarovpm","pm"],
+aks74u:["aks74u"],
+pacasoftarmour:["pacaarmour","paca"],
+slingbackpack:["sling","slingbackpack"],
+"9x18mmpmpstgzh":["9x18mmpmpstgzh","9x18mmpstgzh"],
+"5.45×39mMPP":["545x39mmp p","545x39mmp","545x39mmpp"],
+"5.45×39mmPP":["545x39mmpp","545x39mmp"],
+"tetriz":["tetriz"],
+"tagillat rophy":["tagillat rophy","tagillatrophy"]
+};
+for(const alias of aliases[key]||[]){
+if(TARKOV_ITEM_IMAGES[itemImageKey(alias)])return TARKOV_ITEM_IMAGES[itemImageKey(alias)];
+}
+const candidate=Object.keys(TARKOV_ITEM_IMAGES).find(k=>k.length>4&&(k.includes(key)||key.includes(k)));
+return candidate?TARKOV_ITEM_IMAGES[candidate]:"";
+}
 async function loadTarkovItemImages(){
 if(tarkovItemImagesReady||tarkovItemImagesLoading)return;
 tarkovItemImagesLoading=true;
 try{
-const cacheKey="tarkovinfo-item-image-catalog-v1";
+const cacheKey="tarkovinfo-item-image-catalog-v2";
 let rows=null;
 try{const cached=JSON.parse(sessionStorage.getItem(cacheKey)||"null");if(Array.isArray(cached)&&cached.length)rows=cached}catch(e){}
 if(!rows){
 const response=await fetch("https://json.tarkov.dev/regular/items",{headers:{Accept:"application/json"}});
-if(!response.ok)throw new Error("Item image catalogue unavailable");
+if(!response.ok)throw new Error("Tarkov item catalogue returned HTTP "+response.status);
 const data=await response.json();
-rows=Array.isArray(data)?data:Object.values(data||{});
+rows=Array.isArray(data)?data:Array.isArray(data.items)?data.items:Object.values(data||{});
+if(!rows.length)throw new Error("Tarkov item catalogue was empty or had an unexpected format");
 try{sessionStorage.setItem(cacheKey,JSON.stringify(rows))}catch(e){}
 }
 for(const item of rows){
 const id=item.id||item._id;
-const names=[item.name,item.normalizedName,item.shortName,item.name_en].filter(Boolean);
-const url=item.iconLink||item.icon||item.imageLink||(id?"https://assets.tarkov.dev/"+id+"-icon.webp":"");
+const names=[item.name,item.normalizedName,item.shortName,item.name_en,item.nameEn].filter(Boolean);
+const url=item.iconLink||item.iconLinkFallback||item.gridImageLink||item.imageLink||item.baseImageLink||(id?"https://assets.tarkov.dev/"+id+"-icon.webp":"");
 if(!url)continue;
 for(const name of names)TARKOV_ITEM_IMAGES[itemImageKey(name)]=url;
+if(id)TARKOV_ITEM_IMAGES["id"+String(id).replace(/[^a-z0-9]/gi,"").toLowerCase()]=url;
 }
-tarkovItemImagesReady=true;
+tarkovItemImagesReady=Object.keys(TARKOV_ITEM_IMAGES).length>0;
+if(!tarkovItemImagesReady)throw new Error("Tarkov catalogue contained no usable item image links");
 if(view==="stash"||view==="inventory")render();
 }catch(error){console.warn("Tarkov item images could not be loaded:",error)}
 finally{tarkovItemImagesLoading=false}
