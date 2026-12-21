@@ -1,9 +1,9 @@
 # TarkovInfo Windows game-file monitor
 
-This optional Windows companion watches the local Escape from Tarkov installation in read-only mode and publishes metadata-only change reports to the TarkovInfo Game Changes feed.
+This optional Windows companion watches the local Escape from Tarkov installation in read-only mode and publishes file-change reports, including line-by-line diffs for supported text files, to the TarkovInfo Game Changes feed.
 
 ## What it sends
-Relative file path, change type, timestamp, file size, and SHA-256 for changed files. It never uploads game-file contents, modifies the game, reads process memory, or interacts with BattlEye. Some changes will not reveal their gameplay meaning.
+Relative file path, change type, timestamp, file size, and SHA-256. For JSON, TXT, INI, XML, YAML, YML and CFG files up to 256 KB, it also publishes a capped unified diff showing the actual added and removed lines. Binary and unsupported files remain metadata-only. It never modifies the game, reads process memory, or interacts with BattlEye.
 
 ## Requirements
 - Windows 10/11
@@ -25,3 +25,8 @@ The first run creates a local baseline and does not publish the existing files a
 
 ## Important
 Keep the token private. Revoke it in GitHub settings if it is exposed. Do not enable broad account permissions. This monitor reports file-level changes only; it does not decrypt or reverse engineer game assets.
+
+
+## Actual file differences
+
+After updating the monitor, restart it. It will seed local text snapshots into the existing baseline without reporting the initial scan as changes. From then on, when a supported text file changes, the report includes the actual before/after line diff. Open the change from the Game Changes page to view the coloured diff. The first modification of a file that has no previous text snapshot may show metadata only; subsequent modifications will include the diff. The monitor does not upload full files, only the changed lines, with output capped to keep reports small.
