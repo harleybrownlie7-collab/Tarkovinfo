@@ -10,6 +10,8 @@ on:
       - "scripts/notify_pve_discord.py"
       - ".github/workflows/monitor-tarkov-changes.yml"
       - "changes.html"
+      - "data/trigger-pve-test.txt"
+      - "scripts/create_pve_test_change.py"
 
 permissions:
   contents: write
@@ -41,7 +43,10 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
             python3 scripts/monitor_tarkov_changes.py
-            if git diff --quiet -- data/tarkov-game-baseline.json.gz data/tarkov-game-changes.json game-changes/; then
+            if [ -f data/trigger-pve-test.txt ]; then
+              python3 scripts/create_pve_test_change.py
+            fi
+            if git diff --quiet -- data/tarkov-game-baseline.json.gz data/tarkov-game-changes.json game-changes/ data/pve-test-last-token.txt; then
               echo "changed=false" >> "$GITHUB_OUTPUT"
               echo "No game-data or feed changes."
               exit 0
