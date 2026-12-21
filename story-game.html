@@ -189,25 +189,31 @@ ammo545pp:{name:"5.45×39mm PP",calibre:"5.45×39mm",damage:46,penetration:36,pr
 ammo545bs:{name:"5.45×39mm BS",calibre:"5.45×39mm",damage:40,penetration:51,price:210,pack:30},
 ammo556m855:{name:"5.56×45mm M855",calibre:"5.56×45mm",damage:50,penetration:31,price:85,pack:30},
 ammo556m995:{name:"5.56×45mm M995",calibre:"5.56×45mm",damage:42,penetration:53,price:260,pack:30},
-ammo762ps:{name:"7.62×39mm PS",calibre:"7.62×39mm",damage:57,penetration:想,price:90,pack:30},
+ammo762ps:{name:"7.62×39mm PS",calibre:"7.62×39mm",damage:57,penetration:35,price:90,pack:30},
 ammo762bp:{name:"7.62×39mm BP",calibre:"7.62×39mm",damage:58,penetration:47,price:210,pack:30},
 ammo308m80:{name:".308 M80",calibre:".308",damage:80,penetration:41,price:175,pack:30},
 ammo308m62:{name:".308 M62",calibre:".308",damage:79,penetration:44,price:240,pack:30},
 ammo12x70:{name:"12/70 7mm Buckshot",calibre:"12/70",damage:8,penetration:3,price:45,pack:20},
 ammo12ap:{name:"12/70 AP-20 Slug",calibre:"12/70",damage:164,penetration:37,price:180,pack:20},
 ammo762x54:{name:"7.62×54mmR LPS",calibre:"7.62×54mmR",damage:81,penetration:42,price:145,pack:20},
-ammo338:{name:".338 Lapua Magnum FMJ",calibre:".338 LM",damage:122,penetration:47,price:420,pack:10}
+ammo338:{name:".338 Lapua Magnum FMJ",calibre:".338 LM",damage:122,penetration:47,price:420,pack:10},
+ammo46:{name:"4.6×30mm FMJ SX",calibre:"4.6×30mm",damage:43,penetration:30,price:75,pack:30},
+ammo57:{name:"5.7×28mm SS190",calibre:"5.7×28mm",damage:49,penetration:37,price:115,pack:30},
+ammo366:{name:".366 TKM EKO",calibre:".366 TKM",damage:73,penetration:30,price:90,pack:30},
+ammo9x39:{name:"9×39mm SP-6",calibre:"9×39mm",damage:58,penetration:46,price:190,pack:20},
+ammo127:{name:"12.7×55mm PS12B",calibre:"12.7×55mm",damage:102,penetration:46,price:260,pack:10},
+ammo68:{name:"6.8×51mm M80A1",calibre:"6.8×51mm",damage:80,penetration:46,price:280,pack:20}
 };
 const WEAPON_CALIBRES={
 "Makarov PM":"ammo9","TT":"ammo9","MP5":"ammo9x19pst","MP5SD":"ammo9x19pst","UMP-45":"ammo45acp",
 "AKS-74U":"ammo545pp","AKS-74N":"ammo545pp","AK-74M":"ammo545pp","AK-74M2":"ammo545pp","RPK-16":"ammo545pp",
 "AK-101":"ammo556m855","M4A1":"ammo556m855","HK 416A5":"ammo556m855","SCAR-L":"ammo556m855","ADAR 2-15":"ammo556m855","FAMAS":"ammo556m855",
 "AK-103":"ammo762ps","AKM":"ammo762ps","VPO-136":"ammo762ps","Mk47 Mutant":"ammo762ps",
-"VPO-209":"ammo762ps","SKS":"ammo762ps","MP7A2":"ammo9x19pst","P90":"ammo9x19pst",
+"VPO-209":"ammo366","SKS":"ammo762ps","MP7A2":"ammo46","P90":"ammo57",
 "UMP-45":"ammo45acp","SR-25":"ammo308m80","RSASS":"ammo308m80","G28":"ammo308m80","SCAR-H":"ammo308m80",
 "Mosin Infantry":"ammo762x54","Mosin":"ammo762x54","SVT-40":"ammo762x54","SVD-S":"ammo762x54",
 "M700":"ammo308m80","AXMC .338 LM":"ammo338","MP-153":"ammo12x70","MP-133":"ammo12x70","Vepr-12":"ammo12x70","TOZ-106":"ammo12x70",
-"VPO-215":"ammo762x54","VSS Vintorez":"ammo762ps","ASh-12":"ammo762bp","SIG MCX SPEAR":"ammo308m80"
+"VPO-215":"ammo762x54","VSS Vintorez":"ammo9x39","ASh-12":"ammo127","SIG MCX SPEAR":"ammo68"
 };
 function weaponAmmoId(name){return WEAPON_CALIBRES[name]||"ammo9"}
 function ammoInfo(id){return AMMO_TYPES[id]||null}
