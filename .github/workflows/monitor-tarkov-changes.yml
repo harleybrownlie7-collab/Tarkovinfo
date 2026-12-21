@@ -70,4 +70,23 @@ jobs:
           BEFORE_FEED: /tmp/tarkov-game-changes-before.json
           AFTER_FEED: data/tarkov-game-changes.json
           SITE_BASE_URL: https://tarkovinfo.pages.dev
-        run: python3 scripts/notify_pve_discord.py
+        run: |
+          python3 scripts/notify_pve_discord.py
+          if ! git diff --quiet -- data/pve-discord-sent.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/pve-discord-sent.json
+            git commit -m "Record PvE Discord notifications already sent"
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push; then
+                echo "Saved Discord notification deduplication ledger."
+                exit 0
+              fi
+              echo "Ledger push raced; retrying."
+              sleep 2
+            done
+            echo "Could not save Discord notification ledger."
+            exit 1
+          fi
