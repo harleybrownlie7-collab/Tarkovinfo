@@ -45,6 +45,9 @@ def main():
     feed = load_json(AFTER, {"changes": []})
     sent_data = load_json(SENT, {"sent": []})
     sent = set(sent_data.get("sent", []))
+    before_path = Path(os.environ.get("BEFORE_FEED", "/tmp/tarkov-game-changes-before.json"))
+    before_feed = load_json(before_path, {"changes": []})
+    already_in_previous_feed = {fingerprint(x) for x in before_feed.get("changes", []) if x.get("mode") == "pve" and x.get("page") and not x.get("test") and not str(x.get("name", "")).startswith("TEST ONLY")}
     fresh = []
     fresh_ids = []
     for change in feed.get("changes", []):
