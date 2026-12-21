@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Notify the PvE Discord channel only after new PvE detail pages are live."""
+"""Send Discord notifications for newly published PvE changes.
+
+The feed commit is the publication event. Do not block delivery waiting for
+Cloudflare edge propagation: a newly deployed Pages detail URL can take time
+to become available globally even after the build succeeds.
+"""
 import json
 import os
-import time
-import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -20,52 +23,31 @@ def load(path):
         return []
 
 
-def request(url, payload=None):
-    data = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
-    headers = {"User-Agent": "TarkovInfo-PvE-Discord-Notifier/1.0"}
-    if data is not None:
-        headers["Content-Type"] = "application/json"
-    req = urllib.request.Request(url, data=data, headers=headers, method="POST" if data is not None else "GET")
-    with urllib.request.urlopen(req, timeout=20) as response:
-        return response.read()
-
-
 def main():
     if not WEBHOOK:
-        print("PvE Discord webhook secret is not configured; skipping notifications.")
-        return
+        raise SystemExit("TARKOV_PVE_DISCORD_WEBHOOK is missing; cannot deliver PvE notifications.")
+
     old_pages = {str(x.get("page")) for x in load(BEFORE) if x.get("page")}
-    fresh = [x for x in load(AFTER) if x.get("mode") == "pve" and x.get("page") and str(x.get("page")) not in old_pages]
+    fresh = [
+        x for x in load(AFTER)
+        if x.get("mode") == "pve" and x.get("page")
+        and str(x.get("page")) not in old_pages
+    ]
     if not fresh:
         print("No newly published PvE changes to notify.")
         return
 
-    # Wait until Cloudflare Pages serves each detail page; do not announce unpublished links.
-    ready = []
-    for change in fresh:
-        url = BASE + "/" + str(change["page"]).lstrip("/")
-        for attempt in range(20):
-            try:
-                request(url)
-                ready.append((change, url))
-                break
-            except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError):
-                if attempt == 19:
-                    print("Detail page did not become available; skipping: " + url)
-                else:
-                    time.sleep(15)
-
-    # Discord accepts up to 10 embeds per webhook message.
-    for start in range(0, len(ready), 10):
+    # Discord receives the notification immediately after the feed commit.
+    # The detail link may take a short time to propagate through Cloudflare.
+    for start in range(0, len(fresh), 10):
         embeds = []
-        for change, url in ready[start:start + 10]:
-            title = str(change.get("name") or "PvE game data change")[:256]
-            description = str(change.get("summary") or "A PvE change was detected.")[:4000]
+        for change in fresh[start:start + 10]:
             stamp = int(change.get("time") or 0)
+            page = str(change["page"]).lstrip("/")
             embeds.append({
-                "title": title,
-                "url": url,
-                "description": description,
+                "title": str(change.get("name") or "PvE game data change")[:256],
+                "url": BASE + "/" + page,
+                "description": str(change.get("summary") or "A PvE change was detected.")[:4000],
                 "color": 0x8E63B6,
                 "fields": [
                     {"name": "Category", "value": str(change.get("source") or "Game data")[:100], "inline": True},
@@ -74,7 +56,20 @@ def main():
                 ],
                 "footer": {"text": "TarkovInfo • PvE change monitor"}
             })
-        request(WEBHOOK, {"username": "TarkovInfo PvE Monitor", "embeds": embeds, "allowed_mentions": {"parse": []}})
+        payload = {
+            "username": "TarkovInfo PvE Monitor",
+            "embeds": embeds,
+            "allowed_mentions": {"parse": []}
+        }
+        request = urllib.request.Request(
+            WEBHOOK,
+            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+            headers={"Content-Type": "application/json", "User-Agent": "TarkovInfo-PvE-Discord-Notifier/1.1"},
+            method="POST"
+        )
+        with urllib.request.urlopen(request, timeout=20) as response:
+            if response.status not in (200, 204):
+                raise SystemExit(f"Discord webhook returned unexpected HTTP status {response.status}.")
         print(f"Sent {len(embeds)} PvE change notification(s) to Discord.")
 
 
