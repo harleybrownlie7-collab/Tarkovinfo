@@ -46,9 +46,6 @@ function cookieValues(request) {
 function sessionCookieHeaders(value, maxAge = SESSION_SECONDS) {
   const headers = new Headers();
   headers.append("Set-Cookie", cookieHeader(value, maxAge));
-  // Expire both older cookie scopes and the previous cookie name.
-  headers.append("Set-Cookie", "tarkov_game_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
-  headers.append("Set-Cookie", "tarkov_game_session=; Path=/api/game; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
   return headers;
 }
 function cookieHeader(value, maxAge = SESSION_SECONDS) {
