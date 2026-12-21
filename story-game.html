@@ -51,9 +51,9 @@ let g=initial(), view="home", authUser=null, selectedTrader="prapor", traderPage
 const $=id=>document.getElementById(id), fmt=n=>Math.max(0,Math.floor(n)).toLocaleString("en-GB");
 const esc=value=>String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 const TRADERS=[
-{id:"prapor",name:"Prapor",role:"Military supplies · weapons · ammunition",unlock:1,goods:[["weapon_aks74u","AKS-74U",45000,0,"weapon",30],["ammo545","5.45×39 PP",2800,0,"item"],["weapon_ak74m","AK-74M",85000,20,"weapon",30],["weapon_rpk16","RPK-16",155000,50,"weapon",95],["weapon_svd","SVD-S",210000,90,"weapon",10]]},
+{id:"prapor",name:"Prapor",role:"Military supplies · weapons · ammunition",unlock:1,goods:[["weapon_aks74u","AKS-74U",45000,0,"weapon",30],["ammo545pp","5.45×39mm PP · 30 rounds",2760,0,"ammo"],["weapon_ak74m","AK-74M",85000,20,"weapon",30],["weapon_rpk16","RPK-16",155000,50,"weapon",95],["weapon_svd","SVD-S",210000,90,"weapon",10]]},
 {id:"therapist",name:"Therapist",role:"Medical supplies · recovery · provisions",unlock:1,goods:[["salewa","Salewa First Aid Kit",22000,0,"item"],["ifak","IFAK",18000,0,"item"],["grizzly","Grizzly First Aid Kit",65000,20,"item"],["surv12","Surv12 Field Surgical Kit",48000,50,"item"],["sj6","SJ6 TGLabs",52000,90,"item"]]},
-{id:"fence",name:"Fence",role:"Scavenger market · oddities · recovered gear",unlock:1,goods:[["bandage","Aseptic Bandage",1500,0,"item"],["crackers","Crackers",1200,0,"item"],["ammo9","9×18mm PST gzh · 24 rounds",600,0,"ammo"],["weapon_vpo136","VPO-136",30000,20,"weapon",30],["weapon_vepr12","Vepr-12",52000,50,"weapon",8]]},
+{id:"fence",name:"Fence",role:"Scavenger market · oddities · recovered gear",unlock:1,goods:[["bandage","Aseptic Bandage",1500,0,"item"],["crackers","Crackers",1200,0,"item"],["ammo9","9×18mm PM PST gzh · 30 rounds",540,0,"ammo"],["weapon_vpo136","VPO-136",30000,20,"weapon",30],["weapon_vepr12","Vepr-12",52000,50,"weapon",8]]},
 {id:"skier",name:"Skier",role:"Weapons · imports · black-market equipment",unlock:1,goods:[["weapon_vpo209","VPO-209",28000,0,"weapon",10],["weapon_ak103","AK-103",80000,20,"weapon",30],["weapon_scarL","SCAR-L",165000,50,"weapon",30],["weapon_mp7","MP7A2",195000,90,"weapon",40]]},
 {id:"peacekeeper",name:"Peacekeeper",role:"Western weapons · NATO ammunition · tactical gear",unlock:1,goods:[["weapon_mp5","MP5",48000,0,"weapon",30],["weapon_m4a1","M4A1",125000,20,"weapon",30],["weapon_mk18","MK-18",290000,50,"weapon",10],["weapon_sr25","SR-25",220000,90,"weapon",20]]},
 {id:"mechanic",name:"Mechanic",role:"Weapon systems · parts · specialist firearms",unlock:1,goods:[["weapon_mp153","MP-153",36000,0,"weapon",8],["weapon_ak101","AK-101",95000,20,"weapon",30],["weapon_tx15","TX-15 DML",145000,50,"weapon",30],["weapon_rsass","RSASS",240000,90,"weapon",20]]},
@@ -253,7 +253,7 @@ const WEAPON_CALIBRES={
 "VPO-209":"ammo366","SKS":"ammo762ps","MP7A2":"ammo46","P90":"ammo57",
 "UMP-45":"ammo45acp","SR-25":"ammo308m80","RSASS":"ammo308m80","G28":"ammo308m80","SCAR-H":"ammo308m80",
 "Mosin Infantry":"ammo762x54","Mosin":"ammo762x54","SVT-40":"ammo762x54","SVD-S":"ammo762x54",
-"M700":"ammo308m80","AXMC .338 LM":"ammo338","MP-153":"ammo12x70","MP-133":"ammo12x70","Vepr-12":"ammo12x70","TOZ-106":"ammo20x70",
+"M700":"ammo308m80","MK-18":"ammo338","Mk 17 MDR":"ammo308m80","HK 416A5":"ammo556m855","TX-15 DML":"ammo556m855","AXMC .338 LM":"ammo338","MP-153":"ammo12x70","MP-133":"ammo12x70","Vepr-12":"ammo12x70","TOZ-106":"ammo20x70",
 "VPO-215":"ammo366","VSS Vintorez":"ammo9x39","ASh-12":"ammo127","SIG MCX SPEAR":"ammo68"
 };
 function weaponAmmoId(name){return WEAPON_CALIBRES[name]||"ammo9"}
