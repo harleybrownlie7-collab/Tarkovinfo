@@ -1,32 +1,50 @@
 export async function onRequestGet() {
   const headers = {
     "Content-Type": "application/json; charset=utf-8",
-    "Cache-Control": "public, max-age=3600, s-maxage=86400",
+    "Cache-Control": "public, max-age=1800, s-maxage=3600",
     "Access-Control-Allow-Origin": "*"
   };
   try {
-    const upstream = await fetch("https://json.tarkov.dev/regular/items", {
-      headers: { "Accept": "application/json" },
-      cf: { cacheTtl: 86400, cacheEverything: true }
-    });
-    if (!upstream.ok) {
-      return new Response(JSON.stringify({ error: "Tarkov item catalogue returned HTTP " + upstream.status }), { status: 502, headers });
+    const [itemsResponse, translationsResponse] = await Promise.all([
+      fetch("https://json.tarkov.dev/regular/items", {
+        headers: { "Accept": "application/json" },
+        cf: { cacheTtl: 1800, cacheEverything: true }
+      }),
+      fetch("https://json.tarkov.dev/regular/items_en", {
+        headers: { "Accept": "application/json" },
+        cf: { cacheTtl: 1800, cacheEverything: true }
+      })
+    ]);
+    if (!itemsResponse.ok) {
+      return new Response(JSON.stringify({ error: "Tarkov item catalogue returned HTTP " + itemsResponse.status }), { status: 502, headers });
     }
-    const payload = await upstream.json();
-    const rows = Array.isArray(payload) ? payload : Array.isArray(payload?.items) ? payload.items : Object.values(payload || {});
+    const payload = await itemsResponse.json();
+    const translationPayload = translationsResponse.ok ? await translationsResponse.json() : {};
+    const translations = translationPayload?.data || translationPayload?.translations || translationPayload || {};
+    const collection = payload?.data || payload?.items || payload;
+    const entries = Array.isArray(collection)
+      ? collection.map((item, index) => [String(index), item])
+      : Object.entries(collection || {});
+    const resolve = value => {
+      if (typeof value !== "string") return "";
+      return translations[value] || value;
+    };
     const items = [];
-    for (const item of rows) {
-      if (!item || typeof item !== "object") continue;
-      const id = item.id || item._id;
-      const image = item.iconLink || item.iconLinkFallback || item.gridImageLink || item.baseImageLink || item.imageLink || (id ? "https://assets.tarkov.dev/" + id + "-icon.webp" : "");
+    for (const [entryId, item] of entries) {
+      if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+      const id = item.id || item._id || entryId;
+      const image = item.baseImageLink || item.gridImageLink || item.iconLink || item.iconLinkFallback || item.imageLink ||
+        (id ? "https://assets.tarkov.dev/" + id + "-icon.webp" : "");
       if (!image) continue;
-      items.push({
-        id: id || "",
-        name: item.name || "",
-        normalizedName: item.normalizedName || "",
-        shortName: item.shortName || "",
-        image
-      });
+      const name = resolve(item.name) || resolve(id + " Name") || item.normalizedName || "";
+      const shortName = resolve(item.shortName) || resolve(id + " ShortName") || "";
+      items.push({ id: id || "", name, normalizedName: item.normalizedName || "", shortName, image });
+    }
+    if (!items.length) {
+      return new Response(JSON.stringify({
+        error: "Tarkov item catalogue contained no usable image records",
+        detail: "The upstream response shape or image fields have changed."
+      }), { status: 502, headers });
     }
     return new Response(JSON.stringify({ count: items.length, items }), { status: 200, headers });
   } catch (error) {
