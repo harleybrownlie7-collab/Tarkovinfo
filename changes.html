@@ -30,6 +30,20 @@ const FEED="data/tarkov-game-changes.json";
 const LOCAL_FEED="data/local-game-file-changes.json";
 let feedData={changes:[]};
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function changeFingerprint(x){
+ const stable={mode:x.mode,source:x.source,kind:x.kind,name:x.name,field:x.field,before:x.before,after:x.after,summary:x.summary};
+ return JSON.stringify(stable,Object.keys(stable).sort());
+}
+function uniqueChanges(list){
+ const seen=new Set(),out=[];
+ for(const x of list||[]){
+  if(x.test||String(x.name||"").startsWith("TEST ONLY")||!x.summary)continue;
+  const key=changeFingerprint(x);
+  if(seen.has(key))continue;
+  seen.add(key);out.push(x);
+ }
+ return out;
+}
 function labelMode(m){return ({pve:"PvE",regular:"PvP","pvp-season":"PvP Season",local:"Local PC"})[m]||m}
 function labelSource(s){return ({maps:"Maps & bosses",tasks:"Quests",items:"Items & equipment",traders:"Traders","local-files":"Local game files"})[s]||s}
 function formatCountdown(seconds){
@@ -58,7 +72,7 @@ function render(data){
  drawList();
 }
 function drawList(){
- const changes=(feedData.changes||[]).filter(x=>x.summary).sort((a,b)=>Number(b.time||0)-Number(a.time||0));
+ const changes=uniqueChanges(feedData.changes||[]).sort((a,b)=>Number(b.time||0)-Number(a.time||0));
  const mode=$("filter-mode").value,source=$("filter-source").value;
  const shown=changes.filter(x=>(mode==="all"||x.mode===mode)&&(source==="all"||x.source===source));
  if(!shown.length){
@@ -105,7 +119,7 @@ async function refresh(){
     }catch(localError){console.warn("Local game-file feed could not be parsed:",localError)}
    }else{console.warn("Ignoring non-JSON local game-file response:",localType)}
   }
-  render(data);
+  data.changes=uniqueChanges(data.changes||[]);\n  render(data);
   $("status").textContent="Public data monitor active · local PC file reports appear when the Windows monitor is running";
  }catch(error){$("status").textContent="Could not load automatic changes: "+error.message}
 }
