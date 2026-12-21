@@ -94,6 +94,10 @@ def summarise_field(path,before,after,kind):
     return f"{label} changed from {nice(before)} to {nice(after)}"
 
 
+def event_fingerprint(change):
+    stable={k:change.get(k) for k in ("mode","source","kind","name","field","before","after","summary")}
+    return digest(stable)
+
 def create_change_page(change):
     """Create one permanent static detail page for a newly detected change."""
     identity=canonical({k:v for k,v in change.items() if k!="page"})
@@ -153,15 +157,25 @@ def main():
                 if key not in indexed:
                     detected.append({"time":now,"mode":mode,"source":source,"kind":"REMOVED","name":display_name(source,key,obj,translations if source=="items" else None),"field":"Record","summary":f"{display_name(source,key,obj)} no longer appears in the public feed."})
             print(f"{mode}/{source}: {len(indexed)} records; compared")
-    for change in detected:
-        change["page"]=create_change_page(change)
     history=[]
     if FEED.exists():
         try:
             history=json.loads(FEED.read_text(encoding="utf-8")).get("changes",[])
-            # Drop legacy whole-feed dumps and metadata-only noise from the old monitor.
-            history=[x for x in history if x.get("summary") and re.sub(r"[^a-z0-9]","",str(x.get("field","")).lower()) not in IGNORED_FIELDS]
+            # Drop test records, legacy whole-feed dumps and metadata-only noise.
+            history=[x for x in history if x.get("summary") and not x.get("test") and not str(x.get("name","")).startswith("TEST ONLY") and re.sub(r"[^a-z0-9]","",str(x.get("field","")).lower()) not in IGNORED_FIELDS]
         except Exception: history=[]
+    # A stable fingerprint prevents the same underlying change from being
+    # republished with a new timestamp or detail-page URL on later scans.
+    seen={event_fingerprint(x) for x in history}
+    unique_detected=[]
+    for change in detected:
+        key=event_fingerprint(change)
+        if key in seen:
+            continue
+        seen.add(key)
+        change["page"]=create_change_page(change)
+        unique_detected.append(change)
+    detected=unique_detected
     if detected: history=detected+history
     history=history[:1500]
     with gzip.open(STATE,"wt",encoding="utf-8",compresslevel=9) as f: json.dump({"_format":2,"records":current},f,separators=(",",":"),ensure_ascii=False)
