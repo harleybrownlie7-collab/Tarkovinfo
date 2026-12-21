@@ -477,7 +477,10 @@ Lighthouse:[
 Labs:[
 {from:["labs"],a:["Enter the research wing","Move through the laboratory corridor.","labsresearch"],b:["Take the archive passage","Follow the secure records route.","labsarchive"]},
 {from:["labsresearch"],a:["Push towards the lower lab","Move deeper into the facility.","labsending"],b:["Circle through the records room","Use the archive corridor.","labsarchive"]},
-{from:["labsarchive"],a:["Return to the research wing","Cross back through the lab corridor.","labsresearch"],b:["Head for the evacuation route","Move towards the lower extraction level.","labsending"]}
+{from:["labsarchive"],a:["Return to the research wing","Cross back through the lab corridor.","labsresearch"],b:["Head for the evacuation route","Move towards the lower extraction level.","labsending"]},
+{from:["labs"],a:["Enter the medical wing","Search the treatment rooms for supplies.","labsresearch"],b:["Take the server access corridor","Risk a raider patrol in the secure wing.","labsarchive",true]},
+{from:["labsresearch"],a:["Search containment","Chance of rare loot or a hostile response.","labsarchive",true],b:["Move through decontamination","Take the lower route towards evacuation.","labsending",true]},
+{from:["labsarchive"],a:["Search the records vault","Look for TerraGroup evidence.","labsresearch"],b:["Open the emergency evacuation route","Reach the extraction level.","labsending",true]}
 ]
 };
 function raidPathHtml(){
