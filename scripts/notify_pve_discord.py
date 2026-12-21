@@ -48,6 +48,9 @@ def main():
     fresh = []
     fresh_ids = []
     for change in feed.get("changes", []):
+        # Synthetic test records must never generate public Discord alerts.
+        if change.get("test") or str(change.get("name", "")).startswith("TEST ONLY"):
+            continue
         if change.get("mode") != "pve" or not change.get("page"):
             continue
         event_id = fingerprint(change)
