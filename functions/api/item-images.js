@@ -35,10 +35,10 @@ export async function onRequestGet() {
       const id = item.id || item._id || entryId;
       const image = item.baseImageLink || item.gridImageLink || item.iconLink || item.iconLinkFallback || item.imageLink ||
         (id ? "https://assets.tarkov.dev/" + id + "-icon.webp" : "");
-      if (!image) continue;
+      
       const name = resolve(item.name) || resolve(id + " Name") || item.normalizedName || "";
       const shortName = resolve(item.shortName) || resolve(id + " ShortName") || "";
-      items.push({ id: id || "", name, normalizedName: item.normalizedName || "", shortName, image });
+      items.push({ id: id || "", name, normalizedName: item.normalizedName || "", shortName, image, width: Number(item.width) || 0, height: Number(item.height) || 0 });
     }
     if (!items.length) {
       return new Response(JSON.stringify({
