@@ -1,7 +1,7 @@
 {
   "account": "tarkov",
   "source": "https://api.fxtwitter.com/2/profile/tarkov/statuses?count=20",
-  "updated_at": "2026-12-20T22:31:42.327798+00:00",
+  "updated_at": "2026-12-21T05:49:56.520404+00:00",
   "posts": [
     {
       "text": "The UN presence in the #UNTARControl season will also affect location extracts.\n\nThe total number of exits will remain at its usual level, but familiar spots will come with new restrictions. They will be unavailable during the early stages of a raid, and using them may require a specific item, a certain skill level, or no particular gear equipped.\n\nSome locations will feature a new type of extract: those controlled by peacekeepers. You will be able to extract through them at any time with no additional requirements, provided UN troops do not consider you hostile in the current raid.\n\nSolo-only extracts will also be introduced. Only solo players will be able to use them, as they will be unavailable to anyone who queued in a group. Just like standard extracts, these may also come with usage conditions.\n\nAs part of seasonal progression, you will be able to unlock more extracts, giving you greater tactical flexibility.\n\n#EscapefromTarkov",
