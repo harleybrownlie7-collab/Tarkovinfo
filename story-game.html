@@ -196,10 +196,12 @@ const TRADER_QUESTS=[
 ];
 function traderLevel(rep){return rep>=90?4:rep>=50?3:rep>=20?2:1}
 function traderUnlocked(id){if(id==="ref")return g.chapter>=2;if(id==="lightkeeper")return g.completedTraderQuests.includes("jaeger_pathfinder");return true}
-function questProgress(q){const QUEST_PREREQUISITES={p_arms:["p_scavs"],p_operators:["p_arms"],t_surgical:["t_triage"],t_injectors:["t_surgical"],fence_trophies:["fence_keys"],skier_firefight:["skier_mods"],peace_suppress:["peacekeeping"],mechanic_weapon:["mechanic_optics"],ragman_helmet:["ragman_rig"],jaeger_bounty:["jaeger_survival"],ref_marksman:["ref_eliminations"],lightkeeper_bounty:["lightkeeper_archive"],p_marksman:["p_boss"],t_medcache:["t_fieldmed"],fence_loot:["fence_scav"],skier_pmcs:["skier_damage"],peace_marksman:["peace_ammo"],mechanic_elite:["mechanic_search"],ragman_damage:["ragman_survivor"],jaeger_blood:["jaeger_hunt"],ref_elite:["ref_champion"],light_final:["light_signal"],
-p_supplyline:["p_roadblock"],p_sweep2:["p_supplyline"],t_fieldhospital:["t_triage"],t_cleanexit:["t_surgical"],fence_scavenger:["fence_keys"],fence_survivor:["fence_scavenger"],skier_blackmarket:["skier_mods"],skier_contract:["skier_firefight"],peace_patrol:["peacekeeping"],peace_assessment:["peace_suppress"],mechanic_reliability:["mechanic_optics"],mechanic_elimination:["mechanic_weapon"],ragman_recovery:["ragman_rig"],ragman_veteran:["ragman_helmet"],jaeger_tracking:["jaeger_survival"],jaeger_apex:["jaeger_bounty"],ref_challenge:["ref_eliminations"],ref_damage:["ref_marksman"],lightkeeper_deep:["lightkeeper_archive"],lightkeeper_finale:["lightkeeper_bounty"]};
-function questPrerequisitesMet(id){return (QUEST_PREREQUISITES[id]||[]).every(x=>g.completedTraderQuests.includes(x))}
-const v=q.goal==="chapter"?g.chapter:Number(g.stats[q.goal]||0);return Math.min(q.amount,v)}
+function questProgress(q){
+const [, , , , goal, amount]=q;
+const current=goal==="chapter"?Number(g.chapter||1):Number(g.stats?.[goal]||0);
+return Math.min(Number(amount)||0,Math.max(0,Number.isFinite(current)?current:0));
+}
+
 function questDone(q){return questProgress(q)>=q.amount}
 function traderRep(id,amount){g.traders[id]=Math.max(0,Math.min(100,Number(g.traders[id]||0)+amount));g.reputation[id]=g.traders[id]}
 function traderQuestCards(id){return TRADER_QUESTS.filter(q=>q[1]===id)}
