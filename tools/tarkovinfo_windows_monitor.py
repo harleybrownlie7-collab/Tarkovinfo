@@ -156,7 +156,12 @@ def scan():
                 if old.get("text_snapshot") is not None: meta["text_snapshot"] = old["text_snapshot"]
         else:
             if old.get("sha256"): meta["sha256"] = old["sha256"]
-            if old.get("text_snapshot") is not None: meta["text_snapshot"] = old["text_snapshot"]
+            if old.get("text_snapshot") is not None:
+                meta["text_snapshot"] = old["text_snapshot"]
+            else:
+                # Upgrade older metadata-only baselines so the next modification has a before snapshot.
+                snapshot = read_text_snapshot(path)
+                if snapshot is not None: meta["text_snapshot"] = snapshot
 
     for name, old in previous.items():
         if name not in current:
