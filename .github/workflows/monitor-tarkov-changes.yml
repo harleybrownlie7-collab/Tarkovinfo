@@ -17,7 +17,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: tarkov-game-data-monitor
+  group: tarkov-game-data-monitor-v2
   cancel-in-progress: false
 
 jobs:
