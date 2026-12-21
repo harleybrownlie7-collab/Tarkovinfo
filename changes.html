@@ -104,24 +104,30 @@ function drawList(){
 }
 async function refresh(){
  try{
-  const [response,localResponse]=await Promise.all([
-   fetch(FEED+"?v="+Date.now(),{cache:"no-store"}),
-   fetch(LOCAL_FEED+"?v="+Date.now(),{cache:"no-store"}).catch(()=>null)
-  ]);
+  const response=await fetch(FEED+"?v="+Date.now(),{cache:"no-store"});
   if(!response.ok)throw new Error("Change feed returned HTTP "+response.status);
   const data=await response.json();
-  if(localResponse&&localResponse.ok){
-   const localType=localResponse.headers.get("content-type")||"";
-   if(localType.includes("application/json")){
-    try{
-     const local=await localResponse.json();
-     data.changes=[...(local.changes||[]).map(x=>({...x,source:"local-files",mode:"local",name:x.name||"Tarkov game file",page:x.page||("local-change.html?time="+encodeURIComponent(x.time)+"&file="+encodeURIComponent(x.name||"Tarkov game file"))})),...(data.changes||[])];
-    }catch(localError){console.warn("Local game-file feed could not be parsed:",localError)}
-   }else{console.warn("Ignoring non-JSON local game-file response:",localType)}
-  }
-  data.changes=uniqueChanges(data.changes||[]);\n  render(data);
+  if(!data||!Array.isArray(data.changes))throw new Error("Change feed format is invalid");
+  data.changes=uniqueChanges(data.changes);
+  render(data);
   $("status").textContent="Public data monitor active · local PC file reports appear when the Windows monitor is running";
- }catch(error){$("status").textContent="Could not load automatic changes: "+error.message}
+  // Load local PC reports separately so a slow local feed cannot block the main report.
+  try{
+   const localResponse=await fetch(LOCAL_FEED+"?v="+Date.now(),{cache:"no-store"});
+   if(localResponse.ok){
+    const localType=localResponse.headers.get("content-type")||"";
+    if(localType.includes("application/json")){
+     const local=await localResponse.json();
+     const localChanges=uniqueChanges((local.changes||[]).map(x=>({...x,source:"local-files",mode:"local",name:x.name||"Tarkov game file",page:x.page||("local-change.html?time="+encodeURIComponent(x.time)+"&file="+encodeURIComponent(x.name||"Tarkov game file"))})));
+     data.changes=uniqueChanges([...localChanges,...data.changes]);
+     render(data);
+    }
+   }
+  }catch(localError){console.warn("Local game-file feed could not be loaded:",localError)}
+ }catch(error){
+  $("status").textContent="Could not load automatic changes: "+error.message;
+  $("results").innerHTML='<div class="empty">Could not load the change report. Please refresh the page and try again.</div>';
+ }
 }
 $("filter-mode").addEventListener("change",drawList);
 $("filter-source").addEventListener("change",drawList);
