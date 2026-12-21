@@ -8,6 +8,8 @@ on:
     paths:
       - "scripts/monitor_tarkov_changes.py"
       - "scripts/notify_pve_discord.py"
+      - "scripts/notify_local_files_discord.py"
+      - "data/local-game-file-changes.json"
       - ".github/workflows/monitor-tarkov-changes.yml"
       - "changes.html"
       - "data/trigger-pve-test.txt"
@@ -88,5 +90,33 @@ jobs:
               sleep 2
             done
             echo "Could not save Discord notification ledger."
+            exit 1
+          fi
+
+      - name: Send new local game-file changes to Discord
+        if: success()
+        env:
+          TARKOV_PVE_DISCORD_WEBHOOK: ${{ secrets.TARKOV_PVE_DISCORD_WEBHOOK }}
+          LOCAL_FEED: data/local-game-file-changes.json
+          SENT_LOCAL_FILE_CHANGES: data/local-files-discord-sent.json
+          SITE_BASE_URL: https://tarkovinfo.pages.dev
+        run: |
+          python3 scripts/notify_local_files_discord.py
+          if ! git diff --quiet -- data/local-files-discord-sent.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/local-files-discord-sent.json
+            git commit -m "Record local file Discord notifications already sent"
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push; then
+                echo "Saved local-file Discord notification ledger."
+                exit 0
+              fi
+              echo "Local-file ledger push raced; retrying."
+              sleep 2
+            done
+            echo "Could not save local-file Discord notification ledger."
             exit 1
           fi
