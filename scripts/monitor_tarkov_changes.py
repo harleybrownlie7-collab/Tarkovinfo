@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Poll public Tarkov.dev datasets and publish human-readable data changes."""
 import gzip, hashlib, html, json, re, time, urllib.request
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -158,7 +160,7 @@ def main():
         try:
             history=json.loads(FEED.read_text(encoding="utf-8")).get("changes",[])
             # Drop legacy whole-feed dumps and metadata-only noise from the old monitor.
-            history=[x for x in history if x.get("summary") and x.get("source") not in {"items","traders"} and x.get("field","").replace("_","").replace("-","").lower() not in IGNORED_FIELDS]
+            history=[x for x in history if x.get("summary") and x.get("field","").replace("_","").replace("-","").lower() not in IGNORED_FIELDS]
         except Exception: history=[]
     if detected: history=detected+history
     history=history[:1500]
