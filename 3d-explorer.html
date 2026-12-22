@@ -296,7 +296,183 @@ const sites=[
  ['Warehouse 17',47.5,9.5,51,95,10,mats.wall],
  ['Powerline Tower',497,110,12,12,24,mats.metal]
 ];
-for(const s of sites)building(...s);
+
+// Landmark reconstruction v2: purpose-built silhouettes and structural layouts.
+// These replace the earlier one-size-fits-all hollow boxes for the major Customs sites.
+function landmarkPart(label,x,y,z,w,h,d,material,rotation=0,solid=false){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.name=label;
+ m.position.set(x,y,z);m.rotation.y=rotation;scene.add(m);
+ if(solid)colliders.push({x1:x-w/2,x2:x+w/2,z1:z-d/2,z2:z+d/2});
+ return m;
+}
+function landmarkWindow(label,x,y,z,w=1.15,h=1.35,side=1){
+ landmarkPart(label+' concrete reveal',x,y,z,w+.28,h+.28,.18,mats.concrete);
+ landmarkPart(label+' dark glass',x,y,z+side*.11,w,h,.08,mats.glass);
+ landmarkPart(label+' centre mullion',x,y,z+side*.17,.07,h,.08,mats.metal);
+}
+function landmarkRoof(label,p,w,d,eave,material=mats.roof,pitch=.32){
+ // Two sloping metal roof planes with a continuous ridge and fascia.
+ const run=d*.53, rise=Math.tan(pitch)*run;
+ const a=landmarkPart(label+' roof west slope',p.x,eave+rise/2,p.z-d*.25,w,.32,run*1.08,material);
+ a.rotation.x=pitch;
+ const b=landmarkPart(label+' roof east slope',p.x,eave+rise/2,p.z+d*.25,w,.32,run*1.08,material);
+ b.rotation.x=-pitch;
+ landmarkPart(label+' roof ridge',p.x,eave+rise,p.z,w,.24,.35,mats.metal);
+ for(const side of [-1,1])landmarkPart(label+' eave fascia',p.x,eave,p.z+side*d*.5,w,.42,.3,mats.metal);
+}
+function wallBox(label,p,w,d,h,material,doorSide='south'){
+ const t=.42;
+ landmarkPart(label+' floor',p.x,.12,p.z,w,.24,d,mats.concrete);
+ landmarkPart(label+' north wall',p.x,h/2,p.z-d/2,w,h,t,material);
+ landmarkPart(label+' west wall',p.x-w/2,h/2,p.z,t,h,d,material);
+ landmarkPart(label+' east wall',p.x+w/2,h/2,p.z,t,h,d,material);
+ if(doorSide==='south'){
+  const opening=Math.min(3.2,w*.22),segment=(w-opening)/2;
+  landmarkPart(label+' south wall left',p.x-(opening+segment)/2,h/2,p.z+d/2,segment,h,t,material);
+  landmarkPart(label+' south wall right',p.x+(opening+segment)/2,h/2,p.z+d/2,segment,h,t,material);
+  landmarkPart(label+' door lintel',p.x,h-.25,p.z+d/2,opening,.5,t,material);
+ }else landmarkPart(label+' south wall',p.x,h/2,p.z+d/2,w,h,t,material);
+}
+function buildLandmark([name,gx,gy,w,d,h,material]){
+ const p=mapPoint(gx,gy),W=w*MAP_SCALE,D=d*MAP_SCALE,H=h;
+ if(name.includes('Dorms')){
+  const floors=name.includes('3-Storey')?3:2,fh=3.15,bodyH=floors*fh;
+  wallBox(name,p,W,D,bodyH,mats.concrete);
+  for(let f=1;f<floors;f++)landmarkPart(name+' floor slab '+f,p.x,f*fh,p.z,W-.6,.22,D-.6,mats.concrete);
+  for(let side of [-1,1]){
+   for(let f=0;f<floors;f++)for(let n=0;n<8;n++){
+    const x=p.x-W*.41+n*W*.82/7,z=p.z+side*(D/2+.13),y=f*fh+1.85;
+    landmarkWindow(name+' floor '+(f+1)+' window '+n,x,y,z,1.05,1.35,side);
+   }
+   for(let f=0;f<floors;f++){
+    landmarkPart(name+' balcony slab '+f,p.x+W*.22,f*fh+1.1,p.z+side*(D/2+.8),W*.36,.18,1.45,mats.concrete);
+    for(let n=0;n<6;n++)landmarkPart(name+' balcony rail '+f,p.x+W*.05+n*W*.068,f*fh+1.75,p.z+side*(D/2+1.45),.08,1.1,.08,mats.metal);
+   }
+  }
+  // End stair core and external steel fire escape.
+  landmarkPart(name+' stair tower',p.x-W*.39,bodyH*.52,p.z,3.6,bodyH*.98,D*.32,mats.wall);
+  for(let f=0;f<floors-1;f++){
+   landmarkPart(name+' stair landing '+f,p.x+W*.42,(f+1)*fh,p.z+D*.22,3.2,.2,5.5,mats.concrete);
+   for(let n=0;n<10;n++)landmarkPart(name+' stair tread '+f+' '+n,p.x+W*.42-2.2+n*.45,f*fh+.25+n*.27,p.z+D*.22,.75,.16,1.8,mats.metal);
+  }
+  landmarkRoof(name,p,W+1.5,D+1.5,bodyH+.45,mats.roof,.22);
+  landmarkPart(name+' rooftop vent',p.x+W*.22,bodyH+1.1,p.z,2.1,1.2,2.1,mats.metal);
+  return;
+ }
+ if(name==='Big Red'){
+  const bodyH=8.2;
+  wallBox(name,p,W,D,bodyH,mats.red);
+  landmarkRoof(name,p,W+2,D+2,bodyH+.2,mats.red,.28);
+  // Four tall loading shutters, dock bumpers and steel lintels on the yard-facing elevation.
+  for(let n=0;n<4;n++){
+   const x=p.x-W*.36+n*W*.24;
+   landmarkPart('Big Red roller shutter '+n,x,3.05,p.z+D/2+.28,W*.17,5.8,.16,mats.roof);
+   for(let k=0;k<9;k++)landmarkPart('Big Red shutter rib',x, .55+k*.62,p.z+D/2+.39,W*.16,.045,.05,mats.metal);
+   landmarkPart('Big Red dock bumper',x-W*.095,.6,p.z+D/2+1,.28,1.1,.45,mats.metal);
+   landmarkPart('Big Red dock bumper',x+W*.095,.6,p.z+D/2+1,.28,1.1,.45,mats.metal);
+  }
+  landmarkPart('Big Red office annex',p.x-W*.34,2.1,p.z-D*.25,W*.28,4.2,D*.42,mats.wall);
+  for(let n=0;n<3;n++)landmarkWindow('Big Red office',p.x-W*.42+n*2.1,2.4,p.z-D*.25,1.1,1.4,1);
+  return;
+ }
+ if(name==='New Gas'||name==='Old Gas'){
+  const shopW=W*.62,shopD=D*.68,shopH=name==='New Gas'?4.3:3.4;
+  const shop={x:p.x-W*.22,z:p.z+D*.12};
+  wallBox(name+' shop',shop,shopW,shopD,shopH,mats.wall);
+  landmarkPart(name+' shop sign',shop.x,shopH-.65,shop.z-shopD/2-.18,shopW*.7,.65,.12,mats.red);
+  for(let n=0;n<3;n++)landmarkWindow(name+' shopfront',shop.x-shopW*.3+n*shopW*.3,2.1,shop.z+shopD/2+.14,1.3,1.35,1);
+  const canopy={x:p.x+W*.22,z:p.z-D*.13},cw=W*.95,cd=D*.58,cy=4.7;
+  landmarkPart(name+' canopy roof',canopy.x,cy,canopy.z,cw,.5,cd,mats.roof);
+  landmarkPart(name+' canopy fascia',canopy.x,cy-.35,canopy.z+cd/2,cw,.65,.28,mats.red);
+  for(let dx of [-1,1])for(let dz of [-1,1])landmarkPart(name+' canopy column',canopy.x+dx*cw*.43,cy/2,canopy.z+dz*cd*.4,.35,cy,.35,mats.metal);
+  for(let n=0;n<3;n++){
+   const x=canopy.x+(n-1)*cw*.27;
+   landmarkPart(name+' pump island',x,.22,canopy.z,.95,.35,2.6,mats.concrete);
+   landmarkPart(name+' fuel pump',x,1.25,canopy.z,.72,2.1,.72,mats.red);
+   landmarkPart(name+' pump display',x,1.65,canopy.z+.39,.42,.45,.08,mats.glass);
+   landmarkPart(name+' hose',x+.48,1.05,canopy.z,.09,1.35,.09,mats.metal);
+  }
+  return;
+ }
+ if(name==='Fortress'){
+  // Industrial checkpoint compound: open concrete frame, loading hall and guard position.
+  const hall={x:p.x+W*.12,z:p.z-D*.08},hw=W*.66,hd=D*.7,hh=7.2;
+  landmarkPart('Fortress concrete yard',p.x,.08,p.z,W*1.12,.16,D*1.12,mats.sand);
+  landmarkPart('Fortress loading hall roof',hall.x,hh,hall.z,hw,.5,hd,mats.roof);
+  for(let x of [-1,0,1])for(let z of [-1,1])landmarkPart('Fortress concrete column',hall.x+x*hw*.46,hh/2,hall.z+z*hd*.45,.85,hh,.85,mats.concrete);
+  for(let n=0;n<4;n++)landmarkPart('Fortress upper beam',hall.x-hw*.4+n*hw*.27,hh-.7,hall.z, .45,1.1,hd,mats.concrete);
+  const office={x:p.x-W*.28,z:p.z+D*.22};
+  wallBox('Fortress office',office,W*.35,D*.35,5.2,mats.concrete);
+  landmarkPart('Fortress watch platform',p.x-W*.43,5.4,p.z-D*.34,5.5,.5,5.5,mats.metal);
+  landmarkPart('Fortress stair tower',p.x-W*.43,2.8,p.z-D*.34,2.6,5.6,2.6,mats.concrete);
+  for(let n=0;n<8;n++)landmarkPart('Fortress yard barrier',p.x-W*.48+n*W*.13,.7,p.z+D*.48,2.2,1.4,.65,mats.sand);
+  return;
+ }
+ if(name==='Crackhouse'){
+  const bw=W*.78,bd=D*.78,bh=6.4;
+  wallBox(name,p,bw,bd,bh,mats.wall);
+  landmarkPart(name+' upper floor',p.x,bh*.52,p.z,bw*.92,.22,bd*.92,mats.concrete);
+  for(let side of [-1,1])for(let n=0;n<4;n++)landmarkWindow(name+' upper window',p.x-bw*.34+n*bw*.22,bh*.76,p.z+side*(bd/2+.12),1.05,1.2,side);
+  landmarkRoof(name,p,bw+1.8,bd+1.8,bh+.25,mats.red,.42);
+  landmarkPart(name+' chimney',p.x+bw*.28,bh+2.5,p.z-bd*.2,1.1,4.8,1.1,mats.concrete);
+  const shed={x:p.x+W*.55,z:p.z+D*.28};
+  wallBox('Crackhouse outbuilding',shed,W*.32,D*.34,3.1,mats.roof);
+  return;
+ }
+ if(name==='Skeleton'){
+  // The exposed construction landmark: separate concrete cores, columns, girders and open decks.
+  const levels=3,spacingX=W/5,spacingZ=D/9;
+  for(let f=0;f<levels;f++){
+   const y=2.8+f*4.2;
+   landmarkPart('Skeleton exposed floor '+f,p.x,y,p.z,W,.42,D,mats.concrete);
+   for(let ix=0;ix<=5;ix++)for(let iz=0;iz<=9;iz++){
+    const x=p.x-W/2+ix*spacingX,z=p.z-D/2+iz*spacingZ;
+    landmarkPart('Skeleton concrete column',x,y/2,z,.62,y,.62,mats.concrete);
+   }
+   for(let ix=0;ix<5;ix++)landmarkPart('Skeleton perimeter beam',p.x-W*.4+ix*spacingX,y+.1,p.z-D/2,spacingX*.92,.5,.55,mats.metal);
+  }
+  landmarkPart('Skeleton crane mast',p.x+W*.42,14,p.z-D*.25,1.1,28,1.1,mats.metal);
+  landmarkPart('Skeleton crane jib',p.x+W*.24,28,p.z-D*.25,W*.38,.65,.65,mats.metal);
+  for(let n=0;n<8;n++)landmarkPart('Skeleton crane cable',p.x+W*.05+n*2.1,20,p.z-D*.25,.08,15,.08,mats.metal);
+  return;
+ }
+ if(name==='Warehouse 17'){
+  wallBox(name,p,W,D,9.5,mats.wall);
+  for(let f=1;f<=2;f++)landmarkPart('Warehouse 17 upper floor '+f,p.x,f*3.2,p.z,W-.8,.24,D-.8,mats.concrete);
+  for(let n=0;n<5;n++){
+   const x=p.x-W*.36+n*W*.18;
+   landmarkPart('Warehouse 17 loading door',x,2.3,p.z+D/2+.25,W*.13,4.4,.18,mats.roof);
+   for(let k=0;k<8;k++)landmarkPart('Warehouse 17 shutter rib',x,.45+k*.52,p.z+D/2+.36,W*.12,.05,.05,mats.metal);
+  }
+  for(let n=0;n<4;n++){
+   const x=p.x-W*.35+n*W*.23,z=p.z-D*.25;
+   landmarkPart('Warehouse 17 process tank',x,5.4,z,3.6,8.5,3.6,mats.metal);
+   landmarkPart('Warehouse 17 tank cap',x,9.8,z,3.9,.3,3.9,mats.concrete);
+   landmarkPart('Warehouse 17 pipe run',x+2.2,6.2,z, .35,1.1,D*.42,mats.red);
+  }
+  return;
+ }
+ if(name==='Powerline Tower'){
+  for(let level=0;level<5;level++){
+   const size=10-level*1.45,y=level*4.5+2.2;
+   for(let dx of [-1,1])for(let dz of [-1,1])landmarkPart('Power pylon leg',p.x+dx*size/2,y,p.z+dz*size/2,.38,4.6,.38,mats.metal);
+   landmarkPart('Power pylon crossarm',p.x,y+2.0,p.z,size+3,.3,.35,mats.metal);
+  }
+  return;
+ }
+ // Secondary warehouses and utility buildings retain industrial proportions, not generic house blocks.
+ const industrial=name.toLowerCase().includes('warehouse')||name==='Depot'||name==='Repair Shop';
+ const height=industrial?Math.min(H,7.5):Math.min(H,5.5);
+ wallBox(name,p,W,D,height,material);
+ if(industrial){
+  landmarkRoof(name,p,W+1.2,D+1.2,height+.15,mats.roof,.12);
+  for(let n=0;n<Math.max(2,Math.floor(W/7));n++){
+   const x=p.x-W*.35+n*W*.7/Math.max(1,Math.floor(W/7)-1);
+   landmarkPart(name+' roller shutter',x,2.15,p.z+D/2+.25,Math.min(4.5,W*.16),4.1,.18,mats.roof);
+  }
+ }else landmarkRoof(name,p,W+1,D+1,height+.1,mats.roof,.18);
+}
+for(const site of sites)buildLandmark(site);
 // Extra yard clutter, container stacks and fences around the named industrial zones.
 for(let i=0;i<6;i++){
  const gx=350+(i%3)*13,gy=-135+Math.floor(i/3)*13,p=mapPoint(gx,gy);
