@@ -43,6 +43,17 @@ const factoryEncounterChecks=[
 const factoryEncounterFailures=factoryEncounterChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);
 if(factoryEncounterFailures.length){console.error("Factory encounter checks failed:",factoryEncounterFailures.join(", "));process.exit(1)}
 console.log("Factory encounter checks:",factoryEncounterChecks.length,"passed");
+const mapEncounterChecks=[
+ ["Woods has a sniper ridge encounter", 'title:"Woods sniper ridge contact",maps:["Woods"]'],
+ ["Interchange has a power station encounter", 'title:"Interchange power station breach",maps:["Interchange"]'],
+ ["Shoreline has a medical rescue encounter", 'title:"Shoreline resort medical distress",maps:["Shoreline"]'],
+ ["Reserve has a bunker radio encounter", 'title:"Reserve bunker radio intercept",maps:["Reserve"]'],
+ ["Lighthouse has a rogue checkpoint encounter", 'title:"Lighthouse rogue checkpoint",maps:["Lighthouse"]'],
+ ["Labs has a containment lockdown encounter", 'title:"Labs containment lockdown",maps:["Labs"]']
+];
+const mapEncounterFailures=mapEncounterChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);
+if(mapEncounterFailures.length){console.error("Map encounter checks failed:",mapEncounterFailures.join(", "));process.exit(1)}
+console.log("Additional map encounter checks:",mapEncounterChecks.length,"passed");
 const weaponModificationChecks = [
   ["weapon attachments persist independently per weapon", 'g.weaponModsByWeapon[key]'],
   ["legacy attachment saves migrate to the equipped weapon", 'g.weaponMods&&Object.keys(g.weaponMods).length?{...g.weaponMods}:{}'],
