@@ -44,6 +44,13 @@ if (weaponModificationFailures.length) {
   process.exit(1);
 }
 console.log("Weapon modification checks:", weaponModificationChecks.length, "passed");
+const weaponSwitchChecks = [
+  ["switching weapons keeps attachments stored on their original weapon", "g.weapon=it.name;g.magSize=it.capacity||30"],
+  ["storing an equipped weapon does not duplicate its attached modifications", 'g.weapon="None";g.mag=0;g.magSize=0']
+];
+const weaponSwitchFailures = weaponSwitchChecks.filter(([name, snippet]) => !script.includes(snippet)).map(([name]) => name);
+if (weaponSwitchFailures.length) { console.error("Weapon switch checks failed:", weaponSwitchFailures.join(", ")); process.exit(1); }
+console.log("Weapon switch checks:", weaponSwitchChecks.length, "passed");
 const secureContainerChecks = [
   ["secure container contents are part of new saves", "stashContainerItems:{}"],
   ["existing saves initialise secure container contents", 'x.stashContainerItems=x.stashContainerItems&&typeof x.stashContainerItems===\"object\"?x.stashContainerItems:{}'],
