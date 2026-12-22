@@ -132,6 +132,19 @@ function extractFunction(name) {
   }
   throw new Error("Could not isolate function: " + name);
 }
+const stashSizeFn = extractFunction("stashSize");
+const sizeSandbox = {itemDisplayName:item=>item.name||"",itemImageKey:value=>String(value||"").toLowerCase().replace(/[^a-z0-9]/g,""),TARKOV_ITEM_DIMENSIONS:{}};
+const stashSize = vm.runInNewContext("(" + stashSizeFn + ")", sizeSandbox);
+for (const [item, expected] of [
+  [{id:"ifak",name:"IFAK",type:"medical"},{w:1,h:1}],
+  [{id:"salewa",name:"Salewa First Aid Kit",type:"medical"},{w:1,h:2}],
+  [{id:"afak",name:"AFAK",type:"medical"},{w:1,h:2}],
+  [{id:"grizzly",name:"Grizzly First Aid Kit",type:"medical"},{w:2,h:2}],
+  [{id:"bandage",name:"Army Bandage",type:"medical"},{w:1,h:1}]
+]) {
+  const actual = stashSize(item);
+  if (actual.w !== expected.w || actual.h !== expected.h) failed.push(item.name + ": expected stash size " + expected.w + "x" + expected.h + ", got " + actual.w + "x" + actual.h);
+}
 const missionFn = extractFunction("startStoryMission");
 const secureFn = extractFunction("secureChapter");
 const missionState = makeState("hideout");
