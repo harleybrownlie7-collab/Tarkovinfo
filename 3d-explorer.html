@@ -75,6 +75,28 @@ const mats={
  trunk:new THREE.MeshStandardMaterial({color:0x493a2c,roughness:1}),
  sand:new THREE.MeshStandardMaterial({color:0x8b795c,roughness:1})
 };
+// Small generated tiling materials add surface breakup without downloading copyrighted map art.
+function grainTexture(base,spread,seed){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+ const ctx=canvas.getContext('2d'),img=ctx.createImageData(256,256);
+ let state=seed>>>0;
+ for(let i=0;i<img.data.length;i+=4){
+  state=(state*1664525+1013904223)>>>0;
+  const n=((state>>>24)/255-.5)*spread;
+  img.data[i]=Math.max(0,Math.min(255,base[0]+n));
+  img.data[i+1]=Math.max(0,Math.min(255,base[1]+n));
+  img.data[i+2]=Math.max(0,Math.min(255,base[2]+n));
+  img.data[i+3]=255;
+ }
+ ctx.putImageData(img,0,0);
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+ tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(12,12);tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+ return tex;
+}
+mats.ground.map=grainTexture([83,91,68],44,7123);mats.ground.needsUpdate=true;
+mats.road.map=grainTexture([48,51,49],25,1811);mats.road.needsUpdate=true;
+mats.gravel.map=grainTexture([117,104,83],50,4419);mats.gravel.needsUpdate=true;
+mats.concrete.map=grainTexture([118,116,107],30,2207);mats.concrete.needsUpdate=true;
 const colliders=[];
 const markerGroups={loot:new THREE.Group(),extract:new THREE.Group(),boss:new THREE.Group()};
 Object.values(markerGroups).forEach(g=>scene.add(g));
