@@ -113,9 +113,11 @@ export async function onRequest({ request, env }) {
       "SELECT p.item_id,p.item_name,p.short_name,p.icon_url,p.price,p.observed_at,p.change48h_percent FROM flea_price_snapshots p JOIN (SELECT item_id,MAX(observed_at) AS observed_at FROM flea_price_snapshots WHERE mode=? GROUP BY item_id) latest ON latest.item_id=p.item_id AND latest.observed_at=p.observed_at WHERE p.mode=?"
     ).bind(mode, mode).all();
     const latest = latestResult.results || [];
-    const candidates = latest.filter(row => Number(row.price)>0)
-      .sort((a,b)=>Math.abs(Number(b.change48h_percent)||0)-Math.abs(Number(a.change48h_percent)||0))
-      .slice(0,100);
+    const pricedWithMovement = latest.filter(row => Number(row.price)>0 && row.change48h_percent !== null && Number.isFinite(Number(row.change48h_percent)));
+    const gainCandidates = [...pricedWithMovement].sort((a,b)=>Number(b.change48h_percent)-Number(a.change48h_percent)).slice(0,50);
+    const fallCandidates = [...pricedWithMovement].sort((a,b)=>Number(a.change48h_percent)-Number(b.change48h_percent)).slice(0,50);
+    const candidateMap = new Map([...gainCandidates,...fallCandidates].map(row=>[row.item_id,row]));
+    const candidates = [...candidateMap.values()];
     const extractReadings = (payload) => {
       const root = payload?.data ?? payload;
       // Tarkov.dev wraps historical points in a data object keyed by item; each point has
