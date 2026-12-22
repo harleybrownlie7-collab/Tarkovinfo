@@ -210,6 +210,7 @@ const handoffSandbox = {g:handoffState,returnRaidAmmo:()=>handoffState.inventory
 vm.runInNewContext("(" + secureFn + ")()", handoffSandbox, {timeout:1000});
 if (handoffState.raidActive || !handoffState.stash.some(x=>x.id==="ammo556") || !handoffState.stash.some(x=>x.id==="research_case")) failed.push("chapter handoff secures remaining ammunition and carried evidence");
 
+if (!extractFunction("resolveFieldAction").includes("if(addItem({...item,qty:1}))")) failed.push("contact loot is only awarded when carry capacity allows it");
 const searchHandler = extractFunction("searchRaidArea");
 if ((searchHandler.match(/recordRaidLoot\(\)/g)||[]).length !== 0) failed.push("search does not double-count loot after addItem already records it");
 if (!searchHandler.includes("recovered=addItem")) failed.push("search only reports recovered loot when addItem succeeds");
