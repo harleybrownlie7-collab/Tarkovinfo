@@ -84,6 +84,7 @@ require("cloudSaveQueue" in GAME and "cloudSaveVersion" in GAME and "flushCloudS
 require('await flushCloudSave();await api("logout","POST",{})' in GAME, "sign-out waits for the latest cloud save")
 require('await flushCloudSave();await api("state","DELETE")' in GAME, "campaign deletion waits for pending cloud writes")
 require('document.visibilityState==="hidden")flushCloudSave()' in GAME, "pending saves flush when the page is hidden")
+require('window.addEventListener("online",()=>{if(authUser&&cloudSavedVersion<cloudSaveVersion)flushCloudSave().catch(()=>{})})' in GAME, "failed cloud saves retry when the connection returns")
 require('g.flags.finalEnding==="PROFIT"||g.cash>=200000||g.flags.surfaceRouteReady' in GAME, "all three escape route conditions remain available")
 require('&&!g.flags.surfaceRouteReady)g.cash-=200000' in GAME, "prepared surface route does not create negative cash")
 
