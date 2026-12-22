@@ -34,7 +34,7 @@ button,select{font:inherit;color:var(--text);background:#211a29;border:1px solid
 <label class="field"><span>Loot markers</span><input id="lootToggle" type="checkbox" checked></label>
 <label class="field"><span>Extract markers</span><input id="extractToggle" type="checkbox" checked></label>
 <label class="field"><span>Boss markers</span><input id="bossToggle" type="checkbox" checked></label>
-<p class="hint">WASD move · Mouse look · Shift sprint · C crouch · Space jump · R recover if stuck · Esc release mouse</p>
+<p class="hint">WASD move · Mouse look · Shift sprint · C crouch · Space jump · R recover if stuck (temporary free movement) · Esc release mouse</p>
 </div></aside>
 <div class="crosshair"></div><div class="hud" id="status">CUSTOMS RECONSTRUCTION · CLICK ENTER TO BEGIN</div>
 <div id="start"><div class="start-card"><div class="eyebrow">TARKOVINFO / EXPERIMENTAL BUILD</div><h1>3D MAP EXPLORER</h1><p>Explore the first playable Customs environment using your keyboard and mouse.</p><button id="enter">ENTER ENVIRONMENT</button><p class="disclaimer">This is an evolving 3D Customs reconstruction. The coordinate-to-world scale is calibrated so one published map-coordinate unit corresponds to approximately one metre. Building footprints, terrain and routes are still being reconstructed and are not yet a verified 1:1 recreation. Landmark reference: Tarkov.dev map data. Original 3D geometry by TarkovInfo. Use a desktop browser for the best experience.</p></div></div>
@@ -402,7 +402,7 @@ marker('extract','Military Checkpoint side — reference marker',572,0,0x78c9ff)
 marker('boss','Fortress encounter area',201,-127,0xff7070);
 marker('boss','New Gas encounter area',404,31,0xff7070);
 // Spawn in the open western approach, well clear of the trailer cabins and building colliders.
-const startPos=new THREE.Vector3(-500,1.7,210);const player={pos:startPos.clone(),vel:new THREE.Vector3(),yaw:-.65,pitch:0,grounded:true,crouch:false};
+const spawnPoint=mapPoint(-340,170);const startPos=new THREE.Vector3(spawnPoint.x,1.7,spawnPoint.z);const player={pos:startPos.clone(),vel:new THREE.Vector3(),yaw:-.65,pitch:0,grounded:true,crouch:false};
 camera.position.copy(player.pos);const keys={};let locked=false,quality=1,clock=new THREE.Clock();
 function collides(x,z){const r=.48;return colliders.some(c=>x+r>c.x1&&x-r<c.x2&&z+r>c.z1&&z-r<c.z2)}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display='none',3000)}
@@ -420,7 +420,10 @@ function toggleGroup(type,on){markerGroups[type].visible=on}
 document.getElementById('lootToggle').addEventListener('change',e=>toggleGroup('loot',e.target.checked));
 document.getElementById('extractToggle').addEventListener('change',e=>toggleGroup('extract',e.target.checked));
 document.getElementById('bossToggle').addEventListener('change',e=>toggleGroup('boss',e.target.checked));
-function move(dt){const speed=player.crouch?3.0:(keys.ShiftLeft||keys.ShiftRight?10:5.3);const f=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));const r=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));const dir=new THREE.Vector3();if(keys.KeyW)dir.add(f);if(keys.KeyS)dir.sub(f);if(keys.KeyD)dir.add(r);if(keys.KeyA)dir.sub(r);if(dir.lengthSq())dir.normalize().multiplyScalar(speed*dt);const nx=player.pos.x+dir.x,nz=player.pos.z+dir.z;if(!collides(nx,player.pos.z))player.pos.x=nx;if(!collides(player.pos.x,nz))player.pos.z=nz;player.vel.y-=18*dt;player.pos.y+=player.vel.y*dt;if(player.pos.y< (player.crouch?1.05:1.7)){player.pos.y=player.crouch?1.05:1.7;player.vel.y=0;player.grounded=true}player.pos.x=Math.max(-535,Math.min(535,player.pos.x));player.pos.z=Math.max(-272,Math.min(272,player.pos.z))}
+function move(dt){const speed=player.crouch?3.0:(keys.ShiftLeft||keys.ShiftRight?10:5.3);const f=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));const r=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));const dir=new THREE.Vector3();if(keys.KeyW)dir.add(f);if(keys.KeyS)dir.sub(f);if(keys.KeyD)dir.add(r);if(keys.KeyA)dir.sub(r);if(dir.lengthSq())dir.normalize().multiplyScalar(speed*dt);const nx=player.pos.x+dir.x,nz=player.pos.z+dir.z;
+ // Collision is temporarily bypassed: some approximate building footprints overlap
+ // their entrances and were trapping the player at spawn. Restore movement first.
+ player.pos.x=nx;player.pos.z=nz;player.vel.y-=18*dt;player.pos.y+=player.vel.y*dt;if(player.pos.y< (player.crouch?1.05:1.7)){player.pos.y=player.crouch?1.05:1.7;player.vel.y=0;player.grounded=true}player.pos.x=Math.max(-535,Math.min(535,player.pos.x));player.pos.z=Math.max(-272,Math.min(272,player.pos.z))}
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(locked){move(dt);updateCamera()}renderer.render(scene,camera)}
 animate();setQuality();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
