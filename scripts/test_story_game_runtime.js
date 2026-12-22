@@ -112,6 +112,18 @@ if(invalidDeploymentQuestGoals.length){console.error("Deployment quests must req
 const debutQuest=deploymentQuestRows.find(q=>q.id==="p_welcome");
 if(!debutQuest||debutQuest.goal!=="extractions")throw new Error("Debut Contract must require returning from a deployment");
 console.log("Deployment quest progress checks:",completedDeploymentQuests.length,"objectives require successful extraction");
+const traderSecondaryChecks=[
+["trader contracts validate extra conditions separately from headline progress", "function questSecondaryRequirementsMet(id)"],
+["Prapor checkpoint contract requires the checkpoint report", "p_roadblock:()=>questHasItemMatch(/checkpoint_report/i,1)"],
+["medical contracts require actual medical supplies", "t_fieldhospital:()=>questHasItemMatch(/salewa|ifak|afak|grizzly|bandage|splint|cms|surv12|med|surgical|ai2|car|army_bandage|esmarch/i,5)"],
+["technical contract requires technical loot", "mechanic_optics:()=>questHasItemMatch(/wire|screw|bolt|capacitor|circuit|graphics|gpu|motor|hose|fuel|weapon_parts|scope|optic|sensor|relay|power/i,4)"],
+["multi-part Triage contract requires two extractions and medical loot", "t_triage:()=>Number(g.stats?.extractions||0)>=2&&questHasItemMatch("],
+["Chapter 2 is required for the relevant trader contracts", "light_signal:()=>Number(g.chapter||1)>=2"],
+["contract claim requires all secondary requirements", "questProgress(q)>=Number(q[5]||0)&&questSecondaryRequirementsMet(q[0])"]
+];
+const traderSecondaryFailures=traderSecondaryChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);
+if(traderSecondaryFailures.length){console.error("Trader secondary requirement checks failed:",traderSecondaryFailures.join(", "));process.exit(1)}
+console.log("Trader secondary requirement checks:",traderSecondaryChecks.length,"passed");
 
 
 
