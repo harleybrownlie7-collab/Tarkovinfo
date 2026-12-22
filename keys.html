@@ -528,7 +528,7 @@ if(document.body.dataset.page==="guides")setStatus("Raid planner ready · saved 
 else {
  const viewer=document.createElement("script");
  viewer.id="mapViewerScript";
- viewer.src="map-viewer.js?v=20261220-key-thumbnails-v18";
+ viewer.src="map-viewer.js?v=20261222-item-thumbnails-v24";
  viewer.addEventListener("load",async()=>{await loadLiveData();if(document.body.dataset.page==="keys")await loadKeyData()},{once:true});
  document.body.appendChild(viewer);
 }
