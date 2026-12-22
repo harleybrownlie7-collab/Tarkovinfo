@@ -355,6 +355,26 @@ function buildLandmark([name,gx,gy,w,d,h,material]){
    landmarkPart(name+' stair landing '+f,p.x+W*.42,(f+1)*fh,p.z+D*.22,3.2,.2,5.5,mats.concrete);
    for(let n=0;n<10;n++)landmarkPart(name+' stair tread '+f+' '+n,p.x+W*.42-2.2+n*.45,f*fh+.25+n*.27,p.z+D*.22,.75,.16,1.8,mats.metal);
   }
+  // Interior corridor, room partitions, door openings and landings on every floor.
+  for(let f=0;f<floors;f++){
+   const floorY=f*fh+.18;
+   landmarkPart(name+' central corridor floor '+f,p.x,floorY,p.z,W*.34,.12,D-.8,mats.roof);
+   for(let room=0;room<6;room++){
+    const z=p.z-D*.39+room*D*.155;
+    for(let side of [-1,1]){
+     const wallX=p.x+side*W*.22;
+     // Split partitions around a doorway so the corridor and rooms connect.
+     landmarkPart(name+' room partition '+f+' '+room+' '+side,wallX,floorY+1.45,z,W*.23,2.9,.18,mats.wall);
+     landmarkPart(name+' room door header '+f+' '+room+' '+side,p.x+side*W*.22,floorY+2.7,z,.95,.35,.22,mats.concrete);
+     landmarkPart(name+' room interior floor '+f+' '+room+' '+side,p.x+side*W*.31,floorY+.08,z,W*.32,.12,D*.145,mats.concrete);
+    }
+   }
+   // Hallway lights and radiator details make the interior legible through windows.
+   for(let n=0;n<5;n++){
+    const z=p.z-D*.36+n*D*.18;
+    landmarkPart(name+' corridor ceiling light '+f+' '+n,p.x,floorY+2.95,z,1.1,.08,.32,mats.sand);
+   }
+  }
   landmarkRoof(name,p,W+1.5,D+1.5,bodyH+.45,mats.roof,.22);
   landmarkPart(name+' rooftop vent',p.x+W*.22,bodyH+1.1,p.z,2.1,1.2,2.1,mats.metal);
   return;
@@ -438,7 +458,13 @@ function buildLandmark([name,gx,gy,w,d,h,material]){
  }
  if(name==='Warehouse 17'){
   wallBox(name,p,W,D,9.5,mats.wall);
-  for(let f=1;f<=2;f++)landmarkPart('Warehouse 17 upper floor '+f,p.x,f*3.2,p.z,W-.8,.24,D-.8,mats.concrete);
+  for(let f=1;f<=2;f++){
+   landmarkPart('Warehouse 17 upper floor '+f,p.x,f*3.2,p.z,W-.8,.24,D-.8,mats.concrete);
+   // Service catwalks, a central aisle and maintenance-room partitions.
+   landmarkPart('Warehouse 17 catwalk '+f,p.x-W*.3,f*3.2+.18,p.z,W*.22,.18,D*.78,mats.metal);
+   landmarkPart('Warehouse 17 catwalk '+f,p.x+W*.3,f*3.2+.18,p.z,W*.22,.18,D*.78,mats.metal);
+   for(let n=0;n<4;n++)landmarkPart('Warehouse 17 partition '+f+' '+n,p.x,f*3.2+1.35,p.z-D*.32+n*D*.2,W*.48,2.7,.22,mats.wall);
+  }
   for(let n=0;n<5;n++){
    const x=p.x-W*.36+n*W*.18;
    landmarkPart('Warehouse 17 loading door',x,2.3,p.z+D/2+.25,W*.13,4.4,.18,mats.roof);
