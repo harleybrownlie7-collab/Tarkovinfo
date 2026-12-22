@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Check that TarkovInfo database pages share the same working navigation shell."""
+from __future__ import annotations
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PAGES = [
+    "ammo.html", "barters.html", "bosses.html", "changes.html", "crafts.html",
+    "extracts.html", "figurines.html", "flea.html", "guides.html", "gun-builder.html",
+    "hideout.html", "items.html", "keys.html", "loot.html", "maps.html", "news.html",
+    "patch-notes.html", "quests.html",
+]
+
+class NavigationParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.in_nav = False
+        self.in_links = False
+        self.links: list[str] = []
+    def handle_starttag(self, tag: str, attrs) -> None:
+        values = dict(attrs)
+        if tag == "nav" and "nav" in values.get("class", "").split():
+            self.in_nav = True
+        if self.in_nav and tag == "div" and "navlinks" in values.get("class", "").split():
+            self.in_links = True
+        if self.in_links and tag == "a" and values.get("href"):
+            self.links.append(values["href"])
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "div" and self.in_links:
+            self.in_links = False
+        if tag == "nav":
+            self.in_nav = False
+            self.in_links = False
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise SystemExit("FAIL: " + message)
+    print("PASS: " + message)
+
+reference: list[str] | None = None
+for page in PAGES:
+    path = ROOT / page
+    require(path.is_file(), f"{page} exists")
+    content = path.read_text(encoding="utf-8")
+    parser = NavigationParser()
+    parser.feed(content)
+    require(bool(parser.links), f"{page} has a site navigation")
+    require("layout-consistency.css" in content, f"{page} loads shared layout styles")
+    require("nav-collapse.js" in content, f"{page} loads the shared collapse control")
+    require(content.count("<script") == content.count("</script>"), f"{page} has balanced script tags")
+    if reference is None:
+        reference = parser.links
+    else:
+        require(parser.links == reference, f"{page} navigation matches the site-wide link order")
+    for href in parser.links:
+        if href.startswith(("https://", "http://", "mailto:", "#")):
+            continue
+        target = (ROOT / href.split("#", 1)[0].split("?", 1)[0]).resolve()
+        require(target.is_relative_to(ROOT.resolve()) and target.is_file(), f"{page} navigation target {href} exists")
+
+print("All TarkovInfo navigation consistency checks passed.")
