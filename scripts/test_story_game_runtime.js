@@ -51,6 +51,18 @@ const carriedMenuChecks=[
 const carriedMenuFailures=carriedMenuChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);
 if(carriedMenuFailures.length){console.error("Carried item menu checks failed:",carriedMenuFailures.join(", "));process.exit(1)}
 console.log("Carried item menu checks:",carriedMenuChecks.length,"passed");
+const consumableChecks=[
+ ["AFAK is available from carried inventory actions", '["bandage","salewa","painkillers","crackers","drink","ifak","afak"'],
+ ["hideout AI-2 uses the correct healing value", 'ai2:()=>{if(g.health>=g.maxHealth)return false;g.health=Math.min(g.maxHealth,g.health+100)'],
+ ["hideout CAR kit uses the correct healing value", 'car:()=>{if(g.health>=g.maxHealth)return false;g.health=Math.min(g.maxHealth,g.health+220)'],
+ ["hideout IFAK and AFAK use distinct healing values", 'g.health+300);return true},afak:()=>{if(g.health>=g.maxHealth)return false;g.health=Math.min(g.maxHealth,g.health+400)'],
+ ["hideout Grizzly is capped at maximum health", 'g.health+1800);return true'],
+ ["unused consumables are not destroyed at full needs", 'if(g.energy>=100)return false']
+];
+const consumableFailures=consumableChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);
+if(consumableFailures.length){console.error("Hideout consumable checks failed:",consumableFailures.join(", "));process.exit(1)}
+console.log("Hideout consumable checks:",consumableChecks.length,"passed");
+
 console.log("Weapon modification checks:", weaponModificationChecks.length, "passed");
 const dropZoneMarkup = script.indexOf('id="inventory-dropzone"');
 const characterInventoryMarkup = script.indexOf("CHARACTER INVENTORY · LEVEL");
