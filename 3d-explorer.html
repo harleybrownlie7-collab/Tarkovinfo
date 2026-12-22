@@ -268,13 +268,39 @@ for(let i=0;i<6;i++){
  box('Cargo container',p.x,0,p.z,11*MAP_SCALE,3.1*MAP_SCALE,3*MAP_SCALE,i%2?mats.blue:mats.metal,false);
  colliders.push({x1:p.x-5.5*MAP_SCALE,x2:p.x+5.5*MAP_SCALE,z1:p.z-1.5*MAP_SCALE,z2:p.z+1.5*MAP_SCALE});
 }
-for(let i=0;i<36;i++){
- const gx=-345+(i*83)%1020,gy=-270+((i*47)%500);
- if(gx>-95&&gx<-45)continue;
- const p=mapPoint(gx,gy);
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35*MAP_SCALE,.5*MAP_SCALE,3.2*MAP_SCALE,6),mats.trunk);trunk.position.set(p.x,1.6*MAP_SCALE,p.z);scene.add(trunk);
- const crown=new THREE.Mesh(new THREE.ConeGeometry(3.1*MAP_SCALE,8*MAP_SCALE,7),mats.tree);crown.position.set(p.x,6.5*MAP_SCALE,p.z);scene.add(crown);
- if(i%3===0)colliders.push({x1:p.x-.7*MAP_SCALE,x2:p.x+.7*MAP_SCALE,z1:p.z-.7*MAP_SCALE,z2:p.z+.7*MAP_SCALE});
+// Instanced woodland keeps the map populated without hundreds of draw calls.
+// Trees are concentrated in the wooded northern/eastern margins and scattered edges.
+{
+ const count=220;
+ const trunkGeo=new THREE.CylinderGeometry(.28,.42,3.2,6);
+ const crownGeo=new THREE.ConeGeometry(2.35,6.8,7);
+ const trunks=new THREE.InstancedMesh(trunkGeo,mats.trunk,count);
+ const crowns=new THREE.InstancedMesh(crownGeo,mats.tree,count);
+ const dummy=new THREE.Object3D();
+ let made=0,seed=7319;
+ const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ while(made<count){
+  const region=made%4;
+  let gx,gy;
+  if(region===0){gx=260+rand()*400;gy=105+rand()*115;}       // north/east woodland
+  else if(region===1){gx=590+rand()*95;gy=-165+rand()*225;}  // eastern tree line
+  else if(region===2){gx=-360+rand()*80;gy=-20+rand()*220;} // western margins
+  else {gx=300+rand()*300;gy=-245+rand()*65;}                // south-east fringe
+  // Leave the river corridor and major built-up compounds open.
+  if(gx>-96&&gx<-45)continue;
+  if(gx>-240&&gx<-160&&gy<-245)continue;
+  const p=mapPoint(gx,gy),height=2.2+rand()*1.8,scale=.82+rand()*.55;
+  dummy.position.set(p.x,height*MAP_SCALE,p.z);dummy.scale.set(scale,scale,scale);dummy.rotation.y=rand()*Math.PI*2;dummy.updateMatrix();trunks.setMatrixAt(made,dummy.matrix);
+  dummy.position.set(p.x,(height+3.0)*MAP_SCALE,p.z);dummy.scale.set(scale,scale,scale);dummy.updateMatrix();crowns.setMatrixAt(made,dummy.matrix);
+  if(made%8===0)colliders.push({x1:p.x-.48,x2:p.x+.48,z1:p.z-.48,z2:p.z+.48});
+  made++;
+ }
+ scene.add(trunks,crowns);
+}
+// Low rolling ground rises at the tree line and outer embankments.
+for(const [gx,gy,sx,sz,sy] of [[360,185,85,38,7],[520,165,90,45,9],[635,55,42,80,5],[-330,75,28,75,4],[-290,-5,35,40,3]]){
+ const p=mapPoint(gx,gy),hill=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),mats.ground);
+ hill.scale.set(sx*MAP_SCALE,sy,p.z?sz*MAP_SCALE:sz*MAP_SCALE);hill.position.set(p.x,sy*.25,p.z);scene.add(hill);
 }
 
 // Distinctive western Customs-side compounds: storage-unit rows, trailer park,
@@ -319,8 +345,8 @@ for(let i=0;i<7;i++){
 for(let row=0;row<3;row++)for(let col=0;col<4;col++){
  const gx=520+col*15,gy=-142+row*12,p=mapPoint(gx,gy);
  const h=(row===1&&col%2===0)?5.2:2.6;
- box('Shipping container '+row+'-'+col,p.x,h/2,p.z,11,h,3.2,(row+col)%2?mats.blue:mats.metal,true);
- for(let rib=0;rib<8;rib++)box('Container corrugation',p.x-5+rib*1.4,h/2,p.z+1.64,.08,h*.92,.06,mats.concrete,false);
+ box('Shipping container '+row+'-'+col,p.x,0,p.z,11,h,3.2,(row+col)%2?mats.blue:mats.metal,true);
+ for(let rib=0;rib<8;rib++)box('Container corrugation',p.x-5+rib*1.4,0,p.z+1.64,.08,h*.92,.06,mats.concrete,false);
 }
 // Perimeter fences around the industrial lots and checkpoint approach.
 fenceRun('Warehouse yard fence',[[350,-160],[430,-160],[465,-135],[465,-70],[425,-52]],2.1);
