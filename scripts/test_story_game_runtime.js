@@ -71,6 +71,15 @@ const extraMedicalChecks=[
 const extraMedicalFailures=extraMedicalChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);
 if(extraMedicalFailures.length){console.error("Additional medical checks failed:",extraMedicalFailures.join(", "));process.exit(1)}
 console.log("Additional medical checks:",extraMedicalChecks.length,"passed");
+const traderRewardChecks=[
+ ["trader rewards check available stash space before claiming", 'if(stashUsed+stashFootprint(rewardItem)>stashCapacity)'],
+ ["a full stash does not mark a trader contract completed", 'if(stashUsed+stashFootprint(rewardItem)>stashCapacity){log('],
+ ["trader reward item is built before claim is recorded", 'const rewardItem={id:itemId,name:itemName,qty:qty']
+];
+const traderRewardFailures=traderRewardChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);
+if(traderRewardFailures.length){console.error("Trader reward checks failed:",traderRewardFailures.join(", "));process.exit(1)}
+console.log("Trader reward checks:",traderRewardChecks.length,"passed");
+
 
 
 console.log("Weapon modification checks:", weaponModificationChecks.length, "passed");
