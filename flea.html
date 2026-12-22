@@ -58,7 +58,7 @@
   <section class="panel"><div class="panel-head"><h2>BIGGEST FALLERS</h2><small>24-hour change</small></div><div class="analysis-list" id="analysisFallers"><div class="empty">Waiting for market data…</div></div></section>
   <section class="panel"><div class="panel-head"><h2>HIGHEST VALUE PER SLOT</h2><small>Current price ÷ item size</small></div><div class="analysis-list" id="analysisSlots"><div class="empty">Waiting for market data…</div></div></section>
  </div>
- <div class="analysis-footnote">Sharp movements are ranked using the provider's reported 24-hour percentage change. Value per slot is a price-density comparison, not guaranteed profit; flea fees, purchase costs and trader values are not included.</div>
+ <div class="analysis-footnote">24-hour movements are calculated from our own saved market snapshots. Rankings appear once a full 24-hour comparison is available. Value per slot is a price-density comparison, not guaranteed profit; flea fees, purchase costs and trader values are not included.</div>
 </section>
 <div class="disclaimer"><strong>Data note:</strong> This is community-sourced flea market data, not an official Battlestate Games order book. Prices and history depend on the source scanner and its update interval. Items without fresh market data are not assigned a guessed price. Data provider: <a href="https://tarkov.dev/" target="_blank" rel="noopener noreferrer" style="color:#d5b0f5">Tarkov.dev</a>.</div>
 </main>
@@ -76,9 +76,9 @@ const money=value=>{const n=Number(value);return Number.isFinite(n)&&n>0?"₽"+M
 const pct=value=>{const n=Number(value);return Number.isFinite(n)?(n>0?"+":"")+n.toFixed(1)+"%":"—"};
 const changeClass=value=>Number(value)>0?"positive":Number(value)<0?"negative":"neutral";
 function itemPrice(item){if(Array.isArray(item?.types)&&item.types.includes("noFlea"))return null;for(const key of ["lastLowPrice","low24hPrice"]){const n=Number(item?.[key]);if(Number.isFinite(n)&&n>0)return n}return null}
-function itemChange(item){for(const key of ["changeLast24hPercent","diff24h","changeLast24hPercent","diff24h"]){const n=Number(item?.[key]);if(Number.isFinite(n))return n}return null}
+function itemChange(item){const n=Number(item?.change24hPercent);return Number.isFinite(n)?n:null}
 function avgPrice(item){for(const key of ["avg24hPrice","avg24h","avgPrice"]){const n=Number(item?.[key]);if(Number.isFinite(n)&&n>0)return n}return null}
-function previousPrice(item){const current=itemPrice(item),change=itemChange(item);if(current===null||change===null||change<=-100)return null;const previous=current/(1+change/100);return Number.isFinite(previous)&&previous>0?previous:null}
+function previousPrice(item){const previous=Number(item?.previous24hPrice);return Number.isFinite(previous)&&previous>0?previous:null}
 function slots(item){const n=Number(item?.width||1)*Number(item?.height||1);if(Number.isFinite(Number(item?.slots))&&Number(item.slots)>0)return Number(item.slots);return Number.isFinite(n)&&n>0?n:1}
 function hasMarket(item){return !(Array.isArray(item?.types)&&item.types.includes("noFlea")) && (itemPrice(item)!==null || avgPrice(item)!==null)}
 function imageUrl(item){return item?.iconLink||item?.img||item?.icon||item?.imageLink||""}
@@ -90,6 +90,21 @@ function translationDictionary(payload){const data=payload?.data??payload;return
 function translationValue(value,dictionary,fallback){if(typeof value!=="string"||!value)return fallback;const translated=dictionary[value];if(typeof translated==="string"&&translated.trim())return translated.trim();return fallback}
 function readableSlug(value){return String(value||"").replace(/[-_]+/g," ").replace(/(^| )([a-z])/g,(_,space,char)=>space+char.toUpperCase()).trim()}
 function normalizeItem(item,dictionary){const id=item.id||item.bsgId||"";const fallback=readableSlug(item.normalizedName)||"Unknown item";const name=translationValue(item.name,dictionary,fallback);const shortName=translationValue(item.shortName,dictionary,name);return {...item,id,name,shortName,displayName:name,displayShortName:shortName}}
+async function load24hAnalysis(){
+ try{
+  const response=await fetch("/api/flea/analysis?mode="+encodeURIComponent(state.mode),{cache:"no-store"});
+  if(!response.ok)throw new Error("24-hour analysis API returned HTTP "+response.status);
+  const payload=await response.json();
+  if(!payload||payload.ok!==true||!Array.isArray(payload.items))throw new Error("24-hour analysis returned invalid data");
+  const byId=new Map(payload.items.map(item=>[String(item.id),item]));
+  state.items.forEach(item=>{const match=byId.get(String(item.id||item.bsgId||""));item.change24hPercent=match?Number(match.change24hPercent):null;item.previous24hPrice=match?Number(match.priorPrice):null;});
+  state.analysisCompared=Number(payload.compared)||0;
+ }catch(error){
+  console.warn("24-hour market analysis unavailable:",error);
+  state.items.forEach(item=>{item.change24hPercent=null;item.previous24hPrice=null;});
+  state.analysisCompared=0;
+ }
+}
 async function loadMarket(){
  if(state.loading)return;state.loading=true;const request=++state.request;state.mode=$("mode").value;
  $("refresh").disabled=true;$("refresh").textContent="LOADING…";$("detailMode").textContent=labelMode(state.mode);
@@ -99,6 +114,8 @@ async function loadMarket(){
   if(request!==state.request)return;
   const raw=unwrapCollection(payload),dictionary=translationDictionary(englishPayload);
   state.items=values(raw).filter(item=>item&&typeof item==="object").map(item=>normalizeItem(item,dictionary)).filter(item=>item.displayName!=="Unknown item");
+  await load24hAnalysis();
+  if(request!==state.request)return;
   state.lastUpdated=new Date();render();
   $("updated").textContent="Last feed refresh · "+state.lastUpdated.toLocaleTimeString();
   setStatus("<strong>MARKET CONNECTED</strong> · "+labelMode(state.mode)+" · community data feed");
@@ -131,10 +148,10 @@ function render(){
   return '<tr><td><button class="row-button" data-item="'+esc(item.id||item.normalizedName||item.name)+'"><span class="item-cell">'+(img?'<img loading="lazy" src="'+esc(img)+'" alt="">':'<span style="width:38px;height:38px;display:block"></span>')+'<span><span class="item-name">'+esc(item.displayName||item.displayShortName||readableSlug(item.normalizedName))+'</span><span class="item-sub">'+esc(item.displayShortName||item.normalizedName||"")+'</span></span></span></button></td><td class="price">'+(available?money(price):'<span class="unavailable-tag">NOT ON FLEA</span>')+'</td><td>'+money(avg)+'</td><td class="'+changeClass(change)+'">'+pct(change)+'</td><td>'+money(price?price/slots(item):null)+'</td></tr>';
  }).join("")||'<tr><td colspan="5" class="empty">No items match this search.</td></tr>';
  const fallerList=fallers.slice(0,5),slotLeaders=tradable.filter(item=>itemPrice(item)!==null).sort((a,b)=>(itemPrice(b)/slots(b))-(itemPrice(a)/slots(a))).slice(0,5);
- const analysisRows=(items,metric)=>items.length?items.map(item=>{const metricValue=metric==="change"?pct(itemChange(item)):money(itemPrice(item)/slots(item));const sub=metric==="change"?"Now "+money(itemPrice(item)):"Item size · "+slots(item)+" slot"+(slots(item)===1?"":"s");return '<div class="analysis-row"><div class="analysis-item">'+(imageUrl(item)?'<img loading="lazy" src="'+esc(imageUrl(item))+'" alt="">':'')+'<div><strong>'+esc(item.displayName||item.displayShortName||"Unknown item")+'</strong><small>'+sub+'</small></div></div><span class="analysis-value '+(metric==="change"?changeClass(itemChange(item)):"")+'">'+metricValue+'</span></div>'}).join(""):'<div class="empty">No comparable data available.</div>';
+ const analysisRows=(items,metric)=>items.length?items.map(item=>{const metricValue=metric==="change"?pct(itemChange(item)):money(itemPrice(item)/slots(item));const sub=metric==="change"?"Now "+money(itemPrice(item)):"Item size · "+slots(item)+" slot"+(slots(item)===1?"":"s");return '<div class="analysis-row"><div class="analysis-item">'+(imageUrl(item)?'<img loading="lazy" src="'+esc(imageUrl(item))+'" alt="">':'')+'<div><strong>'+esc(item.displayName||item.displayShortName||"Unknown item")+'</strong><small>'+sub+'</small></div></div><span class="analysis-value '+(metric==="change"?changeClass(itemChange(item)):"")+'">'+metricValue+'</span></div>'}).join(""):'<div class="empty">Collecting 24-hour price history…</div>';
  $("analysisFallers").innerHTML=analysisRows(fallerList,"change");
  $("analysisSlots").innerHTML=analysisRows(slotLeaders,"slot");
- $("movers").innerHTML=risers.length?risers.slice(0,5).map(item=>'<div class="mover"><div class="mover-item">'+(imageUrl(item)?'<img loading="lazy" src="'+esc(imageUrl(item))+'" alt="'+esc(item.displayName||"")+'">':'<span style="width:42px;height:42px;flex:0 0 42px"></span>')+'<div class="mover-copy"><strong>'+esc(item.displayName||item.displayShortName||"Unknown item")+'</strong><small>From '+money(previousPrice(item))+' → Now '+money(itemPrice(item))+' · estimated from 24h change</small></div></div><b class="'+changeClass(itemChange(item))+'">'+pct(itemChange(item))+'</b></div>').join(""):'<div class="empty">No price movement data supplied.</div>';
+ $("movers").innerHTML=risers.length?risers.slice(0,5).map(item=>'<div class="mover"><div class="mover-item">'+(imageUrl(item)?'<img loading="lazy" src="'+esc(imageUrl(item))+'" alt="'+esc(item.displayName||"")+'">':'<span style="width:42px;height:42px;flex:0 0 42px"></span>')+'<div class="mover-copy"><strong>'+esc(item.displayName||item.displayShortName||"Unknown item")+'</strong><small>From '+money(previousPrice(item))+' → Now '+money(itemPrice(item))+' · compared with recorded price 24h ago</small></div></div><b class="'+changeClass(itemChange(item))+'">'+pct(itemChange(item))+'</b></div>').join(""):'<div class="empty">Building 24-hour price baseline…</div>';
 }
 function historyKey(item){return "tarkovinfo-flea-history:"+state.mode+":"+(item.id||item.bsgId||item.normalizedName||item.name)}
 function readHistory(item){try{return JSON.parse(localStorage.getItem(historyKey(item))||"[]")}catch{return []}}
