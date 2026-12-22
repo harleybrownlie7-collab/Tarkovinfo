@@ -211,6 +211,15 @@ vm.runInNewContext("(" + secureFn + ")()", handoffSandbox, {timeout:1000});
 if (handoffState.raidActive || !handoffState.stash.some(x=>x.id==="ammo556") || !handoffState.stash.some(x=>x.id==="research_case")) failed.push("chapter handoff secures remaining ammunition and carried evidence");
 
 if (!extractFunction("resolveFieldAction").includes("if(addItem({...item,qty:1}))")) failed.push("contact loot is only awarded when carry capacity allows it");
+const addItemState = {inventory:[],stats:{itemsFound:0},raidMission:{type:"loot",loot:0}};
+const addItemSandbox = {g:addItemState,carryUsed:()=>0,stashFootprint:()=>1,carryCapacity:()=>5,log:()=>{},recordRaidLoot:()=>{addItemState.raidMission.loot++}};
+const addItemFn = vm.runInNewContext("(" + extractFunction("addItem") + ")", addItemSandbox);
+if (!addItemFn({id:"test_loot",name:"Test Loot",qty:1}) || addItemState.raidMission.loot!==1 || addItemState.stats.itemsFound!==1) failed.push("successful loot recovery increments deployment objective exactly once");
+if (!addItemFn({id:"test_loot",name:"Test Loot",qty:1}) || addItemState.raidMission.loot!==2 || addItemState.inventory[0].qty!==2) failed.push("stacked loot increments objective once per recovered item stack");
+const fullCarryState = {inventory:[],stats:{itemsFound:0},raidMission:{type:"loot",loot:0}};
+const fullCarrySandbox = {g:fullCarryState,carryUsed:()=>5,stashFootprint:()=>1,carryCapacity:()=>5,log:()=>{},recordRaidLoot:()=>{fullCarryState.raidMission.loot++}};
+const addWhenFull = vm.runInNewContext("(" + extractFunction("addItem") + ")", fullCarrySandbox);
+if (addWhenFull({id:"blocked",name:"Blocked Item",qty:1}) || fullCarryState.raidMission.loot!==0 || fullCarryState.stats.itemsFound!==0) failed.push("failed loot recovery does not progress objectives or item statistics");
 const searchHandler = extractFunction("searchRaidArea");
 if ((searchHandler.match(/recordRaidLoot\(\)/g)||[]).length !== 0) failed.push("search does not double-count loot after addItem already records it");
 if (!searchHandler.includes("recovered=addItem")) failed.push("search only reports recovered loot when addItem succeeds");
