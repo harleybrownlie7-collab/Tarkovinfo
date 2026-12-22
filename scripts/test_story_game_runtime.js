@@ -235,7 +235,7 @@ const useMed = vm.runInNewContext("(" + extractFunction("useMedicalItem") + ")",
 useMed("bandage");if(medState.injuries.bleeding||medState.inventory.some(x=>x.id==="bandage"))failed.push("bandage stops bleeding and consumes one bandage");
 useMed("painkillers");if(!medState.injuries.pain||medState.painkillerUntil!==340)failed.push("painkillers suppress pain for five raid minutes");
 useMed("splint");if(medState.injuries.fracture||medState.inventory.some(x=>x.id==="splint"))failed.push("splint treats fracture and consumes one splint");
-useMed("salewa");if(medState.health!==340||medState.inventory.some(x=>x.id==="salewa"))failed.push("Salewa restores health and consumes one kit");
+useMed("salewa");if(medState.health!==400||medState.inventory.some(x=>x.id==="salewa"))failed.push("Salewa restores health up to the maximum and consumes one kit");
 for(const [id,amount] of [["ai2",100],["car",220],["ifak",300],["afak",400],["salewa",400],["grizzly",1800]]){
  medState.health=100;medState.maxHealth=500;medState.inventory=[{id,qty:1}];medState.injuries={bleeding:false,fracture:false,pain:false};
  useMed(id);
