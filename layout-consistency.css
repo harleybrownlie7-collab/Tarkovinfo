@@ -122,3 +122,26 @@ header .brand-title,header .donation-credit{color:#d99aff}
 .tarkov-item-thumb{border-color:#75439b}
 .tarkov-item-chip{border-color:#68408a;background:#1d1427}
 .tarkov-item-chip>b{color:#d99aff}
+
+
+/* PWA install control sits directly beside Discord in the shared header. */
+header .nav>.install-app-nav{
+  grid-column:3;grid-row:1;display:inline-flex;align-items:center;justify-content:center;
+  min-height:30px;padding:5px 9px;border:1px solid #62467a;border-radius:4px;
+  background:#bf8bed12;color:#d5b0f5;font-size:9px;font-weight:800;
+  letter-spacing:.8px;white-space:nowrap;cursor:pointer;
+}
+header .nav>.install-app-nav:hover,header .nav>.install-app-nav:focus-visible{
+  border-color:var(--accent);background:#bf8bed24;color:#fff;outline:none;
+}
+header .nav>.support-link{grid-column:4;grid-row:1}
+header .nav>.nav-toggle{grid-column:5;grid-row:1}
+@media(min-width:601px){
+  header .nav,header nav.nav{grid-template-columns:minmax(0,1fr) auto auto auto auto}
+}
+@media(max-width:600px){
+  header .nav,header nav.nav{grid-template-columns:minmax(0,1fr) auto auto auto}
+  header .nav>.install-app-nav{grid-column:3;grid-row:1;min-height:27px;padding:4px 6px;font-size:8px}
+  header .nav>.support-link{grid-column:4;grid-row:1}
+  header .nav>.nav-toggle{grid-column:1/-1;grid-row:3;justify-self:start}
+}
