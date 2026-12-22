@@ -97,4 +97,15 @@ require(all(all(key in marker for key in ("bossName", "locationName", "x", "y", 
 require(map_config["maps"]["icebreaker"].get("tilePath", "").startswith("https://maps.tarkov.dev/icebreaker/"),
         "Icebreaker uses the current official interactive-map tile source")
 
-print("All TarkovInfo navigation and map artwork checks passed.")
+flea_page = (ROOT / "flea.html").read_text(encoding="utf-8")
+flea_api = (ROOT / "functions/api/flea/[[path]].js").read_text(encoding="utf-8")
+require('value===null||value===undefined||value===""' in flea_page,
+        "items without a verified 24-hour comparison are excluded instead of being shown as 0% movers")
+require('change24hPercent' in flea_page and 'load24hAnalysis' in flea_page,
+        "Flea Market applies the real 24-hour comparison feed")
+require('.slice(0,100)' in flea_api,
+        "24-hour analysis checks a wider 100-item candidate set in each direction")
+require('path === "/api/flea/analysis"' in flea_api,
+        "Flea Market exposes its historical 24-hour analysis endpoint")
+
+print("All TarkovInfo navigation, map artwork and market checks passed.")
