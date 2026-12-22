@@ -614,7 +614,7 @@ function parkedVehicle(label,gx,gy,length=5,width=2.1,height=1.65,bodyMat=mats.m
  const p=mapPoint(gx,gy),c=Math.cos(rotation),sn=Math.sin(rotation);
  const point=(x,z)=>({x:p.x+x*c-z*sn,z:p.z+x*sn+z*c});
  const body=landmarkPart(label+' chassis',p.x,.78,p.z,length,height*.48,width,bodyMat,rotation);
- landmarkPart(label+' bonnet',...Object.values(point(length*.32,0)).flatMap(v=>[v]),.0,0,0,mats.roof);
+ const bonnet=point(length*.30,0);landmarkPart(label+' bonnet',bonnet.x,1.08,bonnet.z,length*.34,.58,width*.94,mats.roof,rotation);
  // Cabin and glazing are separate shapes so the vehicle silhouette reads at distance.
  const cabin=point(-length*.08,0);
  landmarkPart(label+' cabin',cabin.x,1.55,cabin.z,length*.43,height*.62,width*.82,mats.blue,rotation);
