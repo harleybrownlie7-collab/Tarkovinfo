@@ -70,6 +70,11 @@
 const ROOT="https://json.tarkov.dev/";
 const $=id=>document.getElementById(id);
 const state={mode:"pve",items:[],selected:null,history:[],dailyHistory:[],selectedHistoryDay:null,chartView:"7d",selectedPointIndex:-1,lastUpdated:null,loading:false,request:0};
+const deepLinkParams=new URLSearchParams(window.location.search);
+const requestedItem=deepLinkParams.get("item")||"";
+const requestedMode=deepLinkParams.get("mode");
+if(["pve","regular","pvp-season"].includes(requestedMode))$("mode").value=requestedMode;
+
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const values=obj=>Array.isArray(obj)?obj:Object.values(obj||{});
 const money=value=>{const n=Number(value);return Number.isFinite(n)&&n>0?"₽"+Math.round(n).toLocaleString("en-GB"):"—"};
@@ -120,7 +125,7 @@ async function loadMarket(){
   state.items=values(raw).filter(item=>item&&typeof item==="object").map(item=>normalizeItem(item,dictionary)).filter(item=>item.displayName!=="Unknown item");
   await load24hAnalysis();
   if(request!==state.request)return;
-  state.lastUpdated=new Date();render();
+  state.lastUpdated=new Date();if(requestedItem&&!$("search").value)$("search").value=requestedItem;render();
   $("updated").textContent="Last feed refresh · "+state.lastUpdated.toLocaleTimeString();
   setStatus("<strong>MARKET CONNECTED</strong> · "+labelMode(state.mode)+" · community data feed");
   if(state.selected){const selected=state.items.find(item=>item.id===state.selected.id);if(selected){recordHistory(selected);selectItem(selected,false)}}
