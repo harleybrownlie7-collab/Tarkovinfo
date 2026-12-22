@@ -357,7 +357,7 @@ function renderItems(){
  if(!$id("itemRows"))return;
  if(!live.keysLoaded||!live.items){$id("itemRows").innerHTML='<div class="data-empty">Loading item catalogue…</div>';return}
  const q=$id("itemSearch").value.trim().toLowerCase(),category=$id("itemCategory").value,sort=$id("itemSort").value;
- const items=Object.values(live.items).filter(item=>item&&!isDogtagItem(item)&&((item.name||"")+" "+(item.normalizedName||"")+" "+(item.shortName||"")).toLowerCase().includes(q)&&(!category||String(item.category||item.types?.[0]||"")===category));
+ const items=Object.values(live.items).filter(item=>item&&!(String(item.name||"").toLowerCase().includes("dogtag"))&&((item.name||"")+" "+(item.normalizedName||"")+" "+(item.shortName||"")).toLowerCase().includes(q)&&(!category||String(item.category||item.types?.[0]||"")===category));
  const categories=[...new Set(Object.values(live.items).map(item=>item?.category||item?.types?.[0]).filter(Boolean))].sort();
  const select=$id("itemCategory"),old=select.value;select.innerHTML='<option value="">All categories</option>'+categories.map(value=>'<option value="'+safe(value)+'">'+safe(value)+'</option>').join("");if(categories.includes(old))select.value=old;
  items.sort((a,b)=>sort==="price"?(Number(b.lastLowPrice||0)-Number(a.lastLowPrice||0)):sort==="base"?(Number(b.basePrice||0)-Number(a.basePrice||0)):sort==="weight"?(Number(a.weight||0)-Number(b.weight||0)):String(a.name||"").localeCompare(String(b.name||"")));
