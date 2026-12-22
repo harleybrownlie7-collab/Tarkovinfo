@@ -66,12 +66,12 @@ const values=obj=>Array.isArray(obj)?obj:Object.values(obj||{});
 const money=value=>{const n=Number(value);return Number.isFinite(n)&&n>0?"₽"+Math.round(n).toLocaleString("en-GB"):"—"};
 const pct=value=>{const n=Number(value);return Number.isFinite(n)?(n>0?"+":"")+n.toFixed(1)+"%":"—"};
 const changeClass=value=>Number(value)>0?"positive":Number(value)<0?"negative":"neutral";
-function itemPrice(item){for(const key of ["lastLowPrice","low24hPrice","price","fleaMarketPrice"]){const n=Number(item?.[key]);if(Number.isFinite(n)&&n>0)return n}return null}
+function itemPrice(item){if(Array.isArray(item?.types)&&item.types.includes("noFlea"))return null;for(const key of ["lastLowPrice","low24hPrice"]){const n=Number(item?.[key]);if(Number.isFinite(n)&&n>0)return n}return null}
 function itemChange(item){for(const key of ["changeLast48hPercent","diff48h","changeLast24hPercent","diff24h"]){const n=Number(item?.[key]);if(Number.isFinite(n))return n}return null}
 function avgPrice(item){for(const key of ["avg24hPrice","avg24h","avgPrice"]){const n=Number(item?.[key]);if(Number.isFinite(n)&&n>0)return n}return null}
 function previousPrice(item){const current=itemPrice(item),change=itemChange(item);if(current===null||change===null||change<=-100)return null;const previous=current/(1+change/100);return Number.isFinite(previous)&&previous>0?previous:null}
 function slots(item){const n=Number(item?.width||1)*Number(item?.height||1);if(Number.isFinite(Number(item?.slots))&&Number(item.slots)>0)return Number(item.slots);return Number.isFinite(n)&&n>0?n:1}
-function hasMarket(item){return item?.haveMarketData===true || itemPrice(item)!==null || avgPrice(item)!==null}
+function hasMarket(item){return !(Array.isArray(item?.types)&&item.types.includes("noFlea")) && (itemPrice(item)!==null || avgPrice(item)!==null)}
 function imageUrl(item){return item?.iconLink||item?.img||item?.icon||item?.imageLink||""}
 function labelMode(mode){return mode==="pve"?"PvE":mode==="pvp-season"?"PvP Season":"PvP"}
 function setStatus(message){$("status").innerHTML=message}
