@@ -57,6 +57,26 @@ for (const [key, scene] of Object.entries(scenes)) {
     catch (error) { failed.push(key + " / " + (choice[0] || "unnamed") + ": " + error.message); }
   }
 }
+const graph = new Map();
+for (const [key, scene] of Object.entries(scenes)) {
+  const edges = new Set();
+  for (const choice of (scene && scene.choices) || []) {
+    if (typeof choice[2] === "function") {
+      for (const match of choice[2].toString().matchAll(/g\\.scene\\s*=\\s*["']([a-z0-9]+)["']/g)) edges.add(match[1]);
+    }
+  }
+  graph.set(key, edges);
+}
+const reachable = new Set(["hideout","wake","dorms","interchange","reserve","lighthouse","labs"]);
+const queue = [...reachable];
+while (queue.length) {
+  for (const next of graph.get(queue.shift()) || []) {
+    if (keys.has(next) && !reachable.has(next)) { reachable.add(next); queue.push(next); }
+  }
+}
+const unreachable = [...keys].filter(key => !reachable.has(key));
+console.log("Reachable scenes:",reachable.size,"| disconnected scenes:",unreachable.length);
+if (unreachable.length) failed.push("unreachable story scenes: " + unreachable.join(", "));
 console.log("Story scenes:",keys.size,"| choices executed:",checked);
 if (failed.length) { console.error("Choice simulation failures ("+failed.length+"):");for(const item of failed.slice(0,40))console.error(" - "+item);process.exit(1); }
 console.log("All story choices executed without runtime errors or invalid scene transitions.");
