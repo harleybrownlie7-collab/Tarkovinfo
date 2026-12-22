@@ -101,4 +101,7 @@ header .nav>.navlinks:not([hidden]){display:grid}
   header .nav>.nav-toggle{grid-column:1/-1;grid-row:3;justify-self:start;min-height:28px}
   header .nav>.navlinks:not([hidden]){grid-row:2}
 }
+/* Keep space for the menu toggle in the top navigation row. */
+@media(min-width:601px){header .nav,header nav.nav{grid-template-columns:minmax(0,1fr) auto auto auto}}
+@media(max-width:600px){header .nav,header nav.nav{grid-template-columns:minmax(0,1fr) auto auto}}
 
