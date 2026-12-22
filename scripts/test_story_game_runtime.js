@@ -79,6 +79,16 @@ const traderRewardChecks=[
 const traderRewardFailures=traderRewardChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);
 if(traderRewardFailures.length){console.error("Trader reward checks failed:",traderRewardFailures.join(", "));process.exit(1)}
 console.log("Trader reward checks:",traderRewardChecks.length,"passed");
+const traderPurchaseChecks=[
+ ["trader purchase calculates delivered item before charging", 'let purchasedItem=null;if(type!=="secure_container")'],
+ ["trader purchase checks stash capacity before charging", 'if(stashUsed+stashFootprint(purchasedItem)>stashCapacity)'],
+ ["failed trader purchase does not deduct money", 'no money was taken.'],
+ ["successful trader purchase charges only after capacity check", 'g.cash-=price;if(type==="secure_container")']
+];
+const traderPurchaseFailures=traderPurchaseChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);
+if(traderPurchaseFailures.length){console.error("Trader purchase checks failed:",traderPurchaseFailures.join(", "));process.exit(1)}
+console.log("Trader purchase checks:",traderPurchaseChecks.length,"passed");
+
 
 
 
