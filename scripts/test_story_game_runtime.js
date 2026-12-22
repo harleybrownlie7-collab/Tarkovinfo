@@ -34,6 +34,15 @@ const progressionChecks = [
   ["chapter 5 handoff secures carried items", 'secureChapter();traderRep("mechanic",1);g.chapter=5'],
   ["chapter 6 handoff secures carried items", 'secureChapter();traderRep("lightkeeper",2);g.chapter=6']
 ];
+const factoryEncounterChecks=[
+ ["Factory has a dedicated moving forklift ambush", 'title:"Factory forklift ambush",maps:["Factory"]'],
+ ["Factory has a generator repair and salvage encounter", 'title:"Generator room power surge",maps:["Factory"]'],
+ ["Factory includes a Tagilla boss encounter with evade option", 'title:"Tagilla\'s presence",maps:["Factory"]'],
+ ["Factory encounters use map-filtered encounter selection", '(!x.e.maps||x.e.maps.includes(raidMapName()))']
+];
+const factoryEncounterFailures=factoryEncounterChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);
+if(factoryEncounterFailures.length){console.error("Factory encounter checks failed:",factoryEncounterFailures.join(", "));process.exit(1)}
+console.log("Factory encounter checks:",factoryEncounterChecks.length,"passed");
 const weaponModificationChecks = [
   ["weapon attachments persist independently per weapon", 'g.weaponModsByWeapon[key]'],
   ["legacy attachment saves migrate to the equipped weapon", 'g.weaponMods&&Object.keys(g.weaponMods).length?{...g.weaponMods}:{}'],
