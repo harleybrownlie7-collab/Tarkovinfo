@@ -4,7 +4,11 @@ on:
   push:
     branches: [main]
     paths:
+      - "*.html"
+      - "layout-consistency.css"
+      - "nav-collapse.js"
       - "story-game.html"
+      - "scripts/test_site_consistency.py"
       - "functions/api/game/**"
       - "migrations/**"
       - "scripts/test_story_game.py"
@@ -42,3 +46,5 @@ jobs:
         run: node scripts/test_story_game_runtime.js
       - name: Verify separate player accounts and cloud saves
         run: node scripts/test_game_account_isolation.js
+      - name: Verify shared site navigation and page links
+        run: python scripts/test_site_consistency.py
