@@ -411,10 +411,11 @@ function updateCamera(){camera.position.copy(player.pos);camera.rotation.order='
 function setQuality(){renderer.setPixelRatio(quality===0?Math.min(devicePixelRatio,0.8):quality===1?Math.min(devicePixelRatio,1.25):Math.min(devicePixelRatio,1.75));renderer.shadowMap.enabled=quality===2;document.getElementById('quality').textContent='QUALITY: '+['LOW','MEDIUM','HIGH'][quality];}
 document.getElementById('recover').addEventListener('click',recoverPlayer);
 document.getElementById('quality').addEventListener('click',()=>{quality=(quality+1)%3;setQuality();toast('Graphics preset: '+['Low','Medium','High'][quality])});
-document.getElementById('enter').addEventListener('click',()=>renderer.domElement.requestPointerLock());
+document.getElementById('enter').addEventListener('click',()=>{try{renderer.domElement.requestPointerLock();}catch(err){toast('Click ENTER again to allow mouse control.');}});
+document.addEventListener('pointerlockerror',()=>toast('Mouse capture was blocked by the browser. Click ENTER ENVIRONMENT again.'));
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;document.getElementById('start').style.display=locked?'none':'grid';document.getElementById('status').textContent=locked?'CUSTOMS RECONSTRUCTION · EXPLORATION ACTIVE':'CUSTOMS PROTOTYPE · CLICK ENTER TO RESUME'});
 document.addEventListener('mousemove',e=>{if(!locked)return;player.yaw-=e.movementX*.0022;player.pitch-=e.movementY*.0022;player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch))});
-document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(e.code==='KeyC')player.crouch=true;if(e.code==='KeyR')recoverPlayer()if(e.code==='Space'&&player.grounded){player.vel.y=6.2;player.grounded=false}});
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(e.code==='KeyC')player.crouch=true;if(e.code==='KeyR')recoverPlayer();if(e.code==='Space'&&player.grounded){player.vel.y=6.2;player.grounded=false}});
 document.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyC')player.crouch=false});
 function toggleGroup(type,on){markerGroups[type].visible=on}
 document.getElementById('lootToggle').addEventListener('change',e=>toggleGroup('loot',e.target.checked));
