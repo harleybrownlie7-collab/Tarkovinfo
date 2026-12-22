@@ -771,16 +771,18 @@ const option=p[which];if(!option)return;p.used=true;
 if(option[3]){g.energy=Math.max(0,g.energy-7);const roll=Math.random();if(roll<.08){damage(500);log("FATAL ROUTE — You are caught in a lethal ambush.","bad")}else if(roll<.32){fight("an ambush patrol",105);log("You chose a dangerous route and walked into an ambush.","bad")}else if(roll<.48){damage(32);log("You are hit while crossing the exposed route.","bad")}}
 g.scene=option[2];g.location=raidMapName()+" - "+option[0];g.raidSeconds+=Math.floor(30+Math.random()*90);tickRaidInjuries();log("ROUTE CHANGED — "+option[0]+". "+option[1],"good");save();render();
 }
+function raidEncounterKey(){return g.raidActive?raidMapName()+":node:"+Number(g.raidNode||0):g.scene}
 function raidEncounterHtml(){
 if(!g.raidActive||!g.scene||["hideout","debrief","campaignend","labsending","dead"].includes(g.scene))return "";
 g.raidEncounters=g.raidEncounters||{};
-if(!g.raidEncounters[g.scene]){g.raidEncounterHistory=Array.isArray(g.raidEncounterHistory)?g.raidEncounterHistory:[];const pool=RAID_ENCOUNTERS.map((e,i)=>({e,i})).filter(x=>!g.raidEncounterHistory.includes(x.i)&&(!x.e.maps||x.e.maps.includes(raidMapName())));const mapEvents=RAID_ENCOUNTERS.map((e,i)=>({e,i})).filter(x=>!x.e.maps||x.e.maps.includes(raidMapName()));const choices=pool.length?pool:mapEvents;const pick=choices[Math.floor(Math.random()*choices.length)];g.raidEncounterHistory.push(pick.i);g.raidEncounters[g.scene]={id:pick.i,done:false,seed:Math.random()}}
-const encounter=g.raidEncounters[g.scene];if(encounter.done)return "";
+const key=raidEncounterKey();
+if(!g.raidEncounters[key]){g.raidEncounterHistory=Array.isArray(g.raidEncounterHistory)?g.raidEncounterHistory:[];const pool=RAID_ENCOUNTERS.map((e,i)=>({e,i})).filter(x=>!g.raidEncounterHistory.includes(x.i)&&(!x.e.maps||x.e.maps.includes(raidMapName())));const mapEvents=RAID_ENCOUNTERS.map((e,i)=>({e,i})).filter(x=>!x.e.maps||x.e.maps.includes(raidMapName()));const choices=pool.length?pool:mapEvents;const pick=choices[Math.floor(Math.random()*choices.length)];g.raidEncounterHistory.push(pick.i);g.raidEncounters[key]={id:pick.i,done:false,seed:Math.random()}}
+const encounter=g.raidEncounters[key];if(encounter.done)return "";
 const e=RAID_ENCOUNTERS[encounter.id]||RAID_ENCOUNTERS[0];
 return '<div class="quest random-encounter"><small>UNSCRIPTED RAID ENCOUNTER</small><b>'+e.title+'</b><p>'+e.body+'</p><div class="choices">'+["a","b","c","d"].filter(k=>e[k]&&typeof e["run"+k.toUpperCase()]==="function").map(k=>'<button class="choice" data-encounter="'+k+'"><b>'+esc(e[k])+'</b><small>Resolve this situation.</small></button>').join("")+'</div></div>';
 }
 function resolveRaidEncounter(choice){
-const encounter=g.raidEncounters&&g.raidEncounters[g.scene];if(!encounter||encounter.done)return;
+const key=raidEncounterKey(),encounter=g.raidEncounters&&g.raidEncounters[key];if(!encounter||encounter.done)return;
 const e=RAID_ENCOUNTERS[encounter.id]||RAID_ENCOUNTERS[0];encounter.done=true;
 const handler=e["run"+String(choice||"").toUpperCase()];if(typeof handler==="function")handler();
 g.raidSeconds+=Math.floor(45+Math.random()*90);tickRaidInjuries();save();render();
