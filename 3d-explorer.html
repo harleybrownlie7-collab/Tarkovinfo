@@ -230,7 +230,7 @@ function terrainHeightAt(x,z){
  const broad= ridge(-40,-185,180,95,5.2)+ridge(390,-185,180,105,7.5)+ridge(245,205,240,95,4.2);
  const undulation=(Math.sin(x*.018+z*.009)*.38+Math.sin(z*.031-x*.011)*.24);
  // Keep the principal road corridor and river crossings close to the playable base level.
- const roadFlatten=Math.exp(-((z-(.20*x-120))/34)**2);
+ const roadFlatten=Math.exp(-(((z-(.20*x-120))/34)**2));
  return Math.max(-.25,(broad+undulation)*(1-roadFlatten*.82));
 }
 const terrainGeometry=new THREE.PlaneGeometry(1120,580,180,100);
