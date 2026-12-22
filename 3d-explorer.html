@@ -89,25 +89,25 @@ function path(points,width,mat){
  scene.add(mesh);return mesh;
 }
 function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
- const p=mapPoint(gx,gy),W=w*MAP_SCALE,D=d*MAP_SCALE,th=Math.max(.34,.9*MAP_SCALE);
+ const p=mapPoint(gx,gy),W=w*MAP_SCALE,D=d*MAP_SCALE,H=H*MAP_SCALE,th=Math.max(.34,.9*MAP_SCALE);
  const put=(name,x,y,z,ww,hh,dd,material,solid=false,ry=rotation)=>{
-  const o=box(label+' '+name,x,y,z,ww,hh,dd,material,solid);o.rotation.y=ry;return o;
+  const o=box(label+' '+name,x,y-hh/2,z,ww,hh,dd,material,solid);o.rotation.y=ry;return o;
  };
  const floor=new THREE.Mesh(new THREE.BoxGeometry(W,.35*MAP_SCALE,D),mats.concrete);
  floor.position.set(p.x,.12,p.z);scene.add(floor);
  const door=Math.min(3.8*MAP_SCALE,W*.19);
- put('north wall',p.x,h/2,p.z-D/2,W,h,th,mat,true);
- put('west wall',p.x-W/2,h/2,p.z,th,h,D,mat,true);
- put('east wall',p.x+W/2,h/2,p.z,th,h,D,mat,true);
- put('south wall left',p.x-(door+W/2)/2,h/2,p.z+D/2,(W-door)/2,h,th,mat,true);
- put('south wall right',p.x+(door+W/2)/2,h/2,p.z+D/2,(W-door)/2,h,th,mat,true);
+ put('north wall',p.x,H/2,p.z-D/2,W,H,th,mat,true);
+ put('west wall',p.x-W/2,H/2,p.z,th,H,D,mat,true);
+ put('east wall',p.x+W/2,H/2,p.z,th,H,D,mat,true);
+ put('south wall left',p.x-(door+W/2)/2,H/2,p.z+D/2,(W-door)/2,H,th,mat,true);
+ put('south wall right',p.x+(door+W/2)/2,H/2,p.z+D/2,(W-door)/2,H,th,mat,true);
  // A roof with visible overhang, fascia and repeated structural ribs breaks up the
  // single-box silhouette. All dimensions are scaled from the source map coordinates.
- put('roof slab',p.x,h+.12,p.z,W+1.1*MAP_SCALE,.35*MAP_SCALE,D+1.1*MAP_SCALE,mats.roof,false);
+ put('roof slab',p.x,H+.12,p.z,W+1.1*MAP_SCALE,.35*MAP_SCALE,D+1.1*MAP_SCALE,mats.roof,false);
  const ribCount=Math.max(3,Math.floor(W/(3.8*MAP_SCALE)));
  for(let i=0;i<ribCount;i++){
   const x=p.x-W*.43+i*(W*.86/Math.max(1,ribCount-1));
-  put('roof rib',x,h+.36,p.z,.24*MAP_SCALE,.32*MAP_SCALE,D+.3*MAP_SCALE,mats.metal,false);
+  put('roof rib',x,H+.36,p.z,.24*MAP_SCALE,.32*MAP_SCALE,D+.3*MAP_SCALE,mats.metal,false);
  }
  // Recessed window glass, frames and lintels on both long elevations.
  const windowCount=Math.max(2,Math.floor(W/(5.5*MAP_SCALE)));
@@ -116,13 +116,13 @@ function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
   const z=p.z+side*(D/2+.045);
   const ww=1.45*MAP_SCALE,wh=1.25*MAP_SCALE;
   const pane=new THREE.Mesh(new THREE.BoxGeometry(ww,wh,.08*MAP_SCALE),mats.glass);
-  pane.position.set(x,Math.min(h*.68,2.4),z);scene.add(pane);
-  put('window lintel',x,Math.min(h*.68,2.4)+wh/2+.05*MAP_SCALE,z,ww+.25*MAP_SCALE,.12*MAP_SCALE,.16*MAP_SCALE,mats.metal,false);
+  pane.position.set(x,Math.min(H*.68,2.4),z);scene.add(pane);
+  put('window lintel',x,Math.min(H*.68,2.4)+wh/2+.05*MAP_SCALE,z,ww+.25*MAP_SCALE,.12*MAP_SCALE,.16*MAP_SCALE,mats.metal,false);
  }
  // Add a visible industrial loading door and corner steelwork.
  for(const x of [-1,1]){
   const cx=p.x+x*(W/2-.28*MAP_SCALE);
-  put('corner steel',cx,h*.48,p.z,.32*MAP_SCALE,h*.96,.32*MAP_SCALE,mats.metal,false);
+  put('corner steel',cx,H*.48,p.z,.32*MAP_SCALE,H*.96,.32*MAP_SCALE,mats.metal,false);
  }
  if(label==='Dorms'){
   // Three-storey barracks block with repeated window bays and a pitched central roof.
@@ -146,11 +146,11 @@ function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
  }
  if(label==='Big Red'){
   // Distinctive red customs warehouse with a raised gable roof and loading bays.
-  put('gable front',p.x,h+.85*MAP_SCALE,p.z+D/2,W*.52,1.7*MAP_SCALE,.35*MAP_SCALE,mats.red,false);
+  put('gable front',p.x,H+.85*MAP_SCALE,p.z+D/2,W*.52,1.7*MAP_SCALE,.35*MAP_SCALE,mats.red,false);
   for(let bay=-1;bay<=1;bay++){
    const x=p.x+bay*W*.27;
-   put('loading bay',x,h*.28,p.z+D/2+.12*MAP_SCALE,W*.19,h*.55,.16*MAP_SCALE,mats.roof,false);
-   for(let side of [-1,1])put('loading bay post',x+side*W*.1,h*.28,p.z+D/2+.2*MAP_SCALE,.18*MAP_SCALE,h*.58,.18*MAP_SCALE,mats.metal,false);
+   put('loading bay',x,H*.28,p.z+D/2+.12*MAP_SCALE,W*.19,H*.55,.16*MAP_SCALE,mats.roof,false);
+   for(let side of [-1,1])put('loading bay post',x+side*W*.1,H*.28,p.z+D/2+.2*MAP_SCALE,.18*MAP_SCALE,H*.58,.18*MAP_SCALE,mats.metal,false);
   }
  }
  if(label==='New Gas'||label==='Old Gas'){
@@ -168,9 +168,9 @@ function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
  if(label==='Fortress'){
   // Fortified compound: crenellated parapet, corner towers and a heavy gate.
   for(const dx of [-1,1])for(const dz of [-1,1]){
-   put('watch tower',p.x+dx*(W/2-.4*MAP_SCALE),h+.9*MAP_SCALE,p.z+dz*(D/2-.4*MAP_SCALE),2.8*MAP_SCALE,1.8*MAP_SCALE,2.8*MAP_SCALE,mats.concrete,false);
+   put('watch tower',p.x+dx*(W/2-.4*MAP_SCALE),H+.9*MAP_SCALE,p.z+dz*(D/2-.4*MAP_SCALE),2.8*MAP_SCALE,1.8*MAP_SCALE,2.8*MAP_SCALE,mats.concrete,false);
   }
-  for(let n=0;n<9;n++)put('parapet merlon',p.x-W*.44+n*(W*.88/8),h+.65*MAP_SCALE,p.z-D/2,.8*MAP_SCALE,1.1*MAP_SCALE,.7*MAP_SCALE,mats.concrete,false);
+  for(let n=0;n<9;n++)put('parapet merlon',p.x-W*.44+n*(W*.88/8),H+.65*MAP_SCALE,p.z-D/2,.8*MAP_SCALE,1.1*MAP_SCALE,.7*MAP_SCALE,mats.concrete,false);
  }
  if(label==='Skeleton'){
   // Exposed steel-frame construction: columns, cross-bracing and open floors.
@@ -183,11 +183,11 @@ function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
  }
  if(label==='Crackhouse'){
   // Domestic two-level house silhouette with a pitched roof and chimney.
-  put('upper storey',p.x,h*.7,p.z,W*.78,h*.58,D*.8,mats.wall,false);
-  put('pitched roof',p.x,h+1.0*MAP_SCALE,p.z,W*.9,.5*MAP_SCALE,D*1.12,mats.red,false);
-  put('chimney',p.x+W*.28,h+1.8*MAP_SCALE,p.z-D*.2,1.1*MAP_SCALE,2.1*MAP_SCALE,1.1*MAP_SCALE,mats.concrete,false);
+  put('upper storey',p.x,H*.7,p.z,W*.78,H*.58,D*.8,mats.wall,false);
+  put('pitched roof',p.x,H+1.0*MAP_SCALE,p.z,W*.9,.5*MAP_SCALE,D*1.12,mats.red,false);
+  put('chimney',p.x+W*.28,H+1.8*MAP_SCALE,p.z-D*.2,1.1*MAP_SCALE,2.1*MAP_SCALE,1.1*MAP_SCALE,mats.concrete,false);
  }
- return {x:p.x,z:p.z,w:W,d:D,h};
+ return {x:p.x,z:p.z,w:W,d:D,H};
 }
 const terrain=new THREE.Mesh(new THREE.PlaneGeometry(590,300,90,48),mats.ground);
 terrain.rotation.x=-Math.PI/2;terrain.position.y=0;scene.add(terrain);
