@@ -1434,12 +1434,15 @@ function renderLootLinks(){
    const refs=loose.items||[];
    const names=refs.map(ref=>{const id=typeof ref==="object"?ref.id:ref;return live.items?.[id]?.name||live.items?.[id]?.shortName||""}).filter(Boolean);
    const name=names.length?names.join(", "):"Loose loot";
-   if((m.name+" "+name+" loose loot").toLowerCase().includes(q))rows.push({m,name,type:"LOOSE LOOT",position:loose.position,detail:refs.length?refs.length+" item reference(s)":"Item details not supplied"});
+   if((m.name+" "+name+" loose loot").toLowerCase().includes(q))rows.push({m,name,type:"LOOSE LOOT",refs,position:loose.position,detail:refs.length?refs.length+" item reference(s)":"Item details not supplied"});
   }
  }
  rows.sort((a,b)=>a.m.name.localeCompare(b.m.name)||a.name.localeCompare(b.name));
  $("lootCount").textContent=rows.length+" individual loot locations";
- $("lootRows").innerHTML=rows.length?rows.slice(0,300).map(row=>'<div class="data-row jump-row"><div><strong>'+esc(row.name)+'</strong><div class="data-detail">'+esc(row.type)+' · '+esc(row.detail)+' · '+esc(posLabel(row.position))+'</div></div><div class="muted">'+esc(row.m.name)+'</div><div class="right">'+jumpButton(row.m.normalizedName,row.position,row.name)+'</div></div>').join("")+(rows.length>300?'<div class="data-note">Showing first 300 loot locations. Use the search box or map filter to narrow the list.</div>':""):'<div class="data-empty">No loot locations match that search.</div>';
+ $("lootRows").innerHTML=rows.length?rows.slice(0,300).map(row=>{
+  const itemImages=row.type==="LOOSE LOOT"?(row.refs||[]).map(ref=>{const item=barterItemRecord(ref);return item?itemChipHtml(item,item.name||item.shortName||"Item"):itemChipHtml(ref,barterItemName(ref))}).join(""):"";
+  return '<div class="data-row jump-row"><div><strong>'+esc(row.type==="LOOSE LOOT"?"Loose loot":row.name)+'</strong>'+(itemImages?'<div class="tarkov-item-chip-list">'+itemImages+'</div>':'')+'<div class="data-detail">'+esc(row.type)+' · '+esc(row.detail)+' · '+esc(posLabel(row.position))+'</div></div><div class="muted">'+esc(row.m.name)+'</div><div class="right">'+jumpButton(row.m.normalizedName,row.position,row.name)+'</div></div>';
+ }).join("")+(rows.length>300?'<div class="data-note">Showing first 300 loot locations. Use the search box or map filter to narrow the list.</div>':""):'<div class="data-empty">No loot locations match that search.</div>';
 }
 function install(){
  renderBosses=renderBossLinks;renderExtracts=renderExtractLinks;renderKeys=renderKeyLinks;renderQuests=renderQuestLinks;renderLoot=renderLootLinks;renderItems=renderItemLinks;renderAmmo=renderAmmoLinks;renderHideout=renderHideoutLinks;renderCrafts=renderCraftLinks;renderBarters=renderBarterLinks;select=renderMap;
