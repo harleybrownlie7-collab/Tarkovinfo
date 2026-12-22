@@ -1067,7 +1067,17 @@ function barterItemName(ref){
 }
 function barterItemImage(ref){
  const item=barterItemRecord(ref)||{};
- return item.iconLink||item.iconLinkFallback||item.imageLink||item.imageLinkFallback||item.baseImageLink||item.image512pxLink||"";
+ return item.iconLink||item.iconLinkFallback||item.gridImageLink||item.imageLink||item.imageLinkFallback||item.image8xLink||item.image512pxLink||item.baseImageLink||"";
+}
+function itemThumbHtml(ref,label,extraClass=""){
+ const item=barterItemRecord(ref)||{};
+ const image=barterItemImage(item)||barterItemImage(ref);
+ const alt=label||item.name||item.shortName||"Item";
+ return image?'<img class="tarkov-item-thumb '+esc(extraClass)+'" loading="lazy" decoding="async" src="'+esc(image)+'" alt="'+esc(alt)+'" onerror="this.style.display=\'none\'">':'<span class="tarkov-item-thumb tarkov-item-thumb-empty '+esc(extraClass)+'" aria-hidden="true">?</span>';
+}
+function itemChipHtml(ref,label,count=1){
+ const name=label||barterItemName(ref);
+ return '<span class="tarkov-item-chip">'+itemThumbHtml(ref,name)+'<span>'+esc(name)+'</span>'+(count>1?'<b>×'+esc(count)+'</b>':"")+'</span>';
 }
 function traderLabel(ref){
  const id=referenceId(ref);
@@ -1107,7 +1117,7 @@ function renderBarterLinks(){
    const image=barterItemImage(item.ref||item.name);
    return '<span class="barter-item-chip">'+(image?'<img class="barter-item-icon" loading="lazy" src="'+esc(image)+'" alt="" onerror="this.style.display=\'none\'">':'')+'<strong>'+esc(item.name)+'</strong><span>×'+esc(item.count)+'</span></span>';
   }).join("");
-  const requirements=row.required.map(item=>esc(item.name)+" ×"+esc(item.count)).join(" · ")||"No required items listed";
+  const requirements=row.required.map(item=>itemChipHtml(item.ref,item.name,item.count)).join("")||"No required items listed";
   const quest=row.barter.taskUnlock?' · Quest locked':"";
   return '<div class="data-row barter-data-row"><div class="barter-reward-cell"><div class="barter-reward-list">'+(rewardHtml||'<strong>Unknown reward</strong>')+'</div><div class="data-detail"><span class="barter-detail-label">REQUIRES</span> '+requirements+(row.details.includes("Quest:")?'<div class="data-detail">'+esc(row.details.slice(row.details.indexOf("Quest:")))+'</div>':"")+'</div></div><div class="muted barter-trader">'+esc(row.trader)+quest+'</div><div class="right barter-level"><span class="chance">LL '+esc(row.level)+'</span></div></div>';
  }).join("")+(rows.length>300?'<div class="data-note">Showing first 300 exchanges. Narrow the search or trader filter.</div>':""):'<div class="data-empty">No trader exchanges match that search.</div>';
@@ -1186,8 +1196,8 @@ function renderCraftLinks(){
   const stationId=typeof craft.station==="object"?craft.station.id:craft.station;
   const station=stationById[stationId],stationName=station?.name||craft.station?.name||stationId||"Unknown station";
   if(filter&&String(stationId)!==filter)continue;
-  const required=(craft.requiredItems||[]).map(req=>({name:craftItemName(req.item),count:req.count??req.quantity??1}));
-  const rewards=(craft.rewardItems|| (craft.productItem?[craft.productItem]:[])).map(req=>({name:craftItemName(req.item||req),count:req.count??req.quantity??1}));
+  const required=(craft.requiredItems||[]).map(req=>({name:craftItemName(req.item),ref:req.item,count:req.count??req.quantity??1}));
+  const rewards=(craft.rewardItems|| (craft.productItem?[craft.productItem]:[])).map(req=>({name:craftItemName(req.item||req),ref:req.item||req,count:req.count??req.quantity??1}));
   const taskId=typeof craft.taskUnlock==="object"?craft.taskUnlock.id:craft.taskUnlock;
   const task=taskById[taskId];
   const requiredQuest=(craft.requiredQuestItems||[]).map(x=>x.name||x.shortName||x.id).filter(Boolean);
@@ -1200,7 +1210,11 @@ function renderCraftLinks(){
  }
  rows.sort((a,b)=>a.stationName.localeCompare(b.stationName)||Number(a.craft.level)-Number(b.craft.level)||a.rewardText.localeCompare(b.rewardText));
  $("craftCount").textContent=rows.length+" craft recipes";
- $("craftRows").innerHTML=rows.length?rows.slice(0,300).map(row=>'<div class="data-row"><div><strong>'+esc(row.rewardText||"Unknown reward")+'</strong><div class="data-detail">'+esc(row.detail||"No material requirements listed")+'</div></div><div class="muted">'+esc(row.stationName)+' · Level '+esc(row.craft.level??"—")+'<div class="data-detail">'+esc(row.required.length+" material types")+'</div></div><div class="right chance">'+esc(formatCraftTime(row.craft.duration))+'</div></div>').join("")+(rows.length>300?'<div class="data-note">Showing first 300 recipes. Narrow by station or search term.</div>':""):'<div class="data-empty">No craft recipes match those filters.</div>';
+ $("craftRows").innerHTML=rows.length?rows.slice(0,300).map(row=>{
+  const rewardsHtml=row.rewards.map(item=>itemChipHtml(item.ref,item.name,item.count)).join("");
+  const requiredHtml=row.required.map(item=>itemChipHtml(item.ref,item.name,item.count)).join("");
+  return '<div class="data-row craft-image-row"><div><div class="tarkov-item-chip-list">'+(rewardsHtml||'<strong>Unknown reward</strong>')+'</div><div class="data-detail"><b>REQUIRES</b><div class="tarkov-item-chip-list">'+(requiredHtml||"No material requirements listed")+'</div></div></div><div class="muted">'+esc(row.stationName)+' · Level '+esc(row.craft.level??"—")+'<div class="data-detail">'+esc(row.required.length+" material types")+'</div></div><div class="right chance">'+esc(formatCraftTime(row.craft.duration))+'</div></div>';
+ }).join("")+(rows.length>300?'<div class="data-note">Showing first 300 recipes. Narrow by station or search term.</div>':""):'<div class="data-empty">No craft recipes match those filters.</div>';
 }
 let craftLoadPromise=null;
 async function loadCraftData(){
@@ -1255,7 +1269,7 @@ function renderHideoutLinks(){
   if(stationFilter&&station.normalizedName!==stationFilter)continue;
   for(const level of station.levels||[]){
    if(levelFilter&&String(level.level)!==levelFilter)continue;
-   const items=(level.itemRequirements||[]).map(req=>({name:hideoutItemName(req),count:req.count??req.quantity??1,raw:req}));
+   const items=(level.itemRequirements||[]).map(req=>({name:hideoutItemName(req),ref:req.item,count:req.count??req.quantity??1,raw:req}));
    const stationReqs=(level.stationLevelRequirements||[]).map(req=>{const id=typeof req.station==="object"?req.station.id:req.station,needed=req.level??req.value??1;return (stationById[id]?.name||req.station?.name||id||"Station")+" L"+needed});
    const traderReqs=(level.traderRequirements||[]).map(req=>{const id=typeof req.trader==="object"?req.trader.id:req.trader,needed=req.level??req.value??1;return (traders[id]?.name||req.trader?.name||id||"Trader")+" L"+needed});
    const skills=(level.skillRequirements||[]).map(req=>(req.skill?.name||req.skill||"Skill")+" L"+(req.level??req.value??1));
@@ -1270,7 +1284,8 @@ function renderHideoutLinks(){
  $("hideoutCount").textContent=rows.length+" station upgrade levels";
  $("hideoutRows").innerHTML=rows.length?rows.map(row=>{
   const requirements=[...row.stationReqs,...row.traderReqs,...row.skills];
-  return '<div class="data-row"><div><strong>'+esc(row.station.name)+' · Level '+esc(row.level.level)+'</strong><div class="data-detail">'+esc(row.items.map(x=>x.name+" ×"+x.count).join(" · ")||"No item requirements listed")+'</div></div><div class="muted">'+esc(requirements.join(" · ")||"No additional requirements listed")+'</div><div class="right">'+(row.station.imageLink?'<img loading="lazy" alt="" src="'+esc(row.station.imageLink)+'" style="width:34px;height:34px;object-fit:contain">':"")+'</div></div>';
+  const itemRequirements=row.items.map(item=>itemChipHtml(item.ref,item.name,item.count)).join("");
+  return '<div class="data-row hideout-image-row"><div><strong>'+esc(row.station.name)+' · Level '+esc(row.level.level)+'</strong><div class="tarkov-item-chip-list">'+(itemRequirements||"No item requirements listed")+'</div></div><div class="muted">'+esc(requirements.join(" · ")||"No additional requirements listed")+'</div><div class="right">'+(row.station.imageLink?'<img loading="lazy" alt="" src="'+esc(row.station.imageLink)+'" style="width:34px;height:34px;object-fit:contain">':"")+'</div></div>';
  }).join(""):'<div class="data-empty">No hideout levels match those filters.</div>';
 }
 let hideoutLoadPromise=null;
@@ -1489,3 +1504,5 @@ async function init(){
 }
 init();
 })();
+/* Consistent item thumbnails across item-bearing database sections. */
+.tarkov-item-thumb{width:34px;height:34px;min-width:34px;object-fit:contain;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;border:1px solid #493b55;border-radius:4px;background:#100c13;padding:2px}.tarkov-item-thumb-empty{color:#9e94a6;font-size:13px}.tarkov-item-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:4px 7px;margin:3px 5px 3px 0;border:1px solid #3e3446;border-radius:5px;background:#17121b;color:#e9e3ee;font-size:11px;line-height:1.25;vertical-align:middle}.tarkov-item-chip>span:not(.tarkov-item-thumb){overflow-wrap:anywhere}.tarkov-item-chip>b{color:#bf8bed;white-space:nowrap}.tarkov-item-chip-list{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:5px}.craft-image-row,.hideout-image-row{align-items:center}
