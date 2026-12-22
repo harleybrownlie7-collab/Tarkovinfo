@@ -125,14 +125,14 @@ function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
   const cx=p.x+x*(W/2-.28*MAP_SCALE);
   put('corner steel',cx,H*.48,p.z,.32*MAP_SCALE,H*.96,.32*MAP_SCALE,mats.metal,false);
  }
- if(label==='Dorms'){
+ if(label.includes('Dorms')){
   // Three-storey barracks block with repeated window bays and a pitched central roof.
   for(let level=1;level<=2;level++){
    const y=level*4.3;
    const slab=new THREE.Mesh(new THREE.BoxGeometry(W-.55*MAP_SCALE,.22*MAP_SCALE,D-.55*MAP_SCALE),mats.concrete);
    slab.position.set(p.x,y,p.z);scene.add(slab);
   }
-  for(let side of [-1,1])for(let level=0;level<3;level++)for(let n=0;n<7;n++){
+  for(let side of [-1,1])for(let level=0;level<(label.includes('3-Storey')?3:2);level++)for(let n=0;n<7;n++){
    const x=p.x-W*.39+n*(W*.78/6),z=p.z+side*(D/2+.09*MAP_SCALE),y=(level+1.05)*4.0;
    const pane=new THREE.Mesh(new THREE.BoxGeometry(1.05*MAP_SCALE,1.5,.1*MAP_SCALE),mats.glass);
    pane.position.set(x,y,z);scene.add(pane);
@@ -240,7 +240,8 @@ const sites=[
  // Footprints with published floor extents use their measured bounding boxes;
  // other sites retain labelled anchor points until reliable footprints are available.
  ['Big Red',-211,-110.5,24,41,12,mats.red],
- ['Dorms',204,157.5,78,65,15,mats.concrete],
+ ['Dorms 3-Storey',184,157,29,43,12,mats.concrete],
+ ['Dorms 2-Storey',222,157,29,43,9,mats.concrete],
  ['New Gas',404,31,28,24,7,mats.concrete],
  ['Old Gas',331,-173,27,22,7,mats.concrete],
  ['Fortress',201,-127,40,32,10,mats.concrete],
@@ -275,6 +276,56 @@ for(let i=0;i<36;i++){
  const crown=new THREE.Mesh(new THREE.ConeGeometry(3.1*MAP_SCALE,8*MAP_SCALE,7),mats.tree);crown.position.set(p.x,6.5*MAP_SCALE,p.z);scene.add(crown);
  if(i%3===0)colliders.push({x1:p.x-.7*MAP_SCALE,x2:p.x+.7*MAP_SCALE,z1:p.z-.7*MAP_SCALE,z2:p.z+.7*MAP_SCALE});
 }
+
+// Distinctive western Customs-side compounds: storage-unit rows, trailer park,
+// Big Red support buildings and yard fencing. These are separate structures,
+// not a single oversized placeholder building.
+function fenceRun(label,points,height=1.8){
+ for(let i=0;i<points.length-1;i++){
+  const a=mapPoint(points[i][0],points[i][1]),b=mapPoint(points[i+1][0],points[i+1][1]);
+  const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),angle=Math.atan2(-dz,dx);
+  const panel=box(label,a.x,.0,a.z,len,height,.12,mats.metal,false);
+  panel.position.set((a.x+b.x)/2,height/2,(a.z+b.z)/2);panel.rotation.y=angle;
+  const count=Math.max(1,Math.floor(len/3));
+  for(let n=0;n<=count;n++){
+   const t=n/count,x=a.x+dx*t,z=a.z+dz*t;
+   box(label+' post',x,0,z,.16,height+.25,.16,mats.metal,false);
+  }
+ }
+}
+// Storage compound: repeated low corrugated units, access lanes and perimeter fence.
+for(let row=0;row<3;row++)for(let col=0;col<5;col++){
+ const gx=-300+col*13,gy=-143+row*15,p=mapPoint(gx,gy);
+ const unit=box('Storage unit '+(row*5+col+1),p.x,0,p.z,7.4,2.7,5.4,mats.blue,true);
+ box('Storage unit roof',p.x,2.7,p.z,7.7,.18,5.7,mats.roof,false);
+ box('Storage unit roller door',p.x,1.15,p.z+2.74,2.7,2.25,.08,mats.metal,false);
+}
+// Big Red yard annexes and external loading apron.
+{
+ const p=mapPoint(-190,-110);
+ box('Big Red blue annex west',p.x-8,0,p.z,10,4.1,8,mats.blue,true);
+ box('Big Red blue annex east',p.x+19,0,p.z-2,9,3.8,7,mats.blue,true);
+ groundRect(p.x+2,p.z+11,44,10,mats.concrete);
+ fenceRun('Big Red perimeter fence',[[-238,-91],[-178,-91],[-169,-132],[-232,-139],[-238,-91]],2);
+}
+// Trailer park: several small caravans and cabins with distinct roofs and doors.
+for(let i=0;i<7;i++){
+ const gx=-248+(i%4)*13,gy=-220+Math.floor(i/4)*16,p=mapPoint(gx,gy);
+ box('Trailer park cabin '+(i+1),p.x,0,p.z,8.2,2.5,4.4,i%2?mats.wall:mats.blue,true);
+ box('Trailer roof '+(i+1),p.x,2.55,p.z,8.5,.22,4.7,mats.roof,false);
+ box('Trailer door '+(i+1),p.x-2.4,1,p.z+2.24,.9,2,.08,mats.red,false);
+}
+// Industrial shipping yard on the eastern side, with stacked containers and lanes.
+for(let row=0;row<3;row++)for(let col=0;col<4;col++){
+ const gx=520+col*15,gy=-142+row*12,p=mapPoint(gx,gy);
+ const h=(row===1&&col%2===0)?5.2:2.6;
+ box('Shipping container '+row+'-'+col,p.x,h/2,p.z,11,h,3.2,(row+col)%2?mats.blue:mats.metal,true);
+ for(let rib=0;rib<8;rib++)box('Container corrugation',p.x-5+rib*1.4,h/2,p.z+1.64,.08,h*.92,.06,mats.concrete,false);
+}
+// Perimeter fences around the industrial lots and checkpoint approach.
+fenceRun('Warehouse yard fence',[[350,-160],[430,-160],[465,-135],[465,-70],[425,-52]],2.1);
+fenceRun('Checkpoint fence',[[540,-15],[620,-15],[630,22],[590,34]],2.1);
+
 function marker(type,label,gx,gy,color){
  const p=mapPoint(gx,gy),g=new THREE.Group();
  const orb=new THREE.Mesh(new THREE.SphereGeometry(.8,12,10),new THREE.MeshBasicMaterial({color}));orb.position.y=2.4;g.add(orb);
