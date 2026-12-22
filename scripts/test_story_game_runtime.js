@@ -210,6 +210,11 @@ const handoffSandbox = {g:handoffState,returnRaidAmmo:()=>handoffState.inventory
 vm.runInNewContext("(" + secureFn + ")()", handoffSandbox, {timeout:1000});
 if (handoffState.raidActive || !handoffState.stash.some(x=>x.id==="ammo556") || !handoffState.stash.some(x=>x.id==="research_case")) failed.push("chapter handoff secures remaining ammunition and carried evidence");
 
+const searchHandler = extractFunction("searchRaidArea");
+if ((searchHandler.match(/recordRaidLoot\(\)/g)||[]).length !== 0) failed.push("search does not double-count loot after addItem already records it");
+if (!searchHandler.includes("recovered=addItem")) failed.push("search only reports recovered loot when addItem succeeds");
+if (!searchHandler.includes("if(recovered&&Math.random()<eventBonus)")) failed.push("bonus raid loot requires a successfully recovered primary item");
+
 const deathHandler = extractFunction("die");
 if (!deathHandler.includes("delete g.weaponConditionByWeapon[lostWeapon]")) failed.push("death removes condition state for the lost weapon");
 if (!deathHandler.includes("delete g.weaponModsByWeapon[lostWeapon]")) failed.push("death removes attachments belonging to the lost equipped weapon");
