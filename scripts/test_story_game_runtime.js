@@ -159,7 +159,7 @@ if (handoffState.raidActive || !handoffState.stash.some(x=>x.id==="ammo556") || 
 
 const routeMatch = script.match(/const MAP_RAID_ROUTES=({[\s\S]*?\n});/);
 const exitMatch = script.match(/const RAID_NODE_EXITS=({[\s\S]*?\n});/);
-const extractionMatch = script.match(/const RAID_EXTRACTION_NODES=({[\s\S]*?\n});/);
+const extractionMatch = script.match(/const RAID_EXTRACTION_NODES=(\{[^;]*\});/);
 if (!routeMatch || !exitMatch || !extractionMatch) throw new Error("Raid route or extraction registry not found");
 const routes = vm.runInNewContext("(" + routeMatch[1].replace(/;\s*$/, "") + ")");
 const exits = vm.runInNewContext("(" + exitMatch[1].replace(/;\s*$/, "") + ")");
