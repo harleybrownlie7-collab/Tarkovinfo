@@ -191,8 +191,25 @@ function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
  }
  return {x:p.x,z:p.z,w:W,d:D,H};
 }
-const terrain=new THREE.Mesh(new THREE.PlaneGeometry(1120,580,120,64),mats.ground);
-terrain.rotation.x=-Math.PI/2;terrain.position.y=0;scene.add(terrain);
+// Rolling Customs terrain: gently raised wooded ridges and drainage shoulders.
+function terrainHeightAt(x,z){
+ const ridge=(cx,cz,rx,rz,amp)=>amp*Math.exp(-(((x-cx)/rx)**2+((z-cz)/rz)**2));
+ const broad= ridge(-40,-185,180,95,5.2)+ridge(390,-185,180,105,7.5)+ridge(245,205,240,95,4.2);
+ const undulation=(Math.sin(x*.018+z*.009)*.38+Math.sin(z*.031-x*.011)*.24);
+ // Keep the principal road corridor and river crossings close to the playable base level.
+ const roadFlatten=Math.exp(-((z-(.20*x-120))/34)**2);
+ return Math.max(-.25,(broad+undulation)*(1-roadFlatten*.82));
+}
+const terrainGeometry=new THREE.PlaneGeometry(1120,580,180,100);
+terrainGeometry.rotateX(-Math.PI/2);
+const terrainPositions=terrainGeometry.attributes.position;
+for(let i=0;i<terrainPositions.count;i++){
+ const x=terrainPositions.getX(i),z=terrainPositions.getZ(i);
+ terrainPositions.setY(i,terrainHeightAt(x,z));
+}
+terrainGeometry.computeVertexNormals();
+const terrain=new THREE.Mesh(terrainGeometry,mats.ground);
+terrain.position.y=0;scene.add(terrain);
 // Woodland margins and the industrial/road network. Road centre-lines follow the
 // Customs coordinate frame; they are intentionally broad enough for vehicle routes.
 // Primary vehicle routes: western customs road, bridge approach and the
@@ -626,7 +643,7 @@ document.getElementById('bossToggle').addEventListener('change',e=>toggleGroup('
 function move(dt){const speed=player.crouch?3.0:(keys.ShiftLeft||keys.ShiftRight?10:5.3);const f=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));const r=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));const dir=new THREE.Vector3();if(keys.KeyW)dir.add(f);if(keys.KeyS)dir.sub(f);if(keys.KeyD)dir.add(r);if(keys.KeyA)dir.sub(r);if(dir.lengthSq())dir.normalize().multiplyScalar(speed*dt);const nx=player.pos.x+dir.x,nz=player.pos.z+dir.z;
  // Collision is temporarily bypassed: some approximate building footprints overlap
  // their entrances and were trapping the player at spawn. Restore movement first.
- player.pos.x=nx;player.pos.z=nz;player.vel.y-=18*dt;player.pos.y+=player.vel.y*dt;if(player.pos.y< (player.crouch?1.05:1.7)){player.pos.y=player.crouch?1.05:1.7;player.vel.y=0;player.grounded=true}player.pos.x=Math.max(-535,Math.min(535,player.pos.x));player.pos.z=Math.max(-272,Math.min(272,player.pos.z))}
+ player.pos.x=nx;player.pos.z=nz;const groundY=terrainHeightAt(player.pos.x,player.pos.z);player.vel.y-=18*dt;player.pos.y+=player.vel.y*dt;const eyeHeight=player.crouch?1.05:1.7;if(player.pos.y<groundY+eyeHeight){player.pos.y=groundY+eyeHeight;player.vel.y=0;player.grounded=true}player.pos.x=Math.max(-535,Math.min(535,player.pos.x));player.pos.z=Math.max(-272,Math.min(272,player.pos.z))}
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(locked){move(dt);updateCamera()}renderer.render(scene,camera)}
 animate();setQuality();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
