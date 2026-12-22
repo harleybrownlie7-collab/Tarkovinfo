@@ -95,6 +95,17 @@ const traderRaidLockChecks=[
 const traderRaidLockFailures=traderRaidLockChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);
 if(traderRaidLockFailures.length){console.error("Trader raid-lock checks failed:",traderRaidLockFailures.join(", "));process.exit(1)}
 console.log("Trader raid-lock checks:",traderRaidLockChecks.length,"passed");
+const craftingCapacityChecks=[
+ ["crafting is blocked during active raids", 'if(g.raidActive){log("Crafting is only available at the hideout."'],
+ ["craft output stash capacity is checked before materials are consumed", 'if(outputFootprint>stashRoom){log("Not enough stash space to craft "'],
+ ["failed craft preserves materials and roubles", 'No materials or roubles were used.'],
+ ["craft materials are revalidated before consumption", 'if(!r.needs.every(([id,n])=>[...g.inventory,...g.stash]'],
+ ["successful craft deducts cost only after capacity and material checks", 'g.cash-=r.cost;g.stash.push({...r.gives})']
+];
+const craftingCapacityFailures=craftingCapacityChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);
+if(craftingCapacityFailures.length){console.error("Crafting capacity checks failed:",craftingCapacityFailures.join(", "));process.exit(1)}
+console.log("Crafting capacity checks:",craftingCapacityChecks.length,"passed");
+
 
 
 
