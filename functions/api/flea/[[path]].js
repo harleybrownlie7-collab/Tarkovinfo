@@ -118,12 +118,19 @@ export async function onRequest({ request, env }) {
       .slice(0,100);
     const extractReadings = (payload) => {
       const root = payload?.data ?? payload;
-      const rows = Array.isArray(root) ? root : (Array.isArray(root?.prices) ? root.prices : (Array.isArray(root?.history) ? root.history : (Array.isArray(root?.items) ? root.items : [])));
+      // Tarkov.dev wraps historical points in a data object keyed by item; each point has
+      // timestamp (milliseconds), price (average), priceMin (lowest), and offerCount.
+      const rows = Array.isArray(root) ? root
+        : Array.isArray(root?.prices) ? root.prices
+        : Array.isArray(root?.history) ? root.history
+        : Array.isArray(root?.items) ? root.items
+        : root && typeof root === "object" ? Object.values(root).find(Array.isArray) || [] : [];
       return rows.map(row => {
         const rawTime = row?.timestamp ?? row?.time ?? row?.date ?? row?.observedAt ?? row?.createdAt ?? row?.updated;
-        let time = typeof rawTime === "string" && !/^\d+(\.\d+)?$/.test(rawTime) ? Math.floor(Date.parse(rawTime)/1000) : Number(rawTime);
+        let time = typeof rawTime === "string" && !/^\\d+(\\.\\d+)?$/.test(rawTime) ? Math.floor(Date.parse(rawTime)/1000) : Number(rawTime);
         if (time > 100000000000) time = Math.floor(time/1000);
-        const price = Number(row?.lowPrice ?? row?.lowestPrice ?? row?.lastLowPrice ?? row?.low ?? row?.price ?? row?.avgPrice ?? row?.averagePrice);
+        // Compare lowest listing to lowest listing, not historical average to current lowest.
+        const price = Number(row?.priceMin ?? row?.lowPrice ?? row?.lowestPrice ?? row?.lastLowPrice ?? row?.low ?? row?.price ?? row?.avgPrice ?? row?.averagePrice);
         return { time, price };
       }).filter(point => Number.isFinite(point.time) && point.time>0 && Number.isFinite(point.price) && point.price>0);
     };
