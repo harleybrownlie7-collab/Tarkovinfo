@@ -145,7 +145,7 @@ header{position:sticky;top:0;z-index:30;background:#0d0a10f5;border-bottom:1px s
 
 .item-actions{display:flex;justify-content:flex-end;align-items:center;gap:7px;flex-wrap:wrap}
 .item-action{display:inline-flex;align-items:center;justify-content:center;padding:6px 9px;border:1px solid #674d7d;border-radius:4px;background:#2f2637;color:#d9b8f1;text-decoration:none;font-size:9px;font-weight:850;letter-spacing:.55px;white-space:nowrap;cursor:pointer}
-.item-action:hover{border-color:var(--lime);background:#3e314a;color:#fff}
+.item-action:hover{border-color:var(--lime);background:#3e314a;color:#fff}.item-action:disabled{opacity:.42;cursor:not-allowed;background:#17121b;border-color:#44384d;color:#9e94a6}
 .item-action-muted{color:#8d8494;font-size:9px;letter-spacing:.5px}
 </style>  <link rel="stylesheet" href="tarkov-background.css">
   <link rel="stylesheet" href="layout-consistency.css?v=collapsible-nav-20261222">
@@ -338,8 +338,8 @@ function itemStaticSpawnLinks(item){
 }
 function itemActionLinks(item){
  const flea='<a class="item-action" href="'+safe(fleaItemUrl(item))+'">SEE ON FLEA MARKET ↗</a>';
- const maps=itemStaticSpawnLinks(item).map(row=>'<button type="button" class="item-action" data-jump="1" data-map="'+safe(row.map)+'" data-x="'+row.p.x+'" data-z="'+row.p.z+'" data-label="'+safe(row.label||item.name)+'">SEE ON MAP ↗</button>').join("");
- return '<div class="item-actions">'+(maps||'<span class="item-action-muted">NO VERIFIED STATIC SPAWN</span>')+flea+'</div>'
+ const maps=itemStaticSpawnLinks(item).map(row=>'<button type="button" class="item-action" data-jump="1" data-map="'+safe(row.map)+'" data-x="'+row.p.x+'" data-z="'+row.p.z+'" data-label="'+safe(row.label||item.name)+'">SEE LOCK ON MAP ↗</button>').join("");
+ return '<div class="item-actions">'+(maps||'<button type="button" class="item-action" disabled title="No verified static spawn coordinates are available yet">SEE ON MAP · NOT MAPPED</button>')+flea+'</div>'
 }
 
 function objectById(items,id){return items?.[id]||null}
