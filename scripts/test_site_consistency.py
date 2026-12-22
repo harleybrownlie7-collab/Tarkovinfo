@@ -87,6 +87,10 @@ require('data/boss-spawn-markers.json' in map_viewer and 'staticBossPoints' in m
 boss_marker_data = json.loads((ROOT / "data/boss-spawn-markers.json").read_text(encoding="utf-8"))
 require(len(boss_marker_data["maps"].get("icebreaker", [])) > 0,
         "Icebreaker has verified boss spawn coordinates")
+map_key_aliases = {"the-lab": "thelab", "streets-of-tarkov": "streetsoftarkov", "ground-zero": "groundzero"}
+expected_boss_map_keys = {map_key_aliases.get(key, key.replace("-", "")) for key in map_config["maps"]}
+require(expected_boss_map_keys == set(boss_marker_data["maps"]),
+        "boss spawn dataset explicitly covers every configured map, including maps with no verified pins")
 require(all(all(key in marker for key in ("bossName", "locationName", "x", "y", "z"))
             for rows in boss_marker_data["maps"].values() for marker in rows),
         "every static boss marker has a named boss, location and 3D coordinates")
