@@ -684,10 +684,10 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
  for(const [key,group] of Object.entries(groups)){
   const count=group.getLayers().length;
   counts[key]=count;
-  if(count){
-   overlays[names[key]]=group;
-   if(defaultVisible.has(key))group.addTo(tacticalMap);
-  }
+  // Keep every marker category available on every map. Empty groups
+  // remain harmless but ensure the layer menu is consistent across maps.
+  overlays[names[key]]=group;
+  if(count&&defaultVisible.has(key))group.addTo(tacticalMap);
  }
  const markerFloorLayers=new Map();
  for(const [floorName,typeGroups] of floorMarkerGroups){
@@ -759,7 +759,7 @@ async function renderMap(index){
  }
  const overlays={},record=liveMapDataForViewer(key);
  let markerCounts=null;
- if(record)markerCounts=addLiveMarkers(record,overlays,cfg);
+ markerCounts=addLiveMarkers(record||{name:selected.name,normalizedName:key,spawns:[],bosses:[],extracts:[],transits:[],lootContainers:[],locks:[],quests:[],hazards:[],switches:[],btrStops:[],stationaryWeapons:[]},overlays,cfg);
  const markerFloorLayers=overlays.__markerFloorLayers||new Map();
  if(markerCounts){
   const total=Object.values(markerCounts).reduce((sum,count)=>sum+count,0);
