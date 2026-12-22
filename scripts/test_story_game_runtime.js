@@ -170,8 +170,10 @@ for (const map of Object.keys(routes)) {
   const options = getExitOptions();
   for (const [node, indices] of Object.entries(exits[map] || {})) {
     for (const index of indices) {
-      if (!Number.isInteger(index) || index < 0 || index >= options.length) {
-        failed.push(map + ": node " + node + " references missing extraction option " + index + " (available: " + options.length + ")");
+      if (Number.isInteger(index)) {
+        if (index < 0 || index >= options.length) failed.push(map + ": node " + node + " references missing extraction option " + index + " (available: " + options.length + ")");
+      } else if (!Array.isArray(index) || typeof index[0] !== "string" || typeof index[1] !== "string" || typeof index[2] !== "function") {
+        failed.push(map + ": node " + node + " has an invalid special location action");
       }
     }
   }
