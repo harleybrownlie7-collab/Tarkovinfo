@@ -144,6 +144,11 @@ header{position:sticky;top:0;z-index:30;background:#0d0a10f5;border-bottom:1px s
 .discord-link{grid-column:2}.support-link{grid-column:3}
 @media(max-width:900px){.nav{padding:14px 12px 8px;column-gap:9px}.navlinks{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.navlinks a{font-size:11px;min-height:34px}.brand{font-size:19px}}
 @media(max-width:520px){.nav{grid-template-columns:minmax(0,1fr) auto auto;padding:12px 8px 7px;row-gap:9px}.brand{font-size:16px}.brand-credit{font-size:9px}.discord-link,.support-link{font-size:8px;padding:7px 6px}.navlinks{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.navlinks a{font-size:10px;min-height:32px;padding:6px 3px}}
+
+.item-actions{display:flex;justify-content:flex-end;align-items:center;gap:7px;flex-wrap:wrap}
+.item-action{display:inline-flex;align-items:center;justify-content:center;padding:6px 9px;border:1px solid #674d7d;border-radius:4px;background:#2f2637;color:#d9b8f1;text-decoration:none;font-size:9px;font-weight:850;letter-spacing:.55px;white-space:nowrap;cursor:pointer}
+.item-action:hover{border-color:var(--lime);background:#3e314a;color:#fff}
+.item-action-muted{color:#8d8494;font-size:9px;letter-spacing:.5px}
 </style>  <link rel="stylesheet" href="tarkov-background.css">
   <link rel="stylesheet" href="layout-consistency.css?v=collapsible-nav-20261222">
 </head>
@@ -320,12 +325,31 @@ function getExtractRequirements(e,m){const bits=[];const switchNames=Object.from
 function renderExtracts(){const q=$id("extractSearch").value.toLowerCase(),mapId=$id("extractMap").value;const rows=[];for(const m of live.maps){if(mapId&&String(m.id)!==mapId)continue;for(const e of m.extracts||[]){const faction=e.faction||"Shared",detail=getExtractRequirements(e,m);if((e.name+" "+m.name+" "+faction+" "+detail).toLowerCase().includes(q))rows.push({m,e,faction,detail})}}
 rows.sort((a,b)=>a.m.name.localeCompare(b.m.name)||a.e.name.localeCompare(b.e.name));$id("extractCount").textContent=rows.length+" extraction entries";
 $id("extractRows").innerHTML=rows.length?rows.map(({m,e,faction,detail})=>'<div class="data-row"><div><strong>'+safe(e.name||"Unnamed extract")+'</strong><div class="data-detail">'+safe(detail)+'</div></div><div class="muted">'+safe(m.name)+'</div><div class="right"><span class="pilltag">'+safe(faction.toUpperCase())+'</span></div></div>').join(""):'<div class="data-empty">No extraction entries match that search.</div>'}
+
+function fleaItemUrl(item){return "flea.html?"+new URLSearchParams({mode:live.mode||"pve",item:item?.name||item?.normalizedName||""}).toString()}
+function validMapPosition(value){const p=value?.position||value?.coordinates||value;const x=Number(p?.x),z=Number(p?.z);return p&&Number.isFinite(x)&&Number.isFinite(z)?{x,z}:null}
+function itemStaticSpawnLinks(item){
+ const rows=[],direct=listValues(item?.spawnLocations||item?.spawnPoints||item?.staticSpawns);
+ for(const entry of direct){const p=validMapPosition(entry),map=entry.map?.name||entry.mapName||entry.map?.normalizedName||entry.map||"";if(p&&map)rows.push({map:String(map),p,label:entry.name||entry.location||item.name})}
+ const id=String(item?.id||""),name=String(item?.name||item?.normalizedName||"").toLowerCase();
+ for(const map of live.maps||[])for(const entry of listValues(map.lootLoose||map.looseLoot||[])){
+  const ref=entry.item||entry.itemId||entry.item_id||entry.template||entry.itemTemplate,refId=typeof ref==="object"?ref.id:ref,refName=typeof ref==="object"?(ref.name||ref.normalizedName):"";
+  if((id&&String(refId||"")===id)||(!id&&name&&String(refName||entry.name||"").toLowerCase()===name)){const p=validMapPosition(entry);if(p)rows.push({map:map.name,p,label:entry.name||item.name})}
+ }
+ const seen=new Set();return rows.filter(row=>{const key=[row.map,row.p.x,row.p.z].join("|");if(seen.has(key))return false;seen.add(key);return true})
+}
+function itemActionLinks(item){
+ const flea='<a class="item-action" href="'+safe(fleaItemUrl(item))+'">SEE ON FLEA MARKET ↗</a>';
+ const maps=itemStaticSpawnLinks(item).map(row=>'<button type="button" class="item-action" data-jump="1" data-map="'+safe(row.map)+'" data-x="'+row.p.x+'" data-z="'+row.p.z+'" data-label="'+safe(row.label||item.name)+'">SEE ON MAP ↗</button>').join("");
+ return '<div class="item-actions">'+(maps||'<span class="item-action-muted">NO VERIFIED STATIC SPAWN</span>')+flea+'</div>'
+}
+
 function objectById(items,id){return items?.[id]||null}
 function buildLocks(){const rows=[];for(const m of live.maps)for(const l of m.locks||[]){const keyId=typeof l.key==="string"?l.key:l.key?.id;const key=objectById(live.items,keyId);rows.push({m,l,key,keyId})}return rows}
 function isDogtagItem(item){const fields=[item?.name,item?.normalizedName,item?.shortName,item?.id].filter(v=>v!==null&&v!==undefined).map(v=>String(v).toLowerCase().replace(/[^a-z0-9]/g,""));return fields.some(v=>v.includes("dogtag"))}
 const keyThumbNodes=new Map();
 function renderKeys(){if(!live.keysLoaded||!live.items){$id("keyRows").innerHTML='<div class="data-empty">Press LOAD KEYS to retrieve the current key catalogue and match it to map locks.</div>';return}
-const q=$id("keySearch").value.toLowerCase(),type=$id("keyFilter").value,locks=buildLocks();const keyed=new Map();for(const row of locks){if(!row.key)continue;const id=row.key.id||row.keyId;if(!keyed.has(id))keyed.set(id,{key:row.key,maps:new Set(),locks:[]});keyed.get(id).maps.add(row.m.name);keyed.get(id).locks.push(row.l)}
+const q=$id("keySearch").value.toLowerCase(),type=$id("keyFilter").value,locks=buildLocks();const keyed=new Map();for(const row of locks){if(!row.key)continue;const id=row.key.id||row.keyId;if(!keyed.has(id))keyed.set(id,{key:row.key,maps:new Set(),locks:[]});keyed.get(id).maps.add(row.m.name);keyed.get(id).locks.push({map:row.m.name,lock:row.l})}
 let records=[];
 if(type==="marked"){for(const item of Object.values(live.items)){const name=(item.name||"").toLowerCase(),slug=(item.normalizedName||"").toLowerCase();if(!name.includes("marked")&&!slug.includes("marked"))continue;const hit=keyed.get(item.id);records.push({key:item,maps:hit?[...hit.maps]:[],locks:hit?.locks||[]})}}
 else{for(const item of keyed.values())records.push({key:item.key,maps:[...item.maps],locks:item.locks})}
@@ -336,7 +360,7 @@ if(availableMaps.includes(selectedMap))mapSelect.value=selectedMap;
 const activeMap=mapSelect.value;
 records=records.filter(r=>!isDogtagItem(r.key)&&(!activeMap||r.maps.includes(activeMap))&&((r.key.name||"")+" "+r.maps.join(" ")+" "+(r.key.normalizedName||"")).toLowerCase().includes(q)).sort((a,b)=>(a.key.name||"").localeCompare(b.key.name||""));
 $id("keyCount").textContent=records.length+" "+(type==="marked"?"marked keys":"keyed locks / keys");
-$id("keyRows").innerHTML=records.length?records.map(r=>{const uses=r.key.properties?.uses??r.key.uses;const mapText=r.maps.length?r.maps.join(", "):"No lock coordinate in current map data";const locksText=r.locks.length?r.locks.length+" lock location"+(r.locks.length===1?"":"s"):"";const imageKey=String(r.key.id||r.key.normalizedName||r.key.name||"");return '<div class="data-row key-image-row"><div class="key-thumb-slot" data-key-image-id="'+safe(imageKey)+'"></div><div><strong>'+safe(r.key.name||"Unknown key")+'</strong>'+(type==="marked"?' <span class="pilltag">MARKED</span>':'')+'<div class="data-detail">'+safe(locksText)+'</div></div><div class="muted">'+safe(mapText)+'</div><div class="right chance">'+(uses?safe(uses)+" uses":"—")+'</div></div>'}).join(""):'<div class="data-empty">No keys matched. Try All mapped key locks or a shorter search.</div>';
+$id("keyRows").innerHTML=records.length?records.map(r=>{const uses=r.key.properties?.uses??r.key.uses;const mapText=r.maps.length?r.maps.join(", "):"No lock coordinate in current map data";const locksText=r.locks.length?r.locks.length+" lock location"+(r.locks.length===1?"":"s"):"";const imageKey=String(r.key.id||r.key.normalizedName||r.key.name||"");const lockButtons=r.locks.map(({map,lock})=>{const p=validMapPosition(lock);return p?'<button type="button" class="item-action" data-jump="1" data-map="'+safe(map||"")+'" data-x="'+p.x+'" data-z="'+p.z+'" data-label="'+safe(r.key.name||"Key lock")+'">SEE ON MAP ↗</button>':""}).filter(Boolean).join("");return '<div class="data-row key-image-row" style="grid-template-columns:58px minmax(130px,1.3fr) minmax(100px,.8fr) minmax(110px,1fr) minmax(210px,auto)"><div class="key-thumb-slot" data-key-image-id="'+safe(imageKey)+'"></div><div><strong>'+safe(r.key.name||"Unknown key")+'</strong>'+(type==="marked"?' <span class="pilltag">MARKED</span>':'')+'<div class="data-detail">'+safe(locksText)+'</div></div><div class="muted">'+safe(mapText)+'</div><div class="right chance">'+(uses?safe(uses)+" uses":"—")+'</div><div class="item-actions">'+(lockButtons||'<span class="item-action-muted">NO MAPPED LOCK</span>')+'<a class="item-action" href="'+safe(fleaItemUrl(r.key))+'">SEE ON FLEA MARKET ↗</a></div></div>'}).join(""):'<div class="data-empty">No keys matched. Try All mapped key locks or a shorter search.</div>';
 $id("keyRows").querySelectorAll(".key-thumb-slot").forEach(slot=>{
  const key=slot.dataset.keyImageId;let node=keyThumbNodes.get(key);
  if(!node){
