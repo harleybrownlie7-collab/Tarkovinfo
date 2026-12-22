@@ -1,0 +1,29 @@
+/* TarkovInfo navigation collapse control — shared across all pages. */
+(() => {
+  const nav = document.querySelector('header nav.nav');
+  const links = nav?.querySelector('.navlinks');
+  if (!nav || !links) return;
+
+  const KEY = 'tarkovinfo-navigation-collapsed';
+  let collapsed = false;
+  try { collapsed = localStorage.getItem(KEY) === '1'; } catch (_) {}
+
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'nav-toggle';
+  toggle.setAttribute('aria-controls', 'site-navigation-links');
+  links.id = 'site-navigation-links';
+
+  const apply = (value) => {
+    collapsed = Boolean(value);
+    links.hidden = collapsed;
+    toggle.setAttribute('aria-expanded', String(!collapsed));
+    toggle.textContent = collapsed ? 'SHOW MENU +' : 'HIDE MENU −';
+    toggle.setAttribute('aria-label', collapsed ? 'Show site navigation' : 'Collapse site navigation');
+    try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch (_) {}
+  };
+
+  toggle.addEventListener('click', () => apply(!collapsed));
+  nav.appendChild(toggle);
+  apply(collapsed);
+})();
