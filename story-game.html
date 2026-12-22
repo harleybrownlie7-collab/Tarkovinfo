@@ -220,7 +220,22 @@ ref_damage:["ref_marksman"],lightkeeper_deep:["lightkeeper_archive"],lightkeeper
 };
 return (prerequisites[id]||[]).every(required=>g.completedTraderQuests.includes(required));
 }
-function questDone(q){return questProgress(q)>=Number(q[5]||0)}
+function questHasItemMatch(pattern,minimum){const items=[...(g.inventory||[]),...(g.stash||[])];const count=items.reduce((sum,it)=>{const label=String(it.id||"")+" "+String(it.name||"");return sum+(pattern.test(label)?Math.max(0,Number(it.qty)||1):0)},0);return count>=minimum}
+function questSecondaryRequirementsMet(id){
+const checks={
+p_roadblock:()=>questHasItemMatch(/checkpoint_report/i,1),
+p_arms:()=>questHasItemMatch(/weapon|gun|ammo|rifle|pistol|magazine|suppressor|scope|optic|grip|stock|barrel|parts/i,3),
+t_triage:()=>Number(g.stats?.extractions||0)>=2&&questHasItemMatch(/salewa|ifak|afak|grizzly|bandage|splint|cms|surv12|med|surgical|ai2|car|army_bandage|esmarch/i,3),
+t_fieldhospital:()=>questHasItemMatch(/salewa|ifak|afak|grizzly|bandage|splint|cms|surv12|med|surgical|ai2|car|army_bandage|esmarch/i,5),
+mechanic_optics:()=>questHasItemMatch(/wire|screw|bolt|capacitor|circuit|graphics|gpu|motor|hose|fuel|weapon_parts|scope|optic|sensor|relay|power/i,4),
+fence_trophies:()=>questHasItemMatch(/lion|rooster|cat_figurine|horse_figurine|chainlet|bitcoin|tetriz|ledx|rare|gold_chain|skull_ring/i,2),
+jaeger_pathfinder:()=>Number(g.chapter||1)>=2,
+light_signal:()=>Number(g.chapter||1)>=2,
+lightkeeper_archive:()=>Number(g.stats?.extractions||0)>=5
+};
+return checks[id]?checks[id]():true;
+}
+function questDone(q){return questProgress(q)>=Number(q[5]||0)&&questSecondaryRequirementsMet(q[0])}
 function traderRep(id,amount){g.traders[id]=Math.max(0,Math.min(100,Number(g.traders[id]||0)+amount));g.reputation[id]=g.traders[id]}
 function traderQuestCards(id){return TRADER_QUESTS.filter(q=>q[1]===id)}
 function grantTraderReward(q){const [id,trader,name,desc,goal,amount,rep,cash,reward]=q;if(g.raidActive){log("Return to the hideout before claiming trader contracts.","bad");return false}if(g.completedTraderQuests.includes(id)||!traderUnlocked(trader)||!questPrerequisitesMet(id)||!questDone(q))return false;const [itemId,itemName,qty]=reward;const rewardItem={id:itemId,name:itemName,qty:qty,value:Math.round(cash*.4),type:itemId.startsWith("weapon_")?"weapon":ammoInfo(itemId)?"ammo":(["paca","6b47","trooper","slick"].includes(itemId)?"armour":"item"),capacity:TRADERS.flatMap(t=>t.goods).find(x=>x[0]===itemId)?.[5]||30};const stashCapacity=72+[0,20,45,75][g.stashLevel||0],stashUsed=g.stash.reduce((n,item)=>n+stashFootprint(item),0);if(stashUsed+stashFootprint(rewardItem)>stashCapacity){log("Contract complete, but your stash is full. Make room before claiming "+itemName+". Your reward and reputation are safe.", "bad");return false}g.completedTraderQuests.push(id);traderRep(trader,rep);g.cash+=cash;g.stash.push(rewardItem);log(name+" completed: +"+rep+" "+TRADERS.find(t=>t.id===trader).name+" reputation, ₽"+fmt(cash)+", "+itemName+" secured in stash.","good");awardXP(120,"completed trader contract");save();render()}
