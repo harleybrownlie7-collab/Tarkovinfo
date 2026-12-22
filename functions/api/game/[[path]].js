@@ -57,11 +57,11 @@ function sameOrigin(request) {
 }
 async function body(request) {
   const length = Number(request.headers.get("Content-Length") || 0);
-  if (Number.isFinite(length) && length > 140000) throw new Error("Request is too large.");
+  if (Number.isFinite(length) && length > 140000) throw Object.assign(new Error("Request is too large."), { status: 413 });
   // Content-Length is optional for streamed/chunked requests, so enforce the limit
   // against the actual UTF-8 body as well rather than trusting the header alone.
   const raw = await request.text();
-  if (new TextEncoder().encode(raw).byteLength > 140000) throw new Error("Request is too large.");
+  if (new TextEncoder().encode(raw).byteLength > 140000) throw Object.assign(new Error("Request is too large."), { status: 413 });
   try { return JSON.parse(raw); }
   catch { throw new Error("Request body must contain valid JSON."); }
 }
@@ -183,6 +183,6 @@ export async function onRequest(context) {
 
     return fail("Game API route not found.", 404);
   } catch (error) {
-    return fail("Game service error: " + (error && error.message ? error.message : "unknown error"), 500);
+    return fail("Game service error: " + (error && error.message ? error.message : "unknown error"), error && error.status ? error.status : 500);
   }
 }
