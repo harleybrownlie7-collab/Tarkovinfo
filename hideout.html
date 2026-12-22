@@ -410,9 +410,36 @@ async function loadLiveData(){
  if(document.body.dataset.page==="barters"&&window.TarkovIntel?.loadBarters)await window.TarkovIntel.loadBarters();
  if(window.TarkovIntel)window.TarkovIntel.refreshMap();
  setStatus('<strong>'+safe(modeLabel)+' boss data loaded</strong> · '+live.maps.length+' maps · '+live.maps.reduce((sum,map)=>sum+bossRecordsForMap(map).length,0)+' boss/map entries · '+live.tasks.length+' quests'+(warnings.length?' · Other feeds: '+safe(warnings.join("; ")):"")+' · '+new Date().toLocaleTimeString());
- if(document.body.dataset.page==="hideout"&&window.TarkovIntel?.loadHideout)await window.TarkovIntel.loadHideout();
+ if((document.body.dataset.page==="hideout"||document.body.dataset.page==="crafts")&&window.TarkovIntel){const results=await Promise.allSettled([window.TarkovIntel.loadHideout?.(),window.TarkovIntel.loadCrafts?.()]);for(const result of results)if(result.status==="rejected")console.error("Hideout/crafts auto-load failed:",result.reason);}
 }
-async function ensureItemsData(force=false){if(live.keysLoaded&&live.items&&!force)return;const r=await apiData(live.mode+"/items");live.items=r.data.items||{};live.itemCategories=r.data.itemCategories||{};live.keysLoaded=true;renderKeys();if(typeof renderItems==="function")renderItems();if(typeof renderAmmo==="function")renderAmmo();if(typeof renderHideout==="function")renderHideout();if(typeof renderCrafts==="function")renderCrafts();if(typeof renderBarters==="function")renderBarters();if(window.TarkovIntel)window.TarkovIntel.refreshMap()}
+let itemsLoadPromise=null;
+async function ensureItemsData(force=false){
+ if(live.keysLoaded&&live.items&&!force)return true;
+ if(itemsLoadPromise&&!force)return itemsLoadPromise;
+ itemsLoadPromise=(async()=>{
+  let lastError;
+  try{
+   let response;
+   for(let attempt=0;attempt<3;attempt++){
+    try{response=await apiData(live.mode+"/items");break}
+    catch(error){lastError=error;console.warn("Item catalogue attempt "+(attempt+1)+" failed:",error);if(attempt<2)await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)))}
+   }
+   if(!response)throw lastError||new Error("Item catalogue unavailable");
+   const payload=response.data?.items??response.data?.data?.items??response.data;
+   if(Array.isArray(payload))live.items=Object.fromEntries(payload.filter(Boolean).map(item=>[String(item.id||item._id||item.normalizedName||""),item]).filter(([id])=>id));
+   else if(payload&&typeof payload==="object")live.items=payload;
+   else throw new Error("Item catalogue returned an unsupported format");
+   if(!Object.keys(live.items).length)throw new Error("Item catalogue returned no items");
+   live.itemCategories=response.data?.itemCategories??response.data?.data?.itemCategories??{};
+   live.keysLoaded=true;
+   renderKeys();if(typeof renderItems==="function")renderItems();if(typeof renderAmmo==="function")renderAmmo();
+   if(typeof renderHideout==="function")renderHideout();if(typeof renderCrafts==="function")renderCrafts();if(typeof renderBarters==="function")renderBarters();
+   if(window.TarkovIntel)window.TarkovIntel.refreshMap();
+   return true;
+  }finally{itemsLoadPromise=null}
+ })();
+ return itemsLoadPromise;
+}
 async function loadKeyData(){const btn=$id("loadKeys");btn.disabled=true;btn.textContent="LOADING…";$id("keyRows").innerHTML='<div class="data-loading">Loading item catalogue and matching keys to map locks…</div>';try{await ensureItemsData(true);}catch(error){console.error(error);$id("keyRows").innerHTML='<div class="data-empty">Could not load the item catalogue: '+safe(error.message)+'</div>'}finally{btn.disabled=false;btn.textContent="REFRESH KEYS & AMMO DATA"}}
 ["bossSearch","bossMap"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderBosses));
 ["extractSearch","extractMap"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderExtracts));
@@ -485,7 +512,7 @@ if(document.body.dataset.page==="guides")setStatus("Raid planner ready · saved 
 else {
  const viewer=document.createElement("script");
  viewer.id="mapViewerScript";
- viewer.src="map-viewer.js?v=20261218-boss-area-groups-v11";
+ viewer.src="map-viewer.js?v=20261222-hideout-crafts-autoload-v22";
  viewer.addEventListener("load",loadLiveData,{once:true});
  document.body.appendChild(viewer);
 }
