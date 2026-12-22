@@ -9,6 +9,7 @@ on:
       - "nav-collapse.js"
       - "map-viewer.js"
       - "map-config.json"
+      - "data/boss-spawn-markers.json"
       - "story-game.html"
       - "scripts/test_site_consistency.py"
       - "functions/api/game/**"
@@ -19,6 +20,10 @@ on:
       - ".github/workflows/story-game-checks.yml"
   pull_request:
     paths:
+      - "map-viewer.js"
+      - "map-config.json"
+      - "data/boss-spawn-markers.json"
+      - "scripts/test_site_consistency.py"
       - "story-game.html"
       - "functions/api/game/**"
       - "migrations/**"
