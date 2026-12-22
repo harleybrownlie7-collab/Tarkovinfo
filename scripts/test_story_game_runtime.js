@@ -1,0 +1,61 @@
+#!/usr/bin/env node
+const fs = require("node:fs");
+const vm = require("node:vm");
+const html = fs.readFileSync("story-game.html", "utf8");
+const match = html.match(/<script>([\s\S]*?)<\/script>/);
+if (!match) throw new Error("Game script not found");
+const script = match[1], marker = "const scenes={", at = script.indexOf(marker);
+if (at < 0) throw new Error("Story scene registry not found");
+const open = script.indexOf("{", at);
+let depth = 0, quote = null, escaped = false, close = -1;
+for (let i = open; i < script.length; i++) {
+  const ch = script[i];
+  if (quote) {
+    if (escaped) escaped = false;
+    else if (ch === "\\") escaped = true;
+    else if (ch === quote) quote = null;
+    continue;
+  }
+  if (ch === '"' || ch === "'" || ch.charCodeAt(0) === 96) { quote = ch; continue; }
+  if (ch === "{") depth++;
+  else if (ch === "}" && --depth === 0) { close = i; break; }
+}
+if (close < 0) throw new Error("Could not isolate scene registry");
+const scenes = vm.runInNewContext("(" + script.slice(open, close + 1) + ")", {});
+const keys = new Set(Object.keys(scenes));
+let checked = 0, failed = [];
+function makeState(scene) {
+  return {scene,chapter:1,location:"Hideout",cash:500000,health:440,maxHealth:440,energy:100,water:100,armourDurability:100,armour:"PACA",inventory:[],stash:[],quests:[],flags:{},stats:{raids:0,scavKills:0,pmcKills:0,extractions:0,itemsFound:0},reputation:{},log:[],raidActive:false,dead:false,mag:30,ammoReserve:300,weapon:"M4A1",magSize:30,selectedMap:"Customs"};
+}
+function runChoice(sceneKey, choice) {
+  const state = makeState(sceneKey);
+  const sandbox = {
+    g:state, view:"story", Math:Object.assign(Object.create(Math),{random:()=>0.1}),
+    initial:()=>makeState("hideout"),
+    log:(...a)=>state.log.push(a),
+    addItem:item=>{state.inventory.push({...item});return true;},
+    addStoryItem:item=>{state.inventory.push({...item});return true;},
+    removeItem:id=>{const i=state.inventory.findIndex(x=>x.id===id);if(i>=0)state.inventory.splice(i,1);return i>=0;},
+    has:id=>state.inventory.some(x=>x.id===id),
+    traderRep:(id,n)=>{state.reputation[id]=(state.reputation[id]||0)+n;},
+    damage:n=>{state.health=Math.max(0,state.health-n);if(!state.health){state.dead=true;state.scene="dead";}},
+    fight:()=>true, extract:()=>{state.raidActive=false;state.scene="hideout";},
+    secureChapter:()=>{state.stash.push(...state.inventory);state.inventory=[];state.raidActive=false;state.location="Hideout";},
+    turnInQuestItem:()=>true, awardXP:()=>{}, recordRaidVisit:()=>{}, recordRaidLoot:()=>{},
+    raidMissionProgress:()=>0, fmt:x=>String(x), save:()=>{}, render:()=>{},
+    alert:()=>{}, confirm:()=>true
+  };
+  vm.runInNewContext("(" + choice[2].toString() + ")()", sandbox, {timeout:1000});
+  if (!keys.has(state.scene)) throw new Error("transitioned to unknown scene: " + state.scene);
+}
+for (const [key, scene] of Object.entries(scenes)) {
+  if (!scene || !Array.isArray(scene.choices)) continue;
+  if (!scene.choices.length) failed.push(key + ": no choices");
+  for (const choice of scene.choices) {
+    try { runChoice(key, choice); checked++; }
+    catch (error) { failed.push(key + " / " + (choice[0] || "unnamed") + ": " + error.message); }
+  }
+}
+console.log("Story scenes:",keys.size,"| choices executed:",checked);
+if (failed.length) { console.error("Choice simulation failures ("+failed.length+"):");for(const item of failed.slice(0,40))console.error(" - "+item);process.exit(1); }
+console.log("All story choices executed without runtime errors or invalid scene transitions.");
