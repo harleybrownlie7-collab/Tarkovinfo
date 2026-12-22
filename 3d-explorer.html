@@ -567,12 +567,14 @@ function buildLandmark([name,gx,gy,w,d,h,material]){
  }
  if(name==='Warehouse 17'){
   wallBox(name,p,W,D,9.5,mats.wall);
-  for(let f=1;f<=2;f++){
-   landmarkPart('Warehouse 17 upper floor '+f,p.x,f*3.2,p.z,W-.8,.24,D-.8,mats.concrete);
+  const warehouse17Levels=[5.75,9.5]; // midpoints of the published 2nd/3rd-floor elevation bands
+  for(let f=0;f<warehouse17Levels.length;f++){
+   const levelY=warehouse17Levels[f];
+   landmarkPart('Warehouse 17 upper floor '+(f+2),p.x,levelY,p.z,W-.8,.24,D-.8,mats.concrete);
    // Service catwalks, a central aisle and maintenance-room partitions.
-   landmarkPart('Warehouse 17 catwalk '+f,p.x-W*.3,f*3.2+.18,p.z,W*.22,.18,D*.78,mats.metal);
-   landmarkPart('Warehouse 17 catwalk '+f,p.x+W*.3,f*3.2+.18,p.z,W*.22,.18,D*.78,mats.metal);
-   for(let n=0;n<4;n++)landmarkPart('Warehouse 17 partition '+f+' '+n,p.x,f*3.2+1.35,p.z-D*.32+n*D*.2,W*.48,2.7,.22,mats.wall);
+   landmarkPart('Warehouse 17 catwalk '+(f+2),p.x-W*.3,levelY+.18,p.z,W*.22,.18,D*.78,mats.metal);
+   landmarkPart('Warehouse 17 catwalk '+(f+2),p.x+W*.3,levelY+.18,p.z,W*.22,.18,D*.78,mats.metal);
+   for(let n=0;n<4;n++)landmarkPart('Warehouse 17 partition '+(f+2)+' '+n,p.x,levelY+1.35,p.z-D*.32+n*D*.2,W*.48,2.7,.22,mats.wall);
   }
   for(let n=0;n<5;n++){
    const x=p.x-W*.36+n*W*.18;
@@ -653,23 +655,10 @@ function extentPlate(label,minX,minY,maxX,maxY,elevation,material,thickness=.22)
  const slab=new THREE.Mesh(new THREE.BoxGeometry(w,thickness,d),material);
  slab.name=label;slab.position.set(p.x,elevation-thickness/2,p.z);scene.add(slab);return slab;
 }
-// Dorms overall extent is published as 165..243 / 125..190. The two
-// barracks are represented as separate blocks with an estimated central gap;
-// their individual split is a reconstruction, not a source-measured outline.
-{
- const a=mapPoint(181,157),b=mapPoint(226,157);
- for(let floor=1;floor<=2;floor++){
-  const y=floor*3.15;
-  extentPlate('Three-storey Dorms upper-floor footprint '+floor,165,125,198,190,y,mats.concrete);
-  extentPlate('Two-storey Dorms upper-floor footprint '+floor,210,125,243,190,y,mats.concrete);
- }
-}
-// Big Red has a mapped second-floor footprint; Skeleton's mapped second level
-// and Warehouse 17's second/third floors use their published elevation ranges.
-extentPlate('Big Red measured second floor',-223,-131,-199,-90,5.9,mats.concrete);
-extentPlate('Skeleton measured second floor',169,-160,239,3,6.0,mats.concrete);
-extentPlate('Warehouse 17 measured second floor',22,-38,73,57,5.75,mats.concrete);
-extentPlate('Warehouse 17 measured third floor',22,-73,73,-38,9.5,mats.concrete);
+// The floor elevations and extents are used inside each building's own
+// geometry builder to avoid overlaying duplicate slabs on the same level.
+// Big Red's upper mapped footprint is retained as a separately measured deck.
+extentPlate('Big Red mapped upper deck',-223,-131,-199,-90,5.9,mats.concrete);
 // Boiler building: twin-stack industrial plant linked to Warehouse 17's basement route.
 {
  const p=mapPoint(109,-49.5),w=31,d=27;
