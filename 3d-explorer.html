@@ -37,7 +37,7 @@ button,select{font:inherit;color:var(--text);background:#211a29;border:1px solid
 <p class="hint">WASD move · Mouse look · Shift sprint · C crouch · Space jump · Esc release mouse</p>
 </div></aside>
 <div class="crosshair"></div><div class="hud" id="status">CUSTOMS RECONSTRUCTION · CLICK ENTER TO BEGIN</div>
-<div id="start"><div class="start-card"><div class="eyebrow">TARKOVINFO / EXPERIMENTAL BUILD</div><h1>3D MAP EXPLORER</h1><p>Explore the first playable Customs environment using your keyboard and mouse.</p><button id="enter">ENTER ENVIRONMENT</button><p class="disclaimer">This is an evolving 3D Customs reconstruction. Major named landmarks are positioned from public Customs map coordinates; buildings now have enterable shells and Dorms has upper-floor structure. Terrain, exact footprints, interiors and some routes remain approximations—not a verified 1:1 recreation. Landmark reference: Tarkov.dev map data. Original 3D geometry by TarkovInfo. Use a desktop browser for the best experience.</p></div></div>
+<div id="start"><div class="start-card"><div class="eyebrow">TARKOVINFO / EXPERIMENTAL BUILD</div><h1>3D MAP EXPLORER</h1><p>Explore the first playable Customs environment using your keyboard and mouse.</p><button id="enter">ENTER ENVIRONMENT</button><p class="disclaimer">This is an evolving 3D Customs reconstruction. The coordinate-to-world scale is calibrated against the published Customs map bounds so the player and structures use metre-scale dimensions. Building footprints, terrain and routes are still being reconstructed and are not yet a verified 1:1 recreation. Landmark reference: Tarkov.dev map data. Original 3D geometry by TarkovInfo. Use a desktop browser for the best experience.</p></div></div>
 <div id="toast"></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
@@ -52,11 +52,12 @@ const sun=new THREE.DirectionalLight(0xffe5c4,2.1);sun.position.set(-65,100,35);
 // Customs is laid out in the published game-coordinate frame. The conversion keeps
 // landmark placement consistent with TarkovInfo's Customs coordinate metadata.
 // Match the same affine game-coordinate transform used by map-config.json.
-const MAP_SCALE=.239*.55;
+const WORLD_PER_PIXEL=2.7; // calibrated so the Customs coordinate bounds span roughly 690m x 350m
+const MAP_SCALE=.239*WORLD_PER_PIXEL;
 const mapPoint=(gx,gy)=>{
  const pixelX=.239*gx+168.65;
  const pixelY=.239*gy+136.35;
- return new THREE.Vector3((pixelX-531.24135)*.55,0,-(pixelY-267.587)*.55);
+ return new THREE.Vector3((pixelX-207.6)*WORLD_PER_PIXEL,0,-(pixelY-128)*WORLD_PER_PIXEL);
 };
 const mats={
  ground:new THREE.MeshStandardMaterial({color:0x58614c,roughness:1}),
@@ -189,7 +190,7 @@ function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
  }
  return {x:p.x,z:p.z,w:W,d:D,H};
 }
-const terrain=new THREE.Mesh(new THREE.PlaneGeometry(590,300,90,48),mats.ground);
+const terrain=new THREE.Mesh(new THREE.PlaneGeometry(720,390,90,48),mats.ground);
 terrain.rotation.x=-Math.PI/2;terrain.position.y=0;scene.add(terrain);
 // Woodland margins and the industrial/road network. Road centre-lines follow the
 // Customs coordinate frame; they are intentionally broad enough for vehicle routes.
@@ -277,7 +278,7 @@ function toggleGroup(type,on){markerGroups[type].visible=on}
 document.getElementById('lootToggle').addEventListener('change',e=>toggleGroup('loot',e.target.checked));
 document.getElementById('extractToggle').addEventListener('change',e=>toggleGroup('extract',e.target.checked));
 document.getElementById('bossToggle').addEventListener('change',e=>toggleGroup('boss',e.target.checked));
-function move(dt){const speed=player.crouch?3.0:(keys.ShiftLeft||keys.ShiftRight?10:5.3);const f=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));const r=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));const dir=new THREE.Vector3();if(keys.KeyW)dir.add(f);if(keys.KeyS)dir.sub(f);if(keys.KeyD)dir.add(r);if(keys.KeyA)dir.sub(r);if(dir.lengthSq())dir.normalize().multiplyScalar(speed*dt);const nx=player.pos.x+dir.x,nz=player.pos.z+dir.z;if(!collides(nx,player.pos.z))player.pos.x=nx;if(!collides(player.pos.x,nz))player.pos.z=nz;player.vel.y-=18*dt;player.pos.y+=player.vel.y*dt;if(player.pos.y< (player.crouch?1.05:1.7)){player.pos.y=player.crouch?1.05:1.7;player.vel.y=0;player.grounded=true}player.pos.x=Math.max(-292,Math.min(292,player.pos.x));player.pos.z=Math.max(-147,Math.min(147,player.pos.z))}
+function move(dt){const speed=player.crouch?3.0:(keys.ShiftLeft||keys.ShiftRight?10:5.3);const f=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));const r=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));const dir=new THREE.Vector3();if(keys.KeyW)dir.add(f);if(keys.KeyS)dir.sub(f);if(keys.KeyD)dir.add(r);if(keys.KeyA)dir.sub(r);if(dir.lengthSq())dir.normalize().multiplyScalar(speed*dt);const nx=player.pos.x+dir.x,nz=player.pos.z+dir.z;if(!collides(nx,player.pos.z))player.pos.x=nx;if(!collides(player.pos.x,nz))player.pos.z=nz;player.vel.y-=18*dt;player.pos.y+=player.vel.y*dt;if(player.pos.y< (player.crouch?1.05:1.7)){player.pos.y=player.crouch?1.05:1.7;player.vel.y=0;player.grounded=true}player.pos.x=Math.max(-350,Math.min(350,player.pos.x));player.pos.z=Math.max(-180,Math.min(180,player.pos.z))}
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(locked){move(dt);updateCamera()}renderer.render(scene,camera)}
 animate();setQuality();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
