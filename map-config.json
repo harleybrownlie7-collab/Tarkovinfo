@@ -4864,261 +4864,193 @@
       "labels": []
     },
     "icebreaker": {
-      "name": "icebreaker",
       "key": "icebreaker",
-      "bounds": [
-        [
-          77,
-          -64.5
-        ],
-        [
-          -65.5,
-          67.4
-        ]
-      ],
-      "transform": [
-        2,
-        125,
-        3.5,
-        91
-      ],
-      "coordinateRotation": 180,
+      "projection": "interactive",
       "tileSize": 256,
       "minZoom": 1,
-      "maxZoom": 5,
-      "svgPath": null,
-      "svgLayer": null,
-      "svgBounds": null,
-      "tilePath": "https://assets.tarkov.dev/maps/icebreaker/06_infirmary/{z}/{x}/{y}.png",
+      "maxZoom": 6,
+      "transform": [
+        1.4151464897733554,
+        30.99170812603648,
+        1.4151464897733554,
+        128.35378662244335
+      ],
+      "coordinateRotation": 180,
+      "bounds": [
+        [
+          21.9,
+          -90.7
+        ],
+        [
+          -22.099420166015626,
+          90.2
+        ]
+      ],
+      "author": "Tarkov.dev",
+      "authorLink": "https://tarkov.dev",
+      "tilePath": "https://maps.tarkov.dev/icebreaker/0_infirmary/{z}/{x}/{y}.png",
+      "heightRange": [
+        18.2,
+        20.8
+      ],
+      "layerLabel": "Infirmary (0)",
       "layers": [
         {
-          "name": "Infirmary",
-          "svgLayer": null,
-          "tilePath": "https://assets.tarkov.dev/maps/icebreaker/06_infirmary/{z}/{x}/{y}.png",
-          "show": true,
+          "name": "Helipad (1)",
+          "tilePath": "https://maps.tarkov.dev/icebreaker/1_helipad/{z}/{x}/{y}.png",
+          "show": false,
           "extents": [
             {
               "height": [
-                18.92,
-                19.56
+                20.8,
+                23.5
               ]
             }
           ]
         },
         {
-          "name": "Helipad",
-          "svgLayer": null,
-          "tilePath": "https://assets.tarkov.dev/maps/icebreaker/07_helipad/{z}/{x}/{y}.png",
+          "name": "Gym/Canteen (2)",
+          "tilePath": "https://maps.tarkov.dev/icebreaker/2_gym_canteen/{z}/{x}/{y}.png",
           "show": false,
           "extents": [
             {
               "height": [
-                19.57,
-                22.1
+                23.5,
+                26.4
               ]
             }
           ]
         },
         {
-          "name": "Gym/Canteen",
-          "svgLayer": null,
-          "tilePath": "https://assets.tarkov.dev/maps/icebreaker/08_gym-canteen/{z}/{x}/{y}.png",
+          "name": "Archives (3)",
+          "tilePath": "https://maps.tarkov.dev/icebreaker/3_archives/{z}/{x}/{y}.png",
           "show": false,
           "extents": [
             {
               "height": [
-                22.2,
-                25.2
+                26.4,
+                29.1
               ]
             }
           ]
         },
         {
-          "name": "Accommodation (lower)",
-          "svgLayer": null,
-          "tilePath": "https://assets.tarkov.dev/maps/icebreaker/09_accommodation_lower/{z}/{x}/{y}.png",
+          "name": "Conference Room (4)",
+          "tilePath": "https://maps.tarkov.dev/icebreaker/4_conference_room/{z}/{x}/{y}.png",
           "show": false,
           "extents": [
             {
               "height": [
-                25.3,
-                28.2
+                29.1,
+                31.6
               ]
             }
           ]
         },
         {
-          "name": "Accommodation (mid)",
-          "svgLayer": null,
-          "tilePath": "https://assets.tarkov.dev/maps/icebreaker/10_accommodation_mid/{z}/{x}/{y}.png",
+          "name": "Cabins (5)",
+          "tilePath": "https://maps.tarkov.dev/icebreaker/5_cabins/{z}/{x}/{y}.png",
           "show": false,
           "extents": [
             {
               "height": [
-                28.3,
-                31.3
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Accommodation (upper)",
-          "svgLayer": null,
-          "tilePath": "https://assets.tarkov.dev/maps/icebreaker/11_accommodation_upper/{z}/{x}/{y}.png",
-          "show": false,
-          "extents": [
-            {
-              "height": [
-                31.4,
+                31.6,
                 34.4
               ]
             }
           ]
         },
         {
-          "name": "Officers' Deck",
-          "svgLayer": null,
-          "tilePath": "https://assets.tarkov.dev/maps/icebreaker/12_officers_deck/{z}/{x}/{y}.png",
+          "name": "Officers' Deck (6)",
+          "tilePath": "https://maps.tarkov.dev/icebreaker/6_officers_deck/{z}/{x}/{y}.png",
           "show": false,
           "extents": [
             {
               "height": [
-                34.5,
-                37.5
+                34.4,
+                37.1
               ]
             }
           ]
         },
         {
-          "name": "Stairs (blocked)",
-          "svgLayer": null,
-          "tilePath": "https://assets.tarkov.dev/maps/icebreaker/13_stairs_blocked/{z}/{x}/{y}.png",
+          "name": "Stairs (blocked) (7)",
+          "tilePath": "https://maps.tarkov.dev/icebreaker/7_stairs_blocked/{z}/{x}/{y}.png",
           "show": false,
           "extents": [
             {
               "height": [
-                37.6,
-                40.6
+                37.1,
+                39.8
               ]
             }
           ]
         },
         {
-          "name": "Bridge",
-          "svgLayer": null,
-          "tilePath": "https://assets.tarkov.dev/maps/icebreaker/14_bridge/{z}/{x}/{y}.png",
+          "name": "Bridge (8)",
+          "tilePath": "https://maps.tarkov.dev/icebreaker/8_bridge/{z}/{x}/{y}.png",
           "show": false,
           "extents": [
             {
               "height": [
-                40.7,
-                43.7
+                39.8,
+                43
               ]
             }
           ]
         },
         {
-          "name": "Bridge Roof",
-          "svgLayer": null,
-          "tilePath": "https://assets.tarkov.dev/maps/icebreaker/15_bridge_roof/{z}/{x}/{y}.png",
+          "name": "Bridge Roof (9)",
+          "tilePath": "https://maps.tarkov.dev/icebreaker/9_bridge_roof/{z}/{x}/{y}.png",
           "show": false,
           "extents": [
             {
               "height": [
-                43.8,
+                43,
                 10000
               ]
             }
           ]
         },
         {
-          "name": "Control Room",
-          "svgLayer": null,
-          "tilePath": "https://assets.tarkov.dev/maps/icebreaker/00_control_room/{z}/{x}/{y}.png",
+          "name": "Engine Room (-3)",
+          "tilePath": "https://maps.tarkov.dev/icebreaker/-3_engine_room/{z}/{x}/{y}.png",
           "show": false,
           "extents": [
             {
               "height": [
-                -10000,
-                3.5
+                -100,
+                12.9
               ]
             }
           ]
         },
         {
-          "name": "Engine Room",
-          "svgLayer": null,
-          "tilePath": "https://assets.tarkov.dev/maps/icebreaker/01_engine_room/{z}/{x}/{y}.png",
-          "show": false,
-          "extents": [
-            {
-              "height": [
-                3.6,
-                5.6
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Engine Room (upper)",
-          "svgLayer": null,
-          "tilePath": "https://assets.tarkov.dev/maps/icebreaker/02_engine_room_upper/{z}/{x}/{y}.png",
+          "name": "Fuel Pumps (-2)",
+          "tilePath": "https://maps.tarkov.dev/icebreaker/-2_fuel_pumps/{z}/{x}/{y}.png",
           "show": false,
           "extents": [
             {
               "height": [
                 5.7,
-                8.7
+                15.6
               ]
             }
           ]
         },
         {
-          "name": "Fuel Pumps (lower)",
-          "svgLayer": null,
-          "tilePath": "https://assets.tarkov.dev/maps/icebreaker/03_fuel_pumps_lower/{z}/{x}/{y}.png",
+          "name": "Storage/Security (-1)",
+          "tilePath": "https://maps.tarkov.dev/icebreaker/-1_storage_security/{z}/{x}/{y}.png",
           "show": false,
           "extents": [
             {
               "height": [
-                8.8,
-                11.8
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Fuel Pumps",
-          "svgLayer": null,
-          "tilePath": "https://assets.tarkov.dev/maps/icebreaker/04_fuel_pumps/{z}/{x}/{y}.png",
-          "show": false,
-          "extents": [
-            {
-              "height": [
-                11.9,
-                14.9
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Storage/Security",
-          "svgLayer": null,
-          "tilePath": "https://assets.tarkov.dev/maps/icebreaker/05_storage_ecurity/{z}/{x}/{y}.png",
-          "show": false,
-          "extents": [
-            {
-              "height": [
-                15,
-                18.93
+                15.6,
+                18.2
               ]
             }
           ]
         }
-      ],
-      "heightRange": [
-        18.92,
-        19.56
       ],
       "labels": []
     },
