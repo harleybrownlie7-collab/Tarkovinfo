@@ -194,18 +194,43 @@ const terrain=new THREE.Mesh(new THREE.PlaneGeometry(720,390,90,48),mats.ground)
 terrain.rotation.x=-Math.PI/2;terrain.position.y=0;scene.add(terrain);
 // Woodland margins and the industrial/road network. Road centre-lines follow the
 // Customs coordinate frame; they are intentionally broad enough for vehicle routes.
-path([[-350,-250],[-270,-230],[-210,-210],[-150,-170],[-90,-120],[-45,-80],[20,-40],[95,0],[180,35],[270,70],[390,105],[520,150],[690,205]],15,mats.road);
-path([[-300,190],[-220,150],[-145,105],[-70,55],[10,10],[85,-35],[165,-75],[260,-120],[360,-165],[500,-210],[650,-245]],12,mats.road);
-path([[-250,-60],[-160,-55],[-75,-45],[20,-35],[120,-25],[230,-15],[350,-5],[480,10],[620,25]],9,mats.gravel);
-path([[-330,-190],[-270,-150],[-210,-110],[-150,-70],[-90,-25],[-30,20],[40,60],[120,100],[210,145]],8,mats.gravel);
-// River valley forms the western dividing feature, with two traversable crossings.
-const river=groundRect(mapPoint(-70,0).x,0,30*MAP_SCALE,298*MAP_SCALE,mats.water);
-river.position.x=mapPoint(-70,0).x;
+// Primary vehicle routes: western customs road, bridge approach and the
+// long eastbound industrial road through the centre of the map.
+path([[-340,-180],[-300,-145],[-260,-110],[-225,-78],[-190,-48],[-155,-20],[-125,4],[-95,18],[-62,24],[-20,20],[30,10],[85,-4],[145,-18],[210,-35],[280,-52],[360,-72],[450,-92],[555,-112],[665,-132]],13,mats.road);
+path([[-345,-235],[-300,-210],[-260,-183],[-225,-155],[-195,-128],[-170,-100],[-145,-70],[-122,-35],[-105,0]],8,mats.gravel);
+path([[-80,190],[-30,170],[25,150],[80,130],[130,108],[180,88],[235,70],[300,48],[370,30],[455,12],[555,-4],[665,-20]],8,mats.gravel);
+path([[35,-185],[100,-170],[170,-155],[240,-140],[315,-125],[395,-112],[475,-100],[565,-88],[665,-75]],7,mats.gravel);
+path([[-310,95],[-260,72],[-215,48],[-170,28],[-125,15],[-90,10]],6,mats.gravel);
+// The Customs river is a north/south barrier on the western side. Build a
+// meandering water polygon in the map coordinate frame rather than a flat rectangle.
+function polygonGround(gamePoints,material,y=.025){
+ const shape=new THREE.Shape();
+ gamePoints.forEach(([gx,gy],i)=>{
+  const p=mapPoint(gx,gy);
+  const x=p.x, localY=-p.z;
+  if(i===0)shape.moveTo(x,localY);else shape.lineTo(x,localY);
+ });
+ shape.closePath();
+ const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape),material);
+ mesh.rotation.x=-Math.PI/2;mesh.position.y=y;scene.add(mesh);return mesh;
+}
+polygonGround([
+ [-91,205],[-83,150],[-86,100],[-78,55],[-81,10],[-75,-35],[-78,-85],[-72,-145],[-65,-220],
+ [-48,-220],[-56,-150],[-60,-90],[-61,-40],[-65,5],[-60,55],[-66,105],[-63,155],[-70,205]
+],mats.water,.02);
+// Raised banks and gravel approaches give the crossing points visible context.
+path([[-91,205],[-86,120],[-83,45],[-81,-35],[-77,-120],[-65,-220]],5,mats.sand);
+path([[-48,205],[-55,120],[-57,45],[-60,-35],[-61,-120],[-50,-220]],4,mats.gravel);
 for(const [gx,gy,label] of [[-69,9,'Main Bridge'],[-66,46,'Junk Bridge']]){
  const p=mapPoint(gx,gy);
- const bridge=box(label,p.x,.45,p.z,34*MAP_SCALE,.8,15*MAP_SCALE,mats.concrete,false);
- bridge.rotation.y=Math.PI/2;
- for(let side of [-1,1])box(label+' rail',p.x+side*8*MAP_SCALE,.95,p.z,1*MAP_SCALE,.8,15*MAP_SCALE,mats.metal,false);
+ // Deck spans east-west across the river. Rails run along the north/south edges.
+ box(label+' concrete deck',p.x,.28,p.z,26,.55,9,mats.concrete,false);
+ for(const side of [-1,1]){
+  box(label+' guardrail',p.x,.9,p.z+side*4.25,26,.8,.22,mats.metal,false);
+  for(let n=0;n<9;n++)box(label+' rail post',p.x-11+n*2.75,1.05,p.z+side*4.25,.18,1.1,.18,mats.metal,false);
+ }
+ // Collision strip keeps the player on the deck while crossing the water.
+ colliders.push({x1:p.x-13,x2:p.x+13,z1:p.z-4.5,z2:p.z+4.5});
 }
 // Railway corridor and parallel sleepers.
 path([[-330,120],[-220,112],[-100,105],[20,100],[150,92],[280,85],[420,72],[560,58],[680,45]],4,mats.road);
