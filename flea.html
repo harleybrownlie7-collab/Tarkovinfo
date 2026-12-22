@@ -127,14 +127,14 @@ function historyKey(item){return "tarkovinfo-flea-history:"+state.mode+":"+(item
 function readHistory(item){try{return JSON.parse(localStorage.getItem(historyKey(item))||"[]")}catch{return []}}
 function recordHistory(item){const price=itemPrice(item);if(!price)return;const rows=readHistory(item),now=Date.now(),last=rows[rows.length-1];if(!last||now-last.time>=4*60*1000){rows.push({time:now,price});const cutoff=now-30*24*60*60*1000;const recent=rows.filter(x=>x.time>=cutoff).slice(-8640);try{localStorage.setItem(historyKey(item),JSON.stringify(recent))}catch(error){console.warn("Could not save local market history:",error)}}}
 async function selectItem(item,loadHistory=true){
- state.selected=item;recordHistory(item);state.history=readHistory(item);$("detail").innerHTML='<div class="detail-empty">Loading item intelligence…</div>';
+ state.selected=item;recordHistory(item);state.history=readHistory(item).filter(point=>point.time>=Date.now()-7*24*60*60*1000);$("detail").innerHTML='<div class="detail-empty">Loading item intelligence…</div>';
  const img=imageUrl(item),price=itemPrice(item),avg=avgPrice(item),change=itemChange(item);
- $("detail").innerHTML='<div class="detail-top">'+(img?'<img src="'+esc(img)+'" alt="">':'')+'<div class="detail-heading"><div><h3>'+esc(item.displayName||item.displayShortName)+'</h3><small>'+esc(item.displayShortName||"Escape from Tarkov item")+'</small></div><button type="button" class="detail-close" id="closeDetail" aria-label="Close item details">✕ CLOSE</button></div></div><div class="detail-price">'+(hasMarket(item)?money(price):'NOT ON FLEA')+'</div><div class="detail-meta">'+(hasMarket(item)?'Lowest known market price · ':'This item is not currently listed on the · ')+labelMode(state.mode)+'</div><div class="detail-grid"><div class="detail-stat"><small>24H AVERAGE</small><strong>'+money(avg)+'</strong></div><div class="detail-stat"><small>48H CHANGE</small><strong class="'+changeClass(change)+'">'+pct(change)+'</strong></div><div class="detail-stat"><small>BASE VALUE</small><strong>'+money(item.basePrice)+'</strong></div><div class="detail-stat"><small>INVENTORY SIZE</small><strong>'+slots(item)+' slot'+(slots(item)===1?"":"s")+'</strong></div></div><div class="chart-wrap"><canvas id="historyChart"></canvas></div><div class="chart-note" id="historyNote">Loading historical market readings…</div>';
+ $("detail").innerHTML='<div class="detail-top">'+(img?'<img src="'+esc(img)+'" alt="">':'')+'<div class="detail-heading"><div><h3>'+esc(item.displayName||item.displayShortName)+'</h3><small>'+esc(item.displayShortName||"Escape from Tarkov item")+'</small></div><button type="button" class="detail-close" id="closeDetail" aria-label="Close item details">✕ CLOSE</button></div></div><div class="detail-price">'+(hasMarket(item)?money(price):'NOT ON FLEA')+'</div><div class="detail-meta">'+(hasMarket(item)?'Lowest known market price · ':'This item is not currently listed on the · ')+labelMode(state.mode)+'</div><div class="detail-grid"><div class="detail-stat"><small>24H AVERAGE</small><strong>'+money(avg)+'</strong></div><div class="detail-stat"><small>48H CHANGE</small><strong class="'+changeClass(change)+'">'+pct(change)+'</strong></div><div class="detail-stat"><small>BASE VALUE</small><strong>'+money(item.basePrice)+'</strong></div><div class="detail-stat"><small>INVENTORY SIZE</small><strong>'+slots(item)+' slot'+(slots(item)===1?"":"s")+'</strong></div></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px"><strong style="font-size:11px;letter-spacing:1px;color:var(--accent)">7-DAY PRICE HISTORY</strong><small style="font-size:10px;color:var(--muted)">Last seven days</small></div><div class="chart-wrap"><canvas id="historyChart"></canvas></div><div class="chart-note" id="historyNote">Loading seven-day price history…</div>';
  if(loadHistory)await loadHistoryFor(item);
  else drawHistory();
 }
 async function loadHistoryFor(item){
- const fallback=readHistory(item);
+ const cutoff=Date.now()-7*24*60*60*1000;const fallback=readHistory(item).filter(point=>point.time>=cutoff);
  try{
   const params=new URLSearchParams({mode:state.mode,itemId:item.id||item.bsgId||""});
   const response=await fetch("/api/flea/history?"+params.toString(),{cache:"no-store"});
@@ -148,13 +148,20 @@ async function loadHistoryFor(item){
 function drawHistory(){
  const canvas=$("historyChart");if(!canvas)return;const ctx=canvas.getContext("2d"),w=canvas.clientWidth||300,h=canvas.clientHeight||190,dpr=window.devicePixelRatio||1;
  canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
- const points=state.history.map(x=>Number(x.price??x.lowestPrice??x.avgPrice)).filter(n=>Number.isFinite(n)&&n>0);
- if(points.length<2){$("historyNote").textContent=points.length?"One local reading saved. Leave the page open and the tracker will build a price history every five minutes.":"Local price history starts recording when this item is selected; readings are stored in this browser.";return}
- const min=Math.min(...points),max=Math.max(...points),range=Math.max(1,max-min),pad=12;
- ctx.strokeStyle="#403447";ctx.lineWidth=1;for(let i=0;i<4;i++){const y=pad+(h-pad*2)*i/3;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
- ctx.beginPath();points.forEach((v,i)=>{const x=pad+(w-pad*2)*i/(points.length-1),y=h-pad-(v-min)/range*(h-pad*2);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});
- ctx.strokeStyle="#bf8bed";ctx.lineWidth=2.2;ctx.stroke();
- const last=points[points.length-1],first=points[0],firstTime=state.history[0]?.time,lastTime=state.history[state.history.length-1]?.time;$("historyNote").textContent=points.length+" browser-saved readings · "+(firstTime?new Date(firstTime).toLocaleString():"")+" to "+(lastTime?new Date(lastTime).toLocaleString():"")+" · this browser only";
+ const cutoff=Date.now()-7*24*60*60*1000;
+ const history=state.history.filter(x=>Number(x.time)>=cutoff&&Number(x.price)>0);
+ const points=history.map(x=>Number(x.price));
+ if(points.length<2){$("historyNote").textContent=points.length?"One price reading available in the last seven days. More readings will build the graph as the collector updates.":"No seven-day history has been collected for this item yet. The graph will fill as new market readings are recorded.";return}
+ const min=Math.min(...points),max=Math.max(...points),range=Math.max(1,max-min),left=54,right=10,top=12,bottom=25,plotW=w-left-right,plotH=h-top-bottom;
+ ctx.font="10px Segoe UI, Arial";ctx.textAlign="right";ctx.textBaseline="middle";
+ for(let i=0;i<4;i++){const value=max-range*i/3,y=top+plotH*i/3;ctx.strokeStyle="#403447";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillStyle="#9e94a6";ctx.fillText("₽"+Math.round(value).toLocaleString("en-GB"),left-7,y)}
+ const firstTime=Number(history[0].time),lastTime=Number(history[history.length-1].time);
+ ctx.textAlign="left";ctx.textBaseline="bottom";ctx.fillStyle="#9e94a6";ctx.fillText(new Date(firstTime).toLocaleDateString("en-GB",{day:"numeric",month:"short"}),left,h-3);
+ ctx.textAlign="right";ctx.fillText(new Date(lastTime).toLocaleDateString("en-GB",{day:"numeric",month:"short"}),w-right,h-3);
+ const coords=history.map((point,i)=>({x:left+(Number(point.time)-firstTime)/Math.max(1,lastTime-firstTime)*plotW,y:top+(max-Number(point.price))/range*plotH}));
+ ctx.beginPath();coords.forEach((p,i)=>{if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)});ctx.strokeStyle="#bf8bed";ctx.lineWidth=2.4;ctx.lineJoin="round";ctx.stroke();
+ const last=coords[coords.length-1];ctx.beginPath();ctx.arc(last.x,last.y,3.5,0,Math.PI*2);ctx.fillStyle="#e8d8f4";ctx.fill();
+ $("historyNote").textContent=history.length+" collected price readings · "+money(min)+" low · "+money(max)+" high · last seven days";
 }
 $("mode").addEventListener("change",()=>{state.selected=null;state.history=[];loadMarket()});
 $("search").addEventListener("input",render);$("sort").addEventListener("change",render);$("refresh").addEventListener("click",loadMarket);
