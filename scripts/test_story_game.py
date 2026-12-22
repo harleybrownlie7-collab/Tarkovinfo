@@ -16,7 +16,7 @@ def require(condition: bool, message: str) -> None:
         raise SystemExit("FAIL: " + message)
     print("PASS: " + message)
 
-scripts = re.findall(r"<script>([\\s\\S]*?)</script>", GAME)
+scripts = re.findall(r"<script>([\s\S]*?)</script>", GAME)
 require(len(scripts) == 1, "exactly one inline game script exists")
 with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as handle:
     handle.write(scripts[0])
@@ -27,8 +27,8 @@ try:
 finally:
     js_path.unlink(missing_ok=True)
 
-scene_keys = set(re.findall(r"(?:^|[,{]\\s*)([a-z][a-z0-9]+):\\{label:", GAME))
-scene_targets = set(re.findall(r'g\\.scene\\s*=\\s*["\\']([a-z0-9]+)["\\']', GAME))
+scene_keys = set(re.findall(r"(?:^|[,{]\s*)([a-z][a-z0-9]+):\{label:", GAME))
+scene_targets = set(re.findall(r'g\.scene\s*=\s*["\']([a-z0-9]+)["\']', GAME))
 missing = sorted(scene_targets - scene_keys)
 require(bool(scene_keys), "story scene registry is present")
 require(not missing, "all literal scene transitions resolve" + (": " + ", ".join(missing) if missing else ""))
@@ -47,12 +47,12 @@ for name in ["MAP_RAID_ROUTES", "MAP_RAID_LOOT", "MAP_ENCOUNTERS"]:
         if quote:
             if escaped:
                 escaped = False
-            elif char == "\\\\":
+            elif char == "\\":
                 escaped = True
             elif char == quote:
                 quote = None
             continue
-        if char in "\\\"'":
+        if char in "\"'":
             quote = char
         elif char == "{":
             depth += 1
@@ -62,16 +62,16 @@ for name in ["MAP_RAID_ROUTES", "MAP_RAID_LOOT", "MAP_ENCOUNTERS"]:
                 end = index + 1
                 break
     body = GAME[brace:end] if end else ""
-    keys = set(re.findall(r"(?:^|[,\\n])\\s*([A-Za-z][A-Za-z0-9]*):\\s*\\[", body))
+    keys = set(re.findall(r"(?:^|[,\n])\s*([A-Za-z][A-Za-z0-9]*):\s*\[", body))
     absent = sorted(set(maps) - keys)
     require(not absent, name + " covers all eight maps" + (": " + ", ".join(absent) if absent else ""))
 
-story_maps = re.search(r"STORY_MAPS=\\[(.*?)\\];", GAME, re.S)
+story_maps = re.search(r"STORY_MAPS=\[(.*?)\];", GAME, re.S)
 require(bool(story_maps), "story map unlock table exists")
-unlock_levels = [int(x) for x in re.findall(r'\\["[A-Za-z]+",([0-9]+),', story_maps.group(1))]
+unlock_levels = [int(x) for x in re.findall(r'\["[A-Za-z]+",([0-9]+),', story_maps.group(1))]
 require(unlock_levels == [1, 1, 2, 3, 4, 5, 6, 7], "map unlocks follow the campaign progression")
 for scene in ["wake", "dorms", "interchange", "reserve", "lighthouse", "labs", "labsarchive", "labsending", "escapeending", "borderfailed"]:
-    require(re.search(r"(?:^|[,{]\\s*)" + re.escape(scene) + r":\\{label:", GAME) is not None, scene + " campaign scene exists")
+    require(re.search(r"(?:^|[,{]\s*)" + re.escape(scene) + r":\{label:", GAME) is not None, scene + " campaign scene exists")
 
 require("cloudSaveQueue" in GAME and "cloudSaveVersion" in GAME and "flushCloudSave" in GAME, "cloud saves are queued and versioned")
 require('await flushCloudSave();await api("logout","POST",{})' in GAME, "sign-out waits for the latest cloud save")
@@ -81,7 +81,7 @@ require('g.flags.finalEnding==="PROFIT"||g.cash>=200000||g.flags.surfaceRouteRea
 require('&&!g.flags.surfaceRouteReady)g.cash-=200000' in GAME, "prepared surface route does not create negative cash")
 
 for table in ["game_users", "game_sessions", "game_saves", "game_auth_limits"]:
-    require(re.search(r"CREATE TABLE IF NOT EXISTS\\s+" + table + r"\\b", SQL, re.I) is not None, "D1 migration creates " + table)
+    require(re.search(r"CREATE TABLE IF NOT EXISTS\s+" + table + r"\b", SQL, re.I) is not None, "D1 migration creates " + table)
 for route in ["/api/game/register", "/api/game/login", "/api/game/logout", "/api/game/me", "/api/game/state"]:
     require(route.split("/")[-1] in API, "account API supports " + route)
 require("validateState(state)" in API and "state.stash" in API, "API validates per-player campaign and stash saves")
