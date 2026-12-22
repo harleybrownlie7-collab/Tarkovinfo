@@ -159,13 +159,19 @@ function drawHistory(){
   ctx.fillStyle="#b8adbf";ctx.fillText(value===0?"₽0":"₽"+(value/1000000).toFixed(0)+"m",left-8,y);
  }
  const firstTime=cutoff,lastTime=now;
- ctx.textAlign="left";ctx.textBaseline="bottom";ctx.fillStyle="#9e94a6";
- ctx.fillText(new Date(firstTime).toLocaleDateString("en-GB",{day:"numeric",month:"short"}),left,h-3);
- ctx.textAlign="right";ctx.fillText(new Date(lastTime).toLocaleDateString("en-GB",{day:"numeric",month:"short"}),w-right,h-3);
+ ctx.textAlign="center";ctx.textBaseline="bottom";ctx.fillStyle="#9e94a6";
+ for(let day=0;day<=7;day++){
+  const tickTime=cutoff+day*86400000;
+  if(tickTime>now)continue;
+  const x=xFor(tickTime);
+  ctx.strokeStyle="#302638";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,top+plotH);ctx.stroke();
+  const label=new Date(tickTime).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+  ctx.fillText(label,Math.max(left+18,Math.min(w-right-18,x)),h-3);
+ }
  if(!history.length){
   $("historyDays").innerHTML="";
   $("historyReading").textContent="No recorded price readings yet.";
-  $("historyNote").textContent="The chart will draw a line as the shared tracker records prices.";
+  $("historyNote").textContent="The chart will plot hourly shared readings and any price changes recorded between hours.";
   return;
  }
  const yFor=price=>top+plotH-(Math.min(ceiling,Number(price))/ceiling)*plotH;
@@ -175,6 +181,8 @@ function drawHistory(){
   ctx.beginPath();coords.forEach((p,i)=>{if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)});
   ctx.strokeStyle="#bf8bed";ctx.lineWidth=2.4;ctx.lineJoin="round";ctx.stroke();
  }
+ // Small markers expose individual hourly snapshots and any genuine price changes between them.
+ coords.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,1.8,0,Math.PI*2);ctx.fillStyle="#d9b7f4";ctx.fill()});
  const grouped=new Map();
  history.forEach(point=>{const key=new Date(Number(point.time)).toISOString().slice(0,10);grouped.set(key,point)});
  state.dailyHistory=Array.from(grouped.entries()).map(([day,point])=>({day,point}));
@@ -196,7 +204,7 @@ function drawHistory(){
   $("historyReading").innerHTML='<strong>'+money(chosen.point.price)+'</strong> · '+t.toLocaleString("en-GB",{weekday:"long",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
  }
  const prices=history.map(x=>Number(x.price));
- $("historyNote").textContent=history.length+" actual shared readings · seven-day range "+money(Math.min(...prices))+"–"+money(Math.max(...prices))+(Math.max(...prices)>ceiling?" · values above ₽100m are capped at the chart ceiling":"");
+ $("historyNote").textContent=history.length+" actual shared readings across seven days · hourly baseline plus detected price changes · range "+money(Math.min(...prices))+"–"+money(Math.max(...prices))+(Math.max(...prices)>ceiling?" · values above ₽100m are capped at the chart ceiling":"");
 }
 $("mode").addEventListener("change",()=>{state.selected=null;state.history=[];state.dailyHistory=[];state.selectedHistoryDay=null;loadMarket()});
 $("search").addEventListener("input",render);$("sort").addEventListener("change",render);$("refresh").addEventListener("click",loadMarket);
