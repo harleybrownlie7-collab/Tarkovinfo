@@ -47,7 +47,7 @@ for name in ["MAP_RAID_ROUTES", "MAP_RAID_LOOT", "MAP_ENCOUNTERS"]:
         if quote:
             if escaped:
                 escaped = False
-            elif char == "\\":
+            elif char == "\":
                 escaped = True
             elif char == quote:
                 quote = None
