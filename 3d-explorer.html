@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d0a10">
+<title>TARKOV INFO | 3D Explorer</title>
+<style>
+:root{color-scheme:dark;--bg:#0d0a10;--panel:#18131c;--line:#493858;--accent:#bf8bed;--text:#eee8f3;--muted:#a79bad}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",Arial,sans-serif}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+.topbar{position:fixed;z-index:5;left:0;right:0;top:0;display:flex;align-items:center;gap:16px;padding:12px 18px;background:linear-gradient(#100c15ed,#100c15a8,transparent);pointer-events:none}
+.brand{color:var(--accent);font-weight:950;letter-spacing:2px;text-decoration:none;pointer-events:auto}.brand span{color:#f1ebf5}.topbar .sub{font-size:10px;letter-spacing:2px;color:#c9bdd1}.top-actions{margin-left:auto;display:flex;gap:7px;pointer-events:auto}
+button,select{font:inherit;color:var(--text);background:#211a29;border:1px solid #59456b;border-radius:4px;padding:8px 11px;cursor:pointer}button:hover,select:hover{border-color:var(--accent);color:#fff}
+.panel{position:fixed;z-index:4;top:70px;left:16px;width:225px;background:#151019eF;border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 35px #0008;backdrop-filter:blur(9px)}
+.panel h2{font-size:11px;letter-spacing:1.8px;color:var(--accent);margin:0;padding:12px 14px;border-bottom:1px solid #34283e}
+.panel-body{padding:12px 14px}.field{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 11px;color:#d8cfe0;font-size:12px}.field:last-child{margin-bottom:0}.field input{accent-color:var(--accent)}
+#mapSelect{width:100%;margin-bottom:12px}.hint{font-size:10px;color:var(--muted);line-height:1.55}
+.hud{position:fixed;z-index:3;left:50%;bottom:20px;transform:translateX(-50%);padding:8px 13px;background:#100c15c9;border:1px solid #51405d;border-radius:4px;color:#ded4e5;font-size:11px;letter-spacing:.4px;white-space:nowrap;pointer-events:none}
+.crosshair{position:fixed;z-index:2;left:50%;top:50%;width:12px;height:12px;transform:translate(-50%,-50%);pointer-events:none;opacity:.8}.crosshair:before,.crosshair:after{content:"";position:absolute;background:#eee;width:1px;height:12px;left:5px;top:0}.crosshair:after{transform:rotate(90deg)}
+#start{position:fixed;z-index:10;inset:0;display:grid;place-items:center;background:#09070bdc;padding:20px}
+.start-card{width:min(520px,100%);padding:28px;background:linear-gradient(145deg,#211929,#100d14);border:1px solid #624a76;border-radius:8px;box-shadow:0 20px 70px #000a;text-align:center}
+.eyebrow{font-size:10px;letter-spacing:3px;color:var(--accent);font-weight:800}.start-card h1{font-size:clamp(28px,5vw,44px);line-height:1;margin:12px 0}.start-card p{color:var(--muted);font-size:13px}.start-card button{margin-top:12px;padding:12px 22px;background:#4b3560;border-color:#9d75bd;font-weight:800;letter-spacing:1px}
+.disclaimer{font-size:10px!important;border-top:1px solid #403047;padding-top:12px;margin-top:18px}
+#toast{position:fixed;z-index:6;right:16px;bottom:18px;max-width:300px;background:#18131deF;border:1px solid var(--line);border-radius:5px;padding:10px 13px;color:#d9cce2;font-size:11px;display:none}
+@media(max-width:650px){.panel{top:auto;bottom:65px;left:10px;width:190px}.topbar{padding:10px}.topbar .sub{display:none}.top-actions button{padding:7px;font-size:11px}.hud{font-size:9px;bottom:10px}.panel-body{padding:9px 11px}.field{margin-bottom:7px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<header class="topbar"><a class="brand" href="index.html">TARKOV <span>INFO</span></a><span class="sub">FIELD SYSTEMS / 3D EXPLORER</span><div class="top-actions"><button id="quality">QUALITY: MEDIUM</button><button id="exit" onclick="location.href='maps.html'">BACK TO MAPS</button></div></header>
+<aside class="panel"><h2>EXPLORER CONTROLS</h2><div class="panel-body">
+<select id="mapSelect" aria-label="Select map"><option value="customs">Customs — prototype</option><option disabled>Factory — in development</option><option disabled>Woods — in development</option></select>
+<label class="field"><span>Loot markers</span><input id="lootToggle" type="checkbox" checked></label>
+<label class="field"><span>Extract markers</span><input id="extractToggle" type="checkbox" checked></label>
+<label class="field"><span>Boss markers</span><input id="bossToggle" type="checkbox" checked></label>
+<p class="hint">WASD move · Mouse look · Shift sprint · C crouch · Space jump · Esc release mouse</p>
+</div></aside>
+<div class="crosshair"></div><div class="hud" id="status">CUSTOMS PROTOTYPE · CLICK ENTER TO BEGIN</div>
+<div id="start"><div class="start-card"><div class="eyebrow">TARKOVINFO / EXPERIMENTAL BUILD</div><h1>3D MAP EXPLORER</h1><p>Explore the first playable Customs environment using your keyboard and mouse.</p><button id="enter">ENTER ENVIRONMENT</button><p class="disclaimer">This is an early, original 3D blockout built for testing movement, browser performance and map systems. It is not yet a dimensionally accurate recreation of the official Escape from Tarkov map. Use a desktop browser for the best experience.</p></div></div>
+<div id="toast"></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+const host=document.getElementById('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa3a1);scene.fog=new THREE.Fog(0x9aa3a1,75,245);
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdce7f0,0x45433c,2.0));
+const sun=new THREE.DirectionalLight(0xffe5c4,2.1);sun.position.set(-65,100,35);scene.add(sun);
+const mats={ground:new THREE.MeshStandardMaterial({color:0x65685b,roughness:1}),road:new THREE.MeshStandardMaterial({color:0x383a38,roughness:1}),concrete:new THREE.MeshStandardMaterial({color:0x77766f,roughness:1}),wall:new THREE.MeshStandardMaterial({color:0x77766c,roughness:.95}),roof:new THREE.MeshStandardMaterial({color:0x373b3a,roughness:.9}),rust:new THREE.MeshStandardMaterial({color:0x754c36,roughness:.9}),container:new THREE.MeshStandardMaterial({color:0x53645a,roughness:.9}),containerBlue:new THREE.MeshStandardMaterial({color:0x3e5966,roughness:.9}),wood:new THREE.MeshStandardMaterial({color:0x594b39,roughness:1}),glass:new THREE.MeshStandardMaterial({color:0x263c42,roughness:.35}),tree:new THREE.MeshStandardMaterial({color:0x344638,roughness:1}),trunk:new THREE.MeshStandardMaterial({color:0x493a2c,roughness:1})};
+const colliders=[];const markerGroups={loot:new THREE.Group(),extract:new THREE.Group(),boss:new THREE.Group()};Object.values(markerGroups).forEach(g=>scene.add(g));
+function box(name,x,y,z,w,h,d,mat,solid=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.name=name;o.position.set(x,y+h/2,z);scene.add(o);if(solid)colliders.push({x1:x-w/2,x2:x+w/2,z1:z-d/2,z2:z+d/2});return o}
+function building(name,x,z,w,d,h,opts={}){const wall=opts.wall||mats.wall;box(name,x,h/2,z,w,h,d,wall);box(name+' roof',x,h+h/2,z,w+1,1,d+1,opts.roof||mats.roof,false);for(let side=-1;side<=1;side+=2){for(let n=-1;n<=1;n++){const win=new THREE.Mesh(new THREE.BoxGeometry(.9,1.05,.08),mats.glass);win.position.set(x+n*w*.28,h*.68,z+side*(d/2+.045));scene.add(win)}}}
+function road(x,z,w,d){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mats.road);o.rotation.x=-Math.PI/2;o.position.set(x,.025,z);scene.add(o)}
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(260,260),mats.ground);floor.rotation.x=-Math.PI/2;floor.position.y=0;scene.add(floor);
+road(0,0,18,245);road(-47,4,100,9);road(48,-28,75,8);
+for(let i=0;i<13;i++){const z=-105+i*17;box('road barrier',-9,.05,z,1,.9,5,mats.concrete,false);box('road barrier',9,.05,z,1,.9,5,mats.concrete,false)}
+// Industrial yard and warehouse blockout
+building('Warehouse',-34,-12,30,43,10,{wall:mats.concrete});
+building('Factory annex',-61,-20,16,27,7,{wall:mats.rust});
+building('Storage building',29,-55,27,22,8);
+building('Dormitory blockout',48,48,19,39,13,{wall:mats.concrete});
+building('Office blockout',-48,54,24,20,8);
+building('Checkpoint blockout',7,91,19,13,5,{wall:mats.rust});
+for(let i=0;i<8;i++){const x=-8+(i%4)*5,z=-55+Math.floor(i/4)*8;box('shipping container',x,0,z,4.6,3,13,i%2?mats.containerBlue:mats.container,false);colliders.push({x1:x-2.3,x2:x+2.3,z1:z-6.5,z2:z+6.5})}
+for(let i=0;i<22;i++){const x=-112+(i*37)%220,z=-115+((i*61)%230);if(Math.abs(x)<17||Math.abs(z)<14)continue;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.38,3,6),mats.trunk);trunk.position.set(x,1.5,z);scene.add(trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(2.7,7,7),mats.tree);crown.position.set(x,6,z);scene.add(crown);colliders.push({x1:x-1,x2:x+1,z1:z-1,z2:z+1})}
+function marker(type,label,x,z,color){const g=new THREE.Group();const orb=new THREE.Mesh(new THREE.SphereGeometry(.65,12,10),new THREE.MeshBasicMaterial({color}));orb.position.y=2.1;g.add(orb);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.09,6,20),new THREE.MeshBasicMaterial({color}));ring.rotation.x=Math.PI/2;ring.position.y=.12;g.add(ring);g.position.set(x,0,z);g.userData={label,type};markerGroups[type].add(g)}
+marker('loot','Warehouse storage',-34,-12,0x70d6a0);marker('loot','Container yard',0,-55,0x70d6a0);marker('loot','Office blockout',-48,54,0x70d6a0);
+marker('extract','South road exit',0,-112,0x78c9ff);marker('extract','North checkpoint',7,102,0x78c9ff);
+marker('boss','Industrial yard encounter',-23,22,0xff7070);
+const player={pos:new THREE.Vector3(0,1.7,112),vel:new THREE.Vector3(),yaw:Math.PI,pitch:0,grounded:true,crouch:false};
+camera.position.copy(player.pos);const keys={};let locked=false,quality=1,clock=new THREE.Clock();
+function collides(x,z){const r=.48;return colliders.some(c=>x+r>c.x1&&x-r<c.x2&&z+r>c.z1&&z-r<c.z2)}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display='none',2400)}
+function updateCamera(){camera.position.copy(player.pos);camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch}
+function setQuality(){renderer.setPixelRatio(quality===0?Math.min(devicePixelRatio,0.8):quality===1?Math.min(devicePixelRatio,1.25):Math.min(devicePixelRatio,1.75));renderer.shadowMap.enabled=quality===2;document.getElementById('quality').textContent='QUALITY: '+['LOW','MEDIUM','HIGH'][quality];}
+document.getElementById('quality').addEventListener('click',()=>{quality=(quality+1)%3;setQuality();toast('Graphics preset: '+['Low','Medium','High'][quality])});
+document.getElementById('enter').addEventListener('click',()=>renderer.domElement.requestPointerLock());
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;document.getElementById('start').style.display=locked?'none':'grid';document.getElementById('status').textContent=locked?'CUSTOMS PROTOTYPE · EXPLORATION ACTIVE':'CUSTOMS PROTOTYPE · CLICK ENTER TO RESUME'});
+document.addEventListener('mousemove',e=>{if(!locked)return;player.yaw-=e.movementX*.0022;player.pitch-=e.movementY*.0022;player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch))});
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(e.code==='KeyC')player.crouch=true;if(e.code==='Space'&&player.grounded){player.vel.y=6.2;player.grounded=false}});
+document.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyC')player.crouch=false});
+function toggleGroup(type,on){markerGroups[type].visible=on}
+document.getElementById('lootToggle').addEventListener('change',e=>toggleGroup('loot',e.target.checked));
+document.getElementById('extractToggle').addEventListener('change',e=>toggleGroup('extract',e.target.checked));
+document.getElementById('bossToggle').addEventListener('change',e=>toggleGroup('boss',e.target.checked));
+function move(dt){const speed=player.crouch?3.0:(keys.ShiftLeft||keys.ShiftRight?10:5.3);const f=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));const r=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));const dir=new THREE.Vector3();if(keys.KeyW)dir.add(f);if(keys.KeyS)dir.sub(f);if(keys.KeyD)dir.add(r);if(keys.KeyA)dir.sub(r);if(dir.lengthSq())dir.normalize().multiplyScalar(speed*dt);const nx=player.pos.x+dir.x,nz=player.pos.z+dir.z;if(!collides(nx,player.pos.z))player.pos.x=nx;if(!collides(player.pos.x,nz))player.pos.z=nz;player.vel.y-=18*dt;player.pos.y+=player.vel.y*dt;if(player.pos.y< (player.crouch?1.05:1.7)){player.pos.y=player.crouch?1.05:1.7;player.vel.y=0;player.grounded=true}player.pos.x=Math.max(-125,Math.min(125,player.pos.x));player.pos.z=Math.max(-125,Math.min(125,player.pos.z))}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(locked){move(dt);updateCamera()}renderer.render(scene,camera)}
+animate();setQuality();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+document.getElementById('mapSelect').addEventListener('change',()=>toast('This map is queued for development. Customs is the current playable prototype.'));
+</script>
+</body>
+</html>
