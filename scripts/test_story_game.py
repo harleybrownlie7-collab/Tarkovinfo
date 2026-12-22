@@ -96,8 +96,9 @@ require("validateState(state)" in API and "state.stash" in API, "API validates p
 
 require("g.raidNode=spawnNode;g.raidRouteStep=1" in GAME, "raid starts at the selected spawn node so routes, searches and objectives use the correct location")
 require("g.raidNode=0;g.raidRouteStep=1;consumeCarriedAmmo();log(\"MAIN STORY DEPLOYMENT" in GAME, "main story missions retain their own defined starting node")
-require("if(addItem({...item,qty:item.qty||1})){awardXP(35,\"found route cache\")}" in GAME, "route cache rewards only count when loot fits in the backpack")
-require("if(addItem({...item,qty:1})){awardXP(40,\"helped a stranded operator\")}" in GAME, "stranded operator rewards only count when loot fits in the backpack")
+require(re.search(r"if\(addItem\(\{\.\.\.item,qty:item\.qty\|\|1\}\)\)\{awardXP\(35,\"found route cache\"\);log\(", GAME) is not None, "route cache rewards only count when loot fits in the backpack")
+require(re.search(r"if\(addItem\(\{\.\.\.item,qty:1\}\)\)\{awardXP\(40,\"helped a stranded operator\"\);log\(", GAME) is not None, "stranded operator rewards only count when loot fits in the backpack")
 require("if(addItem({...reward,qty:1})){g.raidAreaIntel=" in GAME, "distress-call reward and XP require successful item recovery")
+require("function raidEncounterKey(){return g.raidActive?raidMapName()+\":node:\"+Number(g.raidNode||0):g.scene}" in GAME and "const key=raidEncounterKey(),encounter=g.raidEncounters&&g.raidEncounters[key]" in GAME, "each visited raid node tracks and resolves its own encounter")
 require("scene:\"customscache\"" in GAME and "scene:\"labmedical\"" not in GAME[GAME.find("const RAID_NODE_SPECIAL_ACTIONS="):GAME.find("const RAID_EXTRACTION_NODES=")], "Customs special action stays on Customs instead of jumping into Labs")
 print("All Behind Enemy Lines regression checks passed.")
