@@ -104,6 +104,18 @@ export async function onRequest({ request, env }) {
     ).bind(mode, itemId, Math.floor(Date.now() / 1000) - 7 * 86400).all();
     return json({ ok: true, history: (result.results || []).map(row => ({ name: row.item_name, shortName: row.short_name, price: row.price, time: row.observed_at * 1000 })) });
   }
+  if (request.method === "GET" && path === "/api/flea/analysis") {
+    const mode = url.searchParams.get("mode") || "";
+    if (!MODES.has(mode)) return json({ error: "A valid mode is required." }, 400);
+    const now = Math.floor(Date.now() / 1000);
+    const cutoff = now - 86400;
+    const result = await env.GAME_DB.prepare(
+      "SELECT current.item_id,current.item_name,current.short_name,current.icon_url,current.price AS current_price,current.observed_at AS current_time, (SELECT prior.price FROM flea_price_snapshots prior WHERE prior.mode=current.mode AND prior.item_id=current.item_id AND prior.observed_at<=? ORDER BY prior.observed_at DESC LIMIT 1) AS prior_price, (SELECT prior.observed_at FROM flea_price_snapshots prior WHERE prior.mode=current.mode AND prior.item_id=current.item_id AND prior.observed_at<=? ORDER BY prior.observed_at DESC LIMIT 1) AS prior_time FROM flea_price_snapshots current JOIN (SELECT item_id,MAX(observed_at) AS observed_at FROM flea_price_snapshots WHERE mode=? GROUP BY item_id) latest ON latest.item_id=current.item_id AND latest.observed_at=current.observed_at WHERE current.mode=?"
+    ).bind(cutoff, cutoff, mode, mode).all();
+    const items = (result.results || []).filter(row => Number(row.current_price)>0 && Number(row.prior_price)>0 && Number(row.prior_time)>0)
+      .map(row => ({ id: row.item_id, name: row.item_name, shortName: row.short_name, iconUrl: row.icon_url, currentPrice: row.current_price, priorPrice: row.prior_price, change24hPercent: ((Number(row.current_price)-Number(row.prior_price))/Number(row.prior_price))*100, currentTime: row.current_time, priorTime: row.prior_time }));
+    return json({ ok: true, mode, items, compared: items.length, cutoff, generatedAt: now });
+  }
   if (request.method === "GET" && path === "/api/flea/status") {
     const row = await env.GAME_DB.prepare("SELECT MAX(observed_at) AS latest,COUNT(*) AS snapshots FROM flea_price_snapshots").first();
     return json({ ok: true, latestCollectedAt: row?.latest ? row.latest * 1000 : null, snapshots: row?.snapshots || 0, modes: [...MODES], retentionDays: 7 });
