@@ -24,6 +24,13 @@
   };
 
   toggle.addEventListener('click', () => apply(!collapsed));
+  const install = document.createElement('button');
+  install.type = 'button';
+  install.id = 'install-app-link';
+  install.className = 'install-app-nav';
+  install.textContent = 'INSTALL APP ↗';
+  install.setAttribute('aria-label', 'Install TarkovInfo app');
+  nav.appendChild(install);
   nav.appendChild(toggle);
   apply(collapsed);
 })();
