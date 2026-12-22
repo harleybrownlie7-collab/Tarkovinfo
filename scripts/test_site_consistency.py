@@ -59,4 +59,14 @@ for page in PAGES:
         target = (ROOT / href.split("#", 1)[0].split("?", 1)[0]).resolve()
         require(target.is_relative_to(ROOT.resolve()) and target.is_file(), f"{page} navigation target {href} exists")
 
+gun_builder = (ROOT / "gun-builder.html").read_text(encoding="utf-8")
+for marker, description in [
+    ("function renderWeapons()", "Gun Builder renders the weapon catalogue"),
+    ("function renderBuild()", "Gun Builder renders compatible attachment slots"),
+    ("fetchItems();", "Gun Builder loads its weapon catalogue on startup"),
+    ('$("copy")?.addEventListener', "Gun Builder build-copy control is wired"),
+    ('$("reset")?.addEventListener', "Gun Builder reset control is wired"),
+]:
+    require(marker in gun_builder, description)
+
 print("All TarkovInfo navigation consistency checks passed.")
