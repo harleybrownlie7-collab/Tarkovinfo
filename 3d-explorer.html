@@ -236,7 +236,7 @@ terrain.position.y=0;scene.add(terrain);
   // Leave a broad clearance around the principal roads, landmarks and the river.
   const roadBand=Math.abs(gy-(.20*gx-120))<18;
   const riverBand=gx>-96&&gx<-43;
-  const landmarkBand=sites.some(v=>Math.abs(gx-v[1])<v[3]*.7+12&&Math.abs(gy-v[2])<v[4]*.7+12);
+  const landmarkBand=[[-211,-110,42,58],[184,157,55,58],[222,157,55,58],[404,31,48,44],[331,-173,45,42],[201,-127,58,48],[83,-153,46,42],[567,-67,42,40],[-288,-134,54,48],[-211,-219,60,48],[106,-90,48,44],[75,-9,52,48],[204,-78,88,180],[390,-94,60,55],[472,-67,52,48],[555,-118,58,52],[572,0,54,50],[333,-67,54,50],[238,53,48,42],[47,9,72,110]].some(([x,y,w,d])=>Math.abs(gx-x)<w/2+10&&Math.abs(gy-y)<d/2+10);
   if(roadBand||riverBand||landmarkBand)continue;
   const ground=terrainHeightAt(p.x,p.z);
   if(shrubCount<520&&rand()<.78){
