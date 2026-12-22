@@ -313,9 +313,10 @@ if (emptyAmmoState.raidActive || emptyAmmoView !== "inventory") failed.push("sto
 const handoffState = makeState("reserveend");
 handoffState.raidActive = true;
 handoffState.inventory = [{id:"research_case",name:"Sealed Research Case",qty:1}];
-const handoffSandbox = {g:handoffState,returnRaidAmmo:()=>handoffState.inventory.push({id:"ammo556",name:"5.56 ammunition",qty:12}),log:()=>{},save:()=>{}};
+const handoffSandbox = {g:handoffState,returnRaidAmmo:()=>handoffState.inventory.push({id:"ammo556",name:"5.56 ammunition",qty:12}),stashFootprint:()=>1,stashCapacity:()=>72,stashUsed:()=>handoffState.stash.length,secureItemsToStash:items=>{for(const item of items){if(handoffState.stash.length<72)handoffState.stash.push({...item});else handoffState.stashOverflow.push({...item})}},log:()=>{},save:()=>{}};handoffState.stashOverflow=[];
 vm.runInNewContext("(" + secureFn + ")()", handoffSandbox, {timeout:1000});
 if (handoffState.raidActive || !handoffState.stash.some(x=>x.id==="ammo556") || !handoffState.stash.some(x=>x.id==="research_case")) failed.push("chapter handoff secures remaining ammunition and carried evidence");
+const overflowState={stash:Array.from({length:72},(_,i)=>({id:"existing_"+i,name:"Existing item",qty:1})),stashOverflow:[],stashLevel:0};const overflowSandbox={g:overflowState,stashFootprint:()=>1,stashCapacity:()=>72,stashUsed:()=>overflowState.stash.length,log:()=>{}};const secureItemsFn=vm.runInNewContext("("+extractFunction("secureItemsToStash")+")",overflowSandbox);secureItemsFn([{id:"recovered",name:"Recovered loot",qty:1}],"Test recovery");if(overflowState.stash.length!==72||overflowState.stashOverflow.length!==1||overflowState.stashOverflow[0].id!=="recovered")failed.push("full stash routes recovered items into protected overflow without exceeding grid capacity");
 
 if (!extractFunction("resolveFieldAction").includes("if(addItem({...item,qty:1}))")) failed.push("contact loot is only awarded when carry capacity allows it");
 const addItemState = {inventory:[],stats:{itemsFound:0},raidMission:{type:"loot",loot:0}};
