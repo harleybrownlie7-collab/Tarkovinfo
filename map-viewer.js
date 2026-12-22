@@ -751,7 +751,11 @@ async function renderMap(index){
  }
  if(cfg.tilePath){
   bases["Detailed map"]=L.tileLayer(cfg.tilePath,{tileSize:cfg.tileSize||256,bounds,minZoom:cfg.minZoom??1,maxZoom:Math.max(7,cfg.maxZoom??6),maxNativeZoom:cfg.maxZoom??6,noWrap:true});
-  if(!Object.keys(bases).length) bases["Detailed map"].addTo(map);
+  // SVG artwork is the default where it loaded successfully. If a map has
+  // no usable SVG (for example The Lab, Icebreaker or The Labyrinth), make
+  // its detailed tile layer the visible base instead of leaving markers on
+  // an empty background.
+  if(!Object.keys(bases).some(name=>name.startsWith("Vector map ·"))) bases["Detailed map"].addTo(map);
  }
  const overlays={},record=liveMapDataForViewer(key);
  let markerCounts=null;
