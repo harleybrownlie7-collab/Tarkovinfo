@@ -78,6 +78,8 @@ require(GAME.count("g.flags.chapterTwoComplete=true") == 3, "all three Chapter 2
 require(GAME.count("g.flags.campaignComplete=true;g.flags.permanentlyEscaped=true") == 3, "only the three final escape endings complete the campaign")
 require(GAME.count("g.flags.campaignComplete=true") == 3, "only the three final escape endings complete the campaign")
 
+require('g.inventory=g.inventory.filter(x=>!["medcase","medrecords","drive"].includes(x.id));g.stash=g.stash.filter(x=>!["medcase","medrecords","drive"].includes(x.id))' in GAME, "Therapist hand-in removes Chapter 2 evidence from inventory and stash")
+require('g.inventory=g.inventory.filter(x=>x.id!=="drive");g.stash=g.stash.filter(x=>x.id!=="drive")' in GAME, "Skier sale and evidence destruction remove the drive from inventory and stash")
 require("cloudSaveQueue" in GAME and "cloudSaveVersion" in GAME and "flushCloudSave" in GAME, "cloud saves are queued and versioned")
 require('await flushCloudSave();await api("logout","POST",{})' in GAME, "sign-out waits for the latest cloud save")
 require('await flushCloudSave();await api("state","DELETE")' in GAME, "campaign deletion waits for pending cloud writes")
