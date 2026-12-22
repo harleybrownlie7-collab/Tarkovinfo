@@ -285,6 +285,22 @@ path([[-345,-235],[-300,-210],[-260,-183],[-225,-155],[-195,-128],[-170,-100],[-
 path([[-80,190],[-30,170],[25,150],[80,130],[130,108],[180,88],[235,70],[300,48],[370,30],[455,12],[555,-4],[665,-20]],8,mats.gravel);
 path([[35,-185],[100,-170],[170,-155],[240,-140],[315,-125],[395,-112],[475,-100],[565,-88],[665,-75]],7,mats.gravel);
 path([[-310,95],[-260,72],[-215,48],[-170,28],[-125,15],[-90,10]],6,mats.gravel);
+// Local access lanes connect the named compounds to the main road rather than
+// leaving each landmark isolated on an empty field.
+path([[145,112],[160,130],[180,145],[205,158],[230,170],[255,181]],5.5,mats.road); // Dorms loop
+path([[70,-35],[105,-65],[145,-92],[175,-112],[201,-127]],6,mats.gravel); // Fortress approach
+path([[285,48],[330,43],[365,38],[404,31],[438,18],[470,8]],6.5,mats.road); // New Gas to checkpoint
+path([[270,-55],[315,-67],[350,-82],[390,-94],[435,-92],[475,-100],[520,-112]],7,mats.gravel); // warehouse service road
+path([[355,-128],[342,-148],[331,-173],[310,-190]],5,mats.gravel); // Old Gas access
+path([[80,-145],[83,-153],[95,-168],[112,-180]],4.5,mats.gravel); // Crackhouse service spur
+// Junction aprons and short concrete curbs give the intersections physical edges.
+for(const [gx,gy,w,d] of [[-95,18,22,16],[201,-127,30,24],[404,31,24,18],[390,-94,34,20],[331,-173,22,18]]){
+ const p=mapPoint(gx,gy);
+ groundRect(p.x,p.z,w,d,mats.gravel);
+ for(const side of [-1,1]){
+  landmarkPart('Roadside concrete curb',p.x+side*w*.48,.18,p.z,w*.08,.36,.45,mats.concrete);
+ }
+}
 // Broken centre markings and roadside lighting help the main vehicle route
 // read as an actual road rather than a dark spline.
 {
