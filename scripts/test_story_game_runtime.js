@@ -33,6 +33,17 @@ const progressionChecks = [
   ["chapter 5 handoff secures carried items", 'secureChapter();traderRep("mechanic",1);g.chapter=5'],
   ["chapter 6 handoff secures carried items", 'secureChapter();traderRep("lightkeeper",2);g.chapter=6']
 ];
+const weaponModificationChecks = [
+  ["weapon attachments persist independently per weapon", 'g.weaponModsByWeapon[key]'],
+  ["legacy attachment saves migrate to the equipped weapon", 'g.weaponMods&&Object.keys(g.weaponMods).length?{...g.weaponMods}:{}'],
+  ["weapon-specific attachment state is normalised", 'x.weaponModsByWeapon=x.weaponModsByWeapon&&typeof x.weaponModsByWeapon==="object"?x.weaponModsByWeapon:{}']
+];
+const weaponModificationFailures = weaponModificationChecks.filter(([name, snippet]) => !script.includes(snippet)).map(([name]) => name);
+if (weaponModificationFailures.length) {
+  console.error("Weapon modification checks failed:", weaponModificationFailures.join(", "));
+  process.exit(1);
+}
+console.log("Weapon modification checks:", weaponModificationChecks.length, "passed");
 const secureContainerChecks = [
   ["secure container contents are part of new saves", "stashContainerItems:{}"],
   ["existing saves initialise secure container contents", 'x.stashContainerItems=x.stashContainerItems&&typeof x.stashContainerItems===\"object\"?x.stashContainerItems:{}'],
