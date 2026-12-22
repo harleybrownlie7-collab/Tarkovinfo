@@ -106,7 +106,7 @@ export async function onRequest({ request, env }) {
   }
   if (request.method === "GET" && path === "/api/flea/status") {
     const row = await env.GAME_DB.prepare("SELECT MAX(observed_at) AS latest,COUNT(*) AS snapshots FROM flea_price_snapshots").first();
-    return json({ ok: true, latestCollectedAt: row?.latest ? row.latest * 1000 : null, snapshots: row?.snapshots || 0, modes: [...MODES], retentionDays: 30 });
+    return json({ ok: true, latestCollectedAt: row?.latest ? row.latest * 1000 : null, snapshots: row?.snapshots || 0, modes: [...MODES], retentionDays: 7 });
   }
   if (request.method === "POST" && path === "/api/flea/collect") {
     const expected = env.FLEA_CRON_TOKEN;
