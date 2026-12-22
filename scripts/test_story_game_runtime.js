@@ -33,6 +33,23 @@ const progressionChecks = [
   ["chapter 5 handoff secures carried items", 'secureChapter();traderRep("mechanic",1);g.chapter=5'],
   ["chapter 6 handoff secures carried items", 'secureChapter();traderRep("lightkeeper",2);g.chapter=6']
 ];
+const secureContainerChecks = [
+  ["secure container contents are part of new saves", "stashContainerItems:{}"],
+  ["existing saves initialise secure container contents", "x.stashContainerItems=x.stashContainerItems&&typeof x.stashContainerItems===\\"object\\"?x.stashContainerItems:{}"],
+  ["ammo case accepts ammunition only", 'ammo_case:{name:"Ammo Case",capacity:196,accepts:it=>itemActionType(it)==="ammo"}'],
+  ["medical case accepts medical supplies", 'med_case:{name:"Medical Case",capacity:49'],
+  ["documents case accepts quest evidence and keys", 'docs_case:{name:"Documents Case",capacity:64'],
+  ["stash items can be transferred into cases", 'data-store-case'],
+  ["case items can be withdrawn to stash", 'data-withdraw-case'],
+  ["case contents render in stash", "stashContainerItems[selectedContainer]||[]"],
+  ["container transfers are blocked during raids", 'if(g.raidActive){log("Secure containers can only be managed at the hideout."']
+];
+const secureContainerFailures = secureContainerChecks.filter(([name, snippet]) => !script.includes(snippet)).map(([name]) => name);
+if (secureContainerFailures.length) {
+  console.error("Secure container checks failed:", secureContainerFailures.join(", "));
+  process.exit(1);
+}
+console.log("Secure container checks:", secureContainerChecks.length, "passed");
 const progressionFailures = progressionChecks.filter(([name, snippet]) => !script.includes(snippet)).map(([name]) => name);
 if (progressionFailures.length) {
   console.error("Campaign progression checks failed:", progressionFailures.join(", "));
