@@ -105,6 +105,14 @@ const craftingCapacityChecks=[
 const craftingCapacityFailures=craftingCapacityChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);
 if(craftingCapacityFailures.length){console.error("Crafting capacity checks failed:",craftingCapacityFailures.join(", "));process.exit(1)}
 console.log("Crafting capacity checks:",craftingCapacityChecks.length,"passed");
+const deploymentQuestRows=[...html.matchAll(/^\["([^"]+)","([^"]+)","([^"]+)","([^"]*)",\s*"([^"]+)",(\d+)/gm)].map(x=>({id:x[1],name:x[3],description:x[4],goal:x[5]}));
+const completedDeploymentQuests=deploymentQuestRows.filter(q=>/complete|survive|report back/i.test(q.description)&&q.description.toLowerCase().includes("deployment")||q.description.toLowerCase().includes("extraction"));
+const invalidDeploymentQuestGoals=completedDeploymentQuests.filter(q=>q.description.toLowerCase().includes("deployment")&&q.goal!=="extractions");
+if(invalidDeploymentQuestGoals.length){console.error("Deployment quests must require successful extractions:",invalidDeploymentQuestGoals);process.exit(1)}
+const debutQuest=deploymentQuestRows.find(q=>q.id==="p_welcome");
+if(!debutQuest||debutQuest.goal!=="extractions")throw new Error("Debut Contract must require returning from a deployment");
+console.log("Deployment quest progress checks:",completedDeploymentQuests.length,"objectives require successful extraction");
+
 
 
 
