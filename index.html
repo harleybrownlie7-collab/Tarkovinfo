@@ -59,6 +59,10 @@ h1{margin:0;color:#e9e3ee;font-size:clamp(43px,8.3vw,118px);font-weight:950;line
 .visitor-counter-thanks{margin:0;color:#a99caf;font-size:10px;letter-spacing:0;text-align:center}
 @media(max-width:600px){.visitor-counter-panel{margin-top:5px;padding:7px 12px 6px}.visitor-counter-number{font-size:18px}.visitor-counter-thanks{font-size:9px}}.visitor-counter-thanks{font-size:8px}}
 
+
+.install-app-link{display:inline-flex;align-items:center;justify-content:center;min-width:238px;margin-top:-22px;padding:13px 22px;border:1px solid #76508e;background:#17111f;color:#d8b6f0;text-decoration:none;font-size:11px;font-weight:850;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.install-app-link:hover,.install-app-link:focus-visible{background:#30203b;border-color:#c56bff;color:#fff;transform:translateY(-2px);outline:2px solid #d8b3f0;outline-offset:3px}
+@media(max-width:600px){.install-app-link{min-width:218px;margin-top:-12px;padding:12px 18px;font-size:10px}}
 </style>
   <link rel="stylesheet" href="tarkov-background.css">
 </head>
@@ -72,6 +76,7 @@ h1{margin:0;color:#e9e3ee;font-size:clamp(43px,8.3vw,118px);font-weight:950;line
 <section class="hero-copy">
 <h1><span class="title-line">Escape from Tarkov</span><span class="subtitle">Information</span></h1>
 <a class="enter-link" href="news.html">Enter Website</a>
+<button class="install-app-link" id="install-app-link" type="button">Install TarkovInfo App</button>
 <div class="feature-strip"><span>Maps</span><span>Bosses</span><span>Quests</span><span><a href="story-game.html">Story Game</a></span></div>
 <div class="visitor-counter-panel" aria-label="All-time website visitors"><span class="visitor-counter-label">TOTAL VISITORS</span><div class="visitor-counter-number" id="visitor-count" aria-live="polite">Loading…</div><p class="visitor-counter-thanks">Thank you for visiting — have good raids :)</p></div>
 
