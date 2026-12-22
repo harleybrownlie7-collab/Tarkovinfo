@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Regression checks for the Behind Enemy Lines campaign and save system."""
+from __future__ import annotations
+import re
+import subprocess
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+GAME = (ROOT / "story-game.html").read_text(encoding="utf-8")
+API = (ROOT / "functions/api/game/[[path]].js").read_text(encoding="utf-8")
+SQL = (ROOT / "migrations/0001_game_accounts.sql").read_text(encoding="utf-8")
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise SystemExit("FAIL: " + message)
+    print("PASS: " + message)
+
+scripts = re.findall(r"<script>([\\s\\S]*?)</script>", GAME)
+require(len(scripts) == 1, "exactly one inline game script exists")
+with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as handle:
+    handle.write(scripts[0])
+    js_path = Path(handle.name)
+try:
+    result = subprocess.run(["node", "--check", str(js_path)], text=True, capture_output=True)
+    require(result.returncode == 0, "game JavaScript passes Node syntax validation" + (": " + result.stderr.strip() if result.returncode else ""))
+finally:
+    js_path.unlink(missing_ok=True)
+
+scene_keys = set(re.findall(r"(?:^|[,{]\\s*)([a-z][a-z0-9]+):\\{label:", GAME))
+scene_targets = set(re.findall(r'g\\.scene\\s*=\\s*["\\']([a-z0-9]+)["\\']', GAME))
+missing = sorted(scene_targets - scene_keys)
+require(bool(scene_keys), "story scene registry is present")
+require(not missing, "all literal scene transitions resolve" + (": " + ", ".join(missing) if missing else ""))
+
+maps = ["Customs", "Factory", "Woods", "Interchange", "Shoreline", "Reserve", "Lighthouse", "Labs"]
+for name in ["MAP_RAID_ROUTES", "MAP_RAID_LOOT", "MAP_ENCOUNTERS"]:
+    start = GAME.find("const " + name + "=")
+    require(start >= 0, name + " data exists")
+    brace = GAME.find("{", start)
+    depth = 0
+    quote = None
+    escaped = False
+    end = None
+    for index in range(brace, len(GAME)):
+        char = GAME[index]
+        if quote:
+            if escaped:
+                escaped = False
+            elif char == "\\\\":
+                escaped = True
+            elif char == quote:
+                quote = None
+            continue
+        if char in "\\\"'":
+            quote = char
+        elif char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                end = index + 1
+                break
+    body = GAME[brace:end] if end else ""
+    keys = set(re.findall(r"(?:^|[,\\n])\\s*([A-Za-z][A-Za-z0-9]*):\\s*\\[", body))
+    absent = sorted(set(maps) - keys)
+    require(not absent, name + " covers all eight maps" + (": " + ", ".join(absent) if absent else ""))
+
+story_maps = re.search(r"STORY_MAPS=\\[(.*?)\\];", GAME, re.S)
+require(bool(story_maps), "story map unlock table exists")
+unlock_levels = [int(x) for x in re.findall(r'\\["[A-Za-z]+",([0-9]+),', story_maps.group(1))]
+require(unlock_levels == [1, 1, 2, 3, 4, 5, 6, 7], "map unlocks follow the campaign progression")
+for scene in ["wake", "dorms", "interchange", "reserve", "lighthouse", "labs", "labsarchive", "labsending", "escapeending", "borderfailed"]:
+    require(re.search(r"(?:^|[,{]\\s*)" + re.escape(scene) + r":\\{label:", GAME) is not None, scene + " campaign scene exists")
+
+require("cloudSaveQueue" in GAME and "cloudSaveVersion" in GAME and "flushCloudSave" in GAME, "cloud saves are queued and versioned")
+require('await flushCloudSave();await api("logout","POST",{})' in GAME, "sign-out waits for the latest cloud save")
+require('await flushCloudSave();await api("state","DELETE")' in GAME, "campaign deletion waits for pending cloud writes")
+require('document.visibilityState==="hidden")flushCloudSave()' in GAME, "pending saves flush when the page is hidden")
+require('g.flags.finalEnding==="PROFIT"||g.cash>=200000||g.flags.surfaceRouteReady' in GAME, "all three escape route conditions remain available")
+require('&&!g.flags.surfaceRouteReady)g.cash-=200000' in GAME, "prepared surface route does not create negative cash")
+
+for table in ["game_users", "game_sessions", "game_saves", "game_auth_limits"]:
+    require(re.search(r"CREATE TABLE IF NOT EXISTS\\s+" + table + r"\\b", SQL, re.I) is not None, "D1 migration creates " + table)
+for route in ["/api/game/register", "/api/game/login", "/api/game/logout", "/api/game/me", "/api/game/state"]:
+    require(route.split("/")[-1] in API, "account API supports " + route)
+require("validateState(state)" in API and "state.stash" in API, "API validates per-player campaign and stash saves")
+print("All Behind Enemy Lines regression checks passed.")
