@@ -220,6 +220,15 @@ const fullCarryState = {inventory:[],stats:{itemsFound:0},raidMission:{type:"loo
 const fullCarrySandbox = {g:fullCarryState,carryUsed:()=>5,stashFootprint:()=>1,carryCapacity:()=>5,log:()=>{},recordRaidLoot:()=>{fullCarryState.raidMission.loot++}};
 const addWhenFull = vm.runInNewContext("(" + extractFunction("addItem") + ")", fullCarrySandbox);
 if (addWhenFull({id:"blocked",name:"Blocked Item",qty:1}) || fullCarryState.raidMission.loot!==0 || fullCarryState.stats.itemsFound!==0) failed.push("failed loot recovery does not progress objectives or item statistics");
+const ammoState = {inventory:[{id:"ammo556",name:"5.56 ammunition",qty:45},{id:"ammo762",name:"7.62 ammunition",qty:30}],weapon:"M4A1",magSize:30,mag:0,ammoReserve:0,loadedAmmoId:null,raidActive:true,log:[]};
+const ammoCatalog = {ammo556:{name:"5.56 ammunition",penetration:40,price:100,calibre:"5.56"},ammo762:{name:"7.62 ammunition",penetration:50,price:120,calibre:"7.62"}};
+const ammoSandbox = {g:ammoState,ammoInfo:id=>ammoCatalog[id]||null,compatibleAmmo:(id)=>id==="ammo556",weaponAmmoId:()=> "ammo556",log:msg=>ammoState.log.push(msg)};
+vm.runInNewContext("(" + extractFunction("consumeCarriedAmmo") + ")()", ammoSandbox, {timeout:1000});
+if (ammoState.mag!==30 || ammoState.ammoReserve!==15 || ammoState.inventory.length!==1 || ammoState.inventory[0].id!=="ammo762") failed.push("raid deployment loads compatible ammunition and leaves other calibres untouched");
+ammoState.mag=17;ammoState.ammoReserve=10;
+vm.runInNewContext("(" + extractFunction("returnRaidAmmo") + ")()", ammoSandbox, {timeout:1000});
+const returnedAmmo=ammoState.inventory.find(x=>x.id==="ammo556");
+if (!returnedAmmo || returnedAmmo.qty!==27 || ammoState.mag!==0 || ammoState.ammoReserve!==0) failed.push("extraction returns only surviving magazine and reserve rounds to inventory");
 const searchHandler = extractFunction("searchRaidArea");
 if ((searchHandler.match(/recordRaidLoot\(\)/g)||[]).length !== 0) failed.push("search does not double-count loot after addItem already records it");
 if (!searchHandler.includes("recovered=addItem")) failed.push("search only reports recovered loot when addItem succeeds");
