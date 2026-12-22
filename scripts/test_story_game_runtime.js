@@ -236,6 +236,17 @@ useMed("bandage");if(medState.injuries.bleeding||medState.inventory.some(x=>x.id
 useMed("painkillers");if(!medState.injuries.pain||medState.painkillerUntil!==340)failed.push("painkillers suppress pain for five raid minutes");
 useMed("splint");if(medState.injuries.fracture||medState.inventory.some(x=>x.id==="splint"))failed.push("splint treats fracture and consumes one splint");
 useMed("salewa");if(medState.health!==340||medState.inventory.some(x=>x.id==="salewa"))failed.push("Salewa restores health and consumes one kit");
+for(const [id,amount] of [["ai2",100],["car",220],["ifak",300],["afak",400],["salewa",400],["grizzly",1800]]){
+ medState.health=100;medState.maxHealth=500;medState.inventory=[{id,qty:1}];medState.injuries={bleeding:false,fracture:false,pain:false};
+ useMed(id);
+ const expected=100+Math.min(amount,400);
+ if(medState.health!==expected||medState.inventory.some(x=>x.id===id))failed.push(id+" heals the correct amount and consumes one kit");
+}
+medState.health=450;medState.maxHealth=500;medState.inventory=[{id:"grizzly",qty:1}];
+useMed("grizzly");if(medState.health!==500||medState.inventory.length)failed.push("medical healing never exceeds maximum health");
+medState.health=100;medState.maxHealth=500;medState.injuries={bleeding:true,fracture:false,pain:false};medState.inventory=[{id:"ifak",qty:1}];
+useMed("ifak");if(medState.injuries.bleeding||medState.health!==400)failed.push("IFAK heals and stops bleeding");
+
 const searchHandler = extractFunction("searchRaidArea");
 if ((searchHandler.match(/recordRaidLoot\(\)/g)||[]).length !== 0) failed.push("search does not double-count loot after addItem already records it");
 if (!searchHandler.includes("recovered=addItem")) failed.push("search only reports recovered loot when addItem succeeds");
