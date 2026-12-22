@@ -156,5 +156,32 @@ handoffState.inventory = [{id:"research_case",name:"Sealed Research Case",qty:1}
 const handoffSandbox = {g:handoffState,returnRaidAmmo:()=>handoffState.inventory.push({id:"ammo556",name:"5.56 ammunition",qty:12}),log:()=>{},save:()=>{}};
 vm.runInNewContext("(" + secureFn + ")()", handoffSandbox, {timeout:1000});
 if (handoffState.raidActive || !handoffState.stash.some(x=>x.id==="ammo556") || !handoffState.stash.some(x=>x.id==="research_case")) failed.push("chapter handoff secures remaining ammunition and carried evidence");
+
+const routeMatch = script.match(/const MAP_RAID_ROUTES=({[\\s\\S]*?\\n});/);
+const exitMatch = script.match(/const RAID_NODE_EXITS=({[\\s\\S]*?\\n});/);
+const extractionMatch = script.match(/const RAID_EXTRACTION_NODES=({[\\s\\S]*?\\n});/);
+if (!routeMatch || !exitMatch || !extractionMatch) throw new Error("Raid route or extraction registry not found");
+const routes = vm.runInNewContext("(" + routeMatch[1] + ")");
+const exits = vm.runInNewContext("(" + exitMatch[1] + ")");
+const extractionNodes = vm.runInNewContext("(" + extractionMatch[1] + ")");
+for (const [map, nodes] of Object.entries(routes)) {
+  if (!Array.isArray(nodes) || nodes.length !== 10) { failed.push(map + ": expected ten connected raid areas"); continue; }
+  const graph = nodes.map((node, index) => {
+    const links = [node[2], node[3]];
+    for (const target of links) if (!Number.isInteger(target) || target < 0 || target >= nodes.length) failed.push(map + ": invalid route link from node " + index + " to " + target);
+    return links.filter(target => Number.isInteger(target) && target >= 0 && target < nodes.length);
+  });
+  const reached = new Set([0]), pending = [0];
+  while (pending.length) for (const target of graph[pending.shift()]) if (!reached.has(target)) { reached.add(target); pending.push(target); }
+  if (reached.size !== nodes.length) failed.push(map + ": only " + reached.size + "/" + nodes.length + " raid areas are reachable");
+  for (const node of (extractionNodes[map] || [])) {
+    if (!Array.isArray(exits[map]?.[node])) failed.push(map + ": extraction node " + node + " has no nearby exit definitions");
+  }
+  for (const node of Object.keys(exits[map] || {})) {
+    if (!nodes[Number(node)]) failed.push(map + ": exit definitions reference missing node " + node);
+  }
+}
+console.log("Map route connectivity and extraction-node checks:", Object.keys(routes).length, "maps checked");
+
 if (failed.length) { console.error("Choice simulation failures ("+failed.length+"):");for(const item of failed.slice(0,40))console.error(" - "+item);process.exit(1); }
 console.log("All story choices executed without runtime errors or invalid scene transitions.");
