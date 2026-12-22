@@ -109,5 +109,48 @@ const unreachable = [...keys].filter(key => !reachable.has(key));
 console.log("Reachable scenes:",reachable.size,"| disconnected scenes:",unreachable.length);
 if (unreachable.length) failed.push("unreachable story scenes: " + unreachable.join(", "));
 console.log("Story scenes:",keys.size,"| choices executed:",checked);
+function extractFunction(name) {
+  const start = script.indexOf("function " + name + "(");
+  if (start < 0) throw new Error("Missing function: " + name);
+  const openBrace = script.indexOf("{", start);
+  let depth = 0, quote = null, escaped = false;
+  for (let i = openBrace; i < script.length; i++) {
+    const ch = script[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === "\\\\") escaped = true;
+      else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch.charCodeAt(0) === 96) { quote = ch; continue; }
+    if (ch === "{") depth++;
+    else if (ch === "}" && --depth === 0) return script.slice(start, i + 1);
+  }
+  throw new Error("Could not isolate function: " + name);
+}
+const missionFn = extractFunction("startStoryMission");
+const secureFn = extractFunction("secureChapter");
+const missionState = makeState("hideout");
+missionState.chapter = 3;
+let consumedAmmo = false;
+const missionSandbox = {
+  g: missionState, view: "home",
+  carriedAmmoCount: () => 30, ammoInfo: () => ({calibre:"5.56×45mm"}), weaponAmmoId: () => "ammo556",
+  consumeCarriedAmmo: () => { consumedAmmo = true; missionState.mag = 30; missionState.ammoReserve = 0; missionState.inventory = []; },
+  log: (...args) => missionState.log.push(args), save: () => {}, render: () => {}
+};
+vm.runInNewContext("(" + missionFn + ")()", missionSandbox, {timeout:1000});
+if (!missionState.raidActive || missionState.scene !== "interchange" || missionState.selectedMap !== "Interchange" || missionState.stats.raids !== 1 || !consumedAmmo) failed.push("story deployment starts a live, supplied raid");
+const emptyAmmoState = makeState("hideout");
+let emptyAmmoView = "home";
+const emptyAmmoSandbox = {...missionSandbox, g:emptyAmmoState, view:emptyAmmoView, carriedAmmoCount:()=>0, consumeCarriedAmmo:()=>{throw new Error("must not consume ammo")}, render:()=>{emptyAmmoView="inventory"}};
+vm.runInNewContext("(" + missionFn + ")()", emptyAmmoSandbox, {timeout:1000});
+if (emptyAmmoState.raidActive || emptyAmmoView !== "inventory") failed.push("story deployment blocks when no compatible ammo is carried");
+const handoffState = makeState("reserveend");
+handoffState.raidActive = true;
+handoffState.inventory = [{id:"research_case",name:"Sealed Research Case",qty:1}];
+const handoffSandbox = {g:handoffState,returnRaidAmmo:()=>handoffState.inventory.push({id:"ammo556",name:"5.56 ammunition",qty:12}),log:()=>{},save:()=>{}};
+vm.runInNewContext("(" + secureFn + ")()", handoffSandbox, {timeout:1000});
+if (handoffState.raidActive || !handoffState.stash.some(x=>x.id==="ammo556") || !handoffState.stash.some(x=>x.id==="research_case")) failed.push("chapter handoff secures remaining ammunition and carried evidence");
 if (failed.length) { console.error("Choice simulation failures ("+failed.length+"):");for(const item of failed.slice(0,40))console.error(" - "+item);process.exit(1); }
 console.log("All story choices executed without runtime errors or invalid scene transitions.");
