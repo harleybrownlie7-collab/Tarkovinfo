@@ -108,14 +108,47 @@ export async function onRequest({ request, env }) {
     const mode = url.searchParams.get("mode") || "";
     if (!MODES.has(mode)) return json({ error: "A valid mode is required." }, 400);
     const now = Math.floor(Date.now() / 1000);
-    const cutoff = now - 86400;
-    const result = await env.GAME_DB.prepare(
-      "SELECT current.item_id,current.item_name,current.short_name,current.icon_url,current.price AS current_price,current.observed_at AS current_time, COALESCE((SELECT prior.price FROM flea_price_snapshots prior WHERE prior.mode=current.mode AND prior.item_id=current.item_id AND prior.observed_at<=? ORDER BY prior.observed_at DESC LIMIT 1),(SELECT first.price FROM flea_price_snapshots first WHERE first.mode=current.mode AND first.item_id=current.item_id ORDER BY first.observed_at ASC LIMIT 1)) AS prior_price, COALESCE((SELECT prior.observed_at FROM flea_price_snapshots prior WHERE prior.mode=current.mode AND prior.item_id=current.item_id AND prior.observed_at<=? ORDER BY prior.observed_at DESC LIMIT 1),(SELECT first.observed_at FROM flea_price_snapshots first WHERE first.mode=current.mode AND first.item_id=current.item_id ORDER BY first.observed_at ASC LIMIT 1)) AS prior_time FROM flea_price_snapshots current JOIN (SELECT item_id,MAX(observed_at) AS observed_at FROM flea_price_snapshots WHERE mode=? GROUP BY item_id) latest ON latest.item_id=current.item_id AND latest.observed_at=current.observed_at WHERE current.mode=?"
-    ).bind(cutoff, cutoff, mode, mode).all();
-    const items = (result.results || []).filter(row => Number(row.current_price)>0 && Number(row.prior_price)>0 && Number(row.prior_time)>0 && Number(row.current_time)>Number(row.prior_time))
-      .map(row => ({ id: row.item_id, name: row.item_name, shortName: row.short_name, iconUrl: row.icon_url, currentPrice: row.current_price, priorPrice: row.prior_price, change24hPercent: ((Number(row.current_price)-Number(row.prior_price))/Number(row.prior_price))*100, currentTime: row.current_time, priorTime: row.prior_time, comparisonHours: (Number(row.current_time)-Number(row.prior_time))/3600 }));
-    const maxCoverageHours = items.reduce((max, item) => Math.max(max, item.comparisonHours), 0);
-    return json({ ok: true, mode, items, compared: items.length, maxCoverageHours, fullDayAvailable: maxCoverageHours >= 23.5, cutoff, generatedAt: now });
+    const target = now - 86400;
+    const latestResult = await env.GAME_DB.prepare(
+      "SELECT p.item_id,p.item_name,p.short_name,p.icon_url,p.price,p.observed_at,p.change48h_percent FROM flea_price_snapshots p JOIN (SELECT item_id,MAX(observed_at) AS observed_at FROM flea_price_snapshots WHERE mode=? GROUP BY item_id) latest ON latest.item_id=p.item_id AND latest.observed_at=p.observed_at WHERE p.mode=?"
+    ).bind(mode, mode).all();
+    const latest = latestResult.results || [];
+    const candidates = latest.filter(row => Number(row.price)>0)
+      .sort((a,b)=>Math.abs(Number(b.change48h_percent)||0)-Math.abs(Number(a.change48h_percent)||0))
+      .slice(0,100);
+    const extractReadings = (payload) => {
+      const root = payload?.data ?? payload;
+      const rows = Array.isArray(root) ? root : (Array.isArray(root?.prices) ? root.prices : (Array.isArray(root?.history) ? root.history : (Array.isArray(root?.items) ? root.items : [])));
+      return rows.map(row => {
+        const rawTime = row?.timestamp ?? row?.time ?? row?.date ?? row?.observedAt ?? row?.createdAt ?? row?.updated;
+        let time = typeof rawTime === "string" && !/^\d+(\.\d+)?$/.test(rawTime) ? Math.floor(Date.parse(rawTime)/1000) : Number(rawTime);
+        if (time > 100000000000) time = Math.floor(time/1000);
+        const price = Number(row?.lowPrice ?? row?.lowestPrice ?? row?.lastLowPrice ?? row?.low ?? row?.price ?? row?.avgPrice ?? row?.averagePrice);
+        return { time, price };
+      }).filter(point => Number.isFinite(point.time) && point.time>0 && Number.isFinite(point.price) && point.price>0);
+    };
+    const items = [];
+    let historyFetched = 0;
+    for (let i=0;i<candidates.length;i+=8) {
+      const batch = candidates.slice(i,i+8);
+      const results = await Promise.all(batch.map(async row => {
+        try {
+          const response = await fetch(UPSTREAM+mode+"/prices/"+encodeURIComponent(row.item_id), { headers:{Accept:"application/json"}, cf:{cacheTtl:300} });
+          if (!response.ok) return null;
+          const readings = extractReadings(await response.json()).sort((x,y)=>x.time-y.time);
+          if (!readings.length) return null;
+          const currentTime = Number(row.observed_at);
+          const currentPrice = Number(row.price);
+          const prior = readings.filter(point=>point.time<=target).at(-1);
+          if (!prior || currentTime-prior.time<20*3600 || currentTime-prior.time>30*3600) return null;
+          historyFetched++;
+          return { id:row.item_id,name:row.item_name,shortName:row.short_name,iconUrl:row.icon_url,currentPrice,priorPrice:prior.price,change24hPercent:((currentPrice-prior.price)/prior.price)*100,currentTime,priorTime:prior.time,comparisonHours:(currentTime-prior.time)/3600 };
+        } catch { return null; }
+      }));
+      items.push(...results.filter(Boolean));
+    }
+    items.sort((x,y)=>y.change24hPercent-x.change24hPercent);
+    return json({ok:true,mode,items,compared:items.length,candidates:candidates.length,historyFetched,maxCoverageHours:items.reduce((max,item)=>Math.max(max,item.comparisonHours),0),fullDayAvailable:items.length>0,generatedAt:now,source:"Tarkov.dev historical price endpoint"});
   }
   if (request.method === "GET" && path === "/api/flea/status") {
     const row = await env.GAME_DB.prepare("SELECT MAX(observed_at) AS latest,COUNT(*) AS snapshots FROM flea_price_snapshots").first();
