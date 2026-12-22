@@ -1,0 +1,36 @@
+name: Behind Enemy Lines checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "story-game.html"
+      - "functions/api/game/**"
+      - "migrations/**"
+      - "scripts/test_story_game.py"
+      - ".github/workflows/story-game-checks.yml"
+  pull_request:
+    paths:
+      - "story-game.html"
+      - "functions/api/game/**"
+      - "migrations/**"
+      - "scripts/test_story_game.py"
+      - ".github/workflows/story-game-checks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  campaign-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate campaign, map coverage and cloud saves
+        run: python scripts/test_story_game.py
