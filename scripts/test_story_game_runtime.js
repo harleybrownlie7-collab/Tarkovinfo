@@ -215,6 +215,10 @@ if (!deathHandler.includes("delete g.weaponModsByWeapon[lostWeapon]")) failed.pu
 if (!deathHandler.includes("g.inventory=[]")) failed.push("death discards carried raid inventory");
 if (!deathHandler.includes('g.scene="dead"')) failed.push("death transitions to the death screen");
 
+const deathState = {weapon:"M4A1",weaponModsByWeapon:{M4A1:{optic:{id:"scope"}},AKM:{optic:{id:"ak_scope"}}},weaponMods:{},dead:false,raidActive:true,scene:"raid",inventory:[{id:"loot"}],mag:12,ammoReserve:20,loadedAmmoId:"ammo556",armour:"PACA",armourDurability:80,backpack:"Day Pack",rig:"MK3 Chest Rig",location:"Customs",log:[]};
+const deathSandbox = {g:deathState,log:(msg,kind)=>deathState.log.push({msg,kind}),weaponAmmoId:()=> "ammo9"};
+vm.runInNewContext("(" + extractFunction("die") + ")()", deathSandbox, {timeout:1000});
+if (!deathState.dead || deathState.raidActive || deathState.scene !== "dead" || deathState.inventory.length || deathState.weapon !== "Makarov PM" || deathState.weaponModsByWeapon.M4A1 || !deathState.weaponModsByWeapon.AKM) failed.push("death clears carried loot and only the lost weapon's attachments");
 const extractionHandler = extractFunction("extractAt");
 if (!extractionHandler.includes("if(!isExtractNearby(index))")) failed.push("extraction handler rejects exits outside the current area");
 if (!extractionHandler.includes("if(!g.raidActive)return")) failed.push("extraction handler rejects calls outside an active raid");
