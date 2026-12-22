@@ -543,7 +543,7 @@ if(document.body.dataset.page==="guides")setStatus("Raid planner ready · saved 
 else {
  const viewer=document.createElement("script");
  viewer.id="mapViewerScript";
- viewer.src="map-viewer.js?v=20261220-database-pages-pve-fix-v18";
+ viewer.src="map-viewer.js?v=20261222-item-thumbnails-v24";
  viewer.addEventListener("load",async()=>{await loadLiveData();try{await ensureItemsData()}catch(error){console.error("Item catalogue failed to load:",error);const target=$id(document.body.dataset.page==="items"?"itemRows":"ammoRows");target.innerHTML='<div class="data-empty">Could not load the item catalogue: '+safe(error.message||"Network request failed")+'</div>'}},{once:true});
  document.body.appendChild(viewer);
 }
