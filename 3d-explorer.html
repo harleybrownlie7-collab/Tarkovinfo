@@ -84,10 +84,21 @@ function box(name,x,y,z,w,h,d,mat,solid=true){
 }
 function groundRect(x,z,w,d,mat){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);m.rotation.x=-Math.PI/2;m.position.set(x,.035,z);scene.add(m);return m}
 function path(points,width,mat){
- const pts=points.map(([x,y])=>mapPoint(x,y).setY(.055));
+ // Flat ribbon road/track geometry: the old tubular splines looked like raised pipes.
+ const pts=points.map(([x,y])=>mapPoint(x,y));
  const curve=new THREE.CatmullRomCurve3(pts);
- const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(24,pts.length*12),width*MAP_SCALE/2,8,false),mat);
- scene.add(mesh);return mesh;
+ const divisions=Math.max(24,pts.length*18),positions=[],indices=[];
+ for(let i=0;i<=divisions;i++){
+  const t=i/divisions,c=curve.getPointAt(t),tan=curve.getTangentAt(t);
+  const side=new THREE.Vector3(-tan.z,0,tan.x).normalize().multiplyScalar(width*MAP_SCALE/2);
+  const y=typeof terrainHeightAt==='function'?terrainHeightAt(c.x,c.z)+.10:.10;
+  positions.push(c.x+side.x,y,c.z+side.z,c.x-side.x,y,c.z-side.z);
+  if(i<divisions){const a=i*2,b=a+1,c0=a+2,d=a+3;indices.push(a,b,c0,b,d,c0);}
+ }
+ const geometry=new THREE.BufferGeometry();
+ geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+ geometry.setIndex(indices);geometry.computeVertexNormals();
+ const mesh=new THREE.Mesh(geometry,mat);mesh.material.side=THREE.DoubleSide;scene.add(mesh);return mesh;
 }
 function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
  const p=mapPoint(gx,gy),W=w*MAP_SCALE,D=d*MAP_SCALE,H=h,th=Math.max(.34,.9*MAP_SCALE);
@@ -210,6 +221,39 @@ for(let i=0;i<terrainPositions.count;i++){
 terrainGeometry.computeVertexNormals();
 const terrain=new THREE.Mesh(terrainGeometry,mats.ground);
 terrain.position.y=0;scene.add(terrain);
+// Scatter low shrubs, scrub grass and rocks along the wooded edges and drainage banks.
+// Instancing keeps the additional natural detail inexpensive on lower-end PCs.
+{
+ const shrubGeo=new THREE.IcosahedronGeometry(1,1),rockGeo=new THREE.DodecahedronGeometry(1,0);
+ const shrubMat=new THREE.MeshStandardMaterial({color:0x354832,roughness:1});
+ const rockMat=new THREE.MeshStandardMaterial({color:0x68675d,roughness:1});
+ const shrubs=new THREE.InstancedMesh(shrubGeo,shrubMat,520);
+ const rocks=new THREE.InstancedMesh(rockGeo,rockMat,180);
+ const dummy=new THREE.Object3D();let shrubCount=0,rockCount=0,seed=41873;
+ const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ while(shrubCount<520||rockCount<180){
+  const gx=-360+rand()*1010,gy=-250+rand()*475,p=mapPoint(gx,gy);
+  // Leave a broad clearance around the principal roads, landmarks and the river.
+  const roadBand=Math.abs(gy-(.20*gx-120))<18;
+  const riverBand=gx>-96&&gx<-43;
+  const landmarkBand=sites.some(v=>Math.abs(gx-v[1])<v[3]*.7+12&&Math.abs(gy-v[2])<v[4]*.7+12);
+  if(roadBand||riverBand||landmarkBand)continue;
+  const ground=terrainHeightAt(p.x,p.z);
+  if(shrubCount<520&&rand()<.78){
+   dummy.position.set(p.x,ground+.5,p.z);
+   const scale=.8+rand()*2.0;dummy.scale.set(scale*.9,scale*.45,scale);
+   dummy.rotation.set(rand()*.2,rand()*Math.PI,rand()*.2);dummy.updateMatrix();
+   shrubs.setMatrixAt(shrubCount++,dummy.matrix);
+  }else if(rockCount<180){
+   dummy.position.set(p.x,ground+.25,p.z);
+   const scale=.35+rand()*1.25;dummy.scale.set(scale*1.4,scale*.65,scale);
+   dummy.rotation.set(rand(),rand()*Math.PI,rand());dummy.updateMatrix();
+   rocks.setMatrixAt(rockCount++,dummy.matrix);
+  }
+ }
+ shrubs.count=shrubCount;rocks.count=rockCount;
+ scene.add(shrubs,rocks);
+}
 // Woodland margins and the industrial/road network. Road centre-lines follow the
 // Customs coordinate frame; they are intentionally broad enough for vehicle routes.
 // Primary vehicle routes: western customs road, bridge approach and the
