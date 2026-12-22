@@ -133,6 +133,16 @@ const traderQuestUiChecks=[
 const traderQuestUiFailures=traderQuestUiChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);
 if(traderQuestUiFailures.length){console.error("Trader quest UI checks failed:",traderQuestUiFailures.join(", "));process.exit(1)}
 console.log("Trader quest UI checks:",traderQuestUiChecks.length,"passed");
+const traderBaselineChecks=[
+["trader prerequisite graph is shared by unlock and baseline logic", "const TRADER_QUEST_PREREQUISITES="],
+["dependent quest baselines are captured when prerequisite is completed", "captureDependentQuestBaselines(id)"],
+["chained objectives subtract the progress recorded at unlock", "rawCurrent-baseline"],
+["chapter objectives remain absolute chapter gates", "goal===\"chapter\"?0:Number(g.traderQuestBaselines"],
+["all dependent quest baselines are saved by quest and objective", "g.traderQuestBaselines[questId][goal]=Number(g.stats?.[goal]||0)"]
+];
+const traderBaselineFailures=traderBaselineChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);
+if(traderBaselineFailures.length){console.error("Trader baseline checks failed:",traderBaselineFailures.join(", "));process.exit(1)}
+console.log("Trader prerequisite baseline checks:",traderBaselineChecks.length,"passed");
 
 
 
