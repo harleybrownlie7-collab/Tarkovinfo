@@ -212,8 +212,10 @@ path([[-330,120],[-220,112],[-100,105],[20,100],[150,92],[280,85],[420,72],[560,
 for(let i=0;i<70;i++){const gx=-320+i*14;const p=mapPoint(gx,105-(gx+320)*.055);box('rail sleeper',p.x,.04,p.z,1.9,.14,4,mats.wood,false)}
 // Major named Customs structures, positioned from the map's published landmark coordinates.
 const sites=[
- ['Big Red',-215,-119,42,35,12,mats.red],
- ['Dorms',200,150,44,24,15,mats.concrete],
+ // Footprints with published floor extents use their measured bounding boxes;
+ // other sites retain labelled anchor points until reliable footprints are available.
+ ['Big Red',-211,-110.5,24,41,12,mats.red],
+ ['Dorms',204,157.5,78,65,15,mats.concrete],
  ['New Gas',404,31,28,24,7,mats.concrete],
  ['Old Gas',331,-173,27,22,7,mats.concrete],
  ['Fortress',201,-127,40,32,10,mats.concrete],
@@ -223,14 +225,14 @@ const sites=[
  ['Trailer Park',-211,-219,38,26,5,mats.wall],
  ['Repair Shop',106,-90,28,22,7,mats.wall],
  ['Old Construction',75,-9,33,27,8,mats.concrete],
- ['Skeleton',200,-13,37,31,14,mats.metal],
+ ['Skeleton',204,-78.5,70,163,14,mats.metal],
  ['Warehouse 3',390,-94,37,30,9,mats.wall],
  ['Depot',472,-67,30,25,8,mats.wall],
  ['Warehouse 7',555,-118,36,28,9,mats.wall],
  ['Military Checkpoint',572,0,32,26,7,mats.concrete],
  ['Warehouse 4',333,-67,32,27,9,mats.wall],
  ['Bus Station',238,53,26,20,5,mats.concrete],
- ['Warehouse 17',46,-59,38,31,10,mats.wall],
+ ['Warehouse 17',47.5,9.5,51,95,10,mats.wall],
  ['Powerline Tower',497,110,12,12,24,mats.metal]
 ];
 for(const s of sites)building(...s);
