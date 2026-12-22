@@ -226,7 +226,7 @@ function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
 }
 // Rolling Customs terrain: gently raised wooded ridges and drainage shoulders.
 function terrainHeightAt(x,z){
- const ridge=(cx,cz,rx,rz,amp)=>amp*Math.exp(-(((x-cx)/rx)**2+((z-cz)/rz)**2));
+ const ridge=(cx,cz,rx,rz,amp)=>amp*Math.exp(-((((x-cx)/rx)**2)+(((z-cz)/rz)**2)));
  const broad= ridge(-40,-185,180,95,5.2)+ridge(390,-185,180,105,7.5)+ridge(245,205,240,95,4.2);
  const undulation=(Math.sin(x*.018+z*.009)*.38+Math.sin(z*.031-x*.011)*.24);
  // Keep the principal road corridor and river crossings close to the playable base level.
