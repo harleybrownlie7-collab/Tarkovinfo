@@ -69,6 +69,7 @@ const changeClass=value=>Number(value)>0?"positive":Number(value)<0?"negative":"
 function itemPrice(item){for(const key of ["lastLowPrice","low24hPrice","price","fleaMarketPrice"]){const n=Number(item?.[key]);if(Number.isFinite(n)&&n>0)return n}return null}
 function itemChange(item){for(const key of ["changeLast48hPercent","diff48h","changeLast24hPercent","diff24h"]){const n=Number(item?.[key]);if(Number.isFinite(n))return n}return null}
 function avgPrice(item){for(const key of ["avg24hPrice","avg24h","avgPrice"]){const n=Number(item?.[key]);if(Number.isFinite(n)&&n>0)return n}return null}
+function previousPrice(item){const current=itemPrice(item),change=itemChange(item);if(current===null||change===null||change<=-100)return null;const previous=current/(1+change/100);return Number.isFinite(previous)&&previous>0?previous:null}
 function slots(item){const n=Number(item?.width||1)*Number(item?.height||1);if(Number.isFinite(Number(item?.slots))&&Number(item.slots)>0)return Number(item.slots);return Number.isFinite(n)&&n>0?n:1}
 function hasMarket(item){return item?.haveMarketData===true || itemPrice(item)!==null || avgPrice(item)!==null}
 function imageUrl(item){return item?.iconLink||item?.img||item?.icon||item?.imageLink||""}
@@ -120,7 +121,7 @@ function render(){
   const price=itemPrice(item),avg=avgPrice(item),change=itemChange(item),img=imageUrl(item);
   return '<tr><td><button class="row-button" data-item="'+esc(item.id||item.normalizedName||item.name)+'"><span class="item-cell">'+(img?'<img loading="lazy" src="'+esc(img)+'" alt="">':'<span style="width:38px;height:38px;display:block"></span>')+'<span><span class="item-name">'+esc(item.displayName||item.displayShortName||readableSlug(item.normalizedName))+'</span><span class="item-sub">'+esc(item.displayShortName||item.normalizedName||"")+'</span></span></span></button></td><td class="price">'+money(price)+'</td><td>'+money(avg)+'</td><td class="'+changeClass(change)+'">'+pct(change)+'</td><td>'+money(price?price/slots(item):null)+'</td></tr>';
  }).join("")||'<tr><td colspan="5" class="empty">No items match this search.</td></tr>';
- $("movers").innerHTML=risers.length?risers.slice(0,5).map(item=>'<div class="mover"><div><strong>'+esc(item.displayShortName||item.displayName)+'</strong><small>'+money(itemPrice(item))+'</small></div><b class="'+changeClass(itemChange(item))+'">'+pct(itemChange(item))+'</b></div>').join(""):'<div class="empty">No price movement data supplied.</div>';
+ $("movers").innerHTML=risers.length?risers.slice(0,5).map(item=>'<div class="mover"><div><strong>'+esc(item.displayShortName||item.displayName)+'</strong><small>From '+money(previousPrice(item))+' → Now '+money(itemPrice(item))+' · estimated from 48h change</small></div><b class="'+changeClass(itemChange(item))+'">'+pct(itemChange(item))+'</b></div>').join(""):'<div class="empty">No price movement data supplied.</div>';
 }
 function historyKey(item){return "tarkovinfo-flea-history:"+state.mode+":"+(item.id||item.bsgId||item.normalizedName||item.name)}
 function readHistory(item){try{return JSON.parse(localStorage.getItem(historyKey(item))||"[]")}catch{return []}}
