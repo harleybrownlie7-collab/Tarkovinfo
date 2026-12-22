@@ -100,8 +100,8 @@ export async function onRequest({ request, env }) {
     const itemId = safeText(url.searchParams.get("itemId"), 100);
     if (!MODES.has(mode) || !itemId) return json({ error: "A valid mode and itemId are required." }, 400);
     const result = await env.GAME_DB.prepare(
-      "SELECT item_name,short_name,price,observed_at FROM flea_price_snapshots WHERE mode=? AND item_id=? ORDER BY observed_at ASC LIMIT 1000"
-    ).bind(mode, itemId).all();
+      "SELECT item_name,short_name,price,observed_at FROM flea_price_snapshots WHERE mode=? AND item_id=? AND observed_at>=? ORDER BY observed_at ASC LIMIT 2500"
+    ).bind(mode, itemId, Math.floor(Date.now() / 1000) - 7 * 86400).all();
     return json({ ok: true, history: (result.results || []).map(row => ({ name: row.item_name, shortName: row.short_name, price: row.price, time: row.observed_at * 1000 })) });
   }
   if (request.method === "GET" && path === "/api/flea/status") {
