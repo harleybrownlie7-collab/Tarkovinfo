@@ -439,26 +439,37 @@ function buildLandmark([name,gx,gy,w,d,h,material]){
    for(let n=0;n<10;n++)landmarkPart(name+' stair tread '+f+' '+n,p.x+W*.42-2.2+n*.45,f*fh+.25+n*.27,p.z+D*.22,.75,.16,1.8,mats.metal);
   }
   // Interior corridor, room partitions, door openings and landings on every floor.
+  const roomPlans=floors===3
+   ?[[101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119],
+     [201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,223],
+     [301,302,303,304,305,306,307,308,309,310,311,313,314,315,316]]
+   :[[101,102,103,104,105,106,107,108,109,110,111,112,113,114],
+     [201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218]];
   for(let f=0;f<floors;f++){
    const floorY=f*fh+.18;
    landmarkPart(name+' central corridor floor '+f,p.x,floorY,p.z,W*.34,.12,D-.8,mats.roof);
-   const roomCount=floors===3?18:14;
-   const roomsPerSide=roomCount/2;
-   for(let room=0;room<roomCount;room++){
-    const side=room<roomsPerSide?-1:1;
-    const index=room%roomsPerSide;
-    const z=p.z-D*.40+index*(D*.80/Math.max(1,roomsPerSide-1));
-    const wallX=p.x+side*W*.22;
-    // Individual room bays open onto a shared central corridor.
-    landmarkPart(name+' room partition '+f+' '+room,wallX,floorY+1.45,z,W*.22,2.9,.18,mats.wall);
-    landmarkPart(name+' room door frame '+f+' '+room,p.x+side*W*.105,floorY+1.35,z,.22,2.7,1.05,mats.metal);
-    landmarkPart(name+' room door '+f+' '+room,p.x+side*W*.105,floorY+1.3,z,.10,2.45,.86,mats.roof);
-    landmarkPart(name+' room number plaque '+f+' '+room,p.x+side*(W*.105+.13),floorY+2.15,z,.12,.42,.72,mats.sand);
-    landmarkPart(name+' room interior floor '+f+' '+room,p.x+side*W*.31,floorY+.08,z,W*.32,.12,D*.80/roomsPerSide*.88,mats.concrete);
-   }
-   // Hallway lights and radiator details make the interior legible through windows.
-   for(let n=0;n<5;n++){
-    const z=p.z-D*.36+n*D*.18;
+   const rooms=roomPlans[f],sideCounts=[Math.ceil(rooms.length/2),Math.floor(rooms.length/2)];
+   const sideIndices=[0,0];
+   rooms.forEach((roomNumber,roomIndex)=>{
+    const sideIndex=roomIndex<sideCounts[0]?0:1,side=sideIndex===0?-1:1;
+    const index=sideIndices[sideIndex]++,count=sideCounts[sideIndex];
+    const z=p.z-D*.40+(index+.5)*(D*.80/count);
+    const wallX=p.x+side*W*.22,doorX=p.x+side*W*.105;
+    // Room bays are numbered from the published TarkovFlip building plans.
+    landmarkPart(name+' room partition '+roomNumber,wallX,floorY+1.45,z,W*.22,2.9,.18,mats.wall);
+    landmarkPart(name+' room door frame '+roomNumber,doorX,floorY+1.35,z,.22,2.7,1.05,mats.metal);
+    landmarkPart(name+' room door '+roomNumber,doorX,floorY+1.3,z,.10,2.45,.86,mats.roof);
+    const plaqueCanvas=document.createElement('canvas');plaqueCanvas.width=128;plaqueCanvas.height=64;
+    const plaqueCtx=plaqueCanvas.getContext('2d');plaqueCtx.fillStyle='#d4c8a9';plaqueCtx.fillRect(0,0,128,64);
+    plaqueCtx.fillStyle='#292722';plaqueCtx.font='bold 38px Arial';plaqueCtx.textAlign='center';plaqueCtx.textBaseline='middle';plaqueCtx.fillText(String(roomNumber),64,33);
+    const plaqueTexture=new THREE.CanvasTexture(plaqueCanvas);
+    const plaque=new THREE.Mesh(new THREE.PlaneGeometry(.72,.36),new THREE.MeshBasicMaterial({map:plaqueTexture,side:THREE.DoubleSide}));
+    plaque.position.set(doorX+side*.075,floorY+2.15,z);plaque.rotation.y=side===-1?Math.PI/2:-Math.PI/2;scene.add(plaque);
+    landmarkPart(name+' room interior floor '+roomNumber,p.x+side*W*.31,floorY+.08,z,W*.32,.12,D*.80/count*.88,mats.concrete);
+   });
+   // Hallway lights repeat along the full corridor.
+   for(let n=0;n<Math.min(10,Math.ceil(rooms.length/2));n++){
+    const z=p.z-D*.36+(n+.5)*D*.72/Math.min(10,Math.ceil(rooms.length/2));
     landmarkPart(name+' corridor ceiling light '+f+' '+n,p.x,floorY+2.95,z,1.1,.08,.32,mats.sand);
    }
   }
@@ -593,14 +604,15 @@ function extentPlate(label,minX,minY,maxX,maxY,elevation,material,thickness=.22)
  const slab=new THREE.Mesh(new THREE.BoxGeometry(w,thickness,d),material);
  slab.name=label;slab.position.set(p.x,elevation-thickness/2,p.z);scene.add(slab);return slab;
 }
-// Dorms upper-floor extent: 165..243 / 125..190; upper slabs are split
-// into the two barracks footprints so the courtyard remains open.
+// Dorms overall extent is published as 165..243 / 125..190. The two
+// barracks are represented as separate blocks with an estimated central gap;
+// their individual split is a reconstruction, not a source-measured outline.
 {
- const a=mapPoint(181,157),b=mapPoint(225,157);
+ const a=mapPoint(181,157),b=mapPoint(226,157);
  for(let floor=1;floor<=2;floor++){
   const y=floor*3.15;
-  extentPlate('Three-storey Dorms measured upper floor '+floor,165,125,198,190,y,mats.concrete);
-  extentPlate('Two-storey Dorms measured upper floor '+floor,210,125,243,190,y,mats.concrete);
+  extentPlate('Three-storey Dorms upper-floor footprint '+floor,165,125,198,190,y,mats.concrete);
+  extentPlate('Two-storey Dorms upper-floor footprint '+floor,210,125,243,190,y,mats.concrete);
  }
 }
 // Big Red has a mapped second-floor footprint; Skeleton's mapped second level
