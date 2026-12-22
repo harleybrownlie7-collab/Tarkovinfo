@@ -1202,24 +1202,50 @@ function renderCraftLinks(){
  $("craftCount").textContent=rows.length+" craft recipes";
  $("craftRows").innerHTML=rows.length?rows.slice(0,300).map(row=>'<div class="data-row"><div><strong>'+esc(row.rewardText||"Unknown reward")+'</strong><div class="data-detail">'+esc(row.detail||"No material requirements listed")+'</div></div><div class="muted">'+esc(row.stationName)+' · Level '+esc(row.craft.level??"—")+'<div class="data-detail">'+esc(row.required.length+" material types")+'</div></div><div class="right chance">'+esc(formatCraftTime(row.craft.duration))+'</div></div>').join("")+(rows.length>300?'<div class="data-note">Showing first 300 recipes. Narrow by station or search term.</div>':""):'<div class="data-empty">No craft recipes match those filters.</div>';
 }
+let craftLoadPromise=null;
 async function loadCraftData(){
+ if(craftLoadPromise)return craftLoadPromise;
  const button=$("loadCrafts");button.disabled=true;button.textContent="LOADING…";
- $("craftRows").innerHTML='<div class="data-loading">Loading craft recipes…</div>';
- try{
-  if(!live.hideoutLoaded)await loadHideoutData();
-  if(!live.keysLoaded)await ensureItemsData();
-  const response=await apiData(live.mode+"/crafts");
-  live.crafts=Array.isArray(response.data)?response.data:listValues(response.data);
-  live.craftsLoaded=true;
-  const stationNames=Object.fromEntries((live.hideout||[]).map(s=>[s.id,s.name]));
-  const choices=[...new Set(live.crafts.map(c=>typeof c.station==="object"?c.station.id:c.station).filter(Boolean))].sort((a,b)=>(stationNames[a]||a).localeCompare(stationNames[b]||b));
-  const select=$("craftStation"),old=select.value;
-  select.innerHTML='<option value="">All stations</option>'+choices.map(id=>'<option value="'+esc(id)+'">'+esc(stationNames[id]||id)+'</option>').join("");
-  if(choices.includes(old))select.value=old;
-  renderCraftLinks();
- }catch(error){
-  console.error(error);$("craftRows").innerHTML='<div class="data-empty">Could not load craft recipes: '+esc(error.message)+'</div>';
- }finally{button.disabled=false;button.textContent="REFRESH CRAFT RECIPES"}
+ $("craftRows").innerHTML='<div class="data-loading">Loading craft recipes, station names and item details…</div>';
+ $("craftCount").textContent="Connecting to craft and item feeds…";
+ const requestedMode=live.mode;
+ const retry=async(operation,label)=>{
+  let lastError;
+  for(let attempt=0;attempt<3;attempt++){
+   try{return await operation()}
+   catch(error){lastError=error;console.warn(label+" attempt "+(attempt+1)+" failed:",error);if(attempt<2)await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)))}
+  }
+  throw lastError||new Error(label+" failed");
+ };
+ craftLoadPromise=(async()=>{
+  try{
+   const [craftResult,itemResult,hideoutResult]=await Promise.allSettled([
+    retry(()=>apiData(requestedMode+"/crafts"),"Craft recipe feed"),
+    ensureItemsData(),
+    live.hideoutLoaded?Promise.resolve(true):loadHideoutData()
+   ]);
+   if(requestedMode!==live.mode)return;
+   if(craftResult.status!=="fulfilled")throw craftResult.reason||new Error("Craft recipe feed unavailable");
+   const payload=craftResult.value.data?.crafts??craftResult.value.data?.data?.crafts??craftResult.value.data;
+   live.crafts=listValues(payload).filter(entry=>entry&&typeof entry==="object");
+   live.craftsLoaded=true;
+   const stationNames=Object.fromEntries((live.hideout||[]).map(station=>[station.id,station.name]));
+   const choices=[...new Set(live.crafts.map(craft=>typeof craft.station==="object"?craft.station.id:craft.station).filter(Boolean))].sort((x,y)=>(stationNames[x]||x).localeCompare(stationNames[y]||y));
+   const select=$("craftStation"),old=select.value;
+   select.innerHTML='<option value="">All stations</option>'+choices.map(id=>'<option value="'+esc(id)+'">'+esc(stationNames[id]||id)+'</option>').join("");
+   if(choices.includes(old))select.value=old;
+   renderCraftLinks();
+   const warnings=[];
+   if(itemResult.status!=="fulfilled")warnings.push("item names may be incomplete");
+   if(hideoutResult.status!=="fulfilled"||!live.hideoutLoaded)warnings.push("some station names may be unavailable");
+   $("craftCount").textContent=live.crafts.length+" craft recipes"+(warnings.length?" · "+warnings.join(" · "):"");
+   if(warnings.length)$("craftRows").insertAdjacentHTML("afterbegin",'<div class="data-note">Recipes loaded with partial reference data: '+esc(warnings.join("; "))+'. The missing feed will retry when refreshed.</div>');
+  }catch(error){
+   console.error("Craft recipe loading failed:",error);
+   if(requestedMode===live.mode){live.craftsLoaded=false;$("craftCount").textContent="Craft data unavailable";$("craftRows").innerHTML='<div class="data-empty">Could not load craft recipes after automatic retries: '+esc(error.message||"Network request failed")+'. Press REFRESH CRAFT RECIPES to try again.</div>'}
+  }finally{button.disabled=false;button.textContent="REFRESH CRAFT RECIPES";craftLoadPromise=null}
+ })();
+ return craftLoadPromise;
 }
 function renderHideoutLinks(){
  if(!live.hideoutLoaded){$("hideoutCount").textContent="Load hideout data to begin";$("hideoutRows").innerHTML='<div class="data-empty">Press LOAD HIDEOUT DATA to retrieve station upgrade requirements.</div>';return}
@@ -1247,25 +1273,51 @@ function renderHideoutLinks(){
   return '<div class="data-row"><div><strong>'+esc(row.station.name)+' · Level '+esc(row.level.level)+'</strong><div class="data-detail">'+esc(row.items.map(x=>x.name+" ×"+x.count).join(" · ")||"No item requirements listed")+'</div></div><div class="muted">'+esc(requirements.join(" · ")||"No additional requirements listed")+'</div><div class="right">'+(row.station.imageLink?'<img loading="lazy" alt="" src="'+esc(row.station.imageLink)+'" style="width:34px;height:34px;object-fit:contain">':"")+'</div></div>';
  }).join(""):'<div class="data-empty">No hideout levels match those filters.</div>';
 }
+let hideoutLoadPromise=null;
 async function loadHideoutData(){
+ if(hideoutLoadPromise)return hideoutLoadPromise;
  const button=$("loadHideout");button.disabled=true;button.textContent="LOADING…";
- $("hideoutRows").innerHTML='<div class="data-loading">Loading hideout station requirements…</div>';
- try{
-  if(!live.keysLoaded)await ensureItemsData();
-  const response=await apiData(live.mode+"/hideout");
-  live.hideout=listValues(response.data).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
-  live.hideoutLoaded=true;
-  const station=$("hideoutStation"),oldStation=station.value;
-  station.innerHTML='<option value="">All stations</option>'+live.hideout.map(s=>'<option value="'+esc(s.normalizedName)+'">'+esc(s.name)+'</option>').join("");
-  if(live.hideout.some(s=>s.normalizedName===oldStation))station.value=oldStation;
-  const levels=[...new Set(live.hideout.flatMap(s=>(s.levels||[]).map(l=>String(l.level))))].sort((a,b)=>Number(a)-Number(b));
-  const level=$("hideoutLevel"),oldLevel=level.value;
-  level.innerHTML='<option value="">All levels</option>'+levels.map(v=>'<option value="'+esc(v)+'">Level '+esc(v)+'</option>').join("");
-  if(levels.includes(oldLevel))level.value=oldLevel;
-  renderHideoutLinks();
- }catch(error){
-  console.error(error);$("hideoutRows").innerHTML='<div class="data-empty">Could not load hideout data: '+esc(error.message)+'</div>';
- }finally{button.disabled=false;button.textContent="REFRESH HIDEOUT DATA"}
+ $("hideoutRows").innerHTML='<div class="data-loading">Loading hideout upgrades and matching item names…</div>';
+ $("hideoutCount").textContent="Connecting to hideout and item feeds…";
+ const requestedMode=live.mode;
+ const retry=async(operation,label)=>{
+  let lastError;
+  for(let attempt=0;attempt<3;attempt++){
+   try{return await operation()}
+   catch(error){lastError=error;console.warn(label+" attempt "+(attempt+1)+" failed:",error);if(attempt<2)await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)))}
+  }
+  throw lastError||new Error(label+" failed");
+ };
+ hideoutLoadPromise=(async()=>{
+  try{
+   const [hideoutResult,itemResult]=await Promise.allSettled([
+    retry(()=>apiData(requestedMode+"/hideout"),"Hideout upgrade feed"),
+    ensureItemsData()
+   ]);
+   if(requestedMode!==live.mode)return;
+   if(hideoutResult.status!=="fulfilled")throw hideoutResult.reason||new Error("Hideout feed unavailable");
+   const payload=hideoutResult.value.data?.hideout??hideoutResult.value.data?.data?.hideout??hideoutResult.value.data;
+   live.hideout=listValues(payload).filter(station=>station&&typeof station==="object").sort((x,y)=>(x.name||"").localeCompare(y.name||""));
+   live.hideoutLoaded=true;
+   const station=$("hideoutStation"),oldStation=station.value;
+   station.innerHTML='<option value="">All stations</option>'+live.hideout.map(item=>'<option value="'+esc(item.normalizedName)+'">'+esc(item.name)+'</option>').join("");
+   if(live.hideout.some(item=>item.normalizedName===oldStation))station.value=oldStation;
+   const levels=[...new Set(live.hideout.flatMap(item=>(item.levels||[]).map(level=>String(level.level))))].sort((x,y)=>Number(x)-Number(y));
+   const level=$("hideoutLevel"),oldLevel=level.value;
+   level.innerHTML='<option value="">All levels</option>'+levels.map(value=>'<option value="'+esc(value)+'">Level '+esc(value)+'</option>').join("");
+   if(levels.includes(oldLevel))level.value=oldLevel;
+   renderHideoutLinks();
+   if(itemResult.status!=="fulfilled"){
+    console.warn("Hideout loaded, but item-name lookup failed after automatic retries:",itemResult.reason);
+    $("hideoutRows").insertAdjacentHTML("afterbegin",'<div class="data-note">Hideout upgrades loaded. Some item names may temporarily appear as IDs because the item catalogue is unavailable.</div>');
+   }
+   $("hideoutCount").textContent=live.hideout.reduce((total,station)=>total+(station.levels||[]).length,0)+" station upgrade levels";
+  }catch(error){
+   console.error("Hideout loading failed:",error);
+   if(requestedMode===live.mode){live.hideoutLoaded=false;$("hideoutCount").textContent="Hideout data unavailable";$("hideoutRows").innerHTML='<div class="data-empty">Could not load hideout data after automatic retries: '+esc(error.message||"Network request failed")+'. Press REFRESH HIDEOUT DATA to try again.</div>'}
+  }finally{button.disabled=false;button.textContent="REFRESH HIDEOUT DATA";hideoutLoadPromise=null}
+ })();
+ return hideoutLoadPromise;
 }
 function itemCategoryNames(item){
  const raw=item.categories||item.categoryIds||[];
@@ -1414,7 +1466,7 @@ async function jumpToMap(key,p,label){
 async function init(){
  install();
  if(document.body.dataset.page!=="maps"){
-  window.TarkovIntel={jumpToMap:jumpToMap,refreshMap:()=>{},getActiveMap:()=>null,loadBarters:loadBarterData,loadHideout:loadHideoutData};
+  window.TarkovIntel={jumpToMap:jumpToMap,refreshMap:()=>{},getActiveMap:()=>null,loadBarters:loadBarterData,loadHideout:loadHideoutData,loadCrafts:loadCraftData};
   if(live.maps?.length)renderAll();
   return;
  }
