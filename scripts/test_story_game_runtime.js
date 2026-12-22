@@ -62,6 +62,16 @@ const consumableChecks=[
 const consumableFailures=consumableChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);
 if(consumableFailures.length){console.error("Hideout consumable checks failed:",consumableFailures.join(", "));process.exit(1)}
 console.log("Hideout consumable checks:",consumableChecks.length,"passed");
+const extraMedicalChecks=[
+ ["army bandage and Esmarch treat bleeding in hideout", 'army_bandage:()=>{if(!g.injuries?.bleeding)return false;g.injuries.bleeding=false;return true},esmarch:()=>{if(!g.injuries?.bleeding)return false;g.injuries.bleeding=false;return true}'],
+ ["splint and CMS treat fractures in hideout", 'splint:()=>{if(!g.injuries?.fracture)return false;g.injuries.fracture=false;return true},cms:()=>{if(!g.injuries?.fracture)return false;g.injuries.fracture=false;return true}'],
+ ["Vaseline and Goldstar provide pain relief", 'vaseline:()=>{if(g.energy>=100&&!g.injuries?.pain)return false;'],
+ ["all supported consumables are exposed as usable", '["bandage","army_bandage","esmarch","splint","salewa"']
+];
+const extraMedicalFailures=extraMedicalChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);
+if(extraMedicalFailures.length){console.error("Additional medical checks failed:",extraMedicalFailures.join(", "));process.exit(1)}
+console.log("Additional medical checks:",extraMedicalChecks.length,"passed");
+
 
 console.log("Weapon modification checks:", weaponModificationChecks.length, "passed");
 const dropZoneMarkup = script.indexOf('id="inventory-dropzone"');
