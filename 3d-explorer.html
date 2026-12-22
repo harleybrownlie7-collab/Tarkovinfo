@@ -34,7 +34,7 @@ button,select{font:inherit;color:var(--text);background:#211a29;border:1px solid
 <label class="field"><span>Loot markers</span><input id="lootToggle" type="checkbox" checked></label>
 <label class="field"><span>Extract markers</span><input id="extractToggle" type="checkbox" checked></label>
 <label class="field"><span>Boss markers</span><input id="bossToggle" type="checkbox" checked></label>
-<p class="hint">WASD move · Mouse look · Shift sprint · C crouch · Space jump · Esc release mouse</p>
+<p class="hint">WASD move · Mouse look · Shift sprint · C crouch · Space jump · R recover if stuck · Esc release mouse</p>
 </div></aside>
 <div class="crosshair"></div><div class="hud" id="status">CUSTOMS RECONSTRUCTION · CLICK ENTER TO BEGIN</div>
 <div id="start"><div class="start-card"><div class="eyebrow">TARKOVINFO / EXPERIMENTAL BUILD</div><h1>3D MAP EXPLORER</h1><p>Explore the first playable Customs environment using your keyboard and mouse.</p><button id="enter">ENTER ENVIRONMENT</button><p class="disclaimer">This is an evolving 3D Customs reconstruction. The coordinate-to-world scale is calibrated so one published map-coordinate unit corresponds to approximately one metre. Building footprints, terrain and routes are still being reconstructed and are not yet a verified 1:1 recreation. Landmark reference: Tarkov.dev map data. Original 3D geometry by TarkovInfo. Use a desktop browser for the best experience.</p></div></div>
@@ -100,8 +100,9 @@ function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
  put('north wall',p.x,H/2,p.z-D/2,W,H,th,mat,true);
  put('west wall',p.x-W/2,H/2,p.z,th,H,D,mat,true);
  put('east wall',p.x+W/2,H/2,p.z,th,H,D,mat,true);
- put('south wall left',p.x-(door+W/2)/2,H/2,p.z+D/2,(W-door)/2,H,th,mat,true);
- put('south wall right',p.x+(door+W/2)/2,H/2,p.z+D/2,(W-door)/2,H,th,mat,true);
+ // Keep a genuinely clear central doorway; wall collider centres must match their visible meshes.
+ put('south wall left',p.x-(W+door)/4,H/2,p.z+D/2,(W-door)/2,H,th,mat,true);
+ put('south wall right',p.x+(W+door)/4,H/2,p.z+D/2,(W-door)/2,H,th,mat,true);
  // A roof with visible overhang, fascia and repeated structural ribs breaks up the
  // single-box silhouette. All dimensions are scaled from the source map coordinates.
  put('roof slab',p.x,H+.18,p.z,W+1.1*MAP_SCALE,.35,D+1.1*MAP_SCALE,mats.roof,false);
@@ -410,7 +411,7 @@ document.getElementById('quality').addEventListener('click',()=>{quality=(qualit
 document.getElementById('enter').addEventListener('click',()=>renderer.domElement.requestPointerLock());
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;document.getElementById('start').style.display=locked?'none':'grid';document.getElementById('status').textContent=locked?'CUSTOMS RECONSTRUCTION · EXPLORATION ACTIVE':'CUSTOMS PROTOTYPE · CLICK ENTER TO RESUME'});
 document.addEventListener('mousemove',e=>{if(!locked)return;player.yaw-=e.movementX*.0022;player.pitch-=e.movementY*.0022;player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch))});
-document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(e.code==='KeyC')player.crouch=true;if(e.code==='Space'&&player.grounded){player.vel.y=6.2;player.grounded=false}});
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(e.code==='KeyC')player.crouch=true;if(e.code==='KeyR'){player.pos.copy(startPos);player.vel.set(0,0,0);player.grounded=true;player.crouch=false;toast('Position recovered — returned to the Customs entry point.')}if(e.code==='Space'&&player.grounded){player.vel.y=6.2;player.grounded=false}});
 document.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyC')player.crouch=false});
 function toggleGroup(type,on){markerGroups[type].visible=on}
 document.getElementById('lootToggle').addEventListener('change',e=>toggleGroup('loot',e.target.checked));
