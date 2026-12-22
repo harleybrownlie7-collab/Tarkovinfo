@@ -148,20 +148,26 @@ async function loadHistoryFor(item){
 function drawHistory(){
  const canvas=$("historyChart");if(!canvas)return;const ctx=canvas.getContext("2d"),w=canvas.clientWidth||300,h=canvas.clientHeight||190,dpr=window.devicePixelRatio||1;
  canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
- const cutoff=Date.now()-7*24*60*60*1000;
- const history=state.history.filter(x=>Number(x.time)>=cutoff&&Number(x.price)>0);
+ const now=Date.now(),cutoff=now-7*24*60*60*1000;
+ const history=state.history.filter(x=>Number(x.time)>=cutoff&&Number(x.price)>=0).sort((a,b)=>Number(a.time)-Number(b.time));
  const points=history.map(x=>Number(x.price));
- if(points.length<2){$("historyNote").textContent=points.length?"One price reading available in the last seven days. More readings will build the graph as the collector updates.":"No seven-day history has been collected for this item yet. The graph will fill as new market readings are recorded.";return}
- const min=Math.min(...points),max=Math.max(...points),range=Math.max(1,max-min),left=54,right=10,top=12,bottom=25,plotW=w-left-right,plotH=h-top-bottom;
+ const hasData=points.length>0;
+ const min=hasData?Math.min(0,...points):0,max=hasData?Math.max(...points):1,range=Math.max(1,max-min),left=54,right=10,top=12,bottom=25,plotW=w-left-right,plotH=h-top-bottom;
  ctx.font="10px Segoe UI, Arial";ctx.textAlign="right";ctx.textBaseline="middle";
  for(let i=0;i<4;i++){const value=max-range*i/3,y=top+plotH*i/3;ctx.strokeStyle="#403447";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillStyle="#9e94a6";ctx.fillText("₽"+Math.round(value).toLocaleString("en-GB"),left-7,y)}
- const firstTime=Number(history[0].time),lastTime=Number(history[history.length-1].time);
+ const firstTime=cutoff,lastTime=now;
  ctx.textAlign="left";ctx.textBaseline="bottom";ctx.fillStyle="#9e94a6";ctx.fillText(new Date(firstTime).toLocaleDateString("en-GB",{day:"numeric",month:"short"}),left,h-3);
  ctx.textAlign="right";ctx.fillText(new Date(lastTime).toLocaleDateString("en-GB",{day:"numeric",month:"short"}),w-right,h-3);
- const coords=history.map((point,i)=>({x:left+(Number(point.time)-firstTime)/Math.max(1,lastTime-firstTime)*plotW,y:top+(max-Number(point.price))/range*plotH}));
- ctx.beginPath();coords.forEach((p,i)=>{if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)});ctx.strokeStyle="#bf8bed";ctx.lineWidth=2.4;ctx.lineJoin="round";ctx.stroke();
- const last=coords[coords.length-1];ctx.beginPath();ctx.arc(last.x,last.y,3.5,0,Math.PI*2);ctx.fillStyle="#e8d8f4";ctx.fill();
- $("historyNote").textContent=history.length+" collected price readings · "+money(min)+" low · "+money(max)+" high · last seven days";
+ if(!hasData){
+  const y=top+plotH;
+  ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.strokeStyle="#bf8bed";ctx.lineWidth=2.4;ctx.stroke();
+  $("historyNote").textContent="Tracking starts at ₽0. Waiting for the first recorded market price.";
+  return;
+ }
+ const coords=history.map(point=>({x:left+(Number(point.time)-firstTime)/Math.max(1,lastTime-firstTime)*plotW,y:top+(max-Number(point.price))/range*plotH}));
+ if(coords.length===1){const p=coords[0];ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.fillStyle="#e8d8f4";ctx.fill()}
+ else{ctx.beginPath();coords.forEach((p,i)=>{if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)});ctx.strokeStyle="#bf8bed";ctx.lineWidth=2.4;ctx.lineJoin="round";ctx.stroke();const last=coords[coords.length-1];ctx.beginPath();ctx.arc(last.x,last.y,3.5,0,Math.PI*2);ctx.fillStyle="#e8d8f4";ctx.fill()}
+ $("historyNote").textContent=history.length+" collected price reading"+(history.length===1?"":"s")+" · "+money(Math.min(...points))+" low · "+money(Math.max(...points))+" high · last seven days";
 }
 $("mode").addEventListener("change",()=>{state.selected=null;state.history=[];loadMarket()});
 $("search").addEventListener("input",render);$("sort").addEventListener("change",render);$("refresh").addEventListener("click",loadMarket);
