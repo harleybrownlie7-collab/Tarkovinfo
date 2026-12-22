@@ -21,7 +21,7 @@ for (let i = open; i < script.length; i++) {
   else if (ch === "}" && --depth === 0) { close = i; break; }
 }
 if (close < 0) throw new Error("Could not isolate scene registry");
-const scenes = vm.runInNewContext("(" + script.slice(open, close + 1) + ")", {});
+const scenes = vm.runInNewContext("(" + script.slice(open, close + 1) + ")", {g:{flags:{}}});
 const keys = new Set(Object.keys(scenes));
 let checked = 0, failed = [];
 function makeState(scene) {
