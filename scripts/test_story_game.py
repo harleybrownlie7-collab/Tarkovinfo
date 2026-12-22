@@ -96,5 +96,8 @@ require("validateState(state)" in API and "state.stash" in API, "API validates p
 
 require("g.raidNode=spawnNode;g.raidRouteStep=1" in GAME, "raid starts at the selected spawn node so routes, searches and objectives use the correct location")
 require("g.raidNode=0;g.raidRouteStep=1;consumeCarriedAmmo();log(\"MAIN STORY DEPLOYMENT" in GAME, "main story missions retain their own defined starting node")
+require('if(addItem({...item,qty:item.qty||1})){awardXP(35,"found route cache")}'.replace(/\\/g,"") in GAME, "route cache rewards only count when loot fits in the backpack")
+require('if(addItem({...item,qty:1})){awardXP(40,"helped a stranded operator")}'.replace(/\\/g,"") in GAME, "stranded operator rewards only count when loot fits in the backpack")
+require('if(addItem({...reward,qty:1})){g.raidAreaIntel='.replace(/\\/g,"") in GAME, "distress-call reward and XP require successful item recovery")
 require("scene:\"customscache\"" in GAME and "scene:\"labmedical\"" not in GAME[GAME.find("const RAID_NODE_SPECIAL_ACTIONS="):GAME.find("const RAID_EXTRACTION_NODES=")], "Customs special action stays on Customs instead of jumping into Labs")
 print("All Behind Enemy Lines regression checks passed.")
