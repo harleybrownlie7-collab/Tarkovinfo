@@ -866,8 +866,11 @@ const shotgun=/shotgun|mp-133|mp-153|mp-155|saiga|toz|ks-23|590a1/.test(name)||/
 const smg=/mp5|mp7|mp9|p90|ump|pp-19|kedr|klin|vector|stm-9|sr-2m|smg/.test(name)||/mp5|mp7|mp9|p90|ump|pp19|kedr|klin|vector|stm9|sr2m/.test(id);
 const compact=/aks-?74u|ak-?105|ak-?102|m4.?cq|short|compact|sub.?compact/.test(name)||/aks74u|ak105|ak102/.test(id);
 if(pistol)z={w:1,h:2};else if(sniper)z={w:2,h:4};else if(dmr||shotgun)z={w:2,h:3};else if(smg||compact)z={w:2,h:2};else z={w:2,h:3};
-}else if(type==="armour"||type==="container"||["slick","trooper","paca","6b47"].includes(id)||/case|container/.test(id))z={w:2,h:2};
-else if(/key|folder|drive|pass|tag|document|intelligence/.test(id)||/ammo|food|drink|bandage|pain|salewa|ifak|med/.test(name))z={w:1,h:1};
+}else if(/grizzly/.test(id+" "+name))z={w:2,h:2};
+else if(/salewa|afak|car first aid|car medkit/.test(id+" "+name))z={w:1,h:2};
+else if(/ifak/.test(id+" "+name))z={w:1,h:1};
+else if(type==="armour"||type==="container"||["slick","trooper","paca","6b47"].includes(id)||/case|container/.test(id))z={w:2,h:2};
+else if(/key|folder|drive|pass|tag|document|intelligence/.test(id)||/ammo|food|drink|bandage|pain|med/.test(name))z={w:1,h:1};
 else z={w:1,h:2};
 return it.rotated?{w:z.h,h:z.w}:z
 }
