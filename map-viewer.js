@@ -1080,31 +1080,71 @@ function renderBarterLinks(){
   return '<div class="data-row barter-data-row"><div class="barter-reward-cell"><div class="barter-reward-list">'+(rewardHtml||'<strong>Unknown reward</strong>')+'</div><div class="data-detail"><span class="barter-detail-label">REQUIRES</span> '+requirements+(row.details.includes("Quest:")?'<div class="data-detail">'+esc(row.details.slice(row.details.indexOf("Quest:")))+'</div>':"")+'</div></div><div class="muted barter-trader">'+esc(row.trader)+quest+'</div><div class="right barter-level"><span class="chance">LL '+esc(row.level)+'</span></div></div>';
  }).join("")+(rows.length>300?'<div class="data-note">Showing first 300 exchanges. Narrow the search or trader filter.</div>':""):'<div class="data-empty">No trader exchanges match that search.</div>';
 }
+let barterLoadPromise=null;
 async function loadBarterData(){
- const button=$("loadBarters");button.disabled=true;button.textContent="LOADING…";
- $("barterRows").innerHTML='<div class="data-loading">Loading trader exchanges…</div>';
- $("barterCount").textContent="Connecting to barter feed…";
- live.bartersLoaded=false;
- try{
-  const response=await apiData(live.mode+"/barters");
-  const payload=response.data?.barters??response.data?.data?.barters??response.data;
-  live.barters=listValues(payload).filter(entry=>entry&&typeof entry==="object");
-  live.bartersLoaded=true;
-  const traders=[...new Set(live.barters.map(barter=>referenceId(barter?.trader)).filter(Boolean))].sort((a,b)=>traderLabel(a).localeCompare(traderLabel(b)));
-  const select=$("barterTrader"),old=select.value;
-  select.innerHTML='<option value="">All traders</option>'+traders.map(id=>'<option value="'+esc(id)+'">'+esc(traderLabel(id))+'</option>').join("");
-  if(traders.includes(old))select.value=old;
-  renderBarterLinks();
-  if(!live.keysLoaded){
-   try{await ensureItemsData();renderBarterLinks()}
-   catch(itemError){console.warn("Barters loaded, but item-name lookup was unavailable:",itemError);$("barterRows").insertAdjacentHTML("afterbegin",'<div class="data-note">Barter offers loaded, but some item names may appear as IDs because the item catalogue could not be retrieved.</div>')}
+ if(barterLoadPromise)return barterLoadPromise;
+ const button=$("loadBarters");
+ if(button){button.disabled=true;button.textContent="LOADING…"}
+ $("barterRows").innerHTML='<div class="data-loading">Loading trader exchanges and matching item names…</div>';
+ $("barterCount").textContent="Connecting to live barter and item feeds…";
+ const requestedMode=live.mode;
+ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const retry=async(operation,label)=>{
+  let lastError;
+  for(let attempt=0;attempt<3;attempt++){
+   try{return await operation()}
+   catch(error){
+    lastError=error;
+    console.warn(label+" attempt "+(attempt+1)+" failed:",error);
+    if(attempt<2)await pause(500*(attempt+1));
+   }
   }
-  if(!live.barters.length)$("barterRows").innerHTML='<div class="data-empty">The barter feed returned successfully but contained no offers for '+esc(getModeName())+'.</div>';
- }catch(error){
-  console.error(error);live.bartersLoaded=false;
-  $("barterCount").textContent="Barter data unavailable";
-  $("barterRows").innerHTML='<div class="data-empty">Could not load trader barters: '+esc(error.message||"Network request failed")+'. Check your connection and press RETRY TRADER BARTERS.</div>';
- }finally{button.disabled=false;button.textContent="REFRESH TRADER BARTERS"}
+  throw lastError||new Error(label+" failed");
+ };
+ barterLoadPromise=(async()=>{
+  try{
+   // Fetch the barter feed and its item catalogue together. Previously the
+   // page waited for the barter response and only then began item resolution,
+   // leaving the list temporarily full of raw IDs and making manual retries
+   // appear to be necessary.
+   const [barterResult,itemResult]=await Promise.allSettled([
+    retry(()=>apiData(requestedMode+"/barters"),"Trader barter feed"),
+    live.keysLoaded&&live.items?Promise.resolve(true):retry(()=>ensureItemsData(),"Item catalogue")
+   ]);
+   if(requestedMode!==live.mode)return;
+   if(barterResult.status!=="fulfilled")throw barterResult.reason||new Error("Trader barter feed unavailable");
+   const response=barterResult.value;
+   const payload=response.data?.barters??response.data?.data?.barters??response.data;
+   live.barters=listValues(payload).filter(entry=>entry&&typeof entry==="object");
+   live.bartersLoaded=true;
+   const traders=[...new Set(live.barters.map(barter=>referenceId(barter?.trader)).filter(Boolean))]
+    .sort((a,b)=>traderLabel(a).localeCompare(traderLabel(b)));
+   const select=$("barterTrader"),old=select.value;
+   select.innerHTML='<option value="">All traders</option>'+traders.map(id=>'<option value="'+esc(id)+'">'+esc(traderLabel(id))+'</option>').join("");
+   if(traders.includes(old))select.value=old;
+   renderBarterLinks();
+   if(itemResult.status!=="fulfilled"){
+    console.warn("Barters loaded, but item-name lookup failed after automatic retries:",itemResult.reason);
+    $("barterRows").insertAdjacentHTML("afterbegin",'<div class="data-note">Trader exchanges loaded. Some item names may temporarily appear as IDs because the item catalogue is unavailable; it will retry on the next database refresh.</div>');
+   }else{
+    // The catalogue may have completed after the first barter render.
+    renderBarterLinks();
+   }
+   if(!live.barters.length)$("barterRows").innerHTML='<div class="data-empty">The barter feed returned successfully but contained no offers for '+esc(getModeName())+'.</div>';
+   $("barterCount").textContent=live.barters.length+" trader exchanges";
+  }catch(error){
+   console.error("Trader barter loading failed:",error);
+   if(requestedMode===live.mode){
+    live.bartersLoaded=false;
+    $("barterCount").textContent="Barter data unavailable";
+    $("barterRows").innerHTML='<div class="data-empty">Could not load trader barters after automatic retries: '+esc(error.message||"Network request failed")+'. Press REFRESH TRADER BARTERS to try again.</div>';
+   }
+  }finally{
+   if(button){button.disabled=false;button.textContent="REFRESH TRADER BARTERS"}
+   barterLoadPromise=null;
+  }
+ })();
+ return barterLoadPromise;
 }
 function renderCraftLinks(){
  if(!live.craftsLoaded){$("craftCount").textContent="Load craft data to begin";$("craftRows").innerHTML='<div class="data-empty">Press LOAD CRAFT RECIPES to retrieve station craft recipes.</div>';return}
