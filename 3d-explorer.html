@@ -51,8 +51,13 @@ const sun=new THREE.DirectionalLight(0xffe5c4,2.1);sun.position.set(-65,100,35);
 
 // Customs is laid out in the published game-coordinate frame. The conversion keeps
 // landmark placement consistent with TarkovInfo's Customs coordinate metadata.
-const MAP_SCALE=.55;
-const mapPoint=(gx,gy)=>new THREE.Vector3((gx-170)*MAP_SCALE,0,-(gy+35)*MAP_SCALE);
+// Match the same affine game-coordinate transform used by map-config.json.
+const MAP_SCALE=.239*.55;
+const mapPoint=(gx,gy)=>{
+ const pixelX=.239*gx+168.65;
+ const pixelY=.239*gy+136.35;
+ return new THREE.Vector3((pixelX-531.24135)*.55,0,-(pixelY-267.587)*.55);
+};
 const mats={
  ground:new THREE.MeshStandardMaterial({color:0x58614c,roughness:1}),
  road:new THREE.MeshStandardMaterial({color:0x373b3a,roughness:1}),
@@ -80,7 +85,7 @@ function groundRect(x,z,w,d,mat){const m=new THREE.Mesh(new THREE.PlaneGeometry(
 function path(points,width,mat){
  const pts=points.map(([x,y])=>mapPoint(x,y).setY(.055));
  const curve=new THREE.CatmullRomCurve3(pts);
- const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(24,pts.length*12),width/2,8,false),mat);
+ const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(24,pts.length*12),width*MAP_SCALE/2,8,false),mat);
  scene.add(mesh);return mesh;
 }
 function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
@@ -127,13 +132,13 @@ path([[-300,190],[-220,150],[-145,105],[-70,55],[10,10],[85,-35],[165,-75],[260,
 path([[-250,-60],[-160,-55],[-75,-45],[20,-35],[120,-25],[230,-15],[350,-5],[480,10],[620,25]],9,mats.gravel);
 path([[-330,-190],[-270,-150],[-210,-110],[-150,-70],[-90,-25],[-30,20],[40,60],[120,100],[210,145]],8,mats.gravel);
 // River valley forms the western dividing feature, with two traversable crossings.
-const river=groundRect(mapPoint(-70,0).x,0,30,298,mats.water);
+const river=groundRect(mapPoint(-70,0).x,0,30*MAP_SCALE,298*MAP_SCALE,mats.water);
 river.position.x=mapPoint(-70,0).x;
 for(const [gx,gy,label] of [[-69,9,'Main Bridge'],[-66,46,'Junk Bridge']]){
  const p=mapPoint(gx,gy);
  const bridge=box(label,p.x,.45,p.z,34*MAP_SCALE,.8,15*MAP_SCALE,mats.concrete,false);
  bridge.rotation.y=Math.PI/2;
- for(let side of [-1,1])box(label+' rail',p.x+side*8,.95,p.z,1,.8,15*MAP_SCALE,mats.metal,false);
+ for(let side of [-1,1])box(label+' rail',p.x+side*8*MAP_SCALE,.95,p.z,1*MAP_SCALE,.8,15*MAP_SCALE,mats.metal,false);
 }
 // Railway corridor and parallel sleepers.
 path([[-330,120],[-220,112],[-100,105],[20,100],[150,92],[280,85],[420,72],[560,58],[680,45]],4,mats.road);
@@ -165,16 +170,16 @@ for(const s of sites)building(...s);
 // Extra yard clutter, container stacks and fences around the named industrial zones.
 for(let i=0;i<6;i++){
  const gx=350+(i%3)*13,gy=-135+Math.floor(i/3)*13,p=mapPoint(gx,gy);
- box('Cargo container',p.x,0,p.z,11*MAP_SCALE,3.1,3*MAP_SCALE,i%2?mats.blue:mats.metal,false);
- colliders.push({x1:p.x-3.1,x2:p.x+3.1,z1:p.z-1.2,z2:p.z+1.2});
+ box('Cargo container',p.x,0,p.z,11*MAP_SCALE,3.1*MAP_SCALE,3*MAP_SCALE,i%2?mats.blue:mats.metal,false);
+ colliders.push({x1:p.x-5.5*MAP_SCALE,x2:p.x+5.5*MAP_SCALE,z1:p.z-1.5*MAP_SCALE,z2:p.z+1.5*MAP_SCALE});
 }
 for(let i=0;i<36;i++){
  const gx=-345+(i*83)%1020,gy=-270+((i*47)%500);
  if(gx>-95&&gx<-45)continue;
  const p=mapPoint(gx,gy);
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,3.2,6),mats.trunk);trunk.position.set(p.x,1.6,p.z);scene.add(trunk);
- const crown=new THREE.Mesh(new THREE.ConeGeometry(3.1,8,7),mats.tree);crown.position.set(p.x,6.5,p.z);scene.add(crown);
- if(i%3===0)colliders.push({x1:p.x-.7,x2:p.x+.7,z1:p.z-.7,z2:p.z+.7});
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35*MAP_SCALE,.5*MAP_SCALE,3.2*MAP_SCALE,6),mats.trunk);trunk.position.set(p.x,1.6*MAP_SCALE,p.z);scene.add(trunk);
+ const crown=new THREE.Mesh(new THREE.ConeGeometry(3.1*MAP_SCALE,8*MAP_SCALE,7),mats.tree);crown.position.set(p.x,6.5*MAP_SCALE,p.z);scene.add(crown);
+ if(i%3===0)colliders.push({x1:p.x-.7*MAP_SCALE,x2:p.x+.7*MAP_SCALE,z1:p.z-.7*MAP_SCALE,z2:p.z+.7*MAP_SCALE});
 }
 function marker(type,label,gx,gy,color){
  const p=mapPoint(gx,gy),g=new THREE.Group();
@@ -206,7 +211,7 @@ function toggleGroup(type,on){markerGroups[type].visible=on}
 document.getElementById('lootToggle').addEventListener('change',e=>toggleGroup('loot',e.target.checked));
 document.getElementById('extractToggle').addEventListener('change',e=>toggleGroup('extract',e.target.checked));
 document.getElementById('bossToggle').addEventListener('change',e=>toggleGroup('boss',e.target.checked));
-function move(dt){const speed=player.crouch?3.0:(keys.ShiftLeft||keys.ShiftRight?10:5.3);const f=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));const r=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));const dir=new THREE.Vector3();if(keys.KeyW)dir.add(f);if(keys.KeyS)dir.sub(f);if(keys.KeyD)dir.add(r);if(keys.KeyA)dir.sub(r);if(dir.lengthSq())dir.normalize().multiplyScalar(speed*dt);const nx=player.pos.x+dir.x,nz=player.pos.z+dir.z;if(!collides(nx,player.pos.z))player.pos.x=nx;if(!collides(player.pos.x,nz))player.pos.z=nz;player.vel.y-=18*dt;player.pos.y+=player.vel.y*dt;if(player.pos.y< (player.crouch?1.05:1.7)){player.pos.y=player.crouch?1.05:1.7;player.vel.y=0;player.grounded=true}player.pos.x=Math.max(-295,Math.min(295,player.pos.x));player.pos.z=Math.max(-150,Math.min(150,player.pos.z))}
+function move(dt){const speed=player.crouch?3.0:(keys.ShiftLeft||keys.ShiftRight?10:5.3);const f=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));const r=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));const dir=new THREE.Vector3();if(keys.KeyW)dir.add(f);if(keys.KeyS)dir.sub(f);if(keys.KeyD)dir.add(r);if(keys.KeyA)dir.sub(r);if(dir.lengthSq())dir.normalize().multiplyScalar(speed*dt);const nx=player.pos.x+dir.x,nz=player.pos.z+dir.z;if(!collides(nx,player.pos.z))player.pos.x=nx;if(!collides(player.pos.x,nz))player.pos.z=nz;player.vel.y-=18*dt;player.pos.y+=player.vel.y*dt;if(player.pos.y< (player.crouch?1.05:1.7)){player.pos.y=player.crouch?1.05:1.7;player.vel.y=0;player.grounded=true}player.pos.x=Math.max(-292,Math.min(292,player.pos.x));player.pos.z=Math.max(-147,Math.min(147,player.pos.z))}
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(locked){move(dt);updateCamera()}renderer.render(scene,camera)}
 animate();setQuality();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
