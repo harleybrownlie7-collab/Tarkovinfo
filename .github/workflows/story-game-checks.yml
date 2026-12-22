@@ -7,6 +7,8 @@ on:
       - "*.html"
       - "layout-consistency.css"
       - "nav-collapse.js"
+      - "map-viewer.js"
+      - "map-config.json"
       - "story-game.html"
       - "scripts/test_site_consistency.py"
       - "functions/api/game/**"
