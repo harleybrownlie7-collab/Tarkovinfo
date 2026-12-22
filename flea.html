@@ -175,6 +175,8 @@ function drawHistory(){
   ctx.fillStyle="#b8adbf";ctx.fillText(value===0?"₽0":"₽"+(value/1000000).toFixed(0)+"m",left-8,y);
  }
  const firstTime=cutoff,lastTime=now;
+ const xFor=time=>left+(Number(time)-firstTime)/Math.max(1,lastTime-firstTime)*plotW;
+ const yFor=price=>top+plotH-(Math.min(ceiling,Number(price))/ceiling)*plotH;
  ctx.textAlign="center";ctx.textBaseline="bottom";ctx.fillStyle="#9e94a6";
  for(let day=0;day<=7;day++){
   const tickTime=cutoff+day*86400000;
@@ -190,8 +192,6 @@ function drawHistory(){
   $("historyNote").textContent="The chart will plot hourly shared readings and any price changes recorded between hours.";
   return;
  }
- const yFor=price=>top+plotH-(Math.min(ceiling,Number(price))/ceiling)*plotH;
- const xFor=time=>left+(Number(time)-firstTime)/Math.max(1,lastTime-firstTime)*plotW;
  const coords=history.map(point=>({x:xFor(point.time),y:yFor(point.price),point}));
  if(coords.length>1){
   ctx.beginPath();coords.forEach((p,i)=>{if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)});
