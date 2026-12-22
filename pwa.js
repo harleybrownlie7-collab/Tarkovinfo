@@ -50,4 +50,36 @@ if("serviceWorker"in navigator){
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkVersion();});
  });
 }
+
+let deferredInstallPrompt=null;
+window.addEventListener("beforeinstallprompt",event=>{
+ event.preventDefault();
+ deferredInstallPrompt=event;
+});
+function setupInstallButton(){
+ const button=document.getElementById("install-app-link");
+ if(!button)return;
+ const isStandalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+ if(isStandalone){button.hidden=true;return;}
+ button.addEventListener("click",async()=>{
+  if(deferredInstallPrompt){
+   deferredInstallPrompt.prompt();
+   await deferredInstallPrompt.userChoice;
+   deferredInstallPrompt=null;
+   return;
+  }
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(isIOS){
+   alert("To install TarkovInfo: tap the Share button in Safari, then choose 'Add to Home Screen'.");
+  }else{
+   alert("To install TarkovInfo, use the Install icon in your browser's address bar, or open the browser menu and choose 'Install TarkovInfo' or 'Add to Home Screen'.");
+  }
+ });
+}
+window.addEventListener("appinstalled",()=>{
+ const button=document.getElementById("install-app-link");
+ if(button)button.hidden=true;
+});
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setupInstallButton,{once:true});
+else setupInstallButton();
 })();
