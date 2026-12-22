@@ -1504,5 +1504,3 @@ async function init(){
 }
 init();
 })();
-/* Consistent item thumbnails across item-bearing database sections. */
-.tarkov-item-thumb{width:34px;height:34px;min-width:34px;object-fit:contain;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;border:1px solid #493b55;border-radius:4px;background:#100c13;padding:2px}.tarkov-item-thumb-empty{color:#9e94a6;font-size:13px}.tarkov-item-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:4px 7px;margin:3px 5px 3px 0;border:1px solid #3e3446;border-radius:5px;background:#17121b;color:#e9e3ee;font-size:11px;line-height:1.25;vertical-align:middle}.tarkov-item-chip>span:not(.tarkov-item-thumb){overflow-wrap:anywhere}.tarkov-item-chip>b{color:#bf8bed;white-space:nowrap}.tarkov-item-chip-list{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:5px}.craft-image-row,.hideout-image-row{align-items:center}
