@@ -28,7 +28,7 @@ button,select{font:inherit;color:var(--text);background:#211a29;border:1px solid
 </head>
 <body>
 <div id="game"></div>
-<header class="topbar"><a class="brand" href="index.html">TARKOV <span>INFO</span></a><span class="sub">FIELD SYSTEMS / 3D EXPLORER</span><div class="top-actions"><button id="quality">QUALITY: MEDIUM</button><button id="exit" onclick="location.href='maps.html'">BACK TO MAPS</button></div></header>
+<header class="topbar"><a class="brand" href="index.html">TARKOV <span>INFO</span></a><span class="sub">FIELD SYSTEMS / 3D EXPLORER</span><div class="top-actions"><button id="recover" type="button">UNSTUCK / RESET</button><button id="quality">QUALITY: MEDIUM</button><button id="exit" onclick="location.href='maps.html'">BACK TO MAPS</button></div></header>
 <aside class="panel"><h2>EXPLORER CONTROLS</h2><div class="panel-body">
 <select id="mapSelect" aria-label="Select map"><option value="customs">Customs — prototype</option><option disabled>Factory — in development</option><option disabled>Woods — in development</option></select>
 <label class="field"><span>Loot markers</span><input id="lootToggle" type="checkbox" checked></label>
@@ -401,17 +401,20 @@ marker('extract','Trailer Park side — reference marker',-211,-219,0x78c9ff);
 marker('extract','Military Checkpoint side — reference marker',572,0,0x78c9ff);
 marker('boss','Fortress encounter area',201,-127,0xff7070);
 marker('boss','New Gas encounter area',404,31,0xff7070);
-const startPos=mapPoint(-250,-205);const player={pos:new THREE.Vector3(startPos.x,1.7,startPos.z),vel:new THREE.Vector3(),yaw:-.65,pitch:0,grounded:true,crouch:false};
+// Spawn in the open western approach, well clear of the trailer cabins and building colliders.
+const startPos=new THREE.Vector3(-500,1.7,210);const player={pos:startPos.clone(),vel:new THREE.Vector3(),yaw:-.65,pitch:0,grounded:true,crouch:false};
 camera.position.copy(player.pos);const keys={};let locked=false,quality=1,clock=new THREE.Clock();
 function collides(x,z){const r=.48;return colliders.some(c=>x+r>c.x1&&x-r<c.x2&&z+r>c.z1&&z-r<c.z2)}
-function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display='none',2400)}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display='none',3000)}
+function recoverPlayer(){player.pos.copy(startPos);player.vel.set(0,0,0);player.yaw=-.65;player.pitch=0;player.grounded=true;player.crouch=false;updateCamera();toast('Recovered to the open Customs starting area.');}
 function updateCamera(){camera.position.copy(player.pos);camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch}
 function setQuality(){renderer.setPixelRatio(quality===0?Math.min(devicePixelRatio,0.8):quality===1?Math.min(devicePixelRatio,1.25):Math.min(devicePixelRatio,1.75));renderer.shadowMap.enabled=quality===2;document.getElementById('quality').textContent='QUALITY: '+['LOW','MEDIUM','HIGH'][quality];}
+document.getElementById('recover').addEventListener('click',recoverPlayer);
 document.getElementById('quality').addEventListener('click',()=>{quality=(quality+1)%3;setQuality();toast('Graphics preset: '+['Low','Medium','High'][quality])});
 document.getElementById('enter').addEventListener('click',()=>renderer.domElement.requestPointerLock());
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;document.getElementById('start').style.display=locked?'none':'grid';document.getElementById('status').textContent=locked?'CUSTOMS RECONSTRUCTION · EXPLORATION ACTIVE':'CUSTOMS PROTOTYPE · CLICK ENTER TO RESUME'});
 document.addEventListener('mousemove',e=>{if(!locked)return;player.yaw-=e.movementX*.0022;player.pitch-=e.movementY*.0022;player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch))});
-document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(e.code==='KeyC')player.crouch=true;if(e.code==='KeyR'){player.pos.copy(startPos);player.vel.set(0,0,0);player.grounded=true;player.crouch=false;toast('Position recovered — returned to the Customs entry point.')}if(e.code==='Space'&&player.grounded){player.vel.y=6.2;player.grounded=false}});
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(e.code==='KeyC')player.crouch=true;if(e.code==='KeyR')recoverPlayer()if(e.code==='Space'&&player.grounded){player.vel.y=6.2;player.grounded=false}});
 document.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyC')player.crouch=false});
 function toggleGroup(type,on){markerGroups[type].visible=on}
 document.getElementById('lootToggle').addEventListener('change',e=>toggleGroup('loot',e.target.checked));
