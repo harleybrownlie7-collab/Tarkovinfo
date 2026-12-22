@@ -36,40 +36,137 @@ button,select{font:inherit;color:var(--text);background:#211a29;border:1px solid
 <label class="field"><span>Boss markers</span><input id="bossToggle" type="checkbox" checked></label>
 <p class="hint">WASD move · Mouse look · Shift sprint · C crouch · Space jump · Esc release mouse</p>
 </div></aside>
-<div class="crosshair"></div><div class="hud" id="status">CUSTOMS PROTOTYPE · CLICK ENTER TO BEGIN</div>
-<div id="start"><div class="start-card"><div class="eyebrow">TARKOVINFO / EXPERIMENTAL BUILD</div><h1>3D MAP EXPLORER</h1><p>Explore the first playable Customs environment using your keyboard and mouse.</p><button id="enter">ENTER ENVIRONMENT</button><p class="disclaimer">This is an early, original 3D blockout built for testing movement, browser performance and map systems. It is not yet a dimensionally accurate recreation of the official Escape from Tarkov map. Use a desktop browser for the best experience.</p></div></div>
+<div class="crosshair"></div><div class="hud" id="status">CUSTOMS RECONSTRUCTION · CLICK ENTER TO BEGIN</div>
+<div id="start"><div class="start-card"><div class="eyebrow">TARKOVINFO / EXPERIMENTAL BUILD</div><h1>3D MAP EXPLORER</h1><p>Explore the first playable Customs environment using your keyboard and mouse.</p><button id="enter">ENTER ENVIRONMENT</button><p class="disclaimer">This is an evolving 3D Customs reconstruction. Major named landmarks now use the published Customs map coordinate frame, but building footprints, terrain heights, interiors and some routes are still approximations—not a verified 1:1 recreation. Use a desktop browser for the best experience.</p></div></div>
 <div id="toast"></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 const host=document.getElementById('game');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa3a1);scene.fog=new THREE.Fog(0x9aa3a1,75,245);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa3a1);scene.fog=new THREE.Fog(0x9aa3a1,180,520);
 const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,500);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdce7f0,0x45433c,2.0));
 const sun=new THREE.DirectionalLight(0xffe5c4,2.1);sun.position.set(-65,100,35);scene.add(sun);
-const mats={ground:new THREE.MeshStandardMaterial({color:0x65685b,roughness:1}),road:new THREE.MeshStandardMaterial({color:0x383a38,roughness:1}),concrete:new THREE.MeshStandardMaterial({color:0x77766f,roughness:1}),wall:new THREE.MeshStandardMaterial({color:0x77766c,roughness:.95}),roof:new THREE.MeshStandardMaterial({color:0x373b3a,roughness:.9}),rust:new THREE.MeshStandardMaterial({color:0x754c36,roughness:.9}),container:new THREE.MeshStandardMaterial({color:0x53645a,roughness:.9}),containerBlue:new THREE.MeshStandardMaterial({color:0x3e5966,roughness:.9}),wood:new THREE.MeshStandardMaterial({color:0x594b39,roughness:1}),glass:new THREE.MeshStandardMaterial({color:0x263c42,roughness:.35}),tree:new THREE.MeshStandardMaterial({color:0x344638,roughness:1}),trunk:new THREE.MeshStandardMaterial({color:0x493a2c,roughness:1})};
-const colliders=[];const markerGroups={loot:new THREE.Group(),extract:new THREE.Group(),boss:new THREE.Group()};Object.values(markerGroups).forEach(g=>scene.add(g));
-function box(name,x,y,z,w,h,d,mat,solid=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.name=name;o.position.set(x,y+h/2,z);scene.add(o);if(solid)colliders.push({x1:x-w/2,x2:x+w/2,z1:z-d/2,z2:z+d/2});return o}
-function building(name,x,z,w,d,h,opts={}){const wall=opts.wall||mats.wall;box(name,x,0,z,w,h,d,wall);box(name+' roof',x,h,z,w+1,1,d+1,opts.roof||mats.roof,false);for(let side=-1;side<=1;side+=2){for(let n=-1;n<=1;n++){const win=new THREE.Mesh(new THREE.BoxGeometry(.9,1.05,.08),mats.glass);win.position.set(x+n*w*.28,h*.68,z+side*(d/2+.045));scene.add(win)}}}
-function road(x,z,w,d){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mats.road);o.rotation.x=-Math.PI/2;o.position.set(x,.025,z);scene.add(o)}
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(260,260),mats.ground);floor.rotation.x=-Math.PI/2;floor.position.y=0;scene.add(floor);
-road(0,0,18,245);road(-47,4,100,9);road(48,-28,75,8);
-for(let i=0;i<13;i++){const z=-105+i*17;box('road barrier',-9,.05,z,1,.9,5,mats.concrete,false);box('road barrier',9,.05,z,1,.9,5,mats.concrete,false)}
-// Industrial yard and warehouse blockout
-building('Warehouse',-34,-12,30,43,10,{wall:mats.concrete});
-building('Factory annex',-61,-20,16,27,7,{wall:mats.rust});
-building('Storage building',29,-55,27,22,8);
-building('Dormitory blockout',48,48,19,39,13,{wall:mats.concrete});
-building('Office blockout',-48,54,24,20,8);
-building('Checkpoint blockout',7,91,19,13,5,{wall:mats.rust});
-for(let i=0;i<8;i++){const x=-8+(i%4)*5,z=-55+Math.floor(i/4)*8;box('shipping container',x,0,z,4.6,3,13,i%2?mats.containerBlue:mats.container,false);colliders.push({x1:x-2.3,x2:x+2.3,z1:z-6.5,z2:z+6.5})}
-for(let i=0;i<22;i++){const x=-112+(i*37)%220,z=-115+((i*61)%230);if(Math.abs(x)<17||Math.abs(z)<14)continue;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.38,3,6),mats.trunk);trunk.position.set(x,1.5,z);scene.add(trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(2.7,7,7),mats.tree);crown.position.set(x,6,z);scene.add(crown);colliders.push({x1:x-1,x2:x+1,z1:z-1,z2:z+1})}
-function marker(type,label,x,z,color){const g=new THREE.Group();const orb=new THREE.Mesh(new THREE.SphereGeometry(.65,12,10),new THREE.MeshBasicMaterial({color}));orb.position.y=2.1;g.add(orb);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.09,6,20),new THREE.MeshBasicMaterial({color}));ring.rotation.x=Math.PI/2;ring.position.y=.12;g.add(ring);g.position.set(x,0,z);g.userData={label,type};markerGroups[type].add(g)}
-marker('loot','Warehouse storage',-34,-12,0x70d6a0);marker('loot','Container yard',0,-55,0x70d6a0);marker('loot','Office blockout',-48,54,0x70d6a0);
-marker('extract','South road exit',0,-112,0x78c9ff);marker('extract','North checkpoint',7,102,0x78c9ff);
-marker('boss','Industrial yard encounter',-23,22,0xff7070);
-const player={pos:new THREE.Vector3(0,1.7,112),vel:new THREE.Vector3(),yaw:Math.PI,pitch:0,grounded:true,crouch:false};
+
+// Customs is laid out in the published game-coordinate frame. The conversion keeps
+// landmark placement consistent with TarkovInfo's Customs coordinate metadata.
+const MAP_SCALE=.55;
+const mapPoint=(gx,gy)=>new THREE.Vector3((gx-170)*MAP_SCALE,0,-(gy+35)*MAP_SCALE);
+const mats={
+ ground:new THREE.MeshStandardMaterial({color:0x58614c,roughness:1}),
+ road:new THREE.MeshStandardMaterial({color:0x373b3a,roughness:1}),
+ gravel:new THREE.MeshStandardMaterial({color:0x786b58,roughness:1}),
+ concrete:new THREE.MeshStandardMaterial({color:0x77766f,roughness:1}),
+ wall:new THREE.MeshStandardMaterial({color:0x77766c,roughness:.95}),
+ roof:new THREE.MeshStandardMaterial({color:0x343a3c,roughness:.9}),
+ red:new THREE.MeshStandardMaterial({color:0x784a3b,roughness:.95}),
+ metal:new THREE.MeshStandardMaterial({color:0x53615c,roughness:.9}),
+ blue:new THREE.MeshStandardMaterial({color:0x405b68,roughness:.9}),
+ glass:new THREE.MeshStandardMaterial({color:0x263c42,roughness:.35}),
+ water:new THREE.MeshStandardMaterial({color:0x304e67,roughness:.28,metalness:.12}),
+ tree:new THREE.MeshStandardMaterial({color:0x263d2d,roughness:1}),
+ trunk:new THREE.MeshStandardMaterial({color:0x493a2c,roughness:1}),
+ sand:new THREE.MeshStandardMaterial({color:0x8b795c,roughness:1})
+};
+const colliders=[];
+const markerGroups={loot:new THREE.Group(),extract:new THREE.Group(),boss:new THREE.Group()};
+Object.values(markerGroups).forEach(g=>scene.add(g));
+function box(name,x,y,z,w,h,d,mat,solid=true){
+ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.name=name;o.position.set(x,y+h/2,z);scene.add(o);
+ if(solid)colliders.push({x1:x-w/2,x2:x+w/2,z1:z-d/2,z2:z+d/2});return o;
+}
+function groundRect(x,z,w,d,mat){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);m.rotation.x=-Math.PI/2;m.position.set(x,.035,z);scene.add(m);return m}
+function path(points,width,mat){
+ const pts=points.map(([x,y])=>mapPoint(x,y).setY(.055));
+ const curve=new THREE.CatmullRomCurve3(pts);
+ const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(24,pts.length*12),width/2,8,false),mat);
+ scene.add(mesh);return mesh;
+}
+function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
+ const p=mapPoint(gx,gy);const obj=box(label,p.x,0,p.z,w*MAP_SCALE,h,d*MAP_SCALE,mat);
+ obj.rotation.y=rotation;
+ box(label+' roof',p.x,h,p.z,w*MAP_SCALE+.8,1,d*MAP_SCALE+.8,mats.roof,false).rotation.y=rotation;
+ // Roof plant, loading bays and facade details make the major silhouettes readable.
+ for(let side of [-1,1]){
+  const facade=new THREE.Mesh(new THREE.BoxGeometry(w*MAP_SCALE*.72,1.2,.16),mats.glass);
+  facade.position.set(p.x,h*.62,p.z+side*(d*MAP_SCALE/2+.09));facade.rotation.y=rotation;scene.add(facade);
+ }
+ return {x:p.x,z:p.z,w:w*MAP_SCALE,d:d*MAP_SCALE,h};
+}
+const terrain=new THREE.Mesh(new THREE.PlaneGeometry(590,300,90,48),mats.ground);
+terrain.rotation.x=-Math.PI/2;terrain.position.y=0;scene.add(terrain);
+// Woodland margins and the industrial/road network. Road centre-lines follow the
+// Customs coordinate frame; they are intentionally broad enough for vehicle routes.
+path([[-350,-250],[-270,-230],[-210,-210],[-150,-170],[-90,-120],[-45,-80],[20,-40],[95,0],[180,35],[270,70],[390,105],[520,150],[690,205]],15,mats.road);
+path([[-300,190],[-220,150],[-145,105],[-70,55],[10,10],[85,-35],[165,-75],[260,-120],[360,-165],[500,-210],[650,-245]],12,mats.road);
+path([[-250,-60],[-160,-55],[-75,-45],[20,-35],[120,-25],[230,-15],[350,-5],[480,10],[620,25]],9,mats.gravel);
+path([[-330,-190],[-270,-150],[-210,-110],[-150,-70],[-90,-25],[-30,20],[40,60],[120,100],[210,145]],8,mats.gravel);
+// River valley forms the western dividing feature, with two traversable crossings.
+const river=groundRect(mapPoint(-70,0).x,0,30,298,mats.water);
+river.position.x=mapPoint(-70,0).x;
+for(const [gx,gy,label] of [[-69,9,'Main Bridge'],[-66,46,'Junk Bridge']]){
+ const p=mapPoint(gx,gy);
+ const bridge=box(label,p.x,.45,p.z,34*MAP_SCALE,.8,15*MAP_SCALE,mats.concrete,false);
+ bridge.rotation.y=Math.PI/2;
+ for(let side of [-1,1])box(label+' rail',p.x+side*8,.95,p.z,1,.8,15*MAP_SCALE,mats.metal,false);
+}
+// Railway corridor and parallel sleepers.
+path([[-330,120],[-220,112],[-100,105],[20,100],[150,92],[280,85],[420,72],[560,58],[680,45]],4,mats.road);
+for(let i=0;i<70;i++){const gx=-320+i*14;const p=mapPoint(gx,105-(gx+320)*.055);box('rail sleeper',p.x,.04,p.z,1.9,.14,4,mats.wood,false)}
+// Major named Customs structures, positioned from the map's published landmark coordinates.
+const sites=[
+ ['Big Red',-215,-119,42,35,12,mats.red],
+ ['Dorms',200,150,44,24,15,mats.concrete],
+ ['New Gas',404,31,28,24,7,mats.concrete],
+ ['Old Gas',331,-173,27,22,7,mats.concrete],
+ ['Fortress',201,-127,40,32,10,mats.concrete],
+ ['Crackhouse',83,-153,28,23,8,mats.concrete],
+ ['Streamer House',567,-67,22,20,6,mats.wall],
+ ['Storage',-288,-134,32,25,7,mats.wall],
+ ['Trailer Park',-211,-219,38,26,5,mats.wall],
+ ['Repair Shop',106,-90,28,22,7,mats.wall],
+ ['Old Construction',75,-9,33,27,8,mats.concrete],
+ ['Skeleton',200,-13,37,31,14,mats.metal],
+ ['Warehouse 3',390,-94,37,30,9,mats.wall],
+ ['Depot',472,-67,30,25,8,mats.wall],
+ ['Warehouse 7',555,-118,36,28,9,mats.wall],
+ ['Military Checkpoint',572,0,32,26,7,mats.concrete],
+ ['Warehouse 4',333,-67,32,27,9,mats.wall],
+ ['Bus Station',238,53,26,20,5,mats.concrete],
+ ['Warehouse 17',46,-59,38,31,10,mats.wall],
+ ['Powerline Tower',497,110,12,12,24,mats.metal]
+];
+for(const s of sites)building(...s);
+// Extra yard clutter, container stacks and fences around the named industrial zones.
+for(let i=0;i<6;i++){
+ const gx=350+(i%3)*13,gy=-135+Math.floor(i/3)*13,p=mapPoint(gx,gy);
+ box('Cargo container',p.x,0,p.z,11*MAP_SCALE,3.1,3*MAP_SCALE,i%2?mats.blue:mats.metal,false);
+ colliders.push({x1:p.x-3.1,x2:p.x+3.1,z1:p.z-1.2,z2:p.z+1.2});
+}
+for(let i=0;i<36;i++){
+ const gx=-345+(i*83)%1020,gy=-270+((i*47)%500);
+ if(gx>-95&&gx<-45)continue;
+ const p=mapPoint(gx,gy);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,3.2,6),mats.trunk);trunk.position.set(p.x,1.6,p.z);scene.add(trunk);
+ const crown=new THREE.Mesh(new THREE.ConeGeometry(3.1,8,7),mats.tree);crown.position.set(p.x,6.5,p.z);scene.add(crown);
+ if(i%3===0)colliders.push({x1:p.x-.7,x2:p.x+.7,z1:p.z-.7,z2:p.z+.7});
+}
+function marker(type,label,gx,gy,color){
+ const p=mapPoint(gx,gy),g=new THREE.Group();
+ const orb=new THREE.Mesh(new THREE.SphereGeometry(.8,12,10),new THREE.MeshBasicMaterial({color}));orb.position.y=2.4;g.add(orb);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(1.2,.09,6,20),new THREE.MeshBasicMaterial({color}));ring.rotation.x=Math.PI/2;ring.position.y=.12;g.add(ring);
+ g.position.set(p.x,0,p.z);g.userData={label,type};markerGroups[type].add(g);
+}
+marker('loot','Dorms search area',200,150,0x70d6a0);
+marker('loot','Crackhouse search area',83,-153,0x70d6a0);
+marker('loot','Fortress search area',201,-127,0x70d6a0);
+marker('loot','Warehouse 17 search area',46,-59,0x70d6a0);
+marker('extract','Trailer Park side — reference marker',-211,-219,0x78c9ff);
+marker('extract','Military Checkpoint side — reference marker',572,0,0x78c9ff);
+marker('boss','Fortress encounter area',201,-127,0xff7070);
+marker('boss','New Gas encounter area',404,31,0xff7070);
+const startPos=mapPoint(-250,-205);const player={pos:new THREE.Vector3(startPos.x,1.7,startPos.z),vel:new THREE.Vector3(),yaw:Math.PI,pitch:0,grounded:true,crouch:false};
 camera.position.copy(player.pos);const keys={};let locked=false,quality=1,clock=new THREE.Clock();
 function collides(x,z){const r=.48;return colliders.some(c=>x+r>c.x1&&x-r<c.x2&&z+r>c.z1&&z-r<c.z2)}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display='none',2400)}
@@ -77,7 +174,7 @@ function updateCamera(){camera.position.copy(player.pos);camera.rotation.order='
 function setQuality(){renderer.setPixelRatio(quality===0?Math.min(devicePixelRatio,0.8):quality===1?Math.min(devicePixelRatio,1.25):Math.min(devicePixelRatio,1.75));renderer.shadowMap.enabled=quality===2;document.getElementById('quality').textContent='QUALITY: '+['LOW','MEDIUM','HIGH'][quality];}
 document.getElementById('quality').addEventListener('click',()=>{quality=(quality+1)%3;setQuality();toast('Graphics preset: '+['Low','Medium','High'][quality])});
 document.getElementById('enter').addEventListener('click',()=>renderer.domElement.requestPointerLock());
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;document.getElementById('start').style.display=locked?'none':'grid';document.getElementById('status').textContent=locked?'CUSTOMS PROTOTYPE · EXPLORATION ACTIVE':'CUSTOMS PROTOTYPE · CLICK ENTER TO RESUME'});
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;document.getElementById('start').style.display=locked?'none':'grid';document.getElementById('status').textContent=locked?'CUSTOMS RECONSTRUCTION · EXPLORATION ACTIVE':'CUSTOMS PROTOTYPE · CLICK ENTER TO RESUME'});
 document.addEventListener('mousemove',e=>{if(!locked)return;player.yaw-=e.movementX*.0022;player.pitch-=e.movementY*.0022;player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch))});
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(e.code==='KeyC')player.crouch=true;if(e.code==='Space'&&player.grounded){player.vel.y=6.2;player.grounded=false}});
 document.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyC')player.crouch=false});
@@ -85,7 +182,7 @@ function toggleGroup(type,on){markerGroups[type].visible=on}
 document.getElementById('lootToggle').addEventListener('change',e=>toggleGroup('loot',e.target.checked));
 document.getElementById('extractToggle').addEventListener('change',e=>toggleGroup('extract',e.target.checked));
 document.getElementById('bossToggle').addEventListener('change',e=>toggleGroup('boss',e.target.checked));
-function move(dt){const speed=player.crouch?3.0:(keys.ShiftLeft||keys.ShiftRight?10:5.3);const f=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));const r=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));const dir=new THREE.Vector3();if(keys.KeyW)dir.add(f);if(keys.KeyS)dir.sub(f);if(keys.KeyD)dir.add(r);if(keys.KeyA)dir.sub(r);if(dir.lengthSq())dir.normalize().multiplyScalar(speed*dt);const nx=player.pos.x+dir.x,nz=player.pos.z+dir.z;if(!collides(nx,player.pos.z))player.pos.x=nx;if(!collides(player.pos.x,nz))player.pos.z=nz;player.vel.y-=18*dt;player.pos.y+=player.vel.y*dt;if(player.pos.y< (player.crouch?1.05:1.7)){player.pos.y=player.crouch?1.05:1.7;player.vel.y=0;player.grounded=true}player.pos.x=Math.max(-125,Math.min(125,player.pos.x));player.pos.z=Math.max(-125,Math.min(125,player.pos.z))}
+function move(dt){const speed=player.crouch?3.0:(keys.ShiftLeft||keys.ShiftRight?10:5.3);const f=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));const r=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));const dir=new THREE.Vector3();if(keys.KeyW)dir.add(f);if(keys.KeyS)dir.sub(f);if(keys.KeyD)dir.add(r);if(keys.KeyA)dir.sub(r);if(dir.lengthSq())dir.normalize().multiplyScalar(speed*dt);const nx=player.pos.x+dir.x,nz=player.pos.z+dir.z;if(!collides(nx,player.pos.z))player.pos.x=nx;if(!collides(player.pos.x,nz))player.pos.z=nz;player.vel.y-=18*dt;player.pos.y+=player.vel.y*dt;if(player.pos.y< (player.crouch?1.05:1.7)){player.pos.y=player.crouch?1.05:1.7;player.vel.y=0;player.grounded=true}player.pos.x=Math.max(-295,Math.min(295,player.pos.x));player.pos.z=Math.max(-150,Math.min(150,player.pos.z))}
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(locked){move(dt);updateCamera()}renderer.render(scene,camera)}
 animate();setQuality();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
