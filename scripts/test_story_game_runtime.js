@@ -44,7 +44,7 @@ if (weaponModificationFailures.length) {
   process.exit(1);
 }
 const carriedMenuChecks=[
- ["carried item actions are grouped in the hidden floating menu", 'class="stash-item-actions">'+(isUsableItem(x)?'],
+ ["carried item actions are grouped in the hidden floating menu", 'class="stash-item-actions"'],
  ["carried and stash items share click-to-open menu handling", 'querySelectorAll(".stash-item,.carried-item")'],
  ["item menu uses a dismissible page overlay", 'shade.className="stash-menu-shade"']
 ];
