@@ -34,6 +34,9 @@ function changeFrom(item) {
   }
   return null;
 }
+function isFleaBanned(item) {
+  return Array.isArray(item?.types) && item.types.includes("noFlea");
+}
 async function upstreamJson(path) {
   const response = await fetch(UPSTREAM + path, { headers: { Accept: "application/json" }, cf: { cacheTtl: 120 } });
   if (!response.ok) throw new Error("Tarkov.dev returned HTTP " + response.status + " for " + path);
@@ -57,7 +60,9 @@ async function collectMode(db, mode, now) {
   for (const item of items) {
     const id = safeText(item.id || item.bsgId || item.normalizedName, 100);
     if (!id) continue;
-    const price = numberFrom(item, ["lastLowPrice", "low24hPrice", "price", "fleaMarketPrice"]);
+    // Never record flea prices for items explicitly marked as unavailable on the flea.
+    if (isFleaBanned(item)) continue;
+    const price = numberFrom(item, ["lastLowPrice", "low24hPrice"]);
     if (!price) continue;
     priced++;
     const previous = latest.get(id);
