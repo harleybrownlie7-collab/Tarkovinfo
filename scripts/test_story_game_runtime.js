@@ -211,6 +211,7 @@ vm.runInNewContext("(" + secureFn + ")()", handoffSandbox, {timeout:1000});
 if (handoffState.raidActive || !handoffState.stash.some(x=>x.id==="ammo556") || !handoffState.stash.some(x=>x.id==="research_case")) failed.push("chapter handoff secures remaining ammunition and carried evidence");
 
 const deathHandler = extractFunction("die");
+if (!deathHandler.includes("delete g.weaponConditionByWeapon[lostWeapon]")) failed.push("death removes condition state for the lost weapon");
 if (!deathHandler.includes("delete g.weaponModsByWeapon[lostWeapon]")) failed.push("death removes attachments belonging to the lost equipped weapon");
 if (!deathHandler.includes("g.inventory=[]")) failed.push("death discards carried raid inventory");
 if (!deathHandler.includes('g.scene="dead"')) failed.push("death transitions to the death screen");
