@@ -124,6 +124,15 @@ const traderSecondaryChecks=[
 const traderSecondaryFailures=traderSecondaryChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);
 if(traderSecondaryFailures.length){console.error("Trader secondary requirement checks failed:",traderSecondaryFailures.join(", "));process.exit(1)}
 console.log("Trader secondary requirement checks:",traderSecondaryChecks.length,"passed");
+const traderQuestUiChecks=[
+["trader contract list only offers rewards when all requirements are met", "ready=open&&!done&&prereq&&questDone(q)"],
+["secondary objective status is visible to the player", "ADDITIONAL CONDITIONS REQUIRED"],
+["trader detail page uses the same full readiness check", "ready=open&&!done&&questPrerequisitesMet(id)&&questDone(q)"],
+["trader detail page explains prerequisite locks", "LOCKED · PREVIOUS CONTRACT"]
+];
+const traderQuestUiFailures=traderQuestUiChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);
+if(traderQuestUiFailures.length){console.error("Trader quest UI checks failed:",traderQuestUiFailures.join(", "));process.exit(1)}
+console.log("Trader quest UI checks:",traderQuestUiChecks.length,"passed");
 
 
 
