@@ -3,6 +3,7 @@
 from __future__ import annotations
 from html.parser import HTMLParser
 from pathlib import Path
+import json
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = [
@@ -69,4 +70,13 @@ for marker, description in [
 ]:
     require(marker in gun_builder, description)
 
-print("All TarkovInfo navigation consistency checks passed.")
+
+map_config = json.loads((ROOT / "map-config.json").read_text(encoding="utf-8"))
+map_viewer = (ROOT / "map-viewer.js").read_text(encoding="utf-8")
+for map_key, config in map_config.get("maps", {}).items():
+    require(bool(config.get("tilePath") or config.get("svgPath")),
+            f"{map_key} has a configured map-artwork source")
+require('if(!Object.keys(bases).some(name=>name.startsWith("Vector map ·"))) bases["Detailed map"].addTo(map);' in map_viewer,
+        "map viewer displays detailed tiles whenever vector artwork is unavailable")
+
+print("All TarkovInfo navigation and map artwork checks passed.")
