@@ -233,8 +233,8 @@ const medState = {raidActive:true,injuries:{bleeding:true,fracture:true,pain:fal
 const medSandbox = {g:medState,removeItem:(id,n=1)=>{const item=medState.inventory.find(x=>x.id===id);if(!item||item.qty<n)return false;item.qty-=n;if(!item.qty)medState.inventory=medState.inventory.filter(x=>x!==item);return true},log:(msg)=>medState.log.push(msg),save:()=>{},render:()=>{}};
 const useMed = vm.runInNewContext("(" + extractFunction("useMedicalItem") + ")", medSandbox);
 useMed("bandage");if(medState.injuries.bleeding||medState.inventory.some(x=>x.id==="bandage"))failed.push("bandage stops bleeding and consumes one bandage");
-useMed("splint");if(medState.injuries.fracture||medState.inventory.some(x=>x.id==="splint"))failed.push("splint treats fracture and consumes one splint");
 useMed("painkillers");if(!medState.injuries.pain||medState.painkillerUntil!==340)failed.push("painkillers suppress pain for five raid minutes");
+useMed("splint");if(medState.injuries.fracture||medState.inventory.some(x=>x.id==="splint"))failed.push("splint treats fracture and consumes one splint");
 useMed("salewa");if(medState.health!==340||medState.inventory.some(x=>x.id==="salewa"))failed.push("Salewa restores health and consumes one kit");
 const searchHandler = extractFunction("searchRaidArea");
 if ((searchHandler.match(/recordRaidLoot\(\)/g)||[]).length !== 0) failed.push("search does not double-count loot after addItem already records it");
