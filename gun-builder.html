@@ -33,6 +33,12 @@ header{position:sticky;top:0;z-index:30;background:#0d0a10f5;border-bottom:1px s
 .discord-link{grid-column:2}.support-link{grid-column:3}
 @media(max-width:900px){.nav{padding:14px 12px 8px;column-gap:9px}.navlinks{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.navlinks a{font-size:11px;min-height:34px}.brand{font-size:19px}}
 @media(max-width:520px){.nav{grid-template-columns:minmax(0,1fr) auto auto;padding:12px 8px 7px;row-gap:9px}.brand{font-size:16px}.brand-credit{font-size:9px}.discord-link,.support-link{font-size:8px;padding:7px 6px}.navlinks{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.navlinks a{font-size:10px;min-height:32px;padding:6px 3px}}
+
+.weapon-option{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:9px;background:#17121b;border:1px solid #352b3e;border-radius:5px;color:var(--text);text-align:left;cursor:pointer}
+.weapon-option:hover,.weapon-option[aria-pressed="true"]{border-color:var(--lime);background:#251b2d}
+.weapon-option img{width:58px;height:46px;object-fit:contain;background:#100c13;border-radius:4px}
+.weapon-option strong,.weapon-option small{display:block;min-width:0}.weapon-option small{color:var(--muted);font-size:10px}.weapon-option .price{font-size:11px;color:var(--muted);white-space:nowrap}
+.slot select:disabled{opacity:.55}.build-warning{padding:10px 12px;color:#e9c98b;font-size:11px}
 </style></head>
 <body data-page="gun-builder">
 <header><nav class="nav"><a class="brand" href="index.html"><span class="brand-title">TARKOV INFO</span><span class="brand-credit">by ClownPrince ↗</span></a><div class="navlinks"><a href="index.html">Home</a><a href="news.html">News</a><a href="patch-notes.html">Patch Notes</a><a href="changes.html">Game Changes</a><a href="maps.html">Maps</a><a href="bosses.html">Bosses</a><a href="extracts.html">Extracts</a><a href="keys.html">Keys</a><a href="quests.html">Quests</a><a href="loot.html">Loot</a><a href="items.html">Items</a><a href="ammo.html">Ammo</a><a href="hideout.html">Hideout</a><a href="crafts.html">Crafts</a><a href="barters.html">Barters</a><a href="figurines.html">Figurine Spawns</a><a href="story-game.html">Story Game</a><a href="flea.html">Flea Market</a></div><a class="discord-link" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">DISCORD ↗</a><a class="support-link" href="https://streamelements.com/clownprinceoftarkov/tip" target="_blank" rel="noopener noreferrer">SUPPORT ↗</a></nav></header>
@@ -117,7 +123,64 @@ async function fetchItems(){
   $("weaponList").innerHTML='<div class="empty">Could not load Tarkov weapons.<br><small>'+esc(error.name==="AbortError"?"The Tarkov weapon service timed out.":error.message)+'</small><br><br><button class="btn" id="retry" type="button">TRY AGAIN</button></div>';
   $("retry")?.addEventListener("click",fetchItems);
  }
-}</script>
+}
+function itemImage(item){return item?.image512pxLink||item?.imageLink||item?.img512||item?.imgBig||item?.img||item?.iconLink||item?.icon||""}
+function itemLabel(item){return item?.name&& !String(item.name).endsWith(" Name")?item.name:item?.shortName&& !String(item.shortName).endsWith(" Name")?item.shortName:itemName(item)}
+function asList(value){if(Array.isArray(value))return value;if(value&&typeof value==="object")return Object.values(value);return []}
+function slotAllowedIds(slot){
+ const filters=slot?.filters||slot?.filter||{};
+ const source=filters.allowedItems||filters.allowedItemIds||filters.items||[];
+ return new Set(asList(source).map(x=>typeof x==="string"?x:x?.id).filter(Boolean));
+}
+function slotCandidates(slot){
+ const ids=slotAllowedIds(slot);
+ if(!ids.size)return [];
+ return allItems.filter(item=>ids.has(item.id));
+}
+function renderWeapons(){
+ const query=($("search")?.value||"").trim().toLowerCase();
+ const shown=weapons.filter(w=>!query||itemLabel(w).toLowerCase().includes(query)||String(w.shortName||"").toLowerCase().includes(query));
+ $("weaponList").innerHTML=shown.length?shown.map(w=>{
+  const image=itemImage(w),selectedNow=chosen?.id===w.id;
+  return '<button type="button" class="weapon-option" data-weapon="'+esc(w.id)+'" aria-pressed="'+selectedNow+'">'+(image?'<img src="'+esc(image)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">':'<span></span>')+'<span><strong>'+esc(itemLabel(w))+'</strong><small>'+esc(w.properties?.caliber||w.caliber||"Weapon")+'</small></span><span class="price">'+money(w.basePrice)+'</span></button>';
+ }).join(""):'<div class="empty">No weapons match that search.</div>';
+ $("weaponList").querySelectorAll("[data-weapon]").forEach(button=>button.addEventListener("click",()=>{
+  chosen=weapons.find(w=>w.id===button.dataset.weapon)||null;selected={};renderWeapons();renderBuild();
+ }));
+}
+function buildStats(){
+ const mods=Object.values(selected).map(id=>allItems.find(item=>item.id===id)).filter(Boolean);
+ const base=chosen?.properties||{};
+ const ergo=Number(base.ergonomics??base.defaultErgonomics??chosen?.ergonomics??0)+mods.reduce((n,item)=>n+Number(item.ergonomicsModifier??item.properties?.ergonomics??0),0);
+ const vertical=Number(base.recoilVertical??base.defaultRecoilVertical??0)+mods.reduce((n,item)=>n+Number(item.recoilModifier??item.properties?.recoilModifier??0),0);
+ const horizontal=Number(base.recoilHorizontal??base.defaultRecoilHorizontal??0);
+ return {ergo,vertical,horizontal,price:Number(chosen?.basePrice||0)+mods.reduce((n,item)=>n+Number(item.basePrice||0),0),weight:Number(chosen?.weight||0)+mods.reduce((n,item)=>n+Number(item.weight||0),0)};
+}
+function renderBuild(){
+ if(!chosen){$("buildName").textContent="No weapon selected";$("buildBody").innerHTML='<div class="empty">Choose a weapon to start building.</div>';return}
+ const props=chosen.properties||{},slotList=asList(props.slots);
+ const stats=buildStats(),image=itemImage(chosen);
+ const slotHtml=slotList.length?slotList.map((slot,index)=>{
+  const key=String(slot.id||slot.nameId||slot.name||index),candidates=slotCandidates(slot),current=selected[key]||"";
+  return '<div class="slot"><label for="slot-'+esc(key)+'">'+esc(readable(slot.name||slot.nameId||slot.id,"Attachment slot"))+(slot.required?' <span style="color:#e9b86c">*</span>':'')+'</label><select id="slot-'+esc(key)+'" data-slot="'+esc(key)+'"><option value="">'+(slot.required?'Choose required part':'No attachment')+'</option>'+candidates.map(item=>'<option value="'+esc(item.id)+'" '+(current===item.id?'selected':'')+'>'+esc(itemLabel(item))+' · '+money(item.basePrice)+'</option>').join("")+'</select>'+(candidates.length?'':'<div class="build-warning">No compatible parts were returned for this slot by the public item feed.</div>')+'</div>';
+ }).join(""):'<div class="empty">The weapon data does not expose compatible attachment slots.</div>';
+ $("buildName").textContent=itemLabel(chosen);
+ $("buildBody").innerHTML='<div class="weapon-summary">'+(image?'<img class="weapon-image" src="'+esc(image)+'" alt="'+esc(itemLabel(chosen))+'" onerror="this.style.visibility=\'hidden\'">':'<div class="weapon-image"></div>')+'<div><h3>'+esc(itemLabel(chosen))+'</h3><p>'+esc(props.caliber||chosen.caliber||"Calibre unavailable")+' · '+money(chosen.basePrice)+' base value</p></div></div><div class="stats"><div class="stat"><small>ERGONOMICS</small><strong>'+stats.ergo.toFixed(1)+'</strong></div><div class="stat"><small>VERTICAL RECOIL</small><strong>'+stats.vertical.toFixed(1)+'</strong></div><div class="stat"><small>BUILD VALUE</small><strong>'+money(stats.price)+'</strong></div></div><div class="slot-list">'+slotHtml+'</div><div class="selected-list">'+Object.entries(selected).filter(([,id])=>id).map(([key,id])=>{const item=allItems.find(x=>x.id===id);return '<div class="selected-part"><span>'+esc(itemLabel(item||{id}))+'</span><span>'+money(item?.basePrice)+'</span></div>'}).join("")+'</div>';
+ $("buildBody").querySelectorAll("[data-slot]").forEach(select=>select.addEventListener("change",()=>{
+  if(select.value)selected[select.dataset.slot]=select.value;else delete selected[select.dataset.slot];
+  renderBuild();
+ }));
+}
+$("search")?.addEventListener("input",renderWeapons);
+$("reset")?.addEventListener("click",()=>{selected={};renderBuild()});
+$("copy")?.addEventListener("click",async()=>{
+ if(!chosen){$("buildName").textContent="Choose a weapon first";return}
+ const lines=[itemLabel(chosen),...Object.entries(selected).map(([key,id])=>{const item=allItems.find(x=>x.id===id);return readable(key)+": "+itemLabel(item||{id})})];
+ const output=lines.join("\n");
+ try{await navigator.clipboard.writeText(output);$("buildName").textContent="Build copied"}catch(error){$("buildName").textContent="Clipboard unavailable — select build text"}
+});
+fetchItems();
+</script>
 <script src="visitor-counter.js?v=20261220-v1" defer></script>
 <script src="nav-collapse.js?v=20261222" defer></script>
 </body></html>
