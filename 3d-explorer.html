@@ -582,6 +582,80 @@ function buildLandmark([name,gx,gy,w,d,h,material]){
  }else landmarkRoof(name,p,W+1,D+1,height+.1,mats.roof,.18);
 }
 for(const site of sites)buildLandmark(site);
+// Map-definition floor extents from tarkov.dev's published Customs coordinate frame.
+// These are bounding extents, not copied map artwork; use them to place upper levels.
+function extentPlate(label,minX,minY,maxX,maxY,elevation,material,thickness=.22){
+ const cx=(minX+maxX)/2,cy=(minY+maxY)/2,w=Math.abs(maxX-minX),d=Math.abs(maxY-minY),p=mapPoint(cx,cy);
+ const slab=new THREE.Mesh(new THREE.BoxGeometry(w,thickness,d),material);
+ slab.name=label;slab.position.set(p.x,elevation-thickness/2,p.z);scene.add(slab);return slab;
+}
+// Dorms upper-floor extent: 165..243 / 125..190; upper slabs are split
+// into the two barracks footprints so the courtyard remains open.
+{
+ const a=mapPoint(181,157),b=mapPoint(225,157);
+ for(let floor=1;floor<=2;floor++){
+  const y=floor*3.15;
+  extentPlate('Three-storey Dorms measured upper floor '+floor,165,125,198,190,y,mats.concrete);
+  extentPlate('Two-storey Dorms measured upper floor '+floor,210,125,243,190,y,mats.concrete);
+ }
+}
+// Big Red has a mapped second-floor footprint; Skeleton's mapped second level
+// and Warehouse 17's second/third floors use their published elevation ranges.
+extentPlate('Big Red measured second floor',-223,-131,-199,-90,5.9,mats.concrete);
+extentPlate('Skeleton measured second floor',169,-160,239,3,6.0,mats.concrete);
+extentPlate('Warehouse 17 measured second floor',22,-38,73,57,5.75,mats.concrete);
+extentPlate('Warehouse 17 measured third floor',22,-73,73,-38,9.5,mats.concrete);
+// Boiler building: twin-stack industrial plant linked to Warehouse 17's basement route.
+{
+ const p=mapPoint(109,-49.5),w=31,d=27;
+ landmarkPart('Boiler building concrete plinth',p.x,.16,p.z,w,.32,d,mats.concrete);
+ wallBox('Boiler building',p,w,d,8.4,mats.wall);
+ for(const dx of [-7,7]){
+  const x=p.x+dx;
+  landmarkPart('Boiler stack',x,14,p.z-d*.18,4.8,11,4.8,mats.metal);
+  landmarkPart('Boiler stack cap',x,19.6,p.z-d*.18,5.3,.35,5.3,mats.roof);
+  landmarkPart('Boiler stack band',x,11,p.z-d*.18,5.0,.3,5.0,mats.concrete);
+ }
+ for(let n=0;n<5;n++){
+  const x=p.x-10+n*5;
+  landmarkPart('Boiler pipe manifold',x,5.8,p.z+d*.25,1.2,2.8,1.2,mats.metal);
+  landmarkPart('Boiler pipe run',x+1.1,7.0,p.z+d*.25,.45,.45,7,mats.red);
+ }
+}
+// Oilrig & Panda industrial plant has distinct multi-level structures in the map data.
+{
+ const p=mapPoint(262.5,-40.2);
+ landmarkPart('Oilrig plant concrete apron',p.x,.12,p.z,33,.24,78,mats.concrete);
+ landmarkPart('Oilrig main process hall',p.x-7,5.2,p.z-13,18,10.4,31,mats.wall);
+ landmarkPart('Oilrig upper deck',p.x-7,10.7,p.z-13,20,.45,33,mats.metal);
+ for(let n=0;n<4;n++){
+  const x=p.x+2+n*4.1;
+  landmarkPart('Oilrig vertical tank',x,5.8,p.z+18,3.2,11.2,3.2,mats.metal);
+  landmarkPart('Oilrig tank cap',x,11.5,p.z+18,3.6,.35,3.6,mats.concrete);
+ }
+ landmarkPart('Panda warehouse',p.x+12,4.2,p.z-24,17,8.4,24,mats.wall);
+ landmarkPart('Panda roof',p.x+12,8.5,p.z-24,18,.4,25,mats.roof);
+}
+// Underground level: bunker rooms and stair shafts placed from published underground extents.
+// The map data marks these as below-ground spaces; vertical depth is a visual reconstruction.
+function bunker(label,gx,gy,w,d,depth=5){
+ const p=mapPoint(gx,gy),floorY=-depth;
+ landmarkPart(label+' concrete base',p.x,floorY-.15,p.z,w,.3,d,mats.concrete);
+ landmarkPart(label+' ceiling slab',p.x,.25,p.z,w,.5,d,mats.concrete);
+ for(const side of [-1,1]){
+  landmarkPart(label+' side wall',p.x+side*w/2,floorY/2,p.z,.5,depth,d,mats.concrete);
+  landmarkPart(label+' end wall',p.x,floorY/2,p.z+side*d/2,w,depth,.5,mats.concrete);
+ }
+ landmarkPart(label+' door',p.x,floorY/2,p.z+d/2+.28,2.2,2.6,.15,mats.roof);
+ const stairX=p.x+w*.32;
+ for(let n=0;n<12;n++)landmarkPart(label+' stair tread '+n,stairX,floorY+(n+.5)*depth/12,p.z+d*.42-n*d*.065,2.4,.18,1.3,mats.metal);
+}
+bunker('ZB-1011 bunker',627.5,-131,15,12,5.5);
+bunker('ZB-1012 smugglers bunker',465.5,-116,15,12,5.5);
+bunker('ZB-013 bunker',206,-147.5,26,21,6.2);
+bunker('Old Gas basement',311,-178.5,18,13,4.8);
+bunker('Boiler room basement',105,-50.5,25,18,6.0);
+bunker('Warehouse 4 switch basement',336,-60,24,18,5.0);
 // Extra yard clutter, container stacks and fences around the named industrial zones.
 for(let i=0;i<6;i++){
  const gx=350+(i%3)*13,gy=-135+Math.floor(i/3)*13,p=mapPoint(gx,gy);
