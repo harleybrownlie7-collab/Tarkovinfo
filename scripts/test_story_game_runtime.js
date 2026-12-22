@@ -210,6 +210,11 @@ const handoffSandbox = {g:handoffState,returnRaidAmmo:()=>handoffState.inventory
 vm.runInNewContext("(" + secureFn + ")()", handoffSandbox, {timeout:1000});
 if (handoffState.raidActive || !handoffState.stash.some(x=>x.id==="ammo556") || !handoffState.stash.some(x=>x.id==="research_case")) failed.push("chapter handoff secures remaining ammunition and carried evidence");
 
+const deathHandler = extractFunction("die");
+if (!deathHandler.includes("delete g.weaponModsByWeapon[lostWeapon]")) failed.push("death removes attachments belonging to the lost equipped weapon");
+if (!deathHandler.includes("g.inventory=[]")) failed.push("death discards carried raid inventory");
+if (!deathHandler.includes('g.scene="dead"')) failed.push("death transitions to the death screen");
+
 const extractionHandler = extractFunction("extractAt");
 if (!extractionHandler.includes("if(!isExtractNearby(index))")) failed.push("extraction handler rejects exits outside the current area");
 if (!extractionHandler.includes("if(!g.raidActive)return")) failed.push("extraction handler rejects calls outside an active raid");
