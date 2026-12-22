@@ -142,6 +142,11 @@ header{position:sticky;top:0;z-index:30;background:#0d0a10f5;border-bottom:1px s
 .discord-link{grid-column:2}.support-link{grid-column:3}
 @media(max-width:900px){.nav{padding:14px 12px 8px;column-gap:9px}.navlinks{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.navlinks a{font-size:11px;min-height:34px}.brand{font-size:19px}}
 @media(max-width:520px){.nav{grid-template-columns:minmax(0,1fr) auto auto;padding:12px 8px 7px;row-gap:9px}.brand{font-size:16px}.brand-credit{font-size:9px}.discord-link,.support-link{font-size:8px;padding:7px 6px}.navlinks{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.navlinks a{font-size:10px;min-height:32px;padding:6px 3px}}
+
+.item-actions{display:flex;justify-content:flex-end;align-items:center;gap:7px;flex-wrap:wrap}
+.item-action{display:inline-flex;align-items:center;justify-content:center;padding:6px 9px;border:1px solid #674d7d;border-radius:4px;background:#2f2637;color:#d9b8f1;text-decoration:none;font-size:9px;font-weight:850;letter-spacing:.55px;white-space:nowrap;cursor:pointer}
+.item-action:hover{border-color:var(--lime);background:#3e314a;color:#fff}
+.item-action-muted{color:#8d8494;font-size:9px;letter-spacing:.5px}
 </style>  <link rel="stylesheet" href="tarkov-background.css">
   <link rel="stylesheet" href="layout-consistency.css?v=collapsible-nav-20261222">
 </head>
@@ -318,6 +323,25 @@ function getExtractRequirements(e,m){const bits=[];const switchNames=Object.from
 function renderExtracts(){const q=$id("extractSearch").value.toLowerCase(),mapId=$id("extractMap").value;const rows=[];for(const m of live.maps){if(mapId&&String(m.id)!==mapId)continue;for(const e of m.extracts||[]){const faction=e.faction||"Shared",detail=getExtractRequirements(e,m);if((e.name+" "+m.name+" "+faction+" "+detail).toLowerCase().includes(q))rows.push({m,e,faction,detail})}}
 rows.sort((a,b)=>a.m.name.localeCompare(b.m.name)||a.e.name.localeCompare(b.e.name));$id("extractCount").textContent=rows.length+" extraction entries";
 $id("extractRows").innerHTML=rows.length?rows.map(({m,e,faction,detail})=>'<div class="data-row"><div><strong>'+safe(e.name||"Unnamed extract")+'</strong><div class="data-detail">'+safe(detail)+'</div></div><div class="muted">'+safe(m.name)+'</div><div class="right"><span class="pilltag">'+safe(faction.toUpperCase())+'</span></div></div>').join(""):'<div class="data-empty">No extraction entries match that search.</div>'}
+
+function fleaItemUrl(item){return "flea.html?"+new URLSearchParams({mode:live.mode||"pve",item:item?.name||item?.normalizedName||""}).toString()}
+function validMapPosition(value){const p=value?.position||value?.coordinates||value;const x=Number(p?.x),z=Number(p?.z);return p&&Number.isFinite(x)&&Number.isFinite(z)?{x,z}:null}
+function itemStaticSpawnLinks(item){
+ const rows=[],direct=listValues(item?.spawnLocations||item?.spawnPoints||item?.staticSpawns);
+ for(const entry of direct){const p=validMapPosition(entry),map=entry.map?.name||entry.mapName||entry.map?.normalizedName||entry.map||"";if(p&&map)rows.push({map:String(map),p,label:entry.name||entry.location||item.name})}
+ const id=String(item?.id||""),name=String(item?.name||item?.normalizedName||"").toLowerCase();
+ for(const map of live.maps||[])for(const entry of listValues(map.lootLoose||map.looseLoot||[])){
+  const ref=entry.item||entry.itemId||entry.item_id||entry.template||entry.itemTemplate,refId=typeof ref==="object"?ref.id:ref,refName=typeof ref==="object"?(ref.name||ref.normalizedName):"";
+  if((id&&String(refId||"")===id)||(!id&&name&&String(refName||entry.name||"").toLowerCase()===name)){const p=validMapPosition(entry);if(p)rows.push({map:map.name,p,label:entry.name||item.name})}
+ }
+ const seen=new Set();return rows.filter(row=>{const key=[row.map,row.p.x,row.p.z].join("|");if(seen.has(key))return false;seen.add(key);return true})
+}
+function itemActionLinks(item){
+ const flea='<a class="item-action" href="'+safe(fleaItemUrl(item))+'">SEE ON FLEA MARKET ↗</a>';
+ const maps=itemStaticSpawnLinks(item).map(row=>'<button type="button" class="item-action" data-jump="1" data-map="'+safe(row.map)+'" data-x="'+row.p.x+'" data-z="'+row.p.z+'" data-label="'+safe(row.label||item.name)+'">SEE ON MAP ↗</button>').join("");
+ return '<div class="item-actions">'+(maps||'<span class="item-action-muted">NO VERIFIED STATIC SPAWN</span>')+flea+'</div>'
+}
+
 function objectById(items,id){return items?.[id]||null}
 function buildLocks(){const rows=[];for(const m of live.maps)for(const l of m.locks||[]){const keyId=typeof l.key==="string"?l.key:l.key?.id;const key=objectById(live.items,keyId);rows.push({m,l,key,keyId})}return rows}
 function renderKeys(){if(!live.keysLoaded||!live.items){$id("keyRows").innerHTML='<div class="data-empty">Press LOAD KEYS to retrieve the current key catalogue and match it to map locks.</div>';return}
@@ -329,7 +353,18 @@ records=records.filter(r=>((r.key.name||"")+" "+r.maps.join(" ")+" "+(r.key.norm
 $id("keyCount").textContent=records.length+" "+(type==="marked"?"marked keys":"keyed locks / keys");
 $id("keyRows").innerHTML=records.length?records.map(r=>{const uses=r.key.properties?.uses??r.key.uses;const mapText=r.maps.length?r.maps.join(", "):"No lock coordinate in current map data";const locksText=r.locks.length?r.locks.length+" lock location"+(r.locks.length===1?"":"s"):"";return '<div class="data-row"><div><strong>'+safe(r.key.name||"Unknown key")+'</strong>'+(type==="marked"?' <span class="pilltag">MARKED</span>':'')+'<div class="data-detail">'+safe(locksText)+'</div></div><div class="muted">'+safe(mapText)+'</div><div class="right chance">'+(uses?safe(uses)+" uses":"—")+'</div></div>'}).join(""):'<div class="data-empty">No keys matched. Try All mapped key locks or a shorter search.</div>'}
 function renderAmmo(){if(!$id("ammoRows"))return;$id("ammoRows").innerHTML='<div class="data-empty">Load the item catalogue from the Marked Keys panel to unlock ammunition search.</div>'}
-function renderItems(){if(!$id("itemRows"))return;$id("itemRows").innerHTML='<div class="data-empty">Press LOAD ITEM DATABASE to retrieve items.</div>'}
+function renderItems(){
+ if(!$id("itemRows"))return;
+ if(!live.keysLoaded||!live.items){$id("itemRows").innerHTML='<div class="data-empty">Loading item catalogue…</div>';return}
+ const q=$id("itemSearch").value.trim().toLowerCase(),category=$id("itemCategory").value,sort=$id("itemSort").value;
+ const items=Object.values(live.items).filter(item=>item&&!isDogtagItem(item)&&((item.name||"")+" "+(item.normalizedName||"")+" "+(item.shortName||"")).toLowerCase().includes(q)&&(!category||String(item.category||item.types?.[0]||"")===category));
+ const categories=[...new Set(Object.values(live.items).map(item=>item?.category||item?.types?.[0]).filter(Boolean))].sort();
+ const select=$id("itemCategory"),old=select.value;select.innerHTML='<option value="">All categories</option>'+categories.map(value=>'<option value="'+safe(value)+'">'+safe(value)+'</option>').join("");if(categories.includes(old))select.value=old;
+ items.sort((a,b)=>sort==="price"?(Number(b.lastLowPrice||0)-Number(a.lastLowPrice||0)):sort==="base"?(Number(b.basePrice||0)-Number(a.basePrice||0)):sort==="weight"?(Number(a.weight||0)-Number(b.weight||0)):String(a.name||"").localeCompare(String(b.name||"")));
+ $id("itemCount").textContent=items.length.toLocaleString("en-GB")+" items";
+ $id("itemRows").innerHTML=items.slice(0,300).map(item=>{const image=item.gridImageLink||item.iconLink||item.imageLink||"",size=(Number(item.width)||1)*(Number(item.height)||1),meta=[item.category||item.types?.[0]||"Item",item.weight!=null?Number(item.weight).toFixed(2)+" kg":"",size+" slots"].filter(Boolean).join(" · ");return '<div class="data-row item-catalog-row" style="grid-template-columns:58px minmax(140px,1.4fr) minmax(100px,.8fr) minmax(220px,auto);gap:12px"><div class="key-thumb-slot">'+(image?'<img class="key-thumb" src="'+safe(image)+'" alt="" loading="lazy">':'')+'</div><div><strong>'+safe(item.name||"Unknown item")+'</strong><div class="data-detail">'+safe(meta)+'</div></div><div class="muted">Flea '+safe(item.lastLowPrice?Number(item.lastLowPrice).toLocaleString("en-GB")+" ₽":"—")+'<br>Base '+safe(item.basePrice?Number(item.basePrice).toLocaleString("en-GB")+" ₽":"—")+'</div>'+itemActionLinks(item)+'</div>'}).join("")||'<div class="data-empty">No items match that search.</div>';
+ if(items.length>300)$id("itemRows").insertAdjacentHTML("beforeend",'<div class="data-note">Showing first 300 matches. Narrow the search to see more.</div>');
+}
 function renderHideout(){if(!$id("hideoutRows"))return;$id("hideoutRows").innerHTML='<div class="data-empty">Press LOAD HIDEOUT DATA to retrieve station upgrade requirements.</div>'}
 function renderCrafts(){if(!$id("craftRows"))return;$id("craftRows").innerHTML='<div class="data-empty">Press LOAD CRAFT RECIPES to retrieve current station crafts.</div>'}
 function renderBarters(){if(!$id("barterRows"))return;$id("barterRows").innerHTML='<div class="data-empty">Press LOAD TRADER BARTERS to retrieve current exchanges.</div>'}
@@ -440,6 +475,9 @@ async function loadKeyData(){const btn=$id("loadKeys");btn.disabled=true;btn.tex
 ["lootSearch","lootMap"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderLoot));
 ["keySearch","keyFilter"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderKeys));
 $id("modeSelect").addEventListener("change",loadLiveData);$id("reloadData").addEventListener("click",loadLiveData);$id("loadKeys").addEventListener("click",loadKeyData);
+["itemSearch","itemCategory","itemSort"].forEach(id=>$id(id).addEventListener(id==="itemSearch"?"input":"change",renderItems));
+$id("loadItems").addEventListener("click",async()=>{const btn=$id("loadItems");btn.disabled=true;btn.textContent="LOADING…";try{await ensureItemsData(true)}catch(error){$id("itemRows").innerHTML='<div class="data-empty">Could not load items: '+safe(error.message)+'</div>'}finally{btn.disabled=false;btn.textContent="LOAD ITEM DATABASE"}});
+
 
 function guideMode(){return $id("modeSelect")?.value||"pve"}
 const RAID_PLAN_KEY="tarkovIntelRaidPlans.v1",RAID_CHECK_KEY="tarkovIntelPreRaidChecklist.v1";
