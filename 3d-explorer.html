@@ -133,7 +133,7 @@ function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
    slab.position.set(p.x,y,p.z);scene.add(slab);
   }
   for(let side of [-1,1])for(let level=0;level<(label.includes('3-Storey')?3:2);level++)for(let n=0;n<7;n++){
-   const x=p.x-W*.39+n*(W*.78/6),z=p.z+side*(D/2+.09*MAP_SCALE),y=(level+1.05)*4.0;
+   const x=p.x-W*.39+n*(W*.78/6),z=p.z+side*(D/2+.09*MAP_SCALE),y=(level+.5)*4.0;
    const pane=new THREE.Mesh(new THREE.BoxGeometry(1.05*MAP_SCALE,1.5,.1*MAP_SCALE),mats.glass);
    pane.position.set(x,y,z);scene.add(pane);
    const frame=new THREE.Mesh(new THREE.BoxGeometry(1.25*MAP_SCALE,1.72,.13*MAP_SCALE),mats.metal);
@@ -201,6 +201,28 @@ path([[-345,-235],[-300,-210],[-260,-183],[-225,-155],[-195,-128],[-170,-100],[-
 path([[-80,190],[-30,170],[25,150],[80,130],[130,108],[180,88],[235,70],[300,48],[370,30],[455,12],[555,-4],[665,-20]],8,mats.gravel);
 path([[35,-185],[100,-170],[170,-155],[240,-140],[315,-125],[395,-112],[475,-100],[565,-88],[665,-75]],7,mats.gravel);
 path([[-310,95],[-260,72],[-215,48],[-170,28],[-125,15],[-90,10]],6,mats.gravel);
+// Broken centre markings and roadside lighting help the main vehicle route
+// read as an actual road rather than a dark spline.
+{
+ const route=[[-340,-180],[-300,-145],[-260,-110],[-225,-78],[-190,-48],[-155,-20],[-125,4],[-95,18],[-62,24],[-20,20],[30,10],[85,-4],[145,-18],[210,-35],[280,-52],[360,-72],[450,-92],[555,-112],[665,-132]];
+ for(let i=0;i<route.length-1;i++){
+  const [ax,ay]=route[i],[bx,by]=route[i+1],dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy),count=Math.floor(len/13);
+  for(let n=0;n<count;n+=2){
+   const t0=n/count,t1=Math.min(1,(n+.9)/count);
+   path([[ax+dx*t0,ay+dy*t0],[ax+dx*t1,ay+dy*t1]],.32,mats.sand);
+  }
+ }
+ for(let i=0;i<16;i++){
+  const gx=-285+i*61,gy=-132-i*3.1,p=mapPoint(gx,gy);
+  for(const side of [-1,1]){
+   const x=p.x+side*9;
+   box('roadside lamp post',x,0,p.z,.18,6.2,.18,mats.metal,false);
+   box('roadside lamp arm',x-side*1.4,6.1,p.z,2.8,.16,.16,mats.metal,false);
+   const lamp=new THREE.Mesh(new THREE.BoxGeometry(.55,.18,.35),new THREE.MeshBasicMaterial({color:0xffe3a0}));
+   lamp.position.set(x-side*2.6,6.0,p.z);scene.add(lamp);
+  }
+ }
+}
 // The Customs river is a north/south barrier on the western side. Build a
 // meandering water polygon in the map coordinate frame rather than a flat rectangle.
 function polygonGround(gamePoints,material,y=.025){
@@ -378,7 +400,7 @@ marker('extract','Trailer Park side — reference marker',-211,-219,0x78c9ff);
 marker('extract','Military Checkpoint side — reference marker',572,0,0x78c9ff);
 marker('boss','Fortress encounter area',201,-127,0xff7070);
 marker('boss','New Gas encounter area',404,31,0xff7070);
-const startPos=mapPoint(-250,-205);const player={pos:new THREE.Vector3(startPos.x,1.7,startPos.z),vel:new THREE.Vector3(),yaw:Math.PI,pitch:0,grounded:true,crouch:false};
+const startPos=mapPoint(-250,-205);const player={pos:new THREE.Vector3(startPos.x,1.7,startPos.z),vel:new THREE.Vector3(),yaw:-.65,pitch:0,grounded:true,crouch:false};
 camera.position.copy(player.pos);const keys={};let locked=false,quality=1,clock=new THREE.Clock();
 function collides(x,z){const r=.48;return colliders.some(c=>x+r>c.x1&&x-r<c.x2&&z+r>c.z1&&z-r<c.z2)}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display='none',2400)}
