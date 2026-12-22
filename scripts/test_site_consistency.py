@@ -78,6 +78,10 @@ for map_key, config in map_config.get("maps", {}).items():
             f"{map_key} has a configured map-artwork source")
 require('if(!Object.keys(bases).some(name=>name.startsWith("Vector map ·"))) bases["Detailed map"].addTo(map);' in map_viewer,
         "map viewer displays detailed tiles whenever vector artwork is unavailable")
+require('overlays[names[key]]=group;' in map_viewer,
+        "all marker category controls are registered even when a map has no markers")
+require('markerCounts=addLiveMarkers(record||{' in map_viewer,
+        "maps without a live API record still receive the full marker category menu")
 require(map_config["maps"]["icebreaker"].get("tilePath", "").startswith("https://maps.tarkov.dev/icebreaker/"),
         "Icebreaker uses the current official interactive-map tile source")
 
