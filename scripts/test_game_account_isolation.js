@@ -46,6 +46,21 @@ async function call(path,method="GET",bodyValue=null,cookie=null) {
   return {status:res.status,data,cookie:res.headers.get("set-cookie")};
 }
 (async()=>{
+  const oversizedBody = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode("x".repeat(140001)));
+      controller.close();
+    }
+  });
+  const oversizedRequest = new Request("https://game.test/api/game/register", {
+    method:"POST",
+    headers:{Origin:"https://game.test","Content-Type":"application/json"},
+    body:oversizedBody,
+    duplex:"half"
+  });
+  const oversizedResponse = await onRequest({request:oversizedRequest,env});
+  if (oversizedResponse.status !== 413) throw new Error("chunked request without Content-Length bypassed the API body limit");
+
   const a=await call("register","POST",{username:"PlayerOne",password:"a-long-test-password-123"});
   const b=await call("register","POST",{username:"PlayerTwo",password:"another-long-password-456"});
   if(a.status!==201||b.status!==201) throw new Error("test account registration failed: "+JSON.stringify([a,b]));
@@ -61,6 +76,7 @@ async function call(path,method="GET",bodyValue=null,cookie=null) {
   await call("logout","POST",{},ca);
   if((await call("state","GET",null,ca)).status!==401) throw new Error("logged-out session still accesses saves");
   if((await call("state","GET",null,cb)).data.state?.scene!=="dorms") throw new Error("logging out PlayerOne affected PlayerTwo");
+  console.log("PASS: oversized chunked requests are rejected without Content-Length");
   console.log("PASS: two independent accounts register and receive distinct sessions");
   console.log("PASS: each account saves and reloads its own campaign and stash");
   console.log("PASS: logout revokes only that account's session");
