@@ -228,9 +228,22 @@ function drawHistory(){
  $("historyNote").textContent=history.length+" actual readings in "+(state.chartView==="24h"?"the last 24 hours":"the last seven days")+" · "+money(Math.min(...prices))+" low · "+money(Math.max(...prices))+" high"+(state.chartView==="24h"?" · select a point on the line to inspect that hour":" · select a day below to inspect its reading");
 }
 $("detail").addEventListener("click",event=>{if(event.target.id==="historyChart")return});
-$("historyChart")?.addEventListener("pointermove",event=>{const hit=chartPointAt(event.clientX,event.clientY);showChartTooltip(hit,event.clientX,event.clientY)});
-$("historyChart")?.addEventListener("pointerleave",()=>showChartTooltip(null));
-$("historyChart")?.addEventListener("click",event=>{const hit=chartPointAt(event.clientX,event.clientY);if(!hit)return;state.selectedPointIndex=state.history.indexOf(hit.point);const t=new Date(Number(hit.point.time));$("historyReading").innerHTML='<strong>'+money(hit.point.price)+'</strong> · '+t.toLocaleString("en-GB",{weekday:"long",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",second:"2-digit"});drawHistory()});
+// Delegate chart interaction from the persistent detail panel: the canvas is recreated whenever an item is selected.
+$("detail").addEventListener("pointermove",event=>{
+ const canvas=event.target.closest("#historyChart");
+ if(!canvas){showChartTooltip(null);return}
+ const hit=chartPointAt(event.clientX,event.clientY);
+ showChartTooltip(hit,event.clientX,event.clientY);
+});
+$("detail").addEventListener("pointerleave",()=>showChartTooltip(null));
+$("detail").addEventListener("click",event=>{
+ if(!event.target.closest("#historyChart"))return;
+ const hit=chartPointAt(event.clientX,event.clientY);if(!hit)return;
+ state.selectedPointIndex=state.history.indexOf(hit.point);
+ const t=new Date(Number(hit.point.time));
+ $("historyReading").innerHTML='<strong>'+money(hit.point.price)+'</strong> · '+t.toLocaleString("en-GB",{weekday:"long",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+ drawHistory();
+});
 $("mode").addEventListener("change",()=>{state.selected=null;state.history=[];state.dailyHistory=[];state.selectedHistoryDay=null;state.selectedPointIndex=-1;loadMarket()});
 $("search").addEventListener("input",render);$("sort").addEventListener("change",render);$("refresh").addEventListener("click",loadMarket);
 $("rows").addEventListener("click",event=>{const button=event.target.closest("[data-item]");if(!button)return;const item=state.items.find(x=>String(x.id||x.normalizedName||x.name)===button.dataset.item);if(item)selectItem(item)});
