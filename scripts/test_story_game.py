@@ -73,6 +73,11 @@ require(unlock_levels == [1, 1, 2, 3, 4, 5, 6, 7], "map unlocks follow the campa
 for scene in ["wake", "dorms", "interchange", "reserve", "lighthouse", "labs", "labsarchive", "labsending", "escapeending", "borderfailed"]:
     require(re.search(r"(?:^|[,{]\s*)" + re.escape(scene) + r":\{label:", GAME) is not None, scene + " campaign scene exists")
 
+# Chapter two is a milestone, not the end of the six-chapter campaign.
+require(GAME.count("g.flags.chapterTwoComplete=true;g.scene=\\"campaignend\\"") == 3, "all three Chapter 2 outcomes mark only Chapter 2 complete")
+require(GAME.count("g.flags.campaignComplete=true;g.flags.permanentlyEscaped=true") == 3, "only the three final escape endings complete the campaign")
+require(GAME.count("g.flags.campaignComplete=true;g.scene=\\"campaignend\\"") == 0, "Chapter 2 cannot prematurely mark the full campaign complete")
+
 require("cloudSaveQueue" in GAME and "cloudSaveVersion" in GAME and "flushCloudSave" in GAME, "cloud saves are queued and versioned")
 require('await flushCloudSave();await api("logout","POST",{})' in GAME, "sign-out waits for the latest cloud save")
 require('await flushCloudSave();await api("state","DELETE")' in GAME, "campaign deletion waits for pending cloud writes")
