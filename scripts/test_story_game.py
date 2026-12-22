@@ -93,4 +93,7 @@ for table in ["game_users", "game_sessions", "game_saves", "game_auth_limits"]:
 for route in ["/api/game/register", "/api/game/login", "/api/game/logout", "/api/game/me", "/api/game/state"]:
     require(route.split("/")[-1] in API, "account API supports " + route)
 require("validateState(state)" in API and "state.stash" in API, "API validates per-player campaign and stash saves")
+
+require("g.raidNode=spawnNode;g.raidRouteStep=1" in GAME, "raid starts at the selected spawn node so routes, searches and objectives use the correct location")
+require("scene:\"customscache\"" in GAME and "scene:\"labmedical\"" not in GAME[GAME.find("const RAID_NODE_SPECIAL_ACTIONS="):GAME.find("const RAID_EXTRACTION_NODES=")], "Customs special action stays on Customs instead of jumping into Labs")
 print("All Behind Enemy Lines regression checks passed.")
