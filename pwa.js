@@ -52,34 +52,63 @@ if("serviceWorker"in navigator){
 }
 
 let deferredInstallPrompt=null;
+let installHelpOpen=false;
 window.addEventListener("beforeinstallprompt",event=>{
  event.preventDefault();
  deferredInstallPrompt=event;
+ document.querySelectorAll(".install-app-nav,#install-app-link").forEach(button=>button.removeAttribute("aria-disabled"));
 });
-function setupInstallButton(){
- const button=document.getElementById("install-app-link");
- if(!button)return;
- const isStandalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
- if(isStandalone){button.hidden=true;return;}
- button.addEventListener("click",async()=>{
-  if(deferredInstallPrompt){
+function showInstallHelp(){
+ if(installHelpOpen||document.getElementById("tarkovinfo-install-help"))return;
+ installHelpOpen=true;
+ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ const isAndroid=/android/i.test(navigator.userAgent);
+ const title=isIOS?"Add TarkovInfo to your Home Screen":isAndroid?"Install TarkovInfo on Android":"Install TarkovInfo";
+ const steps=isIOS
+  ? "<ol><li>Open this page in <strong>Safari</strong>.</li><li>Tap the <strong>Share</strong> button.</li><li>Scroll down and choose <strong>Add to Home Screen</strong>.</li><li>Tap <strong>Add</strong>.</li></ol>"
+  : isAndroid
+   ? "<ol><li>Open TarkovInfo in <strong>Chrome</strong>.</li><li>Tap the <strong>three-dot menu</strong> in the top corner.</li><li>Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li><li>Confirm the installation.</li></ol>"
+   : "<ol><li>Open your browser menu.</li><li>Choose <strong>Install TarkovInfo</strong> or <strong>Install app</strong>.</li></ol>";
+ const overlay=document.createElement("div");
+ overlay.id="tarkovinfo-install-help";
+ overlay.setAttribute("role","dialog");
+ overlay.setAttribute("aria-modal","true");
+ overlay.setAttribute("aria-labelledby","tarkovinfo-install-title");
+ overlay.innerHTML='<div class="tarkovinfo-install-card"><button class="tarkovinfo-install-close" type="button" aria-label="Close">×</button><div class="tarkovinfo-install-kicker">TARKOVINFO APP</div><h2 id="tarkovinfo-install-title">'+title+'</h2>'+steps+'<p class="tarkovinfo-install-note">Once installed, TarkovInfo opens like an app and keeps using the same live website and data.</p><button class="tarkovinfo-install-done" type="button">GOT IT</button></div>';
+ const style=document.createElement("style");
+ style.id="tarkovinfo-install-style";
+ style.textContent='#tarkovinfo-install-help{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;padding:18px;background:#050308c9;backdrop-filter:blur(5px)}.tarkovinfo-install-card{position:relative;width:min(100%,390px);padding:24px 22px 20px;border:1px solid #8950b8;border-radius:9px;background:linear-gradient(145deg,#24182d,#100c14);box-shadow:0 18px 60px #000c;color:#f2e8fa;font:14px/1.55 Arial,sans-serif}.tarkovinfo-install-card h2{margin:6px 25px 15px 0;color:#e4c4ff;font-size:20px;line-height:1.2}.tarkovinfo-install-kicker{color:#c56bff;font-size:10px;font-weight:900;letter-spacing:2px}.tarkovinfo-install-card ol{padding-left:22px;margin:0}.tarkovinfo-install-card li{margin:9px 0;color:#e5d9ed}.tarkovinfo-install-card strong{color:#fff}.tarkovinfo-install-note{margin:16px 0;color:#bba9c8;font-size:12px}.tarkovinfo-install-close{position:absolute;top:9px;right:11px;border:0;background:transparent;color:#d9c4e8;font-size:25px;cursor:pointer}.tarkovinfo-install-done{width:100%;padding:11px;border:1px solid #c56bff;border-radius:5px;background:#7136a8;color:white;font-size:11px;font-weight:900;letter-spacing:1px;cursor:pointer}';
+ document.head.appendChild(style);
+ document.body.appendChild(overlay);
+ const close=()=>{overlay.remove();style.remove();installHelpOpen=false;};
+ overlay.querySelectorAll(".tarkovinfo-install-close,.tarkovinfo-install-done").forEach(button=>button.addEventListener("click",close));
+ overlay.addEventListener("click",event=>{if(event.target===overlay)close();});
+}
+async function handleInstallClick(event){
+ event.preventDefault();
+ if(deferredInstallPrompt){
+  try{
    deferredInstallPrompt.prompt();
-   await deferredInstallPrompt.userChoice;
-   deferredInstallPrompt=null;
+   const choice=await deferredInstallPrompt.userChoice;
+   if(choice&&choice.outcome==="accepted")deferredInstallPrompt=null;
    return;
-  }
-  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  if(isIOS){
-   alert("To install TarkovInfo: tap the Share button in Safari, then choose 'Add to Home Screen'.");
-  }else{
-   alert("To install TarkovInfo, use the Install icon in your browser's address bar, or open the browser menu and choose 'Install TarkovInfo' or 'Add to Home Screen'.");
-  }
+  }catch(error){console.warn("TarkovInfo install prompt unavailable:",error);}
+ }
+ showInstallHelp();
+}
+function setupInstallButtons(){
+ const standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+ document.querySelectorAll(".install-app-nav,#install-app-link").forEach(button=>{
+  if(standalone){button.hidden=true;return;}
+  if(button.dataset.installBound==="1")return;
+  button.dataset.installBound="1";
+  button.addEventListener("click",handleInstallClick);
  });
 }
 window.addEventListener("appinstalled",()=>{
- const button=document.getElementById("install-app-link");
- if(button)button.hidden=true;
+ document.querySelectorAll(".install-app-nav,#install-app-link").forEach(button=>button.hidden=true);
+ deferredInstallPrompt=null;
 });
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setupInstallButton,{once:true});
-else setupInstallButton();
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setupInstallButtons,{once:true});
+else setupInstallButtons();
 })();
