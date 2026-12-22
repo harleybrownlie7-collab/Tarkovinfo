@@ -161,9 +161,9 @@ const routeMatch = script.match(/const MAP_RAID_ROUTES=({[\s\S]*?\n});/);
 const exitMatch = script.match(/const RAID_NODE_EXITS=({[\s\S]*?\n});/);
 const extractionMatch = script.match(/const RAID_EXTRACTION_NODES=({[\s\S]*?\n});/);
 if (!routeMatch || !exitMatch || !extractionMatch) throw new Error("Raid route or extraction registry not found");
-const routes = vm.runInNewContext("(" + routeMatch[1] + ")");
-const exits = vm.runInNewContext("(" + exitMatch[1] + ")");
-const extractionNodes = vm.runInNewContext("(" + extractionMatch[1] + ")");
+const routes = vm.runInNewContext("(" + routeMatch[1].replace(/;\\s*$/, "") + ")");
+const exits = vm.runInNewContext("(" + exitMatch[1].replace(/;\\s*$/, "") + ")");
+const extractionNodes = vm.runInNewContext("(" + extractionMatch[1].replace(/;\\s*$/, "") + ")");
 for (const [map, nodes] of Object.entries(routes)) {
   if (!Array.isArray(nodes) || nodes.length !== 10) { failed.push(map + ": expected ten connected raid areas"); continue; }
   const graph = nodes.map((node, index) => {
