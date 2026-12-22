@@ -198,6 +198,11 @@ const handoffSandbox = {g:handoffState,returnRaidAmmo:()=>handoffState.inventory
 vm.runInNewContext("(" + secureFn + ")()", handoffSandbox, {timeout:1000});
 if (handoffState.raidActive || !handoffState.stash.some(x=>x.id==="ammo556") || !handoffState.stash.some(x=>x.id==="research_case")) failed.push("chapter handoff secures remaining ammunition and carried evidence");
 
+const extractionHandler = extractFunction("extractAt");
+if (!extractionHandler.includes("if(!isExtractNearby(index))")) failed.push("extraction handler rejects exits outside the current area");
+if (!extractionHandler.includes("if(!g.raidActive)return")) failed.push("extraction handler rejects calls outside an active raid");
+if (!extractionHandler.includes("if(!canUseExit(exit))")) failed.push("extraction handler validates exit requirements before charging or consuming items");
+
 const routeMatch = script.match(/const MAP_RAID_ROUTES=({[\s\S]*?\n});/);
 const exitMatch = script.match(/const RAID_NODE_EXITS=({[\s\S]*?\n});/);
 const extractionMatch = script.match(/const RAID_EXTRACTION_NODES=(\{[^;]*\});/);
