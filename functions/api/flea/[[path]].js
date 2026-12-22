@@ -114,8 +114,8 @@ export async function onRequest({ request, env }) {
     ).bind(mode, mode).all();
     const latest = latestResult.results || [];
     const pricedWithMovement = latest.filter(row => Number(row.price)>0 && row.change48h_percent !== null && Number.isFinite(Number(row.change48h_percent)));
-    const gainCandidates = [...pricedWithMovement].sort((a,b)=>Number(b.change48h_percent)-Number(a.change48h_percent)).slice(0,50);
-    const fallCandidates = [...pricedWithMovement].sort((a,b)=>Number(a.change48h_percent)-Number(b.change48h_percent)).slice(0,50);
+    const gainCandidates = [...pricedWithMovement].sort((a,b)=>Number(b.change48h_percent)-Number(a.change48h_percent)).slice(0,100);
+    const fallCandidates = [...pricedWithMovement].sort((a,b)=>Number(a.change48h_percent)-Number(b.change48h_percent)).slice(0,100);
     const candidateMap = new Map([...gainCandidates,...fallCandidates].map(row=>[row.item_id,row]));
     const candidates = [...candidateMap.values()];
     const extractReadings = (payload) => {
