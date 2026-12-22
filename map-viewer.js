@@ -101,6 +101,17 @@ function bossHoverHtml(entries,title){
  const rows=bossHoverDetails(entries).map(value=>'<div class="intel-boss-compact-row">'+esc(value)+'</div>').join("");
  return '<div class="intel-boss-compact"><strong>'+esc(title||"Boss spawn")+'</strong>'+rows+'</div>';
 }
+let staticBossSpawnDataPromise=null;
+function loadStaticBossSpawnData(){
+ if(!staticBossSpawnDataPromise)staticBossSpawnDataPromise=fetch("data/boss-spawn-markers.json",{cache:"no-cache"}).then(response=>{
+  if(!response.ok)throw new Error("Boss spawn marker data returned "+response.status);
+  return response.json();
+ }).catch(error=>{console.warn("Static boss marker fallback unavailable",error);return {maps:{}}});
+ return staticBossSpawnDataPromise;
+}
+function staticBossMapKey(key){
+ return ({"the-lab":"thelab","streets-of-tarkov":"streetsoftarkov","ground-zero":"groundzero"}[key]||key).replace(/-/g,"");
+}
 function makeGroup(){return L.layerGroup()}
 function recordsOf(value){
  if(Array.isArray(value))return value.filter(Boolean);
@@ -361,7 +372,7 @@ function mapMarkerFloorName(record,position,mapConfigRecord,entries=[],type=""){
  }
  return type==="boss"?bossMarkerFloorName(record,position,entries):"";
 }
-function addLiveMarkers(record,overlays,mapConfigRecord){
+function addLiveMarkers(record,overlays,mapConfigRecord,staticBossMarkers=[]){
  const groups={boss:makeGroup(),spawn:makeGroup(),extract:makeGroup(),lock:makeGroup(),loot:makeGroup(),quest:makeGroup(),hazard:makeGroup(),switch:makeGroup(),transit:makeGroup(),btr:makeGroup(),weapon:makeGroup(),place:makeGroup()};
  const isWithinMarkerArea=position=>{
   const point=pointFor(position),bounds=mapConfigRecord?.bounds;
@@ -522,6 +533,25 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
   const details=bossHoverDetails(entries);
   popupMarker(markerGroup("boss",point.position,entries),point.position,"#ff4d6d",names.join(" / "),details,10,{hover:true,hoverHtml:bossHoverHtml(entries,names.join(" / "))});
  }
+ // Supplement live boss joins with verified MapSpawn coordinates. This fills
+ // gaps where the API publishes a boss zone but omits its matching boss-tagged
+ // spawn record. No coordinates are estimated or invented.
+ const staticBossPoints=new Map();
+ for(const marker of recordsOf(staticBossMarkers)){
+  const position={x:marker.x,y:marker.y,z:marker.z};
+  if(!pointFor(position)||!isWithinMarkerArea(position))continue;
+  const key=positionKey(position);
+  if(!key||[...bossPoints.values()].some(point=>positionKey(point.position)===key))continue;
+  if(!staticBossPoints.has(key))staticBossPoints.set(key,{position,entries:[]});
+  const point=staticBossPoints.get(key);
+  const identity=[marker.bossName,marker.locationName,marker.zoneName].join("|");
+  if(!point.entries.some(entry=>entry.identity===identity))point.entries.push({name:marker.bossName||"Boss",location:marker.locationName||marker.zoneName||"Spawn area",identity});
+ }
+ for(const point of staticBossPoints.values()){
+  const names=[...new Set(point.entries.map(entry=>entry.name))];
+  const details=point.entries.map(entry=>entry.name+" · "+entry.location);
+  popupMarker(markerGroup("boss",point.position,point.entries),point.position,"#ff4d6d",names.join(" / "),details,10,{hover:true,hoverHtml:bossHoverHtml(point.entries,names.join(" / "))});
+ }
 
  // Customs area markers explicitly requested by the site owner.
  // Use the named map-area anchors from map-config.json so these requested
@@ -561,6 +591,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord){
  // Compare ordinary spawn coordinates against the actual boss-pin positions.
  // bossPoints is indexed by zone name, not by coordinate.
  const bossPositionKeys=new Set([...bossPoints.values()].map(point=>positionKey(point.position)).filter(Boolean));
+ for(const point of staticBossPoints.values())bossPositionKeys.add(positionKey(point.position));
  const ordinarySpawnPoints=new Set();
  for(const spawn of spawns){
   if(!spawn||typeof spawn!=="object")continue;
@@ -759,7 +790,8 @@ async function renderMap(index){
  }
  const overlays={},record=liveMapDataForViewer(key);
  let markerCounts=null;
- markerCounts=addLiveMarkers(record||{name:selected.name,normalizedName:key,spawns:[],bosses:[],extracts:[],transits:[],lootContainers:[],locks:[],quests:[],hazards:[],switches:[],btrStops:[],stationaryWeapons:[]},overlays,cfg);
+ const staticBossData=await loadStaticBossSpawnData();
+ markerCounts=addLiveMarkers(record||{name:selected.name,normalizedName:key,spawns:[],bosses:[],extracts:[],transits:[],lootContainers:[],locks:[],quests:[],hazards:[],switches:[],btrStops:[],stationaryWeapons:[]},overlays,cfg,staticBossData.maps?.[staticBossMapKey(key)]||[]);
  const markerFloorLayers=overlays.__markerFloorLayers||new Map();
  if(markerCounts){
   const total=Object.values(markerCounts).reduce((sum,count)=>sum+count,0);
