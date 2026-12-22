@@ -147,7 +147,7 @@ header{position:sticky;top:0;z-index:30;background:#0d0a10f5;border-bottom:1px s
 
 .item-actions{display:flex;justify-content:flex-end;align-items:center;gap:7px;flex-wrap:wrap}
 .item-action{display:inline-flex;align-items:center;justify-content:center;padding:6px 9px;border:1px solid #674d7d;border-radius:4px;background:#2f2637;color:#d9b8f1;text-decoration:none;font-size:9px;font-weight:850;letter-spacing:.55px;white-space:nowrap;cursor:pointer}
-.item-action:hover{border-color:var(--lime);background:#3e314a;color:#fff}
+.item-action:hover{border-color:var(--lime);background:#3e314a;color:#fff}.item-action:disabled{opacity:.42;cursor:not-allowed;background:#17121b;border-color:#44384d;color:#9e94a6}
 .item-action-muted{color:#8d8494;font-size:9px;letter-spacing:.5px}
 </style>  <link rel="stylesheet" href="tarkov-background.css">
   <link rel="stylesheet" href="layout-consistency.css?v=collapsible-nav-20261222">
@@ -340,8 +340,8 @@ function itemStaticSpawnLinks(item){
 }
 function itemActionLinks(item){
  const flea='<a class="item-action" href="'+safe(fleaItemUrl(item))+'">SEE ON FLEA MARKET ↗</a>';
- const maps=itemStaticSpawnLinks(item).map(row=>'<button type="button" class="item-action" data-jump="1" data-map="'+safe(row.map)+'" data-x="'+row.p.x+'" data-z="'+row.p.z+'" data-label="'+safe(row.label||item.name)+'">SEE ON MAP ↗</button>').join("");
- return '<div class="item-actions">'+(maps||'<span class="item-action-muted">NO VERIFIED STATIC SPAWN</span>')+flea+'</div>'
+ const maps=itemStaticSpawnLinks(item).map(row=>'<button type="button" class="item-action" data-jump="1" data-map="'+safe(row.map)+'" data-x="'+row.p.x+'" data-z="'+row.p.z+'" data-label="'+safe(row.label||item.name)+'">SEE LOCK ON MAP ↗</button>').join("");
+ return '<div class="item-actions">'+(maps||'<button type="button" class="item-action" disabled title="No verified static spawn coordinates are available yet">SEE ON MAP · NOT MAPPED</button>')+flea+'</div>'
 }
 
 function objectById(items,id){return items?.[id]||null}
@@ -360,7 +360,7 @@ if(availableMaps.includes(selectedMap))mapSelect.value=selectedMap;
 const activeMap=mapSelect.value;
 records=records.filter(r=>!isDogtagItem(r.key)&&(!activeMap||r.maps.includes(activeMap))&&((r.key.name||"")+" "+r.maps.join(" ")+" "+(r.key.normalizedName||"")).toLowerCase().includes(q)).sort((a,b)=>(a.key.name||"").localeCompare(b.key.name||""));
 $id("keyCount").textContent=records.length+" "+(type==="marked"?"marked keys":"keyed locks / keys");
-$id("keyRows").innerHTML=records.length?records.map(r=>{const uses=r.key.properties?.uses??r.key.uses;const mapText=r.maps.length?r.maps.join(", "):"No lock coordinate in current map data";const locksText=r.locks.length?r.locks.length+" lock location"+(r.locks.length===1?"":"s"):"";const imageKey=String(r.key.id||r.key.normalizedName||r.key.name||"");const lockButtons=r.locks.map(({map,lock})=>{const p=validMapPosition(lock);return p?'<button type="button" class="item-action" data-jump="1" data-map="'+safe(map||"")+'" data-x="'+p.x+'" data-z="'+p.z+'" data-label="'+safe(r.key.name||"Key lock")+'">SEE ON MAP ↗</button>':""}).filter(Boolean).join("");return '<div class="data-row key-image-row" style="grid-template-columns:58px minmax(130px,1.3fr) minmax(100px,.8fr) minmax(110px,1fr) minmax(210px,auto)"><div class="key-thumb-slot" data-key-image-id="'+safe(imageKey)+'"></div><div><strong>'+safe(r.key.name||"Unknown key")+'</strong>'+(type==="marked"?' <span class="pilltag">MARKED</span>':'')+'<div class="data-detail">'+safe(locksText)+'</div></div><div class="muted">'+safe(mapText)+'</div><div class="right chance">'+(uses?safe(uses)+" uses":"—")+'</div><div class="item-actions">'+(lockButtons||'<span class="item-action-muted">NO MAPPED LOCK</span>')+'<a class="item-action" href="'+safe(fleaItemUrl(r.key))+'">SEE ON FLEA MARKET ↗</a></div></div>'}).join(""):'<div class="data-empty">No keys matched. Try All mapped key locks or a shorter search.</div>';
+$id("keyRows").innerHTML=records.length?records.map(r=>{const uses=r.key.properties?.uses??r.key.uses;const mapText=r.maps.length?r.maps.join(", "):"No lock coordinate in current map data";const locksText=r.locks.length?r.locks.length+" lock location"+(r.locks.length===1?"":"s"):"";const imageKey=String(r.key.id||r.key.normalizedName||r.key.name||"");const lockButtons=r.locks.map(({map,lock})=>{const p=validMapPosition(lock);return p?'<button type="button" class="item-action" data-jump="1" data-map="'+safe(map||"")+'" data-x="'+p.x+'" data-z="'+p.z+'" data-label="'+safe(r.key.name||"Key lock")+'">SEE ON MAP ↗</button>':""}).filter(Boolean).join("");return '<div class="data-row key-image-row" style="grid-template-columns:58px minmax(130px,1.3fr) minmax(100px,.8fr) minmax(110px,1fr) minmax(210px,auto)"><div class="key-thumb-slot" data-key-image-id="'+safe(imageKey)+'"></div><div><strong>'+safe(r.key.name||"Unknown key")+'</strong>'+(type==="marked"?' <span class="pilltag">MARKED</span>':'')+'<div class="data-detail">'+safe(locksText)+'</div></div><div class="muted">'+safe(mapText)+'</div><div class="right chance">'+(uses?safe(uses)+" uses":"—")+'</div><div class="item-actions">'+(lockButtons||'<button type="button" class="item-action" disabled title="No lock coordinates are available for this key">SEE ON MAP · NOT MAPPED</button>')+'<a class="item-action" href="'+safe(fleaItemUrl(r.key))+'">SEE ON FLEA MARKET ↗</a></div></div>'}).join(""):'<div class="data-empty">No keys matched. Try All mapped key locks or a shorter search.</div>';
 $id("keyRows").querySelectorAll(".key-thumb-slot").forEach(slot=>{
  const key=slot.dataset.keyImageId;let node=keyThumbNodes.get(key);
  if(!node){
