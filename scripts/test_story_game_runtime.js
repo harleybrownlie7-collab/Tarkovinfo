@@ -4,7 +4,28 @@ const vm = require("node:vm");
 const html = fs.readFileSync("story-game.html", "utf8");
 const match = html.match(/<script>([\s\S]*?)<\/script>/);
 if (!match) throw new Error("Game script not found");
-const script = match[1], marker = "const scenes={", at = script.indexOf(marker);
+const script = match[1];
+const progressionChecks = [
+  ["chapter 1 deploys Customs", /1:\\["']wake["'],\\s*"Customs - Apartment Block"/],
+  ["chapter 2 deploys Dormitories", /2:\\["']dorms["'],\\s*"Customs - Dormitories"/],
+  ["chapter 3 deploys Interchange", /3:\\["']interchange["'],\\s*"Interchange - IDEA Entrance"/],
+  ["chapter 4 deploys Reserve", /4:\\["']reserve["'],\\s*"Reserve - Train Station"/],
+  ["chapter 5 deploys Lighthouse", /5:\\["']lighthouse["'],\\s*"Lighthouse - Shore Road"/],
+  ["chapter 6 deploys Labs", /6:\\["']labs["'],\\s*"TerraGroup Labs - Underground"/],
+  ["campaign completion unlocks free roam", /g\\.chapter=7;g\\.scene="hideout"/],
+  ["permanent escape blocks another story deployment", /if\\(g\\.flags\\.permanentlyEscaped\\)/],
+  ["chapter 2 handoff secures carried items", /secureChapter\\(\\);g\\.chapter=2/],
+  ["chapter 4 handoff secures carried items", /secureChapter\\(\\);traderRep\\("peacekeeper",1\\);g\\.chapter=4/],
+  ["chapter 5 handoff secures carried items", /secureChapter\\(\\);traderRep\\("mechanic",1\\);g\\.chapter=5/],
+  ["chapter 6 handoff secures carried items", /secureChapter\\(\\);traderRep\\("lightkeeper",2\\);g\\.chapter=6/]
+];
+const progressionFailures = progressionChecks.filter(([name, pattern]) => !pattern.test(script)).map(([name]) => name);
+if (progressionFailures.length) {
+  console.error("Campaign progression checks failed:", progressionFailures.join(", "));
+  process.exit(1);
+}
+console.log("Campaign progression checks:", progressionChecks.length, "passed");
+const marker = "const scenes={", at = script.indexOf(marker);
 if (at < 0) throw new Error("Story scene registry not found");
 const open = script.indexOf("{", at);
 let depth = 0, quote = null, escaped = false, close = -1;
