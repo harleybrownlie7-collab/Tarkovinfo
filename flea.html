@@ -78,7 +78,7 @@ async function fetchJson(path){const response=await fetch(ROOT+path,{cache:"no-s
 function unwrapCollection(payload){let data=payload?.data??payload;return data?.items??data}
 function translationDictionary(payload){const data=payload?.data??payload;return data&&typeof data==="object"&&!Array.isArray(data)?data:{}}
 function translationValue(value,dictionary,fallback){if(typeof value!=="string"||!value)return fallback;const translated=dictionary[value];if(typeof translated==="string"&&translated.trim())return translated.trim();return fallback}
-function readableSlug(value){return String(value||"").replace(/[-_]+/g," ").replace(/\\b\\w/g,char=>char.toUpperCase()).trim()}
+function readableSlug(value){return String(value||"").replace(/[-_]+/g," ").replace(/(^| )([a-z])/g,(_,space,char)=>space+char.toUpperCase()).trim()}
 function normalizeItem(item,dictionary){const id=item.id||item.bsgId||"";const fallback=readableSlug(item.normalizedName)||"Unknown item";const name=translationValue(item.name,dictionary,fallback);const shortName=translationValue(item.shortName,dictionary,name);return {...item,id,name,shortName,displayName:name,displayShortName:shortName}}
 async function loadMarket(){
  if(state.loading)return;state.loading=true;const request=++state.request;state.mode=$("mode").value;
