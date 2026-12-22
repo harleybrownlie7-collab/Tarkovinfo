@@ -82,6 +82,14 @@ require('overlays[names[key]]=group;' in map_viewer,
         "all marker category controls are registered even when a map has no markers")
 require('markerCounts=addLiveMarkers(record||{' in map_viewer,
         "maps without a live API record still receive the full marker category menu")
+require('data/boss-spawn-markers.json' in map_viewer and 'staticBossPoints' in map_viewer,
+        "verified static boss spawn coordinates supplement missing live boss markers")
+boss_marker_data = json.loads((ROOT / "data/boss-spawn-markers.json").read_text(encoding="utf-8"))
+require(len(boss_marker_data["maps"].get("icebreaker", [])) > 0,
+        "Icebreaker has verified boss spawn coordinates")
+require(all(all(key in marker for key in ("bossName", "locationName", "x", "y", "z"))
+            for rows in boss_marker_data["maps"].values() for marker in rows),
+        "every static boss marker has a named boss, location and 3D coordinates")
 require(map_config["maps"]["icebreaker"].get("tilePath", "").startswith("https://maps.tarkov.dev/icebreaker/"),
         "Icebreaker uses the current official interactive-map tile source")
 
