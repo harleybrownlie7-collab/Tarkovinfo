@@ -78,5 +78,7 @@ for map_key, config in map_config.get("maps", {}).items():
             f"{map_key} has a configured map-artwork source")
 require('if(!Object.keys(bases).some(name=>name.startsWith("Vector map ·"))) bases["Detailed map"].addTo(map);' in map_viewer,
         "map viewer displays detailed tiles whenever vector artwork is unavailable")
+require(map_config["maps"]["icebreaker"].get("tilePath", "").startswith("https://maps.tarkov.dev/icebreaker/"),
+        "Icebreaker uses the current official interactive-map tile source")
 
 print("All TarkovInfo navigation and map artwork checks passed.")
