@@ -89,11 +89,11 @@ function path(points,width,mat){
  scene.add(mesh);return mesh;
 }
 function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
- const p=mapPoint(gx,gy),W=w*MAP_SCALE,D=d*MAP_SCALE,H=h*MAP_SCALE,th=Math.max(.34,.9*MAP_SCALE);
+ const p=mapPoint(gx,gy),W=w*MAP_SCALE,D=d*MAP_SCALE,H=h,th=Math.max(.34,.9*MAP_SCALE);
  const put=(name,x,y,z,ww,hh,dd,material,solid=false,ry=rotation)=>{
   const o=box(label+' '+name,x,y-hh/2,z,ww,hh,dd,material,solid);o.rotation.y=ry;return o;
  };
- const floor=new THREE.Mesh(new THREE.BoxGeometry(W,.35*MAP_SCALE,D),mats.concrete);
+ const floor=new THREE.Mesh(new THREE.BoxGeometry(W,.12,D),mats.concrete);
  floor.position.set(p.x,.12,p.z);scene.add(floor);
  const door=Math.min(3.8*MAP_SCALE,W*.19);
  put('north wall',p.x,H/2,p.z-D/2,W,H,th,mat,true);
@@ -103,11 +103,11 @@ function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
  put('south wall right',p.x+(door+W/2)/2,H/2,p.z+D/2,(W-door)/2,H,th,mat,true);
  // A roof with visible overhang, fascia and repeated structural ribs breaks up the
  // single-box silhouette. All dimensions are scaled from the source map coordinates.
- put('roof slab',p.x,H+.12,p.z,W+1.1*MAP_SCALE,.35*MAP_SCALE,D+1.1*MAP_SCALE,mats.roof,false);
+ put('roof slab',p.x,H+.18,p.z,W+1.1*MAP_SCALE,.35,D+1.1*MAP_SCALE,mats.roof,false);
  const ribCount=Math.max(3,Math.floor(W/(3.8*MAP_SCALE)));
  for(let i=0;i<ribCount;i++){
   const x=p.x-W*.43+i*(W*.86/Math.max(1,ribCount-1));
-  put('roof rib',x,H+.36,p.z,.24*MAP_SCALE,.32*MAP_SCALE,D+.3*MAP_SCALE,mats.metal,false);
+  put('roof rib',x,H+.42,p.z,.24*MAP_SCALE,.32*MAP_SCALE,D+.3*MAP_SCALE,mats.metal,false);
  }
  // Recessed window glass, frames and lintels on both long elevations.
  const windowCount=Math.max(2,Math.floor(W/(5.5*MAP_SCALE)));
@@ -127,26 +127,26 @@ function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
  if(label==='Dorms'){
   // Three-storey barracks block with repeated window bays and a pitched central roof.
   for(let level=1;level<=2;level++){
-   const y=level*4.3*MAP_SCALE;
+   const y=level*4.3;
    const slab=new THREE.Mesh(new THREE.BoxGeometry(W-.55*MAP_SCALE,.22*MAP_SCALE,D-.55*MAP_SCALE),mats.concrete);
    slab.position.set(p.x,y,p.z);scene.add(slab);
   }
   for(let side of [-1,1])for(let level=0;level<3;level++)for(let n=0;n<7;n++){
-   const x=p.x-W*.39+n*(W*.78/6),z=p.z+side*(D/2+.09*MAP_SCALE),y=(level+1.05)*4.0*MAP_SCALE;
-   const pane=new THREE.Mesh(new THREE.BoxGeometry(1.05*MAP_SCALE,1.5*MAP_SCALE,.1*MAP_SCALE),mats.glass);
+   const x=p.x-W*.39+n*(W*.78/6),z=p.z+side*(D/2+.09*MAP_SCALE),y=(level+1.05)*4.0;
+   const pane=new THREE.Mesh(new THREE.BoxGeometry(1.05*MAP_SCALE,1.5,.1*MAP_SCALE),mats.glass);
    pane.position.set(x,y,z);scene.add(pane);
-   const frame=new THREE.Mesh(new THREE.BoxGeometry(1.25*MAP_SCALE,1.72*MAP_SCALE,.13*MAP_SCALE),mats.metal);
+   const frame=new THREE.Mesh(new THREE.BoxGeometry(1.25*MAP_SCALE,1.72,.13*MAP_SCALE),mats.metal);
    frame.position.set(x,y,z-side*.035*MAP_SCALE);scene.add(frame);pane.position.z=z+side*.045*MAP_SCALE;
   }
   for(let level=1;level<=2;level++){
    const y=level*4.3*MAP_SCALE;
    put('stairwell landing',p.x-W*.34,y/2,p.z-D*.28,1.7*MAP_SCALE,y,1.7*MAP_SCALE,mats.wall,true);
-   for(let step=0;step<12;step++)put('stair tread',p.x-W*.34+step*.32*MAP_SCALE,y-(12-step)*.34*MAP_SCALE,p.z-D*.28+step*.19*MAP_SCALE,.7*MAP_SCALE,.16*MAP_SCALE,.8*MAP_SCALE,mats.concrete,false);
+   for(let step=0;step<12;step++)put('stair tread',p.x-W*.34+step*.32*MAP_SCALE,y-(12-step)*.34*MAP_SCALE,p.z-D*.28+step*.19,.7*MAP_SCALE,.16,.8*MAP_SCALE,mats.concrete,false);
   }
  }
  if(label==='Big Red'){
   // Distinctive red customs warehouse with a raised gable roof and loading bays.
-  put('gable front',p.x,H+.85*MAP_SCALE,p.z+D/2,W*.52,1.7*MAP_SCALE,.35*MAP_SCALE,mats.red,false);
+  put('gable front',p.x,H+.85,p.z+D/2,W*.52,1.7,.35*MAP_SCALE,mats.red,false);
   for(let bay=-1;bay<=1;bay++){
    const x=p.x+bay*W*.27;
    put('loading bay',x,H*.28,p.z+D/2+.12*MAP_SCALE,W*.19,H*.55,.16*MAP_SCALE,mats.roof,false);
@@ -168,24 +168,24 @@ function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
  if(label==='Fortress'){
   // Fortified compound: crenellated parapet, corner towers and a heavy gate.
   for(const dx of [-1,1])for(const dz of [-1,1]){
-   put('watch tower',p.x+dx*(W/2-.4*MAP_SCALE),H+.9*MAP_SCALE,p.z+dz*(D/2-.4*MAP_SCALE),2.8*MAP_SCALE,1.8*MAP_SCALE,2.8*MAP_SCALE,mats.concrete,false);
+   put('watch tower',p.x+dx*(W/2-.4*MAP_SCALE),H+.9,p.z+dz*(D/2-.4*MAP_SCALE),2.8*MAP_SCALE,1.8,2.8*MAP_SCALE,mats.concrete,false);
   }
-  for(let n=0;n<9;n++)put('parapet merlon',p.x-W*.44+n*(W*.88/8),H+.65*MAP_SCALE,p.z-D/2,.8*MAP_SCALE,1.1*MAP_SCALE,.7*MAP_SCALE,mats.concrete,false);
+  for(let n=0;n<9;n++)put('parapet merlon',p.x-W*.44+n*(W*.88/8),H+.65,p.z-D/2,.8*MAP_SCALE,1.1*MAP_SCALE,.7*MAP_SCALE,mats.concrete,false);
  }
  if(label==='Skeleton'){
   // Exposed steel-frame construction: columns, cross-bracing and open floors.
   for(let level=0;level<3;level++){
-   const y=(level*4+2)*MAP_SCALE;
-   for(let dx of [-1,1])for(let dz of [-1,1])put('steel frame column',p.x+dx*W*.46,y,p.z+dz*D*.46,.42*MAP_SCALE,4.2*MAP_SCALE,.42*MAP_SCALE,mats.metal,true);
-   put('open steel floor',p.x,y+1.7*MAP_SCALE,p.z,W,.22*MAP_SCALE,D,mats.metal,false);
+   const y=level*4+2;
+   for(let dx of [-1,1])for(let dz of [-1,1])put('steel frame column',p.x+dx*W*.46,y,p.z+dz*D*.46,.42*MAP_SCALE,4.2,.42*MAP_SCALE,mats.metal,true);
+   put('open steel floor',p.x,y+1.7,p.z,W,.22*MAP_SCALE,D,mats.metal,false);
    for(let side of [-1,1])put('cross brace',p.x,y,p.z+side*D*.46,W,.22*MAP_SCALE,.22*MAP_SCALE,mats.red,false);
   }
  }
  if(label==='Crackhouse'){
   // Domestic two-level house silhouette with a pitched roof and chimney.
   put('upper storey',p.x,H*.7,p.z,W*.78,H*.58,D*.8,mats.wall,false);
-  put('pitched roof',p.x,H+1.0*MAP_SCALE,p.z,W*.9,.5*MAP_SCALE,D*1.12,mats.red,false);
-  put('chimney',p.x+W*.28,H+1.8*MAP_SCALE,p.z-D*.2,1.1*MAP_SCALE,2.1*MAP_SCALE,1.1*MAP_SCALE,mats.concrete,false);
+  put('pitched roof',p.x,H+1.0,p.z,W*.9,.5*MAP_SCALE,D*1.12,mats.red,false);
+  put('chimney',p.x+W*.28,H+1.8,p.z-D*.2,1.1*MAP_SCALE,2.1,1.1*MAP_SCALE,mats.concrete,false);
  }
  return {x:p.x,z:p.z,w:W,d:D,H};
 }
