@@ -142,7 +142,7 @@ const traderBaselineChecks=[
 ];
 const traderBaselineFailures=traderBaselineChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);
 if(traderBaselineFailures.length){console.error("Trader baseline checks failed:",traderBaselineFailures.join(", "));process.exit(1)}
-console.log("Trader prerequisite baseline checks:",traderBaselineChecks.length,"passed");
+console.log("Trader prerequisite baseline checks:",traderBaselineChecks.length,"passed");\nconst stashOverflowChecks=[\n["overflow recovery is persisted in normalised saves", "x.stashOverflow=Array.isArray(x.stashOverflow)?x.stashOverflow:[]"],\n["stash capacity is calculated consistently", "function stashCapacity(){return 72+[0,20,45,75][g.stashLevel||0]}"],\n["recovered items are protected when normal stash is full", "else g.stashOverflow.push(copy)"],\n["successful extraction routes loot through capacity-safe storage", "secureItemsToStash(g.inventory,\"Extraction recovery\")"],\n["chapter recovery routes gear through capacity-safe storage", "secureItemsToStash(g.inventory,\"Chapter recovery\")"],\n["overflow items can only be recovered when grid space exists", "stashUsed()+stashFootprint(it)>stashCapacity()"],\n["stash page displays protected overflow recovery", "PROTECTED RECOVERY · "],\n["manual storage cannot silently overfill the normal stash", "secureItemsToStash([it],\"Manual storage\")"]\n];\nconst stashOverflowFailures=stashOverflowChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);\nif(stashOverflowFailures.length){console.error("Stash overflow checks failed:",stashOverflowFailures.join(", "));process.exit(1)}\nconsole.log("Stash overflow checks:",stashOverflowChecks.length,"passed");
 
 
 
