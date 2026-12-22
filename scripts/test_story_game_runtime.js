@@ -32,6 +32,7 @@ function runChoice(sceneKey, choice) {
   const sandbox = {
     g:state, view:"story", Math:Object.assign(Object.create(Math),{random:()=>0.1}),
     initial:()=>makeState("hideout"),
+    startStoryMission:()=>{state.scene="wake";},
     log:(...a)=>state.log.push(a),
     addItem:item=>{state.inventory.push({...item});return true;},
     addStoryItem:item=>{state.inventory.push({...item});return true;},
