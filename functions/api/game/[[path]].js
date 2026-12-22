@@ -57,8 +57,13 @@ function sameOrigin(request) {
 }
 async function body(request) {
   const length = Number(request.headers.get("Content-Length") || 0);
-  if (length > 140000) throw new Error("Request is too large.");
-  return await request.json();
+  if (Number.isFinite(length) && length > 140000) throw new Error("Request is too large.");
+  // Content-Length is optional for streamed/chunked requests, so enforce the limit
+  // against the actual UTF-8 body as well rather than trusting the header alone.
+  const raw = await request.text();
+  if (new TextEncoder().encode(raw).byteLength > 140000) throw new Error("Request is too large.");
+  try { return JSON.parse(raw); }
+  catch { throw new Error("Request body must contain valid JSON."); }
 }
 async function currentUser(request, env) {
   const tokens = cookieValues(request);
