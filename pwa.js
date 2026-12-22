@@ -43,7 +43,7 @@ async function checkVersion(){
 }
 if("serviceWorker"in navigator){
  window.addEventListener("load",()=>{
-  navigator.serviceWorker.register("/service-worker.js",{scope:"/"}).catch(error=>console.warn("TarkovInfo app setup unavailable:",error));
+  navigator.serviceWorker.register("/service-worker.js",{scope:"/",updateViaCache:"none"}).then(registration=>{registration.update().catch(()=>{});window.setInterval(()=>registration.update().catch(()=>{}),60000);}).catch(error=>console.warn("TarkovInfo app setup unavailable:",error));
   checkVersion();
   window.setInterval(checkVersion,CHECK_MS);
   window.addEventListener("focus",checkVersion);
