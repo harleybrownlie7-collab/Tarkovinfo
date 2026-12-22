@@ -87,7 +87,7 @@ async function loadMarket(){
   state.lastUpdated=new Date();render();
   $("updated").textContent="Last feed refresh · "+state.lastUpdated.toLocaleTimeString();
   setStatus("<strong>MARKET CONNECTED</strong> · "+labelMode(state.mode)+" · community data feed");
-  if(state.selected){const selected=state.items.find(item=>item.id===state.selected.id);if(selected)selectItem(selected,false)}
+  if(state.selected){const selected=state.items.find(item=>item.id===state.selected.id);if(selected){recordHistory(selected);selectItem(selected,false)}}
  }catch(error){
   if(request!==state.request)return;
   console.error("Flea market feed error:",error);setStatus("<strong>FEED UNAVAILABLE</strong> · "+esc(error.message));
@@ -102,7 +102,7 @@ function sortedItems(){
  else if(sort==="changeLast48hPercent")rows.sort((a,b)=>(itemChange(b)??-Infinity)-(itemChange(a)??-Infinity));
  else if(sort==="pricePerSlot")rows.sort((a,b)=>((itemPrice(b)||0)/slots(b))-((itemPrice(a)||0)/slots(a)));
  else if(sort==="avg24hPrice")rows.sort((a,b)=>(avgPrice(b)||0)-(avgPrice(a)||0));
- else rows.sort((a,b)=>(itemPrice(b)||0)-(itemPrice(a)||0));
+ else rows.sort((a,b)=>(itemPrice(a)??Infinity)-(itemPrice(b)??Infinity));
  return rows;
 }
 function render(){
@@ -117,38 +117,36 @@ function render(){
  }).join("")||'<tr><td colspan="5" class="empty">No items match this search.</td></tr>';
  $("movers").innerHTML=risers.length?risers.slice(0,5).map(item=>'<div class="mover"><div><strong>'+esc(item.shortName||item.name)+'</strong><small>'+money(itemPrice(item))+'</small></div><b class="'+changeClass(itemChange(item))+'">'+pct(itemChange(item))+'</b></div>').join(""):'<div class="empty">No price movement data supplied.</div>';
 }
+function historyKey(item){return "tarkovinfo-flea-history:"+state.mode+":"+(item.id||item.bsgId||item.normalizedName||item.name)}
+function readHistory(item){try{return JSON.parse(localStorage.getItem(historyKey(item))||"[]")}catch{return []}}
+function recordHistory(item){const price=itemPrice(item);if(!price)return;const rows=readHistory(item),now=Date.now(),last=rows[rows.length-1];if(!last||now-last.time>=4*60*1000){rows.push({time:now,price});const cutoff=now-30*24*60*60*1000;const recent=rows.filter(x=>x.time>=cutoff).slice(-8640);try{localStorage.setItem(historyKey(item),JSON.stringify(recent))}catch(error){console.warn("Could not save local market history:",error)}}}
 async function selectItem(item,loadHistory=true){
- state.selected=item;$("detail").innerHTML='<div class="detail-empty">Loading item intelligence…</div>';
+ state.selected=item;recordHistory(item);$("detail").innerHTML='<div class="detail-empty">Loading item intelligence…</div>';
  const img=imageUrl(item),price=itemPrice(item),avg=avgPrice(item),change=itemChange(item);
  $("detail").innerHTML='<div class="detail-top">'+(img?'<img src="'+esc(img)+'" alt="">':'')+'<div><h3>'+esc(item.name||item.shortName)+'</h3><small>'+esc(item.shortName||"Escape from Tarkov item")+'</small></div></div><div class="detail-price">'+money(price)+'</div><div class="detail-meta">Lowest known market price · '+labelMode(state.mode)+'</div><div class="detail-grid"><div class="detail-stat"><small>24H AVERAGE</small><strong>'+money(avg)+'</strong></div><div class="detail-stat"><small>48H CHANGE</small><strong class="'+changeClass(change)+'">'+pct(change)+'</strong></div><div class="detail-stat"><small>BASE VALUE</small><strong>'+money(item.basePrice)+'</strong></div><div class="detail-stat"><small>INVENTORY SIZE</small><strong>'+slots(item)+' slot'+(slots(item)===1?"":"s")+'</strong></div></div><div class="chart-wrap"><canvas id="historyChart"></canvas></div><div class="chart-note" id="historyNote">Loading historical market readings…</div>';
  if(loadHistory)await loadHistoryFor(item);
  else drawHistory();
 }
 async function loadHistoryFor(item){
- const id=item.id||item.bsgId;if(!id){$("historyNote").textContent="This item has no source identifier for historical lookup.";drawHistory();return}
- try{
-  const data=await fetchJson(state.mode+"/prices/"+encodeURIComponent(id));
-  const rows=Array.isArray(data)?data:(data?.prices||data?.history||data?.data||[]);
-  state.history=values(rows).filter(x=>Number(x.price??x.lowestPrice??x.avgPrice)>0);
-  drawHistory();
- }catch(error){state.history=[];$("historyNote").textContent="Historical price feed unavailable for this item. Current market fields are still shown.";drawHistory()}
+ state.history=readHistory(item);
+ drawHistory();
 }
 function drawHistory(){
  const canvas=$("historyChart");if(!canvas)return;const ctx=canvas.getContext("2d"),w=canvas.clientWidth||300,h=canvas.clientHeight||190,dpr=window.devicePixelRatio||1;
  canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
  const points=state.history.map(x=>Number(x.price??x.lowestPrice??x.avgPrice)).filter(n=>Number.isFinite(n)&&n>0);
- if(points.length<2){$("historyNote").textContent=points.length?"Only one historical reading is available.":"No historical readings returned for this item.";return}
+ if(points.length<2){$("historyNote").textContent=points.length?"One local reading saved. Leave the page open and the tracker will build a price history every five minutes.":"Local price history starts recording when this item is selected; readings are stored in this browser.";return}
  const min=Math.min(...points),max=Math.max(...points),range=Math.max(1,max-min),pad=12;
  ctx.strokeStyle="#403447";ctx.lineWidth=1;for(let i=0;i<4;i++){const y=pad+(h-pad*2)*i/3;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
  ctx.beginPath();points.forEach((v,i)=>{const x=pad+(w-pad*2)*i/(points.length-1),y=h-pad-(v-min)/range*(h-pad*2);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});
  ctx.strokeStyle="#bf8bed";ctx.lineWidth=2.2;ctx.stroke();
- const last=points[points.length-1],first=points[0];$("historyNote").textContent=points.length+" historical readings · "+money(first)+" → "+money(last);
+ const last=points[points.length-1],first=points[0],firstTime=state.history[0]?.time,lastTime=state.history[state.history.length-1]?.time;$("historyNote").textContent=points.length+" browser-saved readings · "+(firstTime?new Date(firstTime).toLocaleString():"")+" to "+(lastTime?new Date(lastTime).toLocaleString():"")+" · this browser only";
 }
 $("mode").addEventListener("change",()=>{state.selected=null;state.history=[];loadMarket()});
 $("search").addEventListener("input",render);$("sort").addEventListener("change",render);$("refresh").addEventListener("click",loadMarket);
 $("rows").addEventListener("click",event=>{const button=event.target.closest("[data-item]");if(!button)return;const item=state.items.find(x=>String(x.id||x.normalizedName||x.name)===button.dataset.item);if(item)selectItem(item)});
 loadMarket();setInterval(()=>{if(!document.hidden)loadMarket()},5*60*1000);
-window.addEventListener("resize",()=>{if(state.selected)drawHistory()});
+window.addEventListener("resize",()=>{if(state.selected){state.history=readHistory(state.selected);drawHistory()}});
 })();
 </script>
 </body></html>
