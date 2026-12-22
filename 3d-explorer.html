@@ -89,37 +89,103 @@ function path(points,width,mat){
  scene.add(mesh);return mesh;
 }
 function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
- const p=mapPoint(gx,gy),W=w*MAP_SCALE,D=d*MAP_SCALE,th=.9,door=Math.min(3.8,W*.2);
- // Hollow shell with a south-facing doorway: players can enter instead of walking
- // into a single solid cuboid. Interior floor and roof use the same footprint.
- groundRect(p.x,p.z,W,D,mats.concrete);
- const wall=(name,x,z,ww,dd,hh=h)=>{const a=box(label+' '+name,x,0,z,ww,hh,dd,mat);a.rotation.y=rotation;return a};
- wall('north wall',p.x,p.z-D/2,W,th);
- wall('west wall',p.x-W/2,p.z,th,D);
- wall('east wall',p.x+W/2,p.z,th,D);
- wall('south wall left',p.x-(door+W/2)/2,p.z+D/2,(W-door)/2,th);
- wall('south wall right',p.x+(door+W/2)/2,p.z+D/2,(W-door)/2,th);
- box(label+' roof',p.x,h,p.z,W+.8,1,D+.8,mats.roof,false);
- // Interior support columns and warehouse shelving provide scale and navigation.
- const columns=Math.max(1,Math.floor(W/11));
- for(let i=0;i<columns;i++){
-  const cx=p.x-W*.34+i*(W*.68/Math.max(1,columns-1));
-  box(label+' interior pillar',cx,0,p.z, .65,h,.65,mats.concrete);
+ const p=mapPoint(gx,gy),W=w*MAP_SCALE,D=d*MAP_SCALE,th=Math.max(.34,.9*MAP_SCALE);
+ const put=(name,x,y,z,ww,hh,dd,material,solid=false,ry=rotation)=>{
+  const o=box(label+' '+name,x,y,z,ww,hh,dd,material,solid);o.rotation.y=ry;return o;
+ };
+ const floor=new THREE.Mesh(new THREE.BoxGeometry(W,.35*MAP_SCALE,D),mats.concrete);
+ floor.position.set(p.x,.12,p.z);scene.add(floor);
+ const door=Math.min(3.8*MAP_SCALE,W*.19);
+ put('north wall',p.x,h/2,p.z-D/2,W,h,th,mat,true);
+ put('west wall',p.x-W/2,h/2,p.z,th,h,D,mat,true);
+ put('east wall',p.x+W/2,h/2,p.z,th,h,D,mat,true);
+ put('south wall left',p.x-(door+W/2)/2,h/2,p.z+D/2,(W-door)/2,h,th,mat,true);
+ put('south wall right',p.x+(door+W/2)/2,h/2,p.z+D/2,(W-door)/2,h,th,mat,true);
+ // A roof with visible overhang, fascia and repeated structural ribs breaks up the
+ // single-box silhouette. All dimensions are scaled from the source map coordinates.
+ put('roof slab',p.x,h+.12,p.z,W+1.1*MAP_SCALE,.35*MAP_SCALE,D+1.1*MAP_SCALE,mats.roof,false);
+ const ribCount=Math.max(3,Math.floor(W/(3.8*MAP_SCALE)));
+ for(let i=0;i<ribCount;i++){
+  const x=p.x-W*.43+i*(W*.86/Math.max(1,ribCount-1));
+  put('roof rib',x,h+.36,p.z,.24*MAP_SCALE,.32*MAP_SCALE,D+.3*MAP_SCALE,mats.metal,false);
+ }
+ // Recessed window glass, frames and lintels on both long elevations.
+ const windowCount=Math.max(2,Math.floor(W/(5.5*MAP_SCALE)));
+ for(const side of [-1,1])for(let n=0;n<windowCount;n++){
+  const x=p.x-W*.38+n*(W*.76/Math.max(1,windowCount-1));
+  const z=p.z+side*(D/2+.045);
+  const ww=1.45*MAP_SCALE,wh=1.25*MAP_SCALE;
+  const pane=new THREE.Mesh(new THREE.BoxGeometry(ww,wh,.08*MAP_SCALE),mats.glass);
+  pane.position.set(x,Math.min(h*.68,2.4),z);scene.add(pane);
+  put('window lintel',x,Math.min(h*.68,2.4)+wh/2+.05*MAP_SCALE,z,ww+.25*MAP_SCALE,.12*MAP_SCALE,.16*MAP_SCALE,mats.metal,false);
+ }
+ // Add a visible industrial loading door and corner steelwork.
+ for(const x of [-1,1]){
+  const cx=p.x+x*(W/2-.28*MAP_SCALE);
+  put('corner steel',cx,h*.48,p.z,.32*MAP_SCALE,h*.96,.32*MAP_SCALE,mats.metal,false);
  }
  if(label==='Dorms'){
+  // Three-storey barracks block with repeated window bays and a pitched central roof.
   for(let level=1;level<=2;level++){
-   const y=level*4.8;
-   const slab=new THREE.Mesh(new THREE.BoxGeometry(W-.7,.35,D-.7),mats.concrete);
+   const y=level*4.3*MAP_SCALE;
+   const slab=new THREE.Mesh(new THREE.BoxGeometry(W-.55*MAP_SCALE,.22*MAP_SCALE,D-.55*MAP_SCALE),mats.concrete);
    slab.position.set(p.x,y,p.z);scene.add(slab);
-   // Stairwell/landing is kept open at one end so the upper floor can be reached.
-   box(label+' stair core',p.x-W*.34,y/2,p.z-D*.28,2.2,y,2.2,mats.wall);
-   for(let step=0;step<10;step++)box(label+' stair',p.x-W*.34+step*.38,y-(10-step)*.42,p.z-D*.28+step*.22,.75,.18,.8,mats.concrete,false);
+  }
+  for(let side of [-1,1])for(let level=0;level<3;level++)for(let n=0;n<7;n++){
+   const x=p.x-W*.39+n*(W*.78/6),z=p.z+side*(D/2+.09*MAP_SCALE),y=(level+1.05)*4.0*MAP_SCALE;
+   const pane=new THREE.Mesh(new THREE.BoxGeometry(1.05*MAP_SCALE,1.5*MAP_SCALE,.1*MAP_SCALE),mats.glass);
+   pane.position.set(x,y,z);scene.add(pane);
+   const frame=new THREE.Mesh(new THREE.BoxGeometry(1.25*MAP_SCALE,1.72*MAP_SCALE,.13*MAP_SCALE),mats.metal);
+   frame.position.set(x,y,z-side*.035*MAP_SCALE);scene.add(frame);pane.position.z=z+side*.045*MAP_SCALE;
+  }
+  for(let level=1;level<=2;level++){
+   const y=level*4.3*MAP_SCALE;
+   put('stairwell landing',p.x-W*.34,y/2,p.z-D*.28,1.7*MAP_SCALE,y,1.7*MAP_SCALE,mats.wall,true);
+   for(let step=0;step<12;step++)put('stair tread',p.x-W*.34+step*.32*MAP_SCALE,y-(12-step)*.34*MAP_SCALE,p.z-D*.28+step*.19*MAP_SCALE,.7*MAP_SCALE,.16*MAP_SCALE,.8*MAP_SCALE,mats.concrete,false);
   }
  }
- // Recessed windows on the long sides.
- for(let side of [-1,1])for(let n=-1;n<=1;n++){
-  const win=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.25,.12),mats.glass);
-  win.position.set(p.x+n*W*.27,h*.62,p.z+side*(D/2+.08));scene.add(win);
+ if(label==='Big Red'){
+  // Distinctive red customs warehouse with a raised gable roof and loading bays.
+  put('gable front',p.x,h+.85*MAP_SCALE,p.z+D/2,W*.52,1.7*MAP_SCALE,.35*MAP_SCALE,mats.red,false);
+  for(let bay=-1;bay<=1;bay++){
+   const x=p.x+bay*W*.27;
+   put('loading bay',x,h*.28,p.z+D/2+.12*MAP_SCALE,W*.19,h*.55,.16*MAP_SCALE,mats.roof,false);
+   for(let side of [-1,1])put('loading bay post',x+side*W*.1,h*.28,p.z+D/2+.2*MAP_SCALE,.18*MAP_SCALE,h*.58,.18*MAP_SCALE,mats.metal,false);
+  }
+ }
+ if(label==='New Gas'||label==='Old Gas'){
+  // Fuel canopy on four posts plus pumps and forecourt islands.
+  const canopyY=3.6*MAP_SCALE;
+  put('fuel canopy',p.x,canopyY,p.z-D*.18,W*1.28,.38*MAP_SCALE,D*.72,mats.roof,false);
+  for(const dx of [-.42,.42])for(const dz of [-.38,.12]){
+   put('canopy support',p.x+dx*W,canopyY/2,p.z+dz*D,.28*MAP_SCALE,canopyY,.28*MAP_SCALE,mats.metal,true);
+  }
+  for(let n=-1;n<=1;n++){
+   put('fuel pump',p.x+n*W*.24,.8*MAP_SCALE,p.z-D*.18,.65*MAP_SCALE,1.6*MAP_SCALE,.65*MAP_SCALE,mats.red,true);
+   put('pump display',p.x+n*W*.24,1.05*MAP_SCALE,p.z-D*.18-D*.04,.34*MAP_SCALE,.35*MAP_SCALE,.08*MAP_SCALE,mats.glass,false);
+  }
+ }
+ if(label==='Fortress'){
+  // Fortified compound: crenellated parapet, corner towers and a heavy gate.
+  for(const dx of [-1,1])for(const dz of [-1,1]){
+   put('watch tower',p.x+dx*(W/2-.4*MAP_SCALE),h+.9*MAP_SCALE,p.z+dz*(D/2-.4*MAP_SCALE),2.8*MAP_SCALE,1.8*MAP_SCALE,2.8*MAP_SCALE,mats.concrete,false);
+  }
+  for(let n=0;n<9;n++)put('parapet merlon',p.x-W*.44+n*(W*.88/8),h+.65*MAP_SCALE,p.z-D/2,.8*MAP_SCALE,1.1*MAP_SCALE,.7*MAP_SCALE,mats.concrete,false);
+ }
+ if(label==='Skeleton'){
+  // Exposed steel-frame construction: columns, cross-bracing and open floors.
+  for(let level=0;level<3;level++){
+   const y=(level*4+2)*MAP_SCALE;
+   for(let dx of [-1,1])for(let dz of [-1,1])put('steel frame column',p.x+dx*W*.46,y,p.z+dz*D*.46,.42*MAP_SCALE,4.2*MAP_SCALE,.42*MAP_SCALE,mats.metal,true);
+   put('open steel floor',p.x,y+1.7*MAP_SCALE,p.z,W,.22*MAP_SCALE,D,mats.metal,false);
+   for(let side of [-1,1])put('cross brace',p.x,y,p.z+side*D*.46,W,.22*MAP_SCALE,.22*MAP_SCALE,mats.red,false);
+  }
+ }
+ if(label==='Crackhouse'){
+  // Domestic two-level house silhouette with a pitched roof and chimney.
+  put('upper storey',p.x,h*.7,p.z,W*.78,h*.58,D*.8,mats.wall,false);
+  put('pitched roof',p.x,h+1.0*MAP_SCALE,p.z,W*.9,.5*MAP_SCALE,D*1.12,mats.red,false);
+  put('chimney',p.x+W*.28,h+1.8*MAP_SCALE,p.z-D*.2,1.1*MAP_SCALE,2.1*MAP_SCALE,1.1*MAP_SCALE,mats.concrete,false);
  }
  return {x:p.x,z:p.z,w:W,d:D,h};
 }
