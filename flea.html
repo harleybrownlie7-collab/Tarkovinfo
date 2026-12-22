@@ -81,7 +81,7 @@ const money=value=>{const n=Number(value);return Number.isFinite(n)&&n>0?"₽"+M
 const pct=value=>{const n=Number(value);return Number.isFinite(n)?(n>0?"+":"")+n.toFixed(1)+"%":"—"};
 const changeClass=value=>Number(value)>0?"positive":Number(value)<0?"negative":"neutral";
 function itemPrice(item){if(Array.isArray(item?.types)&&item.types.includes("noFlea"))return null;for(const key of ["lastLowPrice","low24hPrice"]){const n=Number(item?.[key]);if(Number.isFinite(n)&&n>0)return n}return null}
-function itemChange(item){const n=Number(item?.change24hPercent);return Number.isFinite(n)?n:null}
+function itemChange(item){const value=item?.change24hPercent;if(value===null||value===undefined||value==="")return null;const n=Number(value);return Number.isFinite(n)?n:null}
 function avgPrice(item){for(const key of ["avg24hPrice","avg24h","avgPrice"]){const n=Number(item?.[key]);if(Number.isFinite(n)&&n>0)return n}return null}
 function previousPrice(item){const previous=Number(item?.previous24hPrice);return Number.isFinite(previous)&&previous>0?previous:null}
 function slots(item){const n=Number(item?.width||1)*Number(item?.height||1);if(Number.isFinite(Number(item?.slots))&&Number(item.slots)>0)return Number(item.slots);return Number.isFinite(n)&&n>0?n:1}
