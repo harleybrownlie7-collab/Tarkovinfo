@@ -37,7 +37,7 @@ button,select{font:inherit;color:var(--text);background:#211a29;border:1px solid
 <p class="hint">WASD move · Mouse look · Shift sprint · C crouch · Space jump · Esc release mouse</p>
 </div></aside>
 <div class="crosshair"></div><div class="hud" id="status">CUSTOMS RECONSTRUCTION · CLICK ENTER TO BEGIN</div>
-<div id="start"><div class="start-card"><div class="eyebrow">TARKOVINFO / EXPERIMENTAL BUILD</div><h1>3D MAP EXPLORER</h1><p>Explore the first playable Customs environment using your keyboard and mouse.</p><button id="enter">ENTER ENVIRONMENT</button><p class="disclaimer">This is an evolving 3D Customs reconstruction. Major named landmarks now use the published Customs map coordinate frame, but building footprints, terrain heights, interiors and some routes are still approximations—not a verified 1:1 recreation. Use a desktop browser for the best experience.</p></div></div>
+<div id="start"><div class="start-card"><div class="eyebrow">TARKOVINFO / EXPERIMENTAL BUILD</div><h1>3D MAP EXPLORER</h1><p>Explore the first playable Customs environment using your keyboard and mouse.</p><button id="enter">ENTER ENVIRONMENT</button><p class="disclaimer">This is an evolving 3D Customs reconstruction. Major named landmarks are positioned from public Customs map coordinates; buildings now have enterable shells and Dorms has upper-floor structure. Terrain, exact footprints, interiors and some routes remain approximations—not a verified 1:1 recreation. Landmark reference: Tarkov.dev map data. Original 3D geometry by TarkovInfo. Use a desktop browser for the best experience.</p></div></div>
 <div id="toast"></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
@@ -84,15 +84,39 @@ function path(points,width,mat){
  scene.add(mesh);return mesh;
 }
 function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
- const p=mapPoint(gx,gy);const obj=box(label,p.x,0,p.z,w*MAP_SCALE,h,d*MAP_SCALE,mat);
- obj.rotation.y=rotation;
- box(label+' roof',p.x,h,p.z,w*MAP_SCALE+.8,1,d*MAP_SCALE+.8,mats.roof,false).rotation.y=rotation;
- // Roof plant, loading bays and facade details make the major silhouettes readable.
- for(let side of [-1,1]){
-  const facade=new THREE.Mesh(new THREE.BoxGeometry(w*MAP_SCALE*.72,1.2,.16),mats.glass);
-  facade.position.set(p.x,h*.62,p.z+side*(d*MAP_SCALE/2+.09));facade.rotation.y=rotation;scene.add(facade);
+ const p=mapPoint(gx,gy),W=w*MAP_SCALE,D=d*MAP_SCALE,th=.9,door=Math.min(3.8,W*.2);
+ // Hollow shell with a south-facing doorway: players can enter instead of walking
+ // into a single solid cuboid. Interior floor and roof use the same footprint.
+ groundRect(p.x,p.z,W,D,mats.concrete);
+ const wall=(name,x,z,ww,dd,hh=h)=>{const a=box(label+' '+name,x,0,z,ww,hh,dd,mat);a.rotation.y=rotation;return a};
+ wall('north wall',p.x,p.z-D/2,W,th);
+ wall('west wall',p.x-W/2,p.z,th,D);
+ wall('east wall',p.x+W/2,p.z,th,D);
+ wall('south wall left',p.x-(door+W/2)/2,p.z+D/2,(W-door)/2,th);
+ wall('south wall right',p.x+(door+W/2)/2,p.z+D/2,(W-door)/2,th);
+ box(label+' roof',p.x,h,p.z,W+.8,1,D+.8,mats.roof,false);
+ // Interior support columns and warehouse shelving provide scale and navigation.
+ const columns=Math.max(1,Math.floor(W/11));
+ for(let i=0;i<columns;i++){
+  const cx=p.x-W*.34+i*(W*.68/Math.max(1,columns-1));
+  box(label+' interior pillar',cx,0,p.z, .65,h,.65,mats.concrete);
  }
- return {x:p.x,z:p.z,w:w*MAP_SCALE,d:d*MAP_SCALE,h};
+ if(label==='Dorms'){
+  for(let level=1;level<=2;level++){
+   const y=level*4.8;
+   const slab=new THREE.Mesh(new THREE.BoxGeometry(W-.7,.35,D-.7),mats.concrete);
+   slab.position.set(p.x,y,p.z);scene.add(slab);
+   // Stairwell/landing is kept open at one end so the upper floor can be reached.
+   box(label+' stair core',p.x-W*.34,y/2,p.z-D*.28,2.2,y,2.2,mats.wall);
+   for(let step=0;step<10;step++)box(label+' stair',p.x-W*.34+step*.38,y-(10-step)*.42,p.z-D*.28+step*.22,.75,.18,.8,mats.concrete,false);
+  }
+ }
+ // Recessed windows on the long sides.
+ for(let side of [-1,1])for(let n=-1;n<=1;n++){
+  const win=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.25,.12),mats.glass);
+  win.position.set(p.x+n*W*.27,h*.62,p.z+side*(D/2+.08));scene.add(win);
+ }
+ return {x:p.x,z:p.z,w:W,d:D,h};
 }
 const terrain=new THREE.Mesh(new THREE.PlaneGeometry(590,300,90,48),mats.ground);
 terrain.rotation.x=-Math.PI/2;terrain.position.y=0;scene.add(terrain);
