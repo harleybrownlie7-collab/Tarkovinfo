@@ -134,16 +134,32 @@ async function selectItem(item,loadHistory=true){
  else drawHistory();
 }
 async function loadHistoryFor(item){
- const cutoff=Date.now()-7*24*60*60*1000;const fallback=readHistory(item).filter(point=>point.time>=cutoff);
+ const cutoff=Date.now()-7*24*60*60*1000;
+ const fallback=readHistory(item).filter(point=>Number(point.time)>=cutoff);
+ const selectedId=item.id||item.bsgId||item.normalizedName||item.name;
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),8000);
  try{
   const params=new URLSearchParams({mode:state.mode,itemId:item.id||item.bsgId||""});
-  const response=await fetch("/api/flea/history?"+params.toString(),{cache:"no-store"});
-  if(!response.ok)throw new Error("Shared history is not available yet");
+  const response=await fetch("/api/flea/history?"+params.toString(),{cache:"no-store",signal:controller.signal});
+  if(!response.ok)throw new Error("Shared history API returned HTTP "+response.status);
   const payload=await response.json();
-  state.history=Array.isArray(payload.history)&&payload.history.length?payload.history:fallback;
+  if(!payload||payload.ok!==true||!Array.isArray(payload.history))throw new Error("Shared history returned an invalid response");
+  if(!state.selected||String(state.selected.id||state.selected.bsgId||state.selected.normalizedName||state.selected.name)!==String(selectedId))return;
+  state.history=payload.history.length?payload.history:fallback;
   drawHistory();
-  if(payload.history?.length)$("historyNote").textContent=payload.history.length+" shared database readings · "+new Date(payload.history[0].time).toLocaleString()+" to "+new Date(payload.history[payload.history.length-1].time).toLocaleString();
- }catch(error){state.history=fallback;drawHistory()}
+  if(payload.history.length)$("historyNote").textContent=payload.history.length+" shared database readings · "+new Date(payload.history[0].time).toLocaleString()+" to "+new Date(payload.history[payload.history.length-1].time).toLocaleString();
+  else if(fallback.length)$("historyNote").textContent=fallback.length+" readings stored in this browser · shared tracker has not recorded this item yet";
+  else $("historyNote").textContent="No shared price readings yet. The chart will populate after the collector successfully records prices.";
+ }catch(error){
+  if(!state.selected||String(state.selected.id||state.selected.bsgId||state.selected.normalizedName||state.selected.name)!==String(selectedId))return;
+  state.history=fallback;
+  drawHistory();
+  $("historyNote").textContent=fallback.length
+   ?fallback.length+" readings stored in this browser · shared history unavailable"
+   :"Price history could not load. Shared history API is unavailable; check the collector and database connection.";
+  console.warn("Flea price history load failed:",error);
+ }finally{clearTimeout(timeout)}
 }
 function drawHistory(){
  const canvas=$("historyChart");if(!canvas)return;
