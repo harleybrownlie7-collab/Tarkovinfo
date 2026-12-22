@@ -6,20 +6,20 @@ const match = html.match(/<script>([\s\S]*?)<\/script>/);
 if (!match) throw new Error("Game script not found");
 const script = match[1];
 const progressionChecks = [
-  ["chapter 1 deploys Customs", /1:\\["']wake["'],\\s*"Customs - Apartment Block"/],
-  ["chapter 2 deploys Dormitories", /2:\\["']dorms["'],\\s*"Customs - Dormitories"/],
-  ["chapter 3 deploys Interchange", /3:\\["']interchange["'],\\s*"Interchange - IDEA Entrance"/],
-  ["chapter 4 deploys Reserve", /4:\\["']reserve["'],\\s*"Reserve - Train Station"/],
-  ["chapter 5 deploys Lighthouse", /5:\\["']lighthouse["'],\\s*"Lighthouse - Shore Road"/],
-  ["chapter 6 deploys Labs", /6:\\["']labs["'],\\s*"TerraGroup Labs - Underground"/],
-  ["campaign completion unlocks free roam", /g\\.chapter=7;g\\.scene="hideout"/],
-  ["permanent escape blocks another story deployment", /if\\(g\\.flags\\.permanentlyEscaped\\)/],
-  ["chapter 2 handoff secures carried items", /secureChapter\\(\\);g\\.chapter=2/],
-  ["chapter 4 handoff secures carried items", /secureChapter\\(\\);traderRep\\("peacekeeper",1\\);g\\.chapter=4/],
-  ["chapter 5 handoff secures carried items", /secureChapter\\(\\);traderRep\\("mechanic",1\\);g\\.chapter=5/],
-  ["chapter 6 handoff secures carried items", /secureChapter\\(\\);traderRep\\("lightkeeper",2\\);g\\.chapter=6/]
+  ["chapter 1 deploys Customs", '1:["wake","Customs - Apartment Block"]'],
+  ["chapter 2 deploys Dormitories", '2:["dorms","Customs - Dormitories"]'],
+  ["chapter 3 deploys Interchange", '3:["interchange","Interchange - IDEA Entrance"]'],
+  ["chapter 4 deploys Reserve", '4:["reserve","Reserve - Train Station"]'],
+  ["chapter 5 deploys Lighthouse", '5:["lighthouse","Lighthouse - Shore Road"]'],
+  ["chapter 6 deploys Labs", '6:["labs","TerraGroup Labs - Underground"]'],
+  ["campaign completion unlocks free roam", 'g.chapter=7;g.scene="hideout"'],
+  ["permanent escape blocks another story deployment", 'if(g.flags.permanentlyEscaped)'],
+  ["chapter 2 handoff secures carried items", 'secureChapter();g.chapter=2'],
+  ["chapter 4 handoff secures carried items", 'secureChapter();traderRep("peacekeeper",1);g.chapter=4'],
+  ["chapter 5 handoff secures carried items", 'secureChapter();traderRep("mechanic",1);g.chapter=5'],
+  ["chapter 6 handoff secures carried items", 'secureChapter();traderRep("lightkeeper",2);g.chapter=6']
 ];
-const progressionFailures = progressionChecks.filter(([name, pattern]) => !pattern.test(script)).map(([name]) => name);
+const progressionFailures = progressionChecks.filter(([name, snippet]) => !script.includes(snippet)).map(([name]) => name);
 if (progressionFailures.length) {
   console.error("Campaign progression checks failed:", progressionFailures.join(", "));
   process.exit(1);
