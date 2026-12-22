@@ -345,6 +345,9 @@ function renderAll(){renderBosses();renderExtracts();renderQuests();renderLoot()
 async function loadLiveData(){
  const mode=$id("modeSelect").value,requestId=++liveRequestId;
  live={mode,maps:[],mobs:{},lootContainers:{},tasks:[],traders:{},items:null,itemCategories:{},hideout:[],hideoutLoaded:false,crafts:[],craftsLoaded:false,barters:[],bartersLoaded:false,loadedAt:null,keysLoaded:false};
+ // Start this page's primary dataset immediately; do not wait for maps, quests or traders.
+ const primaryLoader=document.body.dataset.page==="hideout"?window.TarkovIntel?.loadHideout:window.TarkovIntel?.loadCrafts;
+ if(primaryLoader)primaryLoader().catch(error=>console.error("Immediate section load failed:",error));
  const modeLabel=mode==="pve"?"PvE":mode==="pvp-season"?"PvP Season":"PvP";
  $id("bossSearch").value="";
  $id("bossMap").value="";
@@ -410,7 +413,7 @@ async function loadLiveData(){
  if(document.body.dataset.page==="barters"&&window.TarkovIntel?.loadBarters)await window.TarkovIntel.loadBarters();
  if(window.TarkovIntel)window.TarkovIntel.refreshMap();
  setStatus('<strong>'+safe(modeLabel)+' boss data loaded</strong> · '+live.maps.length+' maps · '+live.maps.reduce((sum,map)=>sum+bossRecordsForMap(map).length,0)+' boss/map entries · '+live.tasks.length+' quests'+(warnings.length?' · Other feeds: '+safe(warnings.join("; ")):"")+' · '+new Date().toLocaleTimeString());
- if((document.body.dataset.page==="hideout"||document.body.dataset.page==="crafts")&&window.TarkovIntel){const results=await Promise.allSettled([window.TarkovIntel.loadHideout?.(),window.TarkovIntel.loadCrafts?.()]);for(const result of results)if(result.status==="rejected")console.error("Hideout/crafts auto-load failed:",result.reason);}
+
 }
 let itemsLoadPromise=null;
 async function ensureItemsData(force=false){
