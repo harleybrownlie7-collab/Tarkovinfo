@@ -134,8 +134,16 @@ async function selectItem(item,loadHistory=true){
  else drawHistory();
 }
 async function loadHistoryFor(item){
- state.history=readHistory(item);
- drawHistory();
+ const fallback=readHistory(item);
+ try{
+  const params=new URLSearchParams({mode:state.mode,itemId:item.id||item.bsgId||""});
+  const response=await fetch("/api/flea/history?"+params.toString(),{cache:"no-store"});
+  if(!response.ok)throw new Error("Shared history is not available yet");
+  const payload=await response.json();
+  state.history=Array.isArray(payload.history)&&payload.history.length?payload.history:fallback;
+  drawHistory();
+  if(payload.history?.length)$("historyNote").textContent=payload.history.length+" shared database readings · "+new Date(payload.history[0].time).toLocaleString()+" to "+new Date(payload.history[payload.history.length-1].time).toLocaleString();
+ }catch(error){state.history=fallback;drawHistory()}
 }
 function drawHistory(){
  const canvas=$("historyChart");if(!canvas)return;const ctx=canvas.getContext("2d"),w=canvas.clientWidth||300,h=canvas.clientHeight||190,dpr=window.devicePixelRatio||1;
