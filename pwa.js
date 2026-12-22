@@ -1,6 +1,6 @@
 (()=>{"use strict";
 const VERSION_KEY="tarkovinfo-installed-version";
-const CHECK_MS=15000;
+const CHECK_MS=12000;
 let updateVersion=null;
 let checking=false;
 function addNotice(){
