@@ -88,8 +88,8 @@ async function collect(db) {
   const now = Math.floor(Date.now() / 1000);
   const results = [];
   for (const mode of MODES) results.push(await collectMode(db, mode, now));
-  await db.prepare("DELETE FROM flea_price_snapshots WHERE observed_at < ?").bind(now - 30 * 86400).run();
-  return { ok: true, collectedAt: now, modes: results, retentionDays: 30 };
+  await db.prepare("DELETE FROM flea_price_snapshots WHERE observed_at < ?").bind(now - 7 * 86400).run();
+  return { ok: true, collectedAt: now, modes: results, retentionDays: 7 };
 }
 export async function onRequest({ request, env }) {
   if (!env.GAME_DB) return json({ error: "Flea history database is not connected. The site owner must apply the flea market migration and bind GAME_DB." }, 503);
