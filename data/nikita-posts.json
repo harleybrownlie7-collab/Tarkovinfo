@@ -1,8 +1,20 @@
 {
   "account": "nikgeneburn",
   "source": "https://api.fxtwitter.com/2/profile/nikgeneburn/statuses?count=20",
-  "updated_at": "2026-12-22T13:30:40.441367+00:00",
+  "updated_at": "2026-12-22T18:32:15.891570+00:00",
   "posts": [
+    {
+      "text": "ебейшие скрины",
+      "url": "https://x.com/nikgeneburn/status/2135442868537852224",
+      "published": "Tue Dec 22 18:30:29 +0000 2026",
+      "image": ""
+    },
+    {
+      "text": "yess",
+      "url": "https://x.com/nikgeneburn/status/2135433087274070378",
+      "published": "Tue Dec 22 17:51:37 +0000 2026",
+      "image": ""
+    },
     {
       "text": "End of the Line location will be available for all modes.  #UNTARControl",
       "url": "https://x.com/nikgeneburn/status/2135273413237436817",
@@ -19,18 +31,6 @@
       "text": "😂😂",
       "url": "https://x.com/nikgeneburn/status/2135014859083575612",
       "published": "Mon Dec 21 14:09:43 +0000 2026",
-      "image": ""
-    },
-    {
-      "text": "just want to get more fixes in and make more stable alpha experience! Hold on",
-      "url": "https://x.com/nikgeneburn/status/2134979637713473623",
-      "published": "Mon Dec 21 11:49:46 +0000 2026",
-      "image": ""
-    },
-    {
-      "text": "UNTAR forces, special features, UNTAR loot, secured doors etc. will be only in season 2. After season 2 will end  - all of that will be added in main pvp, pve.\nSo, yeah - you definitely need to check upcoming season🫡",
-      "url": "https://x.com/nikgeneburn/status/2134976439271481762",
-      "published": "Mon Dec 21 11:37:03 +0000 2026",
       "image": ""
     }
   ]
