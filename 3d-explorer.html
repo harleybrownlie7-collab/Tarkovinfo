@@ -37,13 +37,13 @@ button,select{font:inherit;color:var(--text);background:#211a29;border:1px solid
 <p class="hint">WASD move · Mouse look · Shift sprint · C crouch · Space jump · Esc release mouse</p>
 </div></aside>
 <div class="crosshair"></div><div class="hud" id="status">CUSTOMS RECONSTRUCTION · CLICK ENTER TO BEGIN</div>
-<div id="start"><div class="start-card"><div class="eyebrow">TARKOVINFO / EXPERIMENTAL BUILD</div><h1>3D MAP EXPLORER</h1><p>Explore the first playable Customs environment using your keyboard and mouse.</p><button id="enter">ENTER ENVIRONMENT</button><p class="disclaimer">This is an evolving 3D Customs reconstruction. The coordinate-to-world scale is calibrated against the published Customs map bounds so the player and structures use metre-scale dimensions. Building footprints, terrain and routes are still being reconstructed and are not yet a verified 1:1 recreation. Landmark reference: Tarkov.dev map data. Original 3D geometry by TarkovInfo. Use a desktop browser for the best experience.</p></div></div>
+<div id="start"><div class="start-card"><div class="eyebrow">TARKOVINFO / EXPERIMENTAL BUILD</div><h1>3D MAP EXPLORER</h1><p>Explore the first playable Customs environment using your keyboard and mouse.</p><button id="enter">ENTER ENVIRONMENT</button><p class="disclaimer">This is an evolving 3D Customs reconstruction. The coordinate-to-world scale is calibrated so one published map-coordinate unit corresponds to approximately one metre. Building footprints, terrain and routes are still being reconstructed and are not yet a verified 1:1 recreation. Landmark reference: Tarkov.dev map data. Original 3D geometry by TarkovInfo. Use a desktop browser for the best experience.</p></div></div>
 <div id="toast"></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 const host=document.getElementById('game');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa3a1);scene.fog=new THREE.Fog(0x9aa3a1,180,520);
-const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,500);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa3a1);scene.fog=new THREE.Fog(0x9aa3a1,420,1250);
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,1600);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdce7f0,0x45433c,2.0));
@@ -52,7 +52,7 @@ const sun=new THREE.DirectionalLight(0xffe5c4,2.1);sun.position.set(-65,100,35);
 // Customs is laid out in the published game-coordinate frame. The conversion keeps
 // landmark placement consistent with TarkovInfo's Customs coordinate metadata.
 // Match the same affine game-coordinate transform used by map-config.json.
-const WORLD_PER_PIXEL=2.7; // calibrated so the Customs coordinate bounds span roughly 690m x 350m
+const WORLD_PER_PIXEL=1/.239; // one published game-coordinate unit maps to one world metre
 const MAP_SCALE=.239*WORLD_PER_PIXEL;
 const mapPoint=(gx,gy)=>{
  const pixelX=.239*gx+168.65;
@@ -140,7 +140,7 @@ function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
    frame.position.set(x,y,z-side*.035*MAP_SCALE);scene.add(frame);pane.position.z=z+side*.045*MAP_SCALE;
   }
   for(let level=1;level<=2;level++){
-   const y=level*4.3*MAP_SCALE;
+   const y=level*4.3;
    put('stairwell landing',p.x-W*.34,y/2,p.z-D*.28,1.7*MAP_SCALE,y,1.7*MAP_SCALE,mats.wall,true);
    for(let step=0;step<12;step++)put('stair tread',p.x-W*.34+step*.32*MAP_SCALE,y-(12-step)*.34*MAP_SCALE,p.z-D*.28+step*.19,.7*MAP_SCALE,.16,.8*MAP_SCALE,mats.concrete,false);
   }
@@ -156,14 +156,14 @@ function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
  }
  if(label==='New Gas'||label==='Old Gas'){
   // Fuel canopy on four posts plus pumps and forecourt islands.
-  const canopyY=3.6*MAP_SCALE;
+  const canopyY=3.6;
   put('fuel canopy',p.x,canopyY,p.z-D*.18,W*1.28,.38*MAP_SCALE,D*.72,mats.roof,false);
   for(const dx of [-.42,.42])for(const dz of [-.38,.12]){
    put('canopy support',p.x+dx*W,canopyY/2,p.z+dz*D,.28*MAP_SCALE,canopyY,.28*MAP_SCALE,mats.metal,true);
   }
   for(let n=-1;n<=1;n++){
-   put('fuel pump',p.x+n*W*.24,.8*MAP_SCALE,p.z-D*.18,.65*MAP_SCALE,1.6*MAP_SCALE,.65*MAP_SCALE,mats.red,true);
-   put('pump display',p.x+n*W*.24,1.05*MAP_SCALE,p.z-D*.18-D*.04,.34*MAP_SCALE,.35*MAP_SCALE,.08*MAP_SCALE,mats.glass,false);
+   put('fuel pump',p.x+n*W*.24,.8*MAP_SCALE,p.z-D*.18,.65*MAP_SCALE,1.6,.65*MAP_SCALE,mats.red,true);
+   put('pump display',p.x+n*W*.24,1.05*MAP_SCALE,p.z-D*.18-D*.04,.34*MAP_SCALE,.35,.08*MAP_SCALE,mats.glass,false);
   }
  }
  if(label==='Fortress'){
@@ -190,7 +190,7 @@ function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
  }
  return {x:p.x,z:p.z,w:W,d:D,H};
 }
-const terrain=new THREE.Mesh(new THREE.PlaneGeometry(720,390,90,48),mats.ground);
+const terrain=new THREE.Mesh(new THREE.PlaneGeometry(1120,580,120,64),mats.ground);
 terrain.rotation.x=-Math.PI/2;terrain.position.y=0;scene.add(terrain);
 // Woodland margins and the industrial/road network. Road centre-lines follow the
 // Customs coordinate frame; they are intentionally broad enough for vehicle routes.
@@ -382,7 +382,7 @@ function toggleGroup(type,on){markerGroups[type].visible=on}
 document.getElementById('lootToggle').addEventListener('change',e=>toggleGroup('loot',e.target.checked));
 document.getElementById('extractToggle').addEventListener('change',e=>toggleGroup('extract',e.target.checked));
 document.getElementById('bossToggle').addEventListener('change',e=>toggleGroup('boss',e.target.checked));
-function move(dt){const speed=player.crouch?3.0:(keys.ShiftLeft||keys.ShiftRight?10:5.3);const f=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));const r=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));const dir=new THREE.Vector3();if(keys.KeyW)dir.add(f);if(keys.KeyS)dir.sub(f);if(keys.KeyD)dir.add(r);if(keys.KeyA)dir.sub(r);if(dir.lengthSq())dir.normalize().multiplyScalar(speed*dt);const nx=player.pos.x+dir.x,nz=player.pos.z+dir.z;if(!collides(nx,player.pos.z))player.pos.x=nx;if(!collides(player.pos.x,nz))player.pos.z=nz;player.vel.y-=18*dt;player.pos.y+=player.vel.y*dt;if(player.pos.y< (player.crouch?1.05:1.7)){player.pos.y=player.crouch?1.05:1.7;player.vel.y=0;player.grounded=true}player.pos.x=Math.max(-350,Math.min(350,player.pos.x));player.pos.z=Math.max(-180,Math.min(180,player.pos.z))}
+function move(dt){const speed=player.crouch?3.0:(keys.ShiftLeft||keys.ShiftRight?10:5.3);const f=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw));const r=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));const dir=new THREE.Vector3();if(keys.KeyW)dir.add(f);if(keys.KeyS)dir.sub(f);if(keys.KeyD)dir.add(r);if(keys.KeyA)dir.sub(r);if(dir.lengthSq())dir.normalize().multiplyScalar(speed*dt);const nx=player.pos.x+dir.x,nz=player.pos.z+dir.z;if(!collides(nx,player.pos.z))player.pos.x=nx;if(!collides(player.pos.x,nz))player.pos.z=nz;player.vel.y-=18*dt;player.pos.y+=player.vel.y*dt;if(player.pos.y< (player.crouch?1.05:1.7)){player.pos.y=player.crouch?1.05:1.7;player.vel.y=0;player.grounded=true}player.pos.x=Math.max(-535,Math.min(535,player.pos.x));player.pos.z=Math.max(-272,Math.min(272,player.pos.z))}
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(locked){move(dt);updateCamera()}renderer.render(scene,camera)}
 animate();setQuality();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
