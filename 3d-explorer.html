@@ -89,7 +89,7 @@ function path(points,width,mat){
  scene.add(mesh);return mesh;
 }
 function building(label,gx,gy,w,d,h,mat=mats.wall,rotation=0){
- const p=mapPoint(gx,gy),W=w*MAP_SCALE,D=d*MAP_SCALE,H=H*MAP_SCALE,th=Math.max(.34,.9*MAP_SCALE);
+ const p=mapPoint(gx,gy),W=w*MAP_SCALE,D=d*MAP_SCALE,H=h*MAP_SCALE,th=Math.max(.34,.9*MAP_SCALE);
  const put=(name,x,y,z,ww,hh,dd,material,solid=false,ry=rotation)=>{
   const o=box(label+' '+name,x,y-hh/2,z,ww,hh,dd,material,solid);o.rotation.y=ry;return o;
  };
