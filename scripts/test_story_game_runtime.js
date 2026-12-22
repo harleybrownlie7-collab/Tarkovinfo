@@ -35,7 +35,7 @@ const progressionChecks = [
 ];
 const secureContainerChecks = [
   ["secure container contents are part of new saves", "stashContainerItems:{}"],
-  ["existing saves initialise secure container contents", "x.stashContainerItems=x.stashContainerItems&&typeof x.stashContainerItems===\\"object\\"?x.stashContainerItems:{}"],
+  ["existing saves initialise secure container contents", 'x.stashContainerItems=x.stashContainerItems&&typeof x.stashContainerItems===\"object\"?x.stashContainerItems:{}'],
   ["ammo case accepts ammunition only", 'ammo_case:{name:"Ammo Case",capacity:196,accepts:it=>itemActionType(it)==="ammo"}'],
   ["medical case accepts medical supplies", 'med_case:{name:"Medical Case",capacity:49'],
   ["documents case accepts quest evidence and keys", 'docs_case:{name:"Documents Case",capacity:64'],
