@@ -49,16 +49,16 @@
 <div class="panel-head"><small>Showing up to 250 matching items · Select an item to inspect price history</small></div></section>
 <aside style="display:grid;gap:14px">
 <section class="panel"><div class="panel-head"><h2>ITEM INTELLIGENCE</h2><small id="detailMode">PvE</small></div><div id="detail" class="detail"><div class="detail-empty">Select an item from the market list to view its price history and item statistics.</div></div></section>
-<section class="panel"><div class="panel-head"><h2>MARKET MOVERS</h2><small>24-hour change</small></div><div class="movers" id="movers"><div class="empty">Waiting for market data…</div></div></section>
+<section class="panel"><div class="panel-head"><h2>MARKET MOVERS</h2><small data-analysis-window>Building comparison</small></div><div class="movers" id="movers"><div class="empty">Waiting for market data…</div></div></section>
 </aside>
 </div>
 <section class="analysis-section" aria-label="Market analysis">
  <div class="analysis-heading"><div><div class="eyebrow">MARKET INTELLIGENCE</div><h2>MARKET <em>ANALYSIS</em></h2></div><small>Live feed comparisons · selected market mode</small></div>
  <div class="analysis-grid">
-  <section class="panel"><div class="panel-head"><h2>BIGGEST FALLERS</h2><small>24-hour change</small></div><div class="analysis-list" id="analysisFallers"><div class="empty">Waiting for market data…</div></div></section>
+  <section class="panel"><div class="panel-head"><h2>BIGGEST FALLERS</h2><small data-analysis-window>Building comparison</small></div><div class="analysis-list" id="analysisFallers"><div class="empty">Waiting for market data…</div></div></section>
   <section class="panel"><div class="panel-head"><h2>HIGHEST VALUE PER SLOT</h2><small>Current price ÷ item size</small></div><div class="analysis-list" id="analysisSlots"><div class="empty">Waiting for market data…</div></div></section>
  </div>
- <div class="analysis-footnote">24-hour movements are calculated from our own saved market snapshots. Rankings appear once a full 24-hour comparison is available. Value per slot is a price-density comparison, not guaranteed profit; flea fees, purchase costs and trader values are not included.</div>
+ <div class="analysis-footnote">Movements use actual saved prices. While the 24-hour baseline builds, early results are clearly labelled with their shorter tracking window; rankings switch to full 24-hour comparisons automatically. Value per slot is a price-density comparison, not guaranteed profit; flea fees, purchase costs and trader values are not included.</div>
 </section>
 <div class="disclaimer"><strong>Data note:</strong> This is community-sourced flea market data, not an official Battlestate Games order book. Prices and history depend on the source scanner and its update interval. Items without fresh market data are not assigned a guessed price. Data provider: <a href="https://tarkov.dev/" target="_blank" rel="noopener noreferrer" style="color:#d5b0f5">Tarkov.dev</a>.</div>
 </main>
@@ -97,12 +97,16 @@ async function load24hAnalysis(){
   const payload=await response.json();
   if(!payload||payload.ok!==true||!Array.isArray(payload.items))throw new Error("24-hour analysis returned invalid data");
   const byId=new Map(payload.items.map(item=>[String(item.id),item]));
-  state.items.forEach(item=>{const match=byId.get(String(item.id||item.bsgId||""));item.change24hPercent=match?Number(match.change24hPercent):null;item.previous24hPrice=match?Number(match.priorPrice):null;});
+  state.items.forEach(item=>{const match=byId.get(String(item.id||item.bsgId||""));item.change24hPercent=match?Number(match.change24hPercent):null;item.previous24hPrice=match?Number(match.priorPrice):null;item.comparisonHours=match?Number(match.comparisonHours):0;});
   state.analysisCompared=Number(payload.compared)||0;
+  state.analysisFullDay=payload.fullDayAvailable===true;
+  state.analysisWindowLabel=state.analysisFullDay?"24-hour change":("Tracking window · "+Math.max(0,Number(payload.maxCoverageHours)||0).toFixed(1)+"h");
+  document.querySelectorAll("[data-analysis-window]").forEach(el=>el.textContent=state.analysisWindowLabel);
  }catch(error){
   console.warn("24-hour market analysis unavailable:",error);
   state.items.forEach(item=>{item.change24hPercent=null;item.previous24hPrice=null;});
-  state.analysisCompared=0;
+  state.analysisCompared=0;state.analysisFullDay=false;state.analysisWindowLabel="Waiting for price history";
+  document.querySelectorAll("[data-analysis-window]").forEach(el=>el.textContent=state.analysisWindowLabel);
  }
 }
 async function loadMarket(){
@@ -148,10 +152,10 @@ function render(){
   return '<tr><td><button class="row-button" data-item="'+esc(item.id||item.normalizedName||item.name)+'"><span class="item-cell">'+(img?'<img loading="lazy" src="'+esc(img)+'" alt="">':'<span style="width:38px;height:38px;display:block"></span>')+'<span><span class="item-name">'+esc(item.displayName||item.displayShortName||readableSlug(item.normalizedName))+'</span><span class="item-sub">'+esc(item.displayShortName||item.normalizedName||"")+'</span></span></span></button></td><td class="price">'+(available?money(price):'<span class="unavailable-tag">NOT ON FLEA</span>')+'</td><td>'+money(avg)+'</td><td class="'+changeClass(change)+'">'+pct(change)+'</td><td>'+money(price?price/slots(item):null)+'</td></tr>';
  }).join("")||'<tr><td colspan="5" class="empty">No items match this search.</td></tr>';
  const fallerList=fallers.slice(0,5),slotLeaders=tradable.filter(item=>itemPrice(item)!==null).sort((a,b)=>(itemPrice(b)/slots(b))-(itemPrice(a)/slots(a))).slice(0,5);
- const analysisRows=(items,metric)=>items.length?items.map(item=>{const metricValue=metric==="change"?pct(itemChange(item)):money(itemPrice(item)/slots(item));const sub=metric==="change"?"Now "+money(itemPrice(item)):"Item size · "+slots(item)+" slot"+(slots(item)===1?"":"s");return '<div class="analysis-row"><div class="analysis-item">'+(imageUrl(item)?'<img loading="lazy" src="'+esc(imageUrl(item))+'" alt="">':'')+'<div><strong>'+esc(item.displayName||item.displayShortName||"Unknown item")+'</strong><small>'+sub+'</small></div></div><span class="analysis-value '+(metric==="change"?changeClass(itemChange(item)):"")+'">'+metricValue+'</span></div>'}).join(""):'<div class="empty">Collecting 24-hour price history…</div>';
+ const analysisRows=(items,metric)=>items.length?items.map(item=>{const metricValue=metric==="change"?pct(itemChange(item)):money(itemPrice(item)/slots(item));const sub=metric==="change"?"Now "+money(itemPrice(item))+" · "+(state.analysisFullDay?"24h comparison":(Number(item.comparisonHours)||0).toFixed(1)+"h tracked"):"Item size · "+slots(item)+" slot"+(slots(item)===1?"":"s");return '<div class="analysis-row"><div class="analysis-item">'+(imageUrl(item)?'<img loading="lazy" src="'+esc(imageUrl(item))+'" alt="">':'')+'<div><strong>'+esc(item.displayName||item.displayShortName||"Unknown item")+'</strong><small>'+sub+'</small></div></div><span class="analysis-value '+(metric==="change"?changeClass(itemChange(item)):"")+'">'+metricValue+'</span></div>'}).join(""):'<div class="empty">Collecting 24-hour price history…</div>';
  $("analysisFallers").innerHTML=analysisRows(fallerList,"change");
  $("analysisSlots").innerHTML=analysisRows(slotLeaders,"slot");
- $("movers").innerHTML=risers.length?risers.slice(0,5).map(item=>'<div class="mover"><div class="mover-item">'+(imageUrl(item)?'<img loading="lazy" src="'+esc(imageUrl(item))+'" alt="'+esc(item.displayName||"")+'">':'<span style="width:42px;height:42px;flex:0 0 42px"></span>')+'<div class="mover-copy"><strong>'+esc(item.displayName||item.displayShortName||"Unknown item")+'</strong><small>From '+money(previousPrice(item))+' → Now '+money(itemPrice(item))+' · compared with recorded price 24h ago</small></div></div><b class="'+changeClass(itemChange(item))+'">'+pct(itemChange(item))+'</b></div>').join(""):'<div class="empty">Building 24-hour price baseline…</div>';
+ $("movers").innerHTML=risers.length?risers.slice(0,5).map(item=>'<div class="mover"><div class="mover-item">'+(imageUrl(item)?'<img loading="lazy" src="'+esc(imageUrl(item))+'" alt="'+esc(item.displayName||"")+'">':'<span style="width:42px;height:42px;flex:0 0 42px"></span>')+'<div class="mover-copy"><strong>'+esc(item.displayName||item.displayShortName||"Unknown item")+'</strong><small>From '+money(previousPrice(item))+' → Now '+money(itemPrice(item))+' · compared with the previous saved price</small></div></div><b class="'+changeClass(itemChange(item))+'">'+pct(itemChange(item))+'</b></div>').join(""):'<div class="empty">Building 24-hour price baseline…</div>';
 }
 function historyKey(item){return "tarkovinfo-flea-history:"+state.mode+":"+(item.id||item.bsgId||item.normalizedName||item.name)}
 function readHistory(item){try{return JSON.parse(localStorage.getItem(historyKey(item))||"[]")}catch{return []}}
