@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "TarkovInfo",
+  "short_name": "TarkovInfo",
+  "description": "Escape from Tarkov database, maps, flea market tracking and guides.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d0a10",
+  "theme_color": "#0f0c12",
+  "icons": [
+    {
+      "src": "/assets/tarkovinfo-favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
