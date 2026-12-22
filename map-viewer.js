@@ -750,7 +750,7 @@ async function renderMap(index){
   catch(error){console.warn("Vector floor could not be prepared",error)}
  }
  if(cfg.tilePath){
-  bases["Detailed map"]=L.tileLayer(cfg.tilePath,{tileSize:cfg.tileSize||256,bounds,minZoom:cfg.minZoom??1,maxZoom:Math.max(7,cfg.maxZoom??6),maxNativeZoom:cfg.maxZoom??6,noWrap:true});
+  bases["Detailed map"]=L.tileLayer(cfg.tilePath,{tileSize:cfg.tileSize||256,minZoom:cfg.minZoom??1,maxZoom:Math.max(7,cfg.maxZoom??6),maxNativeZoom:cfg.maxZoom??6,noWrap:true,keepBuffer:4});
   // SVG artwork is the default where it loaded successfully. If a map has
   // no usable SVG (for example The Lab, Icebreaker or The Labyrinth), make
   // its detailed tile layer the visible base instead of leaving markers on
@@ -779,7 +779,7 @@ async function renderMap(index){
     floorLayer=L.svgOverlay(svgForFloor(svgText,floor.svgLayer),boundsFor(cfg.svgBounds||cfg.bounds),{opacity:1,interactive:false});
    }catch(error){console.warn("Could not prepare SVG floor "+floor.name,error)}
   }else if(floor.tilePath){
-   floorLayer=L.tileLayer(floor.tilePath,{tileSize:cfg.tileSize||256,bounds,maxZoom:Math.max(7,cfg.maxZoom??6),maxNativeZoom:cfg.maxZoom??6,noWrap:true,opacity:1});
+   floorLayer=L.tileLayer(floor.tilePath,{tileSize:cfg.tileSize||256,maxZoom:Math.max(7,cfg.maxZoom??6),maxNativeZoom:cfg.maxZoom??6,noWrap:true,opacity:1,keepBuffer:4});
   }
   const markerLayer=markerFloorLayers.get(floor.name);
   if(markerLayer){
