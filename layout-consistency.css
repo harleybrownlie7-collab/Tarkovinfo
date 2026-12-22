@@ -2,7 +2,7 @@
 :root{--site-width:1380px;--site-gutter:24px;--accent:#bf8bed;--text:#e9e3ee;--muted:#9e94a6}
 *{box-sizing:border-box}html{min-width:320px;scroll-behavior:smooth}body{min-height:100svh}
 header{position:sticky;top:0;z-index:1000;width:100%;background:rgba(15,11,18,.96);border-bottom:1px solid #3e3446;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-header .nav,header nav.nav{width:min(var(--site-width),calc(100% - 2 * var(--site-gutter)));max-width:var(--site-width);min-height:0;margin:0 auto;padding:14px 0 13px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto auto;align-items:center;column-gap:16px;row-gap:13px}
+header .nav,header nav.nav{width:min(var(--site-width),calc(100% - 2 * var(--site-gutter)));max-width:var(--site-width);min-height:0;margin:0 auto;padding:14px 0 13px;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-rows:auto auto;align-items:center;column-gap:16px;row-gap:13px}
 header .nav>.brand,header nav.nav>.brand{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;width:max-content;max-width:100%;color:var(--accent);text-decoration:none;font-size:20px;font-weight:950;letter-spacing:2px;line-height:1.15;white-space:nowrap}
 header .brand-title{display:block;font-size:20px;line-height:1.15;letter-spacing:2px}
 header .brand-credit,header .donation-credit{display:block;margin:0;color:#c9bdcf;font-size:10px;font-weight:650;line-height:1.25;letter-spacing:.4px;text-decoration:none}
