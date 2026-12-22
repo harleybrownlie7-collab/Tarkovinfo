@@ -66,8 +66,8 @@ async function collectMode(db, mode, now) {
     if (!price) continue;
     priced++;
     const previous = latest.get(id);
-    // Store only changed prices, plus a six-hour heartbeat to retain a usable timeline.
-    if (previous && Number(previous.price) === price && now - Number(previous.observed_at) < 21600) continue;
+    // Store every changed price, plus an hourly heartbeat so unchanged prices still produce hour-by-hour history.
+    if (previous && Number(previous.price) === price && now - Number(previous.observed_at) < 3600) continue;
     const fallback = safeText(item.normalizedName, 180).replace(/[-_]+/g, " ") || id;
     const name = translated(item.name, translations, fallback);
     const shortName = translated(item.shortName, translations, name);
