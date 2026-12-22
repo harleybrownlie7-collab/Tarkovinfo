@@ -15,6 +15,7 @@ const progressionChecks = [
   ["campaign completion unlocks free roam", 'g.chapter=7;g.scene="hideout"'],
   ["permanent escape blocks another story deployment", 'if(g.flags.permanentlyEscaped)'],
   ["story deployment requires carried compatible ammunition", 'if(carriedAmmoCount()<=0)'],
+  ["free-roam raid deployment requires compatible ammunition", 'function startRaid(chosenMap){if(g.raidActive){log("You are already deployed. Extract before starting another raid.");render();return}if(carriedAmmoCount()<=0)'],
   ["story deployment activates raid state and consumes ammunition", 'g.raidActive=true;g.scene=mission[0];g.location=mission[1]'],
   ["chapter handoff returns loaded ammunition before storing gear", 'function secureChapter(){if(g.raidActive)returnRaidAmmo();'],
   ["destroying Reserve evidence clears carried and stashed copies", 'g.stash=g.stash.filter(x=>x.id!=="bunker_data"&&x.id!=="research_case");'],
