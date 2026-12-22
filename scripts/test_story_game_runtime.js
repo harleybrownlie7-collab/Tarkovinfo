@@ -52,7 +52,7 @@ const carriedMenuFailures=carriedMenuChecks.filter(([name,snippet])=>!script.inc
 if(carriedMenuFailures.length){console.error("Carried item menu checks failed:",carriedMenuFailures.join(", "));process.exit(1)}
 console.log("Carried item menu checks:",carriedMenuChecks.length,"passed");
 const consumableChecks=[
- ["AFAK is available from carried inventory actions", '["bandage","salewa","painkillers","crackers","drink","ifak","afak"'],
+ ["AFAK is available from carried inventory actions", '["bandage","army_bandage","esmarch","splint","salewa","painkillers","crackers","drink","ifak","afak"'],
  ["hideout AI-2 uses the correct healing value", 'ai2:()=>{if(g.health>=g.maxHealth)return false;g.health=Math.min(g.maxHealth,g.health+100)'],
  ["hideout CAR kit uses the correct healing value", 'car:()=>{if(g.health>=g.maxHealth)return false;g.health=Math.min(g.maxHealth,g.health+220)'],
  ["hideout IFAK and AFAK use distinct healing values", 'g.health+300);return true},afak:()=>{if(g.health>=g.maxHealth)return false;g.health=Math.min(g.maxHealth,g.health+400)'],
