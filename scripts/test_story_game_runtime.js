@@ -163,7 +163,22 @@ const extractionMatch = script.match(/const RAID_EXTRACTION_NODES=(\{[^;]*\});/)
 if (!routeMatch || !exitMatch || !extractionMatch) throw new Error("Raid route or extraction registry not found");
 const routes = vm.runInNewContext("(" + routeMatch[1].replace(/;\s*$/, "") + ")");
 const exits = vm.runInNewContext("(" + exitMatch[1].replace(/;\s*$/, "") + ")");
-const extractionNodes = vm.runInNewContext("(" + extractionMatch[1].replace(/;\s*$/, "") + ")");
+const extractionNodes = vm.runInNewContext("(" + extractionMatch[1].replace(/;\\s*$/, "") + ")");
+const exitOptionsSource = extractFunction("raidExitOptions");
+for (const map of Object.keys(routes)) {
+  const getExitOptions = vm.runInNewContext("(" + exitOptionsSource + ")", {raidMapName:()=>map});
+  const options = getExitOptions();
+  for (const [node, indices] of Object.entries(exits[map] || {})) {
+    for (const index of indices) {
+      if (!Number.isInteger(index) || index < 0 || index >= options.length) {
+        failed.push(map + ": node " + node + " references missing extraction option " + index + " (available: " + options.length + ")");
+      }
+    }
+  }
+  for (const node of (extractionNodes[map] || [])) {
+    if (!Array.isArray(exits[map]?.[node]) || !exits[map][node].length) failed.push(map + ": designated extraction area " + node + " has no usable exit links");
+  }
+}
 for (const [map, nodes] of Object.entries(routes)) {
   if (!Array.isArray(nodes) || nodes.length !== 10) { failed.push(map + ": expected ten connected raid areas"); continue; }
   const graph = nodes.map((node, index) => {
