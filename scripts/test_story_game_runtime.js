@@ -67,7 +67,7 @@ for (const [key, scene] of Object.entries(scenes)) {
   }
   graph.set(key, edges);
 }
-const reachable = new Set(["hideout","wake","dorms","interchange","reserve","lighthouse","labs"]);
+const reachable = new Set(["hideout","wake","dorms","interchange","reserve","lighthouse","labs","factory","woods","shoreline","debrief","dead"]);
 const queue = [...reachable];
 while (queue.length) {
   for (const next of graph.get(queue.shift()) || []) {
