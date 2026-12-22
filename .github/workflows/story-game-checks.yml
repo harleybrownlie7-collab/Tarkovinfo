@@ -8,6 +8,7 @@ on:
       - "functions/api/game/**"
       - "migrations/**"
       - "scripts/test_story_game.py"
+      - "scripts/test_story_game_runtime.js"
       - ".github/workflows/story-game-checks.yml"
   pull_request:
     paths:
@@ -15,6 +16,7 @@ on:
       - "functions/api/game/**"
       - "migrations/**"
       - "scripts/test_story_game.py"
+      - "scripts/test_story_game_runtime.js"
       - ".github/workflows/story-game-checks.yml"
   workflow_dispatch:
 
@@ -34,3 +36,5 @@ jobs:
           python-version: "3.12"
       - name: Validate campaign, map coverage and cloud saves
         run: python scripts/test_story_game.py
+      - name: Simulate every story choice and validate transitions
+        run: node scripts/test_story_game_runtime.js
