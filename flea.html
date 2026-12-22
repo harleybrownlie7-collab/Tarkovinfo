@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f0c12">
+<title>TARKOV INFO | Flea Market Tracker</title>
+<link rel="stylesheet" href="layout-consistency.css?v=flea-market-20261222">
+<style>
+:root{--bg:#0d0a10;--panel:#18131c;--line:#3e3446;--accent:#bf8bed;--text:#e9e3ee;--muted:#9e94a6}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#392d43 0,#0d0a10 58%);color:var(--text);font:15px/1.5 "Segoe UI",Arial,sans-serif}
+.market-hero{display:flex;justify-content:space-between;align-items:end;gap:20px;padding:30px 0 22px}.eyebrow{font-size:11px;letter-spacing:3px;font-weight:850;color:var(--accent)}h1{font-size:clamp(34px,5vw,58px);line-height:1;margin:9px 0 12px;letter-spacing:1px}h1 em{font-style:normal;color:var(--accent)}.market-hero p{max-width:720px;margin:0;color:var(--muted)}.source-tag{border:1px solid #62467a;padding:9px 12px;color:#d5b0f5;font-size:10px;letter-spacing:1px;white-space:nowrap}
+.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0 16px}.control,button{background:#17121b;border:1px solid #4e3d5c;color:var(--text);border-radius:4px;padding:10px 12px;font:inherit}.control:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.search{flex:1;min-width:220px}.select{min-width:135px}.action{cursor:pointer;background:#30253a;border-color:#72538a;font-weight:800;letter-spacing:.5px}.action:hover{border-color:var(--accent);color:#fff}.action:disabled{opacity:.55;cursor:wait}
+.statusline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:8px 0 14px}.statusline strong{color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:14px 0}.stat{padding:14px 15px;border:1px solid var(--line);border-radius:6px;background:linear-gradient(145deg,#1d1722,#141017);min-width:0}.stat small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.2px;font-weight:800}.stat strong{display:block;color:#f0e8f5;font-size:25px;font-variant-numeric:tabular-nums;margin-top:4px;overflow-wrap:anywhere}.stat span{color:var(--muted);font-size:11px}
+.market-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.8fr);gap:14px;align-items:start}.panel{min-width:0;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:linear-gradient(145deg,#1d1722,#141017)}.panel-head{padding:13px 15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.panel-head h2{font-size:14px;letter-spacing:1.2px;margin:0;color:var(--accent)}.panel-head small{font-size:11px;color:var(--muted)}
+.table-wrap{overflow:auto;max-height:680px}.market-table{width:100%;border-collapse:collapse;min-width:680px}.market-table th{position:sticky;top:0;background:#211a27;color:#a99caf;font-size:10px;letter-spacing:1px;text-align:right;padding:11px 12px;border-bottom:1px solid #45364f;z-index:1}.market-table th:first-child{text-align:left}.market-table td{padding:10px 12px;border-bottom:1px solid #302837;font-size:12px;text-align:right;white-space:nowrap}.market-table td:first-child{text-align:left}.market-table tr:hover td{background:#251d2b}.item-cell{display:flex;align-items:center;gap:10px;min-width:210px}.item-cell img{width:38px;height:38px;object-fit:contain;background:#100c13;border:1px solid #392d43;border-radius:4px}.item-name{font-weight:800;color:#eee6f3}.item-sub{font-size:10px;color:var(--muted);margin-top:2px}.price{font-weight:850;color:#e8d8f4;font-variant-numeric:tabular-nums}.positive{color:#8ed0a2!important}.negative{color:#e68c92!important}.neutral{color:var(--muted)!important}.row-button{border:0;background:none;padding:0;text-align:left;cursor:pointer;color:inherit;font:inherit}.row-button:hover .item-name{color:var(--accent);text-decoration:underline}
+.detail{padding:15px}.detail-empty{padding:24px 15px;text-align:center;color:var(--muted);font-size:13px}.detail-top{display:flex;align-items:center;gap:12px}.detail-top img{width:58px;height:58px;object-fit:contain;background:#100c13;border:1px solid #392d43;border-radius:5px}.detail-top h3{margin:0;font-size:16px}.detail-top small{color:var(--muted)}.detail-price{font-size:28px;font-weight:900;color:#f0e8f5;margin:14px 0 2px;font-variant-numeric:tabular-nums}.detail-meta{font-size:11px;color:var(--muted)}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}.detail-stat{padding:10px;background:#120e15;border:1px solid #342a3c;border-radius:4px}.detail-stat small{display:block;color:var(--muted);font-size:9px;letter-spacing:.8px}.detail-stat strong{font-size:14px;font-variant-numeric:tabular-nums}.chart-wrap{height:190px;margin-top:14px;position:relative}.chart-wrap canvas{width:100%;height:100%;display:block}.chart-note{color:var(--muted);font-size:10px;margin-top:7px}
+.movers{display:grid;gap:0}.mover{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid #302837}.mover:last-child{border-bottom:0}.mover strong{font-size:12px}.mover small{display:block;color:var(--muted);font-size:10px}.mover b{font-size:12px;font-variant-numeric:tabular-nums}
+.empty{padding:25px 15px;text-align:center;color:var(--muted);font-size:13px}.disclaimer{margin-top:14px;padding:12px 14px;border:1px solid #4e3d5c;border-radius:5px;background:#1a1420;color:var(--muted);font-size:11px}.disclaimer strong{color:#d5b0f5}
+@media(max-width:900px){.market-layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.market-hero{align-items:flex-start;flex-direction:column}.source-tag{display:none}}
+@media(max-width:560px){.toolbar{display:grid;grid-template-columns:1fr 1fr}.search{grid-column:1/-1;min-width:0}.action{grid-column:1/-1}.stats{gap:7px}.stat{padding:11px}.stat strong{font-size:21px}main{padding-top:18px}}
+</style>
+</head>
+<body>
+<header><nav class="nav">
+<a class="brand" href="index.html"><span class="brand-title">TARKOV INFO</span><span class="brand-credit">by ClownPrince ↗</span></a>
+<div class="navlinks">
+<a href="index.html">Home</a><a href="news.html">News</a><a href="patch-notes.html">Patch Notes</a><a href="changes.html">Game Changes</a><a href="maps.html">Maps</a><a href="bosses.html">Bosses</a><a href="extracts.html">Extracts</a><a href="keys.html">Keys</a><a href="quests.html">Quests</a><a href="loot.html">Loot</a><a href="items.html">Items</a><a href="ammo.html">Ammo</a><a href="hideout.html">Hideout</a><a href="crafts.html">Crafts</a><a href="barters.html">Barters</a><a href="flea.html" class="active" aria-current="page">Flea Market</a><a href="figurines.html">Figurine Spawns</a><a href="story-game.html">Story Game</a>
+</div><a class="discord-link" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">DISCORD ↗</a><a class="support-link" href="https://streamelements.com/clownprinceoftarkov/tip" target="_blank" rel="noopener noreferrer">SUPPORT ↗</a>
+</nav></header>
+<main>
+<section class="market-hero"><div><div class="eyebrow">LIVE ECONOMY INTELLIGENCE</div><h1>FLEA <em>MARKET</em></h1><p>Search the Escape from Tarkov item market, compare PvE and PvP prices, spot price movements and inspect item price history. Market data is supplied by the Tarkov.dev community API.</p></div><div class="source-tag">COMMUNITY MARKET FEED · AUTO REFRESH</div></section>
+<div class="toolbar">
+<select class="control select" id="mode"><option value="pve">PvE Market</option><option value="regular">PvP Market</option><option value="pvp-season">PvP Season</option></select>
+<input class="control search" id="search" type="search" placeholder="Search items by name…" autocomplete="off">
+<select class="control select" id="sort"><option value="price">Lowest price</option><option value="avg24hPrice">24h average</option><option value="changeLast48hPercent">Biggest risers</option><option value="changeLast48hPercentAsc">Biggest fallers</option><option value="name">Item name</option><option value="pricePerSlot">Price per slot</option></select>
+<button class="action" id="refresh">↻ REFRESH MARKET</button>
+</div>
+<div class="statusline"><span id="status"><strong>CONNECTING</strong> · Loading market feed…</span><span id="updated">No successful update yet</span></div>
+<section class="stats">
+<div class="stat"><small>ITEMS LOADED</small><strong id="itemCount">—</strong><span>Available in selected mode</span></div>
+<div class="stat"><small>ITEMS WITH MARKET DATA</small><strong id="pricedCount">—</strong><span>Fresh flea prices supplied</span></div>
+<div class="stat"><small>BIGGEST 48H RISER</small><strong id="topRiser">—</strong><span id="topRiserName">Waiting for data</span></div>
+<div class="stat"><small>BIGGEST 48H FALL</small><strong id="topFaller">—</strong><span id="topFallerName">Waiting for data</span></div>
+</section>
+<div class="market-layout">
+<section class="panel"><div class="panel-head"><h2>FLEA MARKET LISTINGS</h2><small id="resultCount">0 items</small></div>
+<div class="table-wrap"><table class="market-table"><thead><tr><th>ITEM</th><th>LOWEST PRICE</th><th>24H AVG</th><th>48H CHANGE</th><th>₽ / SLOT</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">Loading market data…</td></tr></tbody></table></div>
+<div class="panel-head"><small>Showing up to 250 matching items · Select an item to inspect price history</small></div></section>
+<aside style="display:grid;gap:14px">
+<section class="panel"><div class="panel-head"><h2>ITEM INTELLIGENCE</h2><small id="detailMode">PvE</small></div><div id="detail" class="detail"><div class="detail-empty">Select an item from the market list to view its price history and item statistics.</div></div></section>
+<section class="panel"><div class="panel-head"><h2>MARKET MOVERS</h2><small>48-hour change</small></div><div class="movers" id="movers"><div class="empty">Waiting for market data…</div></div></section>
+</aside>
+</div>
+<div class="disclaimer"><strong>Data note:</strong> This is community-sourced flea market data, not an official Battlestate Games order book. Prices and history depend on the source scanner and its update interval. Items without fresh market data are not assigned a guessed price. Data provider: <a href="https://tarkov.dev/" target="_blank" rel="noopener noreferrer" style="color:#d5b0f5">Tarkov.dev</a>.</div>
+</main>
+<footer>Unofficial Escape from Tarkov community resource · TARKOV INFO by ClownPrince</footer>
+<script src="nav-collapse.js?v=20261222" defer></script>
+<script>
+(() => {
+"use strict";
+const ROOT="https://json.tarkov.dev/";
+const $=id=>document.getElementById(id);
+const state={mode:"pve",items:[],selected:null,history:[],lastUpdated:null,loading:false,request:0};
+const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const values=obj=>Array.isArray(obj)?obj:Object.values(obj||{});
+const money=value=>{const n=Number(value);return Number.isFinite(n)&&n>0?"₽"+Math.round(n).toLocaleString("en-GB"):"—"};
+const pct=value=>{const n=Number(value);return Number.isFinite(n)?(n>0?"+":"")+n.toFixed(1)+"%":"—"};
+const changeClass=value=>Number(value)>0?"positive":Number(value)<0?"negative":"neutral";
+function itemPrice(item){for(const key of ["lastLowPrice","low24hPrice","price","fleaMarketPrice"]){const n=Number(item?.[key]);if(Number.isFinite(n)&&n>0)return n}return null}
+function itemChange(item){for(const key of ["changeLast48hPercent","diff48h","changeLast24hPercent","diff24h"]){const n=Number(item?.[key]);if(Number.isFinite(n))return n}return null}
+function avgPrice(item){for(const key of ["avg24hPrice","avg24h","avgPrice"]){const n=Number(item?.[key]);if(Number.isFinite(n)&&n>0)return n}return null}
+function slots(item){const n=Number(item?.width||1)*Number(item?.height||1);if(Number.isFinite(Number(item?.slots))&&Number(item.slots)>0)return Number(item.slots);return Number.isFinite(n)&&n>0?n:1}
+function hasMarket(item){return item?.haveMarketData===true || itemPrice(item)!==null || avgPrice(item)!==null}
+function imageUrl(item){return item?.iconLink||item?.img||item?.icon||item?.imageLink||""}
+function labelMode(mode){return mode==="pve"?"PvE":mode==="pvp-season"?"PvP Season":"PvP"}
+function setStatus(message){$("status").innerHTML=message}
+async function fetchJson(path){const response=await fetch(ROOT+path,{cache:"no-store",headers:{Accept:"application/json"}});if(!response.ok)throw new Error("Market feed returned HTTP "+response.status+" for "+path);return response.json()}
+async function loadMarket(){
+ if(state.loading)return;state.loading=true;const request=++state.request;state.mode=$("mode").value;
+ $("refresh").disabled=true;$("refresh").textContent="LOADING…";$("detailMode").textContent=labelMode(state.mode);
+ setStatus("<strong>UPDATING</strong> · Fetching "+labelMode(state.mode)+" market data…");
+ try{
+  const payload=await fetchJson(state.mode+"/items");
+  if(request!==state.request)return;
+  const raw=payload?.items??payload?.data?.items??payload;
+  state.items=values(raw).filter(item=>item&&typeof item==="object"&&(item.name||item.shortName));
+  state.lastUpdated=new Date();render();
+  $("updated").textContent="Last feed refresh · "+state.lastUpdated.toLocaleTimeString();
+  setStatus("<strong>MARKET CONNECTED</strong> · "+labelMode(state.mode)+" · community data feed");
+  if(state.selected){const selected=state.items.find(item=>item.id===state.selected.id);if(selected)selectItem(selected,false)}
+ }catch(error){
+  if(request!==state.request)return;
+  console.error("Flea market feed error:",error);setStatus("<strong>FEED UNAVAILABLE</strong> · "+esc(error.message));
+  if(!state.items.length)$("rows").innerHTML='<tr><td colspan="5" class="empty">Could not load market data. Check your connection and try REFRESH MARKET.</td></tr>';
+ }finally{if(request===state.request){state.loading=false;$("refresh").disabled=false;$("refresh").textContent="↻ REFRESH MARKET"}}
+}
+function sortedItems(){
+ const q=$("search").value.trim().toLowerCase(),sort=$("sort").value;
+ let rows=state.items.filter(item=>(item.name+" "+(item.shortName||"")+" "+(item.normalizedName||"")).toLowerCase().includes(q));
+ if(sort==="name")rows.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+ else if(sort==="changeLast48hPercentAsc")rows.sort((a,b)=>(itemChange(a)??Infinity)-(itemChange(b)??Infinity));
+ else if(sort==="changeLast48hPercent")rows.sort((a,b)=>(itemChange(b)??-Infinity)-(itemChange(a)??-Infinity));
+ else if(sort==="pricePerSlot")rows.sort((a,b)=>((itemPrice(b)||0)/slots(b))-((itemPrice(a)||0)/slots(a)));
+ else if(sort==="avg24hPrice")rows.sort((a,b)=>(avgPrice(b)||0)-(avgPrice(a)||0));
+ else rows.sort((a,b)=>(itemPrice(b)||0)-(itemPrice(a)||0));
+ return rows;
+}
+function render(){
+ const tradable=state.items.filter(hasMarket),risers=tradable.filter(x=>itemChange(x)!==null).sort((a,b)=>itemChange(b)-itemChange(a)),fallers=tradable.filter(x=>itemChange(x)!==null).sort((a,b)=>itemChange(a)-itemChange(b));
+ $("itemCount").textContent=state.items.length.toLocaleString("en-GB");$("pricedCount").textContent=tradable.length.toLocaleString("en-GB");
+ $("topRiser").textContent=risers.length?pct(itemChange(risers[0])):"—";$("topRiserName").textContent=risers[0]?.shortName||risers[0]?.name||"No movement data";
+ $("topFaller").textContent=fallers.length?pct(itemChange(fallers[0])):"—";$("topFallerName").textContent=fallers[0]?.shortName||fallers[0]?.name||"No movement data";
+ const rows=sortedItems();$("resultCount").textContent=rows.length.toLocaleString("en-GB")+" matching items";
+ $("rows").innerHTML=rows.slice(0,250).map(item=>{
+  const price=itemPrice(item),avg=avgPrice(item),change=itemChange(item),img=imageUrl(item);
+  return '<tr><td><button class="row-button" data-item="'+esc(item.id||item.normalizedName||item.name)+'"><span class="item-cell">'+(img?'<img loading="lazy" src="'+esc(img)+'" alt="">':'<span style="width:38px;height:38px;display:block"></span>')+'<span><span class="item-name">'+esc(item.name||item.shortName)+'</span><span class="item-sub">'+esc(item.shortName||item.normalizedName||"")+'</span></span></span></button></td><td class="price">'+money(price)+'</td><td>'+money(avg)+'</td><td class="'+changeClass(change)+'">'+pct(change)+'</td><td>'+money(price?price/slots(item):null)+'</td></tr>';
+ }).join("")||'<tr><td colspan="5" class="empty">No items match this search.</td></tr>';
+ $("movers").innerHTML=risers.length?risers.slice(0,5).map(item=>'<div class="mover"><div><strong>'+esc(item.shortName||item.name)+'</strong><small>'+money(itemPrice(item))+'</small></div><b class="'+changeClass(itemChange(item))+'">'+pct(itemChange(item))+'</b></div>').join(""):'<div class="empty">No price movement data supplied.</div>';
+}
+async function selectItem(item,loadHistory=true){
+ state.selected=item;$("detail").innerHTML='<div class="detail-empty">Loading item intelligence…</div>';
+ const img=imageUrl(item),price=itemPrice(item),avg=avgPrice(item),change=itemChange(item);
+ $("detail").innerHTML='<div class="detail-top">'+(img?'<img src="'+esc(img)+'" alt="">':'')+'<div><h3>'+esc(item.name||item.shortName)+'</h3><small>'+esc(item.shortName||"Escape from Tarkov item")+'</small></div></div><div class="detail-price">'+money(price)+'</div><div class="detail-meta">Lowest known market price · '+labelMode(state.mode)+'</div><div class="detail-grid"><div class="detail-stat"><small>24H AVERAGE</small><strong>'+money(avg)+'</strong></div><div class="detail-stat"><small>48H CHANGE</small><strong class="'+changeClass(change)+'">'+pct(change)+'</strong></div><div class="detail-stat"><small>BASE VALUE</small><strong>'+money(item.basePrice)+'</strong></div><div class="detail-stat"><small>INVENTORY SIZE</small><strong>'+slots(item)+' slot'+(slots(item)===1?"":"s")+'</strong></div></div><div class="chart-wrap"><canvas id="historyChart"></canvas></div><div class="chart-note" id="historyNote">Loading historical market readings…</div>';
+ if(loadHistory)await loadHistoryFor(item);
+ else drawHistory();
+}
+async function loadHistoryFor(item){
+ const id=item.id||item.bsgId;if(!id){$("historyNote").textContent="This item has no source identifier for historical lookup.";drawHistory();return}
+ try{
+  const data=await fetchJson(state.mode+"/prices/"+encodeURIComponent(id));
+  const rows=Array.isArray(data)?data:(data?.prices||data?.history||data?.data||[]);
+  state.history=values(rows).filter(x=>Number(x.price??x.lowestPrice??x.avgPrice)>0);
+  drawHistory();
+ }catch(error){state.history=[];$("historyNote").textContent="Historical price feed unavailable for this item. Current market fields are still shown.";drawHistory()}
+}
+function drawHistory(){
+ const canvas=$("historyChart");if(!canvas)return;const ctx=canvas.getContext("2d"),w=canvas.clientWidth||300,h=canvas.clientHeight||190,dpr=window.devicePixelRatio||1;
+ canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+ const points=state.history.map(x=>Number(x.price??x.lowestPrice??x.avgPrice)).filter(n=>Number.isFinite(n)&&n>0);
+ if(points.length<2){$("historyNote").textContent=points.length?"Only one historical reading is available.":"No historical readings returned for this item.";return}
+ const min=Math.min(...points),max=Math.max(...points),range=Math.max(1,max-min),pad=12;
+ ctx.strokeStyle="#403447";ctx.lineWidth=1;for(let i=0;i<4;i++){const y=pad+(h-pad*2)*i/3;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+ ctx.beginPath();points.forEach((v,i)=>{const x=pad+(w-pad*2)*i/(points.length-1),y=h-pad-(v-min)/range*(h-pad*2);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});
+ ctx.strokeStyle="#bf8bed";ctx.lineWidth=2.2;ctx.stroke();
+ const last=points[points.length-1],first=points[0];$("historyNote").textContent=points.length+" historical readings · "+money(first)+" → "+money(last);
+}
+$("mode").addEventListener("change",()=>{state.selected=null;state.history=[];loadMarket()});
+$("search").addEventListener("input",render);$("sort").addEventListener("change",render);$("refresh").addEventListener("click",loadMarket);
+$("rows").addEventListener("click",event=>{const button=event.target.closest("[data-item]");if(!button)return;const item=state.items.find(x=>String(x.id||x.normalizedName||x.name)===button.dataset.item);if(item)selectItem(item)});
+loadMarket();setInterval(()=>{if(!document.hidden)loadMarket()},5*60*1000);
+window.addEventListener("resize",()=>{if(state.selected)drawHistory()});
+})();
+</script>
+</body></html>
