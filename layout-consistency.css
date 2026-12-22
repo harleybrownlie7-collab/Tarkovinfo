@@ -85,3 +85,20 @@ header .nav>.brand,header nav.nav>.brand{display:flex!important;flex-direction:c
 header .nav>.brand .brand-title,header nav.nav>.brand .brand-title{display:block!important;margin:0!important;padding:0!important;font-family:Arial,Helvetica,sans-serif!important;font-size:20px!important;font-weight:950!important;line-height:1.15!important;letter-spacing:2px!important;color:#bf8bed!important;text-transform:uppercase!important;white-space:nowrap!important}
 header .nav>.brand .brand-credit,header nav.nav>.brand .brand-credit{display:block!important;margin:0!important;padding:0!important;font-family:Arial,Helvetica,sans-serif!important;font-size:10px!important;font-weight:650!important;line-height:1.2!important;letter-spacing:.5px!important;color:#c9a9df!important;opacity:1!important;text-transform:none!important;white-space:nowrap!important}
 
+/* Collapsible navigation control */
+header .nav>.nav-toggle{
+  grid-column:4;grid-row:1;justify-self:end;align-self:center;
+  min-height:30px;padding:5px 10px;border:1px solid #62467a;border-radius:4px;
+  background:#bf8bed12;color:#d5b0f5;font-size:9px;font-weight:850;
+  letter-spacing:.7px;white-space:nowrap;cursor:pointer;
+}
+header .nav>.nav-toggle:hover,header .nav>.nav-toggle:focus-visible{
+  border-color:#bf8bed;background:#bf8bed24;color:#fff;outline:none;
+}
+header .nav>.navlinks[hidden]{display:none!important}
+header .nav>.navlinks:not([hidden]){display:grid}
+@media(max-width:600px){
+  header .nav>.nav-toggle{grid-column:1/-1;grid-row:3;justify-self:start;min-height:28px}
+  header .nav>.navlinks:not([hidden]){grid-row:2}
+}
+
