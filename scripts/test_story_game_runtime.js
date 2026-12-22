@@ -19,7 +19,9 @@ const progressionChecks = [
   ["all Interchange exits secure carried loot", 'secureChapter();traderRep("peacekeeper",1);g.chapter=4'],
   ["Skier Interchange exit secures carried loot", 'traderRep("skier",3);traderRep("peacekeeper",-1);secureChapter();g.chapter=4'],
   ["private Interchange exit secures carried loot", 'secureChapter();g.chapter=4;g.scene="hideout"'],
-  ["all three final escape outcomes are distinct", 'escapeEnding="EXPOSED"']
+  ["official escape ending is recorded", 'escapeEnding="EXPOSED"'],
+  ["smuggler escape ending is recorded", 'escapeEnding="GHOST"'],
+  ["underground escape ending is recorded", 'escapeEnding="VANISHED"']
   ["chapter 4 handoff secures carried items", 'secureChapter();traderRep("peacekeeper",1);g.chapter=4'],
   ["chapter 5 handoff secures carried items", 'secureChapter();traderRep("mechanic",1);g.chapter=5'],
   ["chapter 6 handoff secures carried items", 'secureChapter();traderRep("lightkeeper",2);g.chapter=6']
