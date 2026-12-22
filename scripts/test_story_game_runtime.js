@@ -15,6 +15,11 @@ const progressionChecks = [
   ["campaign completion unlocks free roam", 'g.chapter=7;g.scene="hideout"'],
   ["permanent escape blocks another story deployment", 'if(g.flags.permanentlyEscaped)'],
   ["chapter 2 handoff secures carried items", 'secureChapter();g.chapter=2'],
+  ["chapter 2 ending advances to chapter 3", 'g.chapter=3;g.scene="hideout";g.location="Hideout"'],
+  ["all Interchange exits secure carried loot", 'secureChapter();traderRep("peacekeeper",1);g.chapter=4'],
+  ["Skier Interchange exit secures carried loot", 'traderRep("skier",3);traderRep("peacekeeper",-1);secureChapter();g.chapter=4'],
+  ["private Interchange exit secures carried loot", 'secureChapter();g.chapter=4;g.scene="hideout"'],
+  ["all three final escape outcomes are distinct", 'escapeEnding="EXPOSED"']
   ["chapter 4 handoff secures carried items", 'secureChapter();traderRep("peacekeeper",1);g.chapter=4'],
   ["chapter 5 handoff secures carried items", 'secureChapter();traderRep("mechanic",1);g.chapter=5'],
   ["chapter 6 handoff secures carried items", 'secureChapter();traderRep("lightkeeper",2);g.chapter=6']
