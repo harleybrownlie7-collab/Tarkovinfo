@@ -80,3 +80,8 @@ header .navlinks a[href="changes.html"][aria-current="page"]{
   header .navlinks a{transition:background .18s,border-color .18s,color .18s,box-shadow .18s,transform .18s}
 }
 
+/* Lock the wordmark to one identical size and alignment on every page. */
+header .nav>.brand,header nav.nav>.brand{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important;min-width:0!important;margin:0!important;padding:0!important;line-height:1!important}
+header .nav>.brand .brand-title,header nav.nav>.brand .brand-title{display:block!important;margin:0!important;padding:0!important;font-family:Arial,Helvetica,sans-serif!important;font-size:20px!important;font-weight:950!important;line-height:1.15!important;letter-spacing:2px!important;color:#bf8bed!important;text-transform:uppercase!important;white-space:nowrap!important}
+header .nav>.brand .brand-credit,header nav.nav>.brand .brand-credit{display:block!important;margin:0!important;padding:0!important;font-family:Arial,Helvetica,sans-serif!important;font-size:10px!important;font-weight:650!important;line-height:1.2!important;letter-spacing:.5px!important;color:#c9a9df!important;opacity:1!important;text-transform:none!important;white-space:nowrap!important}
+
