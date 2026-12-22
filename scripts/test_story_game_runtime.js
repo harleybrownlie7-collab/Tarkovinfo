@@ -62,7 +62,7 @@ for (const [key, scene] of Object.entries(scenes)) {
   const edges = new Set();
   for (const choice of (scene && scene.choices) || []) {
     if (typeof choice[2] === "function") {
-      for (const match of choice[2].toString().matchAll(/g\\.scene\\s*=\\s*["']([a-z0-9]+)["']/g)) edges.add(match[1]);
+      for (const match of choice[2].toString().matchAll(/g\.scene\s*=\s*["']([a-z0-9]+)["']/g)) edges.add(match[1]);
     }
   }
   graph.set(key, edges);
