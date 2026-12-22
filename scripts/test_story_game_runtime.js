@@ -43,6 +43,14 @@ if (weaponModificationFailures.length) {
   console.error("Weapon modification checks failed:", weaponModificationFailures.join(", "));
   process.exit(1);
 }
+const carriedMenuChecks=[
+ ["carried item actions are grouped in the hidden floating menu", 'class="stash-item-actions">'+(isUsableItem(x)?'],
+ ["carried and stash items share click-to-open menu handling", 'querySelectorAll(".stash-item,.carried-item")'],
+ ["item menu uses a dismissible page overlay", 'shade.className="stash-menu-shade"']
+];
+const carriedMenuFailures=carriedMenuChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);
+if(carriedMenuFailures.length){console.error("Carried item menu checks failed:",carriedMenuFailures.join(", "));process.exit(1)}
+console.log("Carried item menu checks:",carriedMenuChecks.length,"passed");
 console.log("Weapon modification checks:", weaponModificationChecks.length, "passed");
 const dropZoneMarkup = script.indexOf('id="inventory-dropzone"');
 const characterInventoryMarkup = script.indexOf("CHARACTER INVENTORY · LEVEL");
