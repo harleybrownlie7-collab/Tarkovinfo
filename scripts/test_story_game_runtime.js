@@ -88,6 +88,14 @@ const traderPurchaseChecks=[
 const traderPurchaseFailures=traderPurchaseChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);
 if(traderPurchaseFailures.length){console.error("Trader purchase checks failed:",traderPurchaseFailures.join(", "));process.exit(1)}
 console.log("Trader purchase checks:",traderPurchaseChecks.length,"passed");
+const traderRaidLockChecks=[
+ ["trader rewards cannot be claimed during a raid", 'if(g.raidActive){log("Return to the hideout before claiming trader contracts."'],
+ ["trader purchases cannot be made during a raid", 'Trader purchases are only available at the hideout.']
+];
+const traderRaidLockFailures=traderRaidLockChecks.filter(([name,snippet])=>!script.includes(snippet)).map(([name])=>name);
+if(traderRaidLockFailures.length){console.error("Trader raid-lock checks failed:",traderRaidLockFailures.join(", "));process.exit(1)}
+console.log("Trader raid-lock checks:",traderRaidLockChecks.length,"passed");
+
 
 
 
