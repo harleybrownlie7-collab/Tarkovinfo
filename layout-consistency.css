@@ -422,3 +422,64 @@ main.home>.home-snowfall::after{
 }
 @keyframes home-snow-straight{from{background-position:0 -150px}to{background-position:0 150px}}
 @media(prefers-reduced-motion:reduce){main.home>.home-snowfall::before,main.home>.home-snowfall::after{animation:none;background-position:0 0}}
+
+
+/* FINAL SHARED HEADER STANDARD — match the compact three-row reference layout. */
+header{position:sticky!important;top:0!important;z-index:1000!important;background:#080b08!important;border-bottom:0!important;isolation:isolate}
+header .nav,header nav.nav{
+  width:min(1432px,calc(100% - 48px))!important;max-width:1432px!important;
+  min-height:0!important;margin:0 auto!important;padding:21px 0 18px!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-rows:27px auto!important;align-items:center!important;
+  column-gap:16px!important;row-gap:0!important
+}
+header .nav>.brand,header nav.nav>.brand{
+  grid-column:1!important;grid-row:1!important;display:flex!important;
+  flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;
+  gap:1px!important;margin:0!important;padding:0!important;width:max-content!important;
+  font-size:22px!important;line-height:1.05!important;letter-spacing:2px!important
+}
+header .nav>.brand .brand-title,header nav.nav>.brand .brand-title{
+  display:block!important;margin:0!important;padding:0!important;font-size:22px!important;
+  line-height:1.05!important;letter-spacing:2px!important;font-weight:950!important
+}
+header .nav>.brand .brand-credit,header nav.nav>.brand .brand-credit{
+  display:block!important;margin:0!important;font-size:9px!important;line-height:1.1!important;
+  letter-spacing:.45px!important
+}
+header .nav>.discord-link{grid-column:2!important;grid-row:1!important;justify-self:end!important;
+  min-height:27px!important;padding:5px 10px!important;font-size:10px!important}
+header .nav>.support-link,header .nav>.install-app-nav,header .nav>.nav-toggle{display:none!important}
+header .navlinks,header nav.nav>.navlinks{
+  grid-column:1/-1!important;grid-row:2!important;display:grid!important;
+  grid-template-columns:repeat(8,minmax(0,1fr))!important;grid-auto-rows:36px!important;
+  gap:6px!important;width:100%!important;min-width:0!important;margin:13px 0 0!important;padding:0!important
+}
+header .navlinks a,header nav.nav>.navlinks a{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;height:36px!important;min-height:36px!important;padding:0 7px!important;
+  margin:0!important;border:1px solid #285c20!important;border-radius:5px!important;
+  background:linear-gradient(180deg,#111a11,#0b100b)!important;color:#e6ebe2!important;
+  font-size:11px!important;font-weight:750!important;line-height:1.1!important;
+  letter-spacing:0!important;text-align:center!important;text-decoration:none!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  box-shadow:inset 0 1px #ffffff0b!important
+}
+header .navlinks a:hover,header .navlinks a:focus-visible{
+  border-color:#65ff35!important;background:#172516!important;color:#fff!important;outline:none!important
+}
+header .navlinks a.active,header .navlinks a[aria-current="page"]{
+  border-color:#347d24!important;background:linear-gradient(180deg,#172217,#0d140d)!important;
+  color:#fff!important;box-shadow:inset 0 -2px #39f000!important
+}
+@media(max-width:900px){
+ header .nav,header nav.nav{width:calc(100% - 32px)!important;padding:18px 0 16px!important}
+ header .navlinks,header nav.nav>.navlinks{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(max-width:520px){
+ header .nav,header nav.nav{width:calc(100% - 24px)!important;padding:15px 0 13px!important;grid-template-rows:25px auto!important}
+ header .nav>.brand .brand-title,header nav.nav>.brand .brand-title{font-size:18px!important}
+ header .navlinks,header nav.nav>.navlinks{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:34px!important;gap:5px!important;margin-top:10px!important}
+ header .navlinks a,header nav.nav>.navlinks a{height:34px!important;min-height:34px!important;font-size:10px!important}
+ header .nav>.discord-link{min-height:25px!important;padding:4px 7px!important;font-size:8px!important}
+}
