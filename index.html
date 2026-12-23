@@ -91,32 +91,27 @@ h1{width:100%;max-width:100%;font-size:clamp(30px,6.2vw,104px);letter-spacing:-.
 
 /* Wrap the title with one complete string of realistic multicolour Christmas lights. */
 
-/* Detailed multicolour fairy-light cable woven through the title with alternating over/under strands. */
-.hero-title-lights{position:relative;isolation:isolate;width:min(100%,1420px);padding:0;margin:-8px auto 0}
-.hero-title-lights h1{position:relative;z-index:2;margin:0}
-.title-wire-back,.title-intertwined-lights{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.title-wire-back{z-index:1}
-.title-wire-back path,.wire-crossings path{fill:none;stroke:#11130f;stroke-width:3.3;stroke-linecap:round;stroke-linejoin:round}
-.title-wire-back path{filter:drop-shadow(0 1px 1px #ffffff70)}
-.title-intertwined-lights{z-index:3}
-.wire-crossings{filter:drop-shadow(0 1px 1px #ffffff55)}
-.bulb-string .bulb{transform-box:fill-box;transform-origin:center;animation:bulb-flicker 1.8s ease-in-out infinite alternate}
-.bulb-string .bulb:nth-child(3n){animation-delay:.3s}
-.bulb-string .bulb:nth-child(4n){animation-delay:.75s}
-.bulb-string .bulb:nth-child(5n){animation-delay:1.1s}
-.bulb-string .socket{fill:#151711;stroke:#050605;stroke-width:1}
-.bulb-string .glass{stroke:#111;stroke-width:1.2;filter:drop-shadow(0 0 3px currentColor)}
-.bulb-string .shine{fill:#fff;opacity:.8}
-.bulb-0 .glass{filter:drop-shadow(0 0 5px #ff3030)}
-.bulb-1 .glass{filter:drop-shadow(0 0 5px #39f000)}
-.bulb-2 .glass{filter:drop-shadow(0 0 5px #168bff)}
-.bulb-3 .glass{filter:drop-shadow(0 0 5px #ffd43b)}
-.bulb-4 .glass{filter:drop-shadow(0 0 5px #ff40c8)}
-.bulb-5 .glass{filter:drop-shadow(0 0 5px #ff8a24)}
-.sparkles{fill:none;stroke:#fff4bd;stroke-width:2;stroke-linecap:round;opacity:.75;filter:drop-shadow(0 0 4px #fff)}
-@keyframes bulb-flicker{0%{opacity:.62;filter:brightness(.82)}45%{opacity:1;filter:brightness(1.4)}100%{opacity:.82;filter:brightness(1.08)}}
-@media(max-width:700px){.title-wire-back path,.wire-crossings path{stroke-width:2.4}.bulb-string .glass{transform:scale(.78)}}
-@media(prefers-reduced-motion:reduce){.bulb-string .bulb{animation:none;opacity:1}}
+/* Frosted Tarkov title with real string-light bulbs draped across the lettering. */
+.hero-title-lights{position:relative;isolation:isolate;width:min(100%,1420px);margin:-8px auto 0;padding:16px 0 12px}
+.hero-title-lights h1{position:relative;z-index:2;margin:0;color:#edf5f8}
+.hero-title-lights .title-line{display:block;font-weight:950;letter-spacing:-.045em;text-transform:uppercase;
+ background:linear-gradient(180deg,#fff 0%,#e9f2f5 36%,#b9cbd2 58%,#f7fbfc 72%,#aabdc5 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ -webkit-text-stroke:1px rgba(245,252,255,.32);
+ text-shadow:0 2px 0 #73858b,0 4px 0 #29383e,0 7px 14px #000b,0 0 18px #d9f3ff28}
+.hero-title-lights .subtitle{position:relative;z-index:2;text-shadow:0 0 10px #d9f3ff35}
+.title-snow-drift{position:absolute;z-index:4;left:1%;right:1%;top:0;height:14px;pointer-events:none;
+ background:radial-gradient(ellipse at 4% 75%,#fff 0 3px,transparent 4px),radial-gradient(ellipse at 14% 55%,#e9f7ff 0 4px,transparent 5px),radial-gradient(ellipse at 26% 78%,#fff 0 3px,transparent 4px),radial-gradient(ellipse at 39% 52%,#e9f7ff 0 4px,transparent 5px),radial-gradient(ellipse at 52% 75%,#fff 0 4px,transparent 5px),radial-gradient(ellipse at 65% 55%,#e9f7ff 0 3px,transparent 4px),radial-gradient(ellipse at 78% 78%,#fff 0 4px,transparent 5px),radial-gradient(ellipse at 91% 55%,#e9f7ff 0 4px,transparent 5px);
+ filter:drop-shadow(0 2px 3px #d8f5ff8c)}
+.title-fairy-wire{position:absolute;z-index:3;inset:-7px 0 auto;width:100%;height:100%;overflow:visible;pointer-events:none}
+.title-fairy-wire path{fill:none;stroke:#111713;stroke-width:3.1;stroke-linecap:round;filter:drop-shadow(0 1px 1px #fff8)}
+.title-fairy-wire .fairy-bulbs circle{stroke:#0b100d;stroke-width:1.5;filter:drop-shadow(0 0 5px currentColor);animation:christmas-bulb-flash 1.7s ease-in-out infinite alternate}
+.title-fairy-wire .fairy-bulbs circle:nth-child(3n){animation-delay:.35s}
+.title-fairy-wire .fairy-bulbs circle:nth-child(3n + 1){animation-delay:.75s}
+.title-fairy-wire .fairy-bulbs circle:nth-child(3n + 2){animation-delay:1.15s}
+@keyframes christmas-bulb-flash{0%{opacity:.62;filter:brightness(.78) drop-shadow(0 0 2px currentColor)}100%{opacity:1;filter:brightness(1.55) drop-shadow(0 0 9px currentColor)}}
+@media(max-width:700px){.hero-title-lights{padding:12px 0 8px}.title-fairy-wire{inset:-4px 0 auto}.title-fairy-wire .fairy-bulbs circle{r:5}.hero-title-lights .title-line{-webkit-text-stroke:.6px rgba(245,252,255,.3)}}
+@media(prefers-reduced-motion:reduce){.title-fairy-wire .fairy-bulbs circle{animation:none;opacity:1}}
 
 
 </style>
@@ -135,20 +130,15 @@ h1{width:100%;max-width:100%;font-size:clamp(30px,6.2vw,104px);letter-spacing:-.
 
 <section class="hero-copy">
 <div class="hero-title-lights">
-<svg class="title-wire-back" viewBox="0 0 1200 250" preserveAspectRatio="none" aria-hidden="true">
- <path d="M10 122 C45 25 90 210 145 112 S230 28 285 120 S375 216 430 108 S515 25 570 118 S660 220 715 110 S800 25 855 120 S945 215 1000 108 S1090 25 1190 122"/>
-</svg>
-<h1><span class="title-line">Escape from Tarkov</span><span class="subtitle">Information</span></h1>
-<svg class="title-intertwined-lights" viewBox="0 0 1200 250" preserveAspectRatio="none" aria-hidden="true">
- <g class="wire-crossings">
-  <path d="M35 90 C55 35 82 35 105 92 S155 170 185 105 S235 35 265 90 S315 165 345 105 S395 35 425 90 S475 165 505 105 S555 35 585 90 S635 165 665 105 S715 35 745 90 S795 165 825 105 S875 35 905 90 S955 165 985 105 S1035 35 1065 90 S1120 165 1165 105"/>
-  <path d="M90 155 Q135 205 180 145 T270 145 T360 145 T450 145 T540 145 T630 145 T720 145 T810 145 T900 145 T990 145 T1080 145"/>
- </g>
- <g class="bulb-string">
- <g class="bulb bulb-0" transform="translate(24 78)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#ff3030"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-1" transform="translate(59 105)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#39f000"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-2" transform="translate(94 135)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#168bff"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-3" transform="translate(129 158)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#ffd43b"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-4" transform="translate(164 118)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#ff40c8"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-5" transform="translate(199 85)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#ff8a24"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-0" transform="translate(234 145)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#ff3030"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-1" transform="translate(269 110)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#39f000"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-2" transform="translate(304 78)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#168bff"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-3" transform="translate(339 105)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#ffd43b"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-4" transform="translate(374 135)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#ff40c8"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-5" transform="translate(409 158)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#ff8a24"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-0" transform="translate(444 118)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#ff3030"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-1" transform="translate(479 85)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#39f000"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-2" transform="translate(514 145)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#168bff"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-3" transform="translate(549 110)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#ffd43b"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-4" transform="translate(584 78)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#ff40c8"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-5" transform="translate(619 105)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#ff8a24"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-0" transform="translate(654 135)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#ff3030"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-1" transform="translate(689 158)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#39f000"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-2" transform="translate(724 118)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#168bff"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-3" transform="translate(759 85)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#ffd43b"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-4" transform="translate(794 145)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#ff40c8"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-5" transform="translate(829 110)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#ff8a24"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-0" transform="translate(864 78)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#ff3030"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-1" transform="translate(899 105)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#39f000"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-2" transform="translate(934 135)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#168bff"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-3" transform="translate(969 158)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#ffd43b"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-4" transform="translate(1004 118)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#ff40c8"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-5" transform="translate(1039 85)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#ff8a24"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-0" transform="translate(1074 145)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#ff3030"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-1" transform="translate(1109 110)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#39f000"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-2" transform="translate(1144 78)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#168bff"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g><g class="bulb bulb-3" transform="translate(1179 105)"><path class="socket" d="M-3 -9h6v5h-6z"/><path class="glass" d="M0 -5 C-7 -5 -8 3 -5 8 Q0 15 5 8 C8 3 7 -5 0 -5Z" fill="#ffd43b"/><ellipse class="shine" cx="-2" cy="1" rx="1.5" ry="3"/></g>
- </g>
- <g class="sparkles"><path d="M160 48v12m-6-6h12M470 180v12m-6-6h12M790 42v12m-6-6h12M1080 178v12m-6-6h12"/></g>
-</svg></div>
+ <svg class="title-fairy-wire" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M8 78 C45 25 80 120 130 70 S210 22 260 76 S340 124 390 70 S470 22 520 76 S600 124 650 70 S730 22 780 76 S860 124 910 70 S990 22 1040 76 S1120 124 1192 70"/>
+  <g class="fairy-bulbs">
+   <circle cx="30" cy="61" r="7" fill="#ff3838"/><circle cx="90" cy="91" r="7" fill="#39f000"/><circle cx="150" cy="59" r="7" fill="#168bff"/><circle cx="210" cy="52" r="7" fill="#ffd43b"/><circle cx="270" cy="84" r="7" fill="#ff42ce"/><circle cx="330" cy="98" r="7" fill="#ff8a24"/><circle cx="390" cy="70" r="7" fill="#ff3838"/><circle cx="450" cy="48" r="7" fill="#39f000"/><circle cx="510" cy="75" r="7" fill="#168bff"/><circle cx="570" cy="106" r="7" fill="#ffd43b"/><circle cx="630" cy="82" r="7" fill="#ff42ce"/><circle cx="690" cy="55" r="7" fill="#ff8a24"/><circle cx="750" cy="68" r="7" fill="#ff3838"/><circle cx="810" cy="97" r="7" fill="#39f000"/><circle cx="870" cy="89" r="7" fill="#168bff"/><circle cx="930" cy="58" r="7" fill="#ffd43b"/><circle cx="990" cy="49" r="7" fill="#ff42ce"/><circle cx="1050" cy="76" r="7" fill="#ff8a24"/><circle cx="1110" cy="98" r="7" fill="#ff3838"/><circle cx="1170" cy="75" r="7" fill="#39f000"/>
+  </g>
+ </svg>
+ <h1><span class="title-line">Escape from Tarkov</span><span class="subtitle">Information</span></h1>
+ <div class="title-snow-drift" aria-hidden="true"></div>
+</div>
 <a class="enter-link" href="news.html">Enter Website</a>
 
 
