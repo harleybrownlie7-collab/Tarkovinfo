@@ -379,3 +379,31 @@ header::after{
  75%{opacity:1;filter:brightness(1.15) drop-shadow(0 0 5px rgba(255,255,255,.3))}
 }
 @media(prefers-reduced-motion:reduce){header::before,header::after{animation:none;opacity:1;filter:none}}
+
+/* Gentle snowfall over the main navigation menu. Decorative only; links stay clickable. */
+header .navlinks{position:relative;isolation:isolate}
+header .navlinks>a{position:relative;z-index:2}
+header .navlinks::before,header .navlinks::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;background-repeat:repeat;background-position:0 -20px}
+header .navlinks::before{
+ background-image:
+  radial-gradient(2px 2px at 18px 24px,#fff 98%,transparent),
+  radial-gradient(2px 2px at 74px 68px,#e8f5ff 98%,transparent),
+  radial-gradient(1.5px 1.5px at 126px 38px,#fff 98%,transparent),
+  radial-gradient(2px 2px at 182px 82px,#dcecff 98%,transparent),
+  radial-gradient(1.5px 1.5px at 232px 16px,#fff 98%,transparent);
+ background-size:260px 110px;
+ opacity:.65;
+ animation:nav-snow-fall 9s linear infinite;
+}
+header .navlinks::after{
+ background-image:
+  radial-gradient(1px 1px at 38px 18px,#fff 98%,transparent),
+  radial-gradient(1.5px 1.5px at 102px 54px,#eaf6ff 98%,transparent),
+  radial-gradient(1px 1px at 158px 92px,#fff 98%,transparent),
+  radial-gradient(1.5px 1.5px at 218px 34px,#dcecff 98%,transparent);
+ background-size:280px 130px;
+ opacity:.48;
+ animation:nav-snow-fall 14s linear infinite reverse;
+}
+@keyframes nav-snow-fall{from{background-position:0 -130px}to{background-position:38px 130px}}
+@media(prefers-reduced-motion:reduce){header .navlinks::before,header .navlinks::after{animation:none;background-position:0 0}}
