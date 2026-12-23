@@ -345,21 +345,37 @@ main tr:nth-child(odd) td{background:#0b100b}
 :focus-visible{outline-color:#8cff65!important}
 
 
-/* Christmas header lights: decorative only, absolutely positioned so navigation never shifts or loses clicks. */
+/* Animated Christmas lights: alternating colour cycles, staggered twinkles and a soft glow. Decorative layers never affect layout or clicks. */
 header{position:sticky;isolation:isolate}
-header::before,header::after{content:"";position:absolute;left:0;right:0;height:10px;pointer-events:none;z-index:20;background-repeat:repeat-x}
-header::before{top:0;background-image:
- radial-gradient(circle at 10px 4px,#ff4b4b 0 2px,rgba(255,75,75,.35) 2.5px,transparent 5px),
- radial-gradient(circle at 34px 4px,#65ff35 0 2px,rgba(101,255,53,.35) 2.5px,transparent 5px),
- radial-gradient(circle at 58px 4px,#ffd45a 0 2px,rgba(255,212,90,.35) 2.5px,transparent 5px),
- radial-gradient(circle at 82px 4px,#55c9ff 0 2px,rgba(85,201,255,.35) 2.5px,transparent 5px);
- background-size:96px 10px;animation:christmas-lights-top 1.8s steps(2,end) infinite alternate}
-header::after{bottom:0;height:8px;background-image:
- radial-gradient(circle at 10px 3px,#65ff35 0 1.8px,rgba(101,255,53,.25) 2.5px,transparent 5px),
- radial-gradient(circle at 34px 3px,#ff4b4b 0 1.8px,rgba(255,75,75,.25) 2.5px,transparent 5px),
- radial-gradient(circle at 58px 3px,#55c9ff 0 1.8px,rgba(85,201,255,.25) 2.5px,transparent 5px),
- radial-gradient(circle at 82px 3px,#ffd45a 0 1.8px,rgba(255,212,90,.25) 2.5px,transparent 5px);
- background-size:96px 8px;animation:christmas-lights-bottom 2.2s steps(2,end) infinite alternate}
-@keyframes christmas-lights-top{0%{opacity:.62;filter:brightness(.8)}100%{opacity:1;filter:brightness(1.55)}}
-@keyframes christmas-lights-bottom{0%{opacity:1;filter:brightness(1.45)}100%{opacity:.58;filter:brightness(.75)}}
-@media(prefers-reduced-motion:reduce){header::before,header::after{animation:none;opacity:.9}}
+header::before,header::after{content:"";position:absolute;left:0;right:0;height:13px;pointer-events:none;z-index:20;background-repeat:repeat-x}
+header::before{
+ top:0;
+ background-image:
+  linear-gradient(180deg,transparent 0 5px,#263126 5px 6px,transparent 6px),
+  radial-gradient(ellipse at center,#fff 0 7%,#ff5555 15% 35%,rgba(255,45,65,.72) 42%,transparent 75%),
+  radial-gradient(ellipse at center,#fff 0 7%,#65ff35 15% 35%,rgba(101,255,53,.72) 42%,transparent 75%),
+  radial-gradient(ellipse at center,#fff 0 7%,#ffd45a 15% 35%,rgba(255,212,90,.72) 42%,transparent 75%),
+  radial-gradient(ellipse at center,#fff 0 7%,#55c9ff 15% 35%,rgba(85,201,255,.72) 42%,transparent 75%);
+ background-size:100% 13px,48px 13px,48px 13px,48px 13px,48px 13px;
+ background-position:0 0,0 0,12px 0,24px 0,36px 0;
+ animation:christmas-colour-cycle 3.6s ease-in-out infinite,christmas-twinkle 1.7s ease-in-out infinite alternate;
+ filter:drop-shadow(0 0 3px rgba(255,255,255,.25));
+}
+header::after{
+ bottom:0;height:10px;
+ background-image:
+  linear-gradient(180deg,transparent 0 3px,#263126 3px 4px,transparent 4px),
+  radial-gradient(ellipse at center,#fff 0 7%,#65ff35 15% 35%,rgba(101,255,53,.65) 42%,transparent 75%),
+  radial-gradient(ellipse at center,#fff 0 7%,#ff5555 15% 35%,rgba(255,45,65,.65) 42%,transparent 75%),
+  radial-gradient(ellipse at center,#fff 0 7%,#55c9ff 15% 35%,rgba(85,201,255,.65) 42%,transparent 75%),
+  radial-gradient(ellipse at center,#fff 0 7%,#ffd45a 15% 35%,rgba(255,212,90,.65) 42%,transparent 75%);
+ background-size:100% 10px,48px 10px,48px 10px,48px 10px,48px 10px;
+ background-position:0 0,0 0,12px 0,24px 0,36px 0;
+ animation:christmas-colour-cycle-reverse 4.2s ease-in-out infinite,christmas-twinkle-bottom 1.35s ease-in-out infinite alternate;
+ filter:drop-shadow(0 0 3px rgba(255,255,255,.2));
+}
+@keyframes christmas-colour-cycle{0%,100%{filter:hue-rotate(0deg) brightness(1) drop-shadow(0 0 3px rgba(255,255,255,.25))}50%{filter:hue-rotate(38deg) brightness(1.55) drop-shadow(0 0 7px rgba(255,255,255,.48))}}
+@keyframes christmas-colour-cycle-reverse{0%,100%{filter:hue-rotate(0deg) brightness(1.1) drop-shadow(0 0 3px rgba(255,255,255,.2))}50%{filter:hue-rotate(-32deg) brightness(1.6) drop-shadow(0 0 7px rgba(255,255,255,.4))}}
+@keyframes christmas-twinkle{0%{opacity:.55}22%{opacity:1}48%{opacity:.72}73%{opacity:1}100%{opacity:.68}}
+@keyframes christmas-twinkle-bottom{0%{opacity:1}30%{opacity:.58}58%{opacity:1}82%{opacity:.72}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){header::before,header::after{animation:none;opacity:.9;filter:none}}
