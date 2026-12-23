@@ -352,10 +352,13 @@ function useMedicalItem(id){
 if(!g.raidActive)return;
 g.injuries=g.injuries||{bleeding:false,fracture:false,pain:false};
 const healing={ai2:100,car:220,ifak:300,afak:400,salewa:400,grizzly:1800};
+const bleedItems=["bandage","army_bandage","esmarch"];
+const fractureItems=["splint","cms"];
+const painItems=["painkillers","ibuprofen","vaseline","goldstar"];
 let ok=false,message="";
-if(id==="bandage"&&g.injuries.bleeding){ok=removeItem("bandage",1);if(ok){g.injuries.bleeding=false;message="You bandage the wound. Bleeding has stopped."}}
-else if(id==="splint"&&g.injuries.fracture){ok=removeItem("splint",1);if(ok){g.injuries.fracture=false;message="You splint the fracture. Movement is restored."}}
-else if(id==="painkillers"&&(g.injuries.fracture||g.injuries.pain)){ok=removeItem("painkillers",1);if(ok){g.injuries.pain=true;g.painkillerUntil=(g.raidSeconds||0)+300;message="You take Analgin. Pain is suppressed for five minutes."}}
+if(bleedItems.includes(id)&&g.injuries.bleeding){ok=removeItem(id,1);if(ok){g.injuries.bleeding=false;message="You use "+({bandage:"Aseptic Bandage",army_bandage:"Army Bandage",esmarch:"Esmarch Tourniquet"}[id])+". Bleeding has stopped."}}
+else if(fractureItems.includes(id)&&g.injuries.fracture){ok=removeItem(id,1);if(ok){g.injuries.fracture=false;message="You use "+(id==="splint"?"a Splint":"a CMS kit")+" to treat the fracture."}}
+else if(painItems.includes(id)&&(g.injuries.fracture||g.injuries.pain)){ok=removeItem(id,1);if(ok){g.injuries.pain=true;g.painkillerUntil=(g.raidSeconds||0)+300;message="You use "+({painkillers:"Analgin",ibuprofen:"Ibuprofen",vaseline:"Vaseline",goldstar:"Golden Star"}[id])+". Pain is suppressed for five minutes."}}
 else if(healing[id]&&g.health<g.maxHealth){ok=removeItem(id,1);if(ok){const restored=Math.min(healing[id],g.maxHealth-g.health);g.health+=restored;if(g.injuries.bleeding&&["ifak","afak","salewa","grizzly"].includes(id))g.injuries.bleeding=false;message="You use "+({ai2:"AI-2",car:"CAR First Aid Kit",ifak:"IFAK",afak:"AFAK",salewa:"Salewa",grizzly:"Grizzly"}[id])+" and restore "+restored+" health."}}
 if(ok)log(message,"good");else log("That item cannot treat your current condition.","bad");
 save();render();
@@ -363,7 +366,7 @@ save();render();
 function medicalStatusHtml(){
 if(!g.raidActive)return "";
 g.injuries=g.injuries||{bleeding:false,fracture:false,pain:false};if(!g.injuries.bleeding&&!g.injuries.fracture&&!g.injuries.pain&&g.health>=g.maxHealth)return "";
-const entries=[["bandage","BANDAGE",g.injuries.bleeding],["splint","SPLINT",g.injuries.fracture],["painkillers","ANALGIN",g.injuries.fracture||g.injuries.pain],["ai2","AI-2",g.health<g.maxHealth],["car","CAR KIT",g.health<g.maxHealth],["ifak","IFAK",g.health<g.maxHealth],["afak","AFAK",g.health<g.maxHealth],["salewa","SALEWA",g.health<g.maxHealth],["grizzly","GRIZZLY",g.health<g.maxHealth]];
+const entries=[["bandage","BANDAGE",g.injuries.bleeding],["army_bandage","ARMY BANDAGE",g.injuries.bleeding],["esmarch","ESMARCH",g.injuries.bleeding],["splint","SPLINT",g.injuries.fracture],["cms","CMS KIT",g.injuries.fracture],["painkillers","ANALGIN",g.injuries.fracture||g.injuries.pain],["ibuprofen","IBUPROFEN",g.injuries.fracture||g.injuries.pain],["vaseline","VASELINE",g.injuries.fracture||g.injuries.pain],["goldstar","GOLD STAR",g.injuries.fracture||g.injuries.pain],["ai2","AI-2",g.health<g.maxHealth],["car","CAR KIT",g.health<g.maxHealth],["ifak","IFAK",g.health<g.maxHealth],["afak","AFAK",g.health<g.maxHealth],["salewa","SALEWA",g.health<g.maxHealth],["grizzly","GRIZZLY",g.health<g.maxHealth]];
 const buttons=entries.filter(x=>x[2]&&has(x[0])).map(x=>'<button class="action medical-use" data-medical="'+x[0]+'">USE '+x[1]+'</button>').join("");
 const conditions=[g.injuries.bleeding?"BLEEDING":"",g.injuries.fracture?"FRACTURE":"",g.injuries.pain?"PAIN":"",g.health<g.maxHealth?"INJURED":""].filter(Boolean);
 return '<div class="quest medical-panel"><b>MEDICAL STATUS</b><p>'+(conditions.length?conditions.join(" · "):"No active injuries")+'</p>'+(buttons||'<small>NO TREATMENT NEEDED / NO SUITABLE SUPPLIES</small>')+'</div>';
