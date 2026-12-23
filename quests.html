@@ -12,14 +12,14 @@
 <meta name="theme-color" content="#080d08">
 <title>TARKOV INFO | Quest Database</title>
 <style>
-:root{--bg:#080d08;--panel:#080d08;--panel2:#080d08;--line:#101810;--accent-legacy:#39f000;--accent:#39f000;--text:#e9e3ee;--muted:#9e94a6;--gold:#ffc46b;--teal:#7de4e1;--green:#81d6a5}
+:root{--bg:#080d08;--panel:#080d08;--panel2:#080d08;--line:#101810;--accent-legacy:#39f000;--accent:#39f000;--text:#e9eee6;--muted:#9da99a;--gold:#ffc46b;--teal:#7de4e1;--green:#81d6a5}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:radial-gradient(ellipse at 50% -20%,#172315 0,#080d08 58%);color:var(--text);font:14px/1.5 "Segoe UI",Arial,sans-serif}
 header{position:sticky;top:0;z-index:20;background:#080d08;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
 .nav{max-width:1380px;margin:auto;padding:13px 22px;display:flex;align-items:center;gap:26px}
 .brand{font-weight:950;letter-spacing:2px;font-size:20px;color:var(--accent);white-space:nowrap}
-.brand span{color:#efe9f4}
+.brand span{color:#edf3e9}
 .navlinks{display:flex;gap:19px;flex:1;flex-wrap:wrap}
 .nav a{color:var(--muted);text-decoration:none;font-size:12px}
 .nav a:hover,.nav a.active{color:var(--accent)}
@@ -87,8 +87,8 @@ select,input,button{font:inherit}
 .quest-detail-section p{margin:5px 0;color:#c3c9c1;font-size:11px;line-height:1.55}
 .quest-objective{padding:8px 0;border-top:1px solid #101810}
 .quest-objective:first-of-type{border-top:0;padding-top:0}
-.quest-objective strong{display:block;color:#f0e8f5;font-size:11px}
-.quest-objective small{display:block;margin-top:3px;color:#a99caf;font-size:10px;line-height:1.5}
+.quest-objective strong{display:block;color:#edf3e9;font-size:11px}
+.quest-objective small{display:block;margin-top:3px;color:#aeb7aa;font-size:10px;line-height:1.5}
 .quest-detail-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .quest-detail-tag{display:inline-flex;padding:3px 6px;border:1px solid #172315;border-radius:3px;background:#080d08;color:#d5c1e2;font-size:9px}
 .quest-source-link{display:inline-flex;margin-top:7px;color:#39f000;font-size:10px;font-weight:850;text-decoration:none}.quest-source-note{margin-top:8px!important;color:#988aa2!important;font-size:9px!important}
@@ -102,7 +102,7 @@ select,input,button{font:inherit}
 .empty{padding:38px 16px;text-align:center;color:var(--muted);border:1px dashed #101810;border-radius:6px;background:#080d08}
 .empty strong{display:block;margin-bottom:6px;color:var(--accent);letter-spacing:1px}
 .error-detail{margin-top:7px;color:#d9a0a0;font-size:11px;overflow-wrap:anywhere}
-footer{padding:23px 18px;text-align:center;border-top:1px solid var(--line);color:#7d7485;font-size:10px}
+footer{padding:23px 18px;text-align:center;border-top:1px solid var(--line);color:#9da99a;font-size:10px}
 @media(max-width:1050px){.toolbar{grid-template-columns:1fr 1fr}.control-input{grid-column:1/-1}.action-button{grid-column:1/-1}}\n@media(max-width:900px){.nav{gap:15px}.navlinks{gap:11px}.hero{align-items:flex-start;flex-direction:column}.progress-grid{grid-template-columns:1fr}}
 @media(max-width:580px){.nav{padding:11px 13px}.navlinks{display:none}.status{margin-left:auto}main{padding:17px 12px 45px}.hero{padding-top:10px}.toolbar{grid-template-columns:1fr}.control-input,.action-button{grid-column:auto}.status-line{align-items:flex-start;flex-direction:column}.quest-card{grid-template-columns:minmax(0,1fr) auto;gap:6px}.quest-level{grid-column:1;text-align:left}.quest-check{grid-column:2;grid-row:1/3;align-self:center}.map-heading{padding:10px 12px}.quest-card{padding:11px 12px}}
 .brand-credit{display:block;margin-top:2px;color:#d0d2c8;font-size:10px;font-weight:550;letter-spacing:.7px;line-height:1.2;text-decoration:none;text-transform:none;opacity:.82}.brand-credit:hover,.brand-credit:focus-visible{color:var(--lime,var(--accent,#39f000));opacity:1;text-decoration:underline;outline:none}/* SITE-WIDE TWO-ROW NAVIGATION */
@@ -112,7 +112,7 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
 .brand .brand-title,.brand span:first-child{color:inherit}
 .brand-credit{display:block;margin-top:3px;color:#39f000;font-size:10px;font-weight:650;letter-spacing:.5px;line-height:1.1;text-decoration:none;text-transform:none;opacity:.95}
 .navlinks{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;min-width:0}
-.navlinks a{display:flex;align-items:center;justify-content:center;min-width:0;min-height:36px;padding:8px 6px;background:#080d08;border:1px solid #080d08;border-radius:4px;color:var(--muted,#9e94a6);text-align:center;text-decoration:none;font-size:11px;font-weight:750;white-space:nowrap;transition:border-color .15s,background .15s,color .15s}
+.navlinks a{display:flex;align-items:center;justify-content:center;min-width:0;min-height:36px;padding:8px 6px;background:#080d08;border:1px solid #080d08;border-radius:4px;color:var(--muted,#9da99a);text-align:center;text-decoration:none;font-size:11px;font-weight:750;white-space:nowrap;transition:border-color .15s,background .15s,color .15s}
 .navlinks a:hover{border-color:#c99a36;background:#080d08;color:#f1d28a}
 .navlinks a.active{color:var(--accent,var(--lime,#39f000));border-bottom:2px solid var(--accent,var(--lime,#39f000));padding-bottom:6px}
 .discord-link,.support-link{grid-row:1;display:inline-flex;align-items:center;justify-content:center;padding:8px 10px;border:1px solid #172315;border-radius:4px;background:#39f00014;color:#d9ffd0;text-decoration:none;font-size:9px;font-weight:850;letter-spacing:.7px;white-space:nowrap}
