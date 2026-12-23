@@ -811,6 +811,7 @@ function resolveRaidEncounter(choice){
 const key=raidEncounterKey(),encounter=g.raidEncounters&&g.raidEncounters[key];if(!encounter||encounter.done)return;
 const e=RAID_ENCOUNTERS[encounter.id]||RAID_ENCOUNTERS[0];encounter.done=true;
 const handler=e["run"+String(choice||"").toUpperCase()];if(typeof handler==="function")handler();
+if(!g.raidActive){save();render();return}
 g.raidSeconds+=Math.floor(45+Math.random()*90);tickRaidInjuries();save();render();
 }
 function raidFieldActionsHtml(){
