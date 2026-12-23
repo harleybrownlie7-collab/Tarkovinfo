@@ -61,12 +61,12 @@ h1{margin:0;color:#f5f7f4;font-size:clamp(36px,7vw,104px);font-weight:950;line-h
 .home>.discord-link-home{right:34px}
 @media(max-width:760px){.home>.twitch-link-home,.home>.donation-credit-home,.home>.install-app-home,.home>.discord-link-home{top:22px;min-height:30px;padding:5px 8px;font-size:8px}.home>.twitch-link-home{right:calc(22px + 3 * 94px)}.home>.donation-credit-home{right:calc(22px + 2 * 94px)}.home>.install-app-home{right:calc(22px + 94px)}.home>.discord-link-home{right:22px}}
 @media(max-width:520px){.home>.twitch-link-home,.home>.donation-credit-home{top:58px}.home>.twitch-link-home{right:calc(22px + 94px)}.home>.donation-credit-home{right:22px}.home>.install-app-home{right:calc(22px + 94px)}.home>.discord-link-home{right:22px}}
-/* Group homepage actions in a real flex row so button widths cannot overlap. */
-.home>.home-top-actions{position:absolute;z-index:5;top:15px;right:clamp(14px,2.4vw,34px);display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:nowrap;max-width:calc(100% - 48px)}
+/* Keep action buttons fully inside the homepage frame with a clear inset. */
+.home>.home-top-actions{position:absolute;z-index:5;top:30px;left:clamp(22px,4vw,60px);right:clamp(22px,4vw,60px);display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;max-width:none}
 .home>.home-top-actions>.twitch-link-home,.home>.home-top-actions>.donation-credit-home,.home>.home-top-actions>.install-app-home,.home>.home-top-actions>.discord-link-home{position:static;inset:auto;display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-height:36px;padding:8px 12px;margin:0;border:1px solid #347d24;border-radius:4px;background:#10200d;color:#d9ffd0;font-size:10px;font-weight:850;letter-spacing:.55px;line-height:1.1;white-space:nowrap;text-decoration:none;box-sizing:border-box}
 .home>.home-top-actions>*:hover,.home>.home-top-actions>*:focus-visible{border-color:#65ff35;background:#1c3a13;color:#fff;outline:none}
-@media(max-width:760px){.home>.home-top-actions{top:14px;left:14px;right:14px;max-width:none;justify-content:center;gap:7px}.home>.home-top-actions>*{min-height:31px;padding:6px 8px;font-size:8px;letter-spacing:.3px}}
-@media(max-width:440px){.home>.home-top-actions{left:10px;right:10px;gap:5px}.home>.home-top-actions>*{min-height:29px;padding:5px 6px;font-size:7px;letter-spacing:0}}
+@media(max-width:760px){.home>.home-top-actions{top:22px;left:22px;right:22px;justify-content:center;gap:7px}.home>.home-top-actions>*{min-height:31px;padding:6px 8px;font-size:8px;letter-spacing:.3px}}
+@media(max-width:440px){.home>.home-top-actions{left:16px;right:16px;gap:5px}.home>.home-top-actions>*{min-height:29px;padding:5px 6px;font-size:7px;letter-spacing:0}}
 .visitor-counter-panel{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:clamp(6px,1.2vh,12px);padding:8px 15px 7px;border:1px solid #347d2488;background:#080d08d9;box-shadow:0 5px 16px #0004;min-width:190px}
 .visitor-counter-label{color:#9be88b;font-size:9px;font-weight:850;letter-spacing:.2em}
 .visitor-counter-number{display:flex;align-items:center;justify-content:center;color:#f5f7f4;font-size:20px;font-weight:900;letter-spacing:.04em;font-variant-numeric:tabular-nums;line-height:1.2}
