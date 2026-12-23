@@ -811,7 +811,8 @@ async function renderMap(index){
  }
  const overlays={},record=liveMapDataForViewer(key);
  let markerCounts=null;
- const staticBossData=await loadStaticBossSpawnData();
+ const [staticBossData,kordDocumentSpawns]=await Promise.all([loadStaticBossSpawnData(),loadKordDocumentSpawnData()]);
+ window.__kordBreachDocumentSpawns=kordDocumentSpawns;
  markerCounts=addLiveMarkers(record||{name:selected.name,normalizedName:key,spawns:[],bosses:[],extracts:[],transits:[],lootContainers:[],locks:[],quests:[],hazards:[],switches:[],btrStops:[],stationaryWeapons:[]},overlays,cfg,staticBossData.maps?.[staticBossMapKey(key)]||[]);
  const markerFloorLayers=overlays.__markerFloorLayers||new Map();
  if(markerCounts){
