@@ -313,7 +313,6 @@ function extractFunction(name) {
   }
   throw new Error("Could not isolate function: " + name);
 }
-const missionHistoryFn = vm.runInNewContext("(" + extractFunction("recordCampaignMission") + ")", {g:{flags:{missionHistory:[]}}});
 const missionHistoryState = {flags:{missionHistory:[]}};
 const recordMission = vm.runInNewContext("(" + extractFunction("recordCampaignMission") + ")", {g:missionHistoryState});
 recordMission(1);recordMission(1);recordMission(2);recordMission(6,"ESCAPED");
