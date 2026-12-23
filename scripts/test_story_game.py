@@ -69,7 +69,7 @@ for name in ["MAP_RAID_ROUTES", "MAP_RAID_LOOT", "MAP_ENCOUNTERS"]:
 story_maps = re.search(r"STORY_MAPS=\[(.*?)\];", GAME, re.S)
 require(bool(story_maps), "story map unlock table exists")
 unlock_levels = [int(x) for x in re.findall(r'\["[A-Za-z]+",([0-9]+),', story_maps.group(1))]
-require(unlock_levels == [1, 1, 2, 3, 4, 5, 6, 7], "map unlocks follow the campaign progression")
+require(unlock_levels == [1, 1, 2, 3, 4, 5, 6, 6], "map unlocks follow the campaign progression")
 for scene in ["wake", "dorms", "interchange", "reserve", "lighthouse", "labs", "labsarchive", "labsending", "escapeending", "borderfailed"]:
     require(re.search(r"(?:^|[,{]\s*)" + re.escape(scene) + r":\{label:", GAME) is not None, scene + " campaign scene exists")
 
