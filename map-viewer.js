@@ -101,16 +101,6 @@ function bossHoverHtml(entries,title){
  const rows=bossHoverDetails(entries).map(value=>'<div class="intel-boss-compact-row">'+esc(value)+'</div>').join("");
  return '<div class="intel-boss-compact"><strong>'+esc(title||"Boss spawn")+'</strong>'+rows+'</div>';
 }
-let kordDocumentSpawnDataPromise=null;
-function loadKordDocumentSpawnData(){
- if(!kordDocumentSpawnDataPromise)kordDocumentSpawnDataPromise=fetch("data/kord-breach-document-spawns.json",{cache:"no-cache"}).then(response=>{
-  if(!response.ok)throw new Error("KORD BREACH document spawn data returned "+response.status);
-  return response.json();
- }).then(data=>Array.isArray(data.points)?data.points:[]).catch(error=>{
-  console.warn("KORD BREACH document spawn markers unavailable",error);return [];
- });
- return kordDocumentSpawnDataPromise;
-}
 let staticBossSpawnDataPromise=null;
 function loadStaticBossSpawnData(){
  if(!staticBossSpawnDataPromise)staticBossSpawnDataPromise=fetch("data/boss-spawn-markers.json",{cache:"no-cache"}).then(response=>{
@@ -383,7 +373,7 @@ function mapMarkerFloorName(record,position,mapConfigRecord,entries=[],type=""){
  return type==="boss"?bossMarkerFloorName(record,position,entries):"";
 }
 function addLiveMarkers(record,overlays,mapConfigRecord,staticBossMarkers=[]){
- const groups={boss:makeGroup(),spawn:makeGroup(),extract:makeGroup(),documents:makeGroup(),lock:makeGroup(),loot:makeGroup(),quest:makeGroup(),hazard:makeGroup(),switch:makeGroup(),transit:makeGroup(),btr:makeGroup(),weapon:makeGroup(),place:makeGroup()};
+ const groups={boss:makeGroup(),spawn:makeGroup(),extract:makeGroup(),lock:makeGroup(),loot:makeGroup(),quest:makeGroup(),hazard:makeGroup(),switch:makeGroup(),transit:makeGroup(),btr:makeGroup(),weapon:makeGroup(),place:makeGroup()};
  const isWithinMarkerArea=position=>{
   const point=pointFor(position),bounds=mapConfigRecord?.bounds;
   if(!point||!Array.isArray(bounds)||!Array.isArray(bounds[0])||!Array.isArray(bounds[1]))return !!point;
@@ -654,17 +644,6 @@ function addLiveMarkers(record,overlays,mapConfigRecord,staticBossMarkers=[]){
   popupMarker(markerGroup(type,spawn.position),spawn.position,color,title,spawnDetail,8);
  }
 
- // KORD BREACH document spawns are an independent map layer. Only factual
- // coordinates/category/confirmation state are stored; screenshots are not included.
- const kordMapKey=mapDataToken(record.normalizedName||record.name||"");
- const kordTypeLabel=value=>({financial:"Financial documents",project:"Project documents",blueprints:"Blueprints / technical documents",medical:"Medical documents",user:"User documents",pmc:"PMC documents",technical:"Technical documents",test:"Test / provisional"}[String(value||"").toLowerCase()]||"Document spawn");
- for(const point of recordsOf(window.__kordBreachDocumentSpawns)){
-  if(mapDataToken(point.map)!==kordMapKey)continue;
-  const position={x:point.x,z:point.z};
-  if(!isWithinMarkerArea(position))continue;
-  const status=point.confirmed?"Community marked as confirmed":"Unverified community report";
-  popupMarker(groups.documents,position,point.confirmed?"#f5c542":"#f97316","KORD BREACH · "+kordTypeLabel(point.type),[status,"Season 1 document spawn · approximate coordinates"],9);
- }
  for(const extract of recordsOf(record.extracts||record.extractions)){
   if(!isWithinMarkerArea(extract.position))continue;
   const rawFaction=String(extract.faction||"").trim().toLowerCase();
@@ -730,8 +709,8 @@ function addLiveMarkers(record,overlays,mapConfigRecord,staticBossMarkers=[]){
   L.marker([Number(p[1]),Number(p[0])],{pane:"intelMarkerPane",icon,interactive:false,keyboard:false}).addTo(groups.place);
  }
 
- const names={boss:"Boss locations",spawn:"PMC / Scav / special spawns",extract:"Extraction points",documents:"KORD BREACH document spawns",lock:"Locked doors / keys",loot:"Loot containers",quest:"Quest objectives",hazard:"Hazards / artillery",switch:"Switches",transit:"Transits",btr:"BTR stops",weapon:"Stationary weapons",place:"Place names"};
- const defaultVisible=new Set(["boss","spawn","extract","documents"]);
+ const names={boss:"Boss locations",spawn:"PMC / Scav / special spawns",extract:"Extraction points",lock:"Locked doors / keys",loot:"Loot containers",quest:"Quest objectives",hazard:"Hazards / artillery",switch:"Switches",transit:"Transits",btr:"BTR stops",weapon:"Stationary weapons",place:"Place names"};
+ const defaultVisible=new Set(["boss","spawn","extract"]);
  const counts={};
  for(const [key,group] of Object.entries(groups)){
   const count=group.getLayers().length;
@@ -811,15 +790,14 @@ async function renderMap(index){
  }
  const overlays={},record=liveMapDataForViewer(key);
  let markerCounts=null;
- const [staticBossData,kordDocumentSpawns]=await Promise.all([loadStaticBossSpawnData(),loadKordDocumentSpawnData()]);
- window.__kordBreachDocumentSpawns=kordDocumentSpawns;
+ const staticBossData=await loadStaticBossSpawnData();
  markerCounts=addLiveMarkers(record||{name:selected.name,normalizedName:key,spawns:[],bosses:[],extracts:[],transits:[],lootContainers:[],locks:[],quests:[],hazards:[],switches:[],btrStops:[],stationaryWeapons:[]},overlays,cfg,staticBossData.maps?.[staticBossMapKey(key)]||[]);
  const markerFloorLayers=overlays.__markerFloorLayers||new Map();
  if(markerCounts){
   const total=Object.values(markerCounts).reduce((sum,count)=>sum+count,0);
   const roamingNotice=markerCounts.__roamingBossNotices?.length?" · ROAMING BOSS: "+markerCounts.__roamingBossNotices.join(", "):"";
   const unmappedNotice=markerCounts.__unmappedBossNotices?.length?" · BOSS ZONE NOT PINNED: "+markerCounts.__unmappedBossNotices.join("; "):"";
-  $( "mapSub" ).textContent="LIVE INTEL · "+markerCounts.boss+" BOSS · "+markerCounts.extract+" EXTRACTS · "+markerCounts.spawn+" SPAWNS · "+markerCounts.documents+" KORD BREACH DOCUMENTS"+roamingNotice+unmappedNotice;
+  $( "mapSub" ).textContent="LIVE INTEL · "+markerCounts.boss+" BOSS · "+markerCounts.extract+" EXTRACTS · "+markerCounts.spawn+" SPAWNS"+roamingNotice+unmappedNotice;
   if(!total)$( "mapSub" ).textContent="LIVE INTEL · NO FIXED MARKER POSITIONS RETURNED FOR THIS MAP"+roamingNotice+unmappedNotice;
  }else{
   $("mapSub").textContent="LIVE INTEL · MAP RECORD NOT MATCHED";
