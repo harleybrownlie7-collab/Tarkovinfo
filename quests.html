@@ -433,7 +433,7 @@ header{position:sticky;top:0;z-index:30;background:#0d0a10f5;border-bottom:1px s
    if(objective?.timeFromHour!==undefined||objective?.timeUntilHour!==undefined)extra.push("Time window: "+(objective.timeFromHour??"any")+"–"+(objective.timeUntilHour??"any"));
    if(objective?.exitName)extra.push("Extract: "+displayValue(objective.exitName));
    if(objective?.exitStatus)extra.push("Extract status: "+displayValue(objective.exitStatus));
-   return '<div class="quest-objective"><strong>'+(index+1)+'. '+safe(description)+'</strong>'+(tags.length?'<div class="quest-detail-tags">'+tags.map(tag=>'<span class="quest-detail-tag">'+safe(tag)+'</span>').join("")+'</div>':"")+(extra.length?'<small>'+extra.map(safe).join(" · ")+'</small>':"")+'</div>';
+   return '<div class="quest-objective"><strong>'+(index+1)+'. '+safe(description)+'</strong>'+(tags.length?'<div class="quest-detail-tags">'+tags.map(tag=>'<span class="quest-detail-tag">'+safe(tag)+'</span>').join("")+'</div>':"")+'</div>';
   }).join(""):'<p>No objective breakdown is available for this quest in the live feed.</p>';
   const requirements=[];
   for(const requirement of asList(task.taskRequirements)){
