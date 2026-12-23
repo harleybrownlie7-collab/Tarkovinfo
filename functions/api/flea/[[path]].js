@@ -66,8 +66,9 @@ async function collectMode(db, mode, now) {
     if (!price) continue;
     priced++;
     const previous = latest.get(id);
-    // Store every changed price, plus an hourly heartbeat so unchanged prices still produce hour-by-hour history.
-    if (previous && Number(previous.price) === price && now - Number(previous.observed_at) < 3600) continue;
+    // Keep one snapshot per item/mode per 3-hour window. This caps writes even when
+    // upstream prices fluctuate on every poll, while retaining useful 24h/7d trends.
+    if (previous && now - Number(previous.observed_at) < 3 * 3600) continue;
     const fallback = safeText(item.normalizedName, 180).replace(/[-_]+/g, " ") || id;
     const name = translated(item.name, translations, fallback);
     const shortName = translated(item.shortName, translations, name);
@@ -88,7 +89,11 @@ async function collect(db) {
   const now = Math.floor(Date.now() / 1000);
   const results = [];
   for (const mode of MODES) results.push(await collectMode(db, mode, now));
-  await db.prepare("DELETE FROM flea_price_snapshots WHERE observed_at < ?").bind(now - 7 * 86400).run();
+  // Retention cleanup is expensive on a large history table; run it once daily, not on every collection.
+  const utcHour = new Date(now * 1000).getUTCHours();
+  if (utcHour === 3) {
+    await db.prepare("DELETE FROM flea_price_snapshots WHERE observed_at < ?").bind(now - 7 * 86400).run();
+  }
   return { ok: true, collectedAt: now, modes: results, retentionDays: 7 };
 }
 export async function onRequest({ request, env }) {
