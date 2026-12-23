@@ -22,7 +22,7 @@ main{max-width:1380px;margin:auto;padding:30px 22px 70px}.eyebrow{color:var(--ac
 const BASE="https://raw.githubusercontent.com/VOctavian/kord-breach-documents/main/";
 const names={customs:"Customs",interchange:"Interchange",streets:"Streets of Tarkov",reserve:"Reserve",factory:"Factory",woods:"Woods",icebreaker:"Icebreaker",groundzero:"Ground Zero",lab:"The Lab",shoreline:"Shoreline",lighthouse:"Lighthouse",labyrinth:"The Labyrinth"};
 const mapSelect=document.getElementById('mapSelect'),typeSelect=document.getElementById('typeSelect'),search=document.getElementById('search'),cards=document.getElementById('cards'),count=document.getElementById('count'),intro=document.getElementById('mapIntro');
-let points=[];
+let points=[]; let docNames={};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function render(){
  const map=mapSelect.value,type=typeSelect.value,q=search.value.trim().toLowerCase();
@@ -33,7 +33,7 @@ function render(){
  cards.innerHTML=rows.map((p,i)=>{
  const images=(p.images||[]); if(!images.length)return '';
  const caption=p.captionEn||p.caption||'Location details not provided';
- const typeName=p.docNameEn||p.docName||p.doc||'Season document';
+ const typeName=docNames[p.doc]||p.docNameEn||'Season document';
  const gallery=images.map((image,j)=>{const src=BASE+image;return '<img loading="lazy" src="'+esc(src)+'" alt="'+esc((names[p.map]||p.map)+' — '+caption+' screenshot '+(j+1))+'" data-full="'+esc(src)+'" onerror="this.remove()">'}).join('');
  return '<article class="doc-card"><div class="shot-gallery">'+gallery+'</div><div class="doc-body"><div class="doc-type">'+esc(typeName)+'</div><h3>'+esc(names[p.map]||p.map)+'</h3><p>'+esc(caption)+'</p>'+(p.floor?'<span class="floor">'+esc(p.floor.replaceAll('_',' '))+'</span>':'')+'</div></article>';
  }).join('');
@@ -44,7 +44,7 @@ Promise.all([fetch(BASE+'data/spawns.json').then(r=>{if(!r.ok)throw Error('Could
  points=data.filter(p=>p.images&&p.images.length);
  const maps=[...new Set(points.map(p=>p.map))].sort((a,b)=>(names[a]||a).localeCompare(names[b]||b));
  maps.forEach(m=>mapSelect.add(new Option(names[m]||m,m)));
- docs.forEach(d=>typeSelect.add(new Option(d.nameEn||d.name||d.id,d.id)));
+ docs.forEach(d=>{docNames[d.id]=d.nameEn||d.id;typeSelect.add(new Option(d.nameEn||d.id,d.id));});
  count.textContent=points.length+' spawn locations indexed';
  render();
 }).catch(err=>{count.textContent='Could not load screenshot index';cards.innerHTML='<div class="empty">The screenshot index could not be loaded. Please refresh the page later.</div>';console.error(err)});
