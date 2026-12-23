@@ -1,0 +1,1942 @@
+{
+  "source": "Community-reported KORD BREACH season-document spawn coordinates. Research source: TarkovDoc.com snapshot dated 2026-10-27, accessed via BlueMess/tarkov-map-companion-self-improv. Coordinates are approximate map fits, not independently surveyed.",
+  "generatedAt": "2026-10-29T01:48:49+00:00",
+  "points": [
+    {
+      "id": "financial-1-4-1-1",
+      "map": "customs",
+      "x": 478.13,
+      "z": -88.2,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-1-7-1-1",
+      "map": "customs",
+      "x": 322.86,
+      "z": -215.27,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-2-3-3-1",
+      "map": "customs",
+      "x": 278.32,
+      "z": -39.77,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-2-0-1-1",
+      "map": "customs",
+      "x": 60.01,
+      "z": -141.98,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-2-5-2-1",
+      "map": "customs",
+      "x": 92.32,
+      "z": -92.18,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-2-6-3-1",
+      "map": "customs",
+      "x": 65.41,
+      "z": -99.3,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-3-0-1-1",
+      "map": "customs",
+      "x": -211.75,
+      "z": -61.82,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "project-1-7-1-1",
+      "map": "customs",
+      "x": 322.07,
+      "z": -208.92,
+      "type": "project",
+      "confirmed": true
+    },
+    {
+      "id": "project-2-5-1-1",
+      "map": "customs",
+      "x": 107.53,
+      "z": -116.3,
+      "type": "project",
+      "confirmed": true
+    },
+    {
+      "id": "project-2-5-2-1",
+      "map": "customs",
+      "x": 92.85,
+      "z": -94.97,
+      "type": "project",
+      "confirmed": true
+    },
+    {
+      "id": "project-2-6-2-1",
+      "map": "customs",
+      "x": 28.53,
+      "z": -89.92,
+      "type": "project",
+      "confirmed": true
+    },
+    {
+      "id": "project-2-6-3-1",
+      "map": "customs",
+      "x": 66.71,
+      "z": -98.79,
+      "type": "project",
+      "confirmed": true
+    },
+    {
+      "id": "project-2-0-1-1",
+      "map": "customs",
+      "x": 64.85,
+      "z": -206.75,
+      "type": "project",
+      "confirmed": true
+    },
+    {
+      "id": "project-3-0-1-1",
+      "map": "customs",
+      "x": -191.57,
+      "z": -212.44,
+      "type": "project",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-3-1",
+      "map": "factory",
+      "x": 28.74,
+      "z": 53.43,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-3-2",
+      "map": "factory",
+      "x": 27.15,
+      "z": 48.03,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-3-3",
+      "map": "factory",
+      "x": 21.04,
+      "z": 53.18,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-3-4",
+      "map": "factory",
+      "x": 11.5,
+      "z": 51.46,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-1-1",
+      "map": "factory",
+      "x": 26.56,
+      "z": 39.83,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-1-2",
+      "map": "factory",
+      "x": 12.67,
+      "z": 36.02,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-1-3",
+      "map": "factory",
+      "x": 54.96,
+      "z": 19.2,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-1-4",
+      "map": "factory",
+      "x": 31.4,
+      "z": 15.32,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-1-5",
+      "map": "factory",
+      "x": 31.55,
+      "z": -35.74,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-1-6",
+      "map": "factory",
+      "x": 24.26,
+      "z": -34.36,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-1-7",
+      "map": "factory",
+      "x": -19.52,
+      "z": -26.07,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-1-8",
+      "map": "factory",
+      "x": 45.77,
+      "z": -45.4,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-2-1",
+      "map": "factory",
+      "x": 24.34,
+      "z": -62.6,
+      "type": "blueprints",
+      "confirmed": false
+    },
+    {
+      "id": "blueprint-0-1",
+      "map": "factory",
+      "x": -23.19,
+      "z": 45.87,
+      "type": "blueprints",
+      "confirmed": false
+    },
+    {
+      "id": "blueprint-0-2",
+      "map": "factory",
+      "x": 15.3,
+      "z": -22.29,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "project-3-1",
+      "map": "factory",
+      "x": 28.85,
+      "z": 51.13,
+      "type": "project",
+      "confirmed": true
+    },
+    {
+      "id": "project-3-2",
+      "map": "factory",
+      "x": 23.32,
+      "z": 51.51,
+      "type": "project",
+      "confirmed": true
+    },
+    {
+      "id": "project-3-3",
+      "map": "factory",
+      "x": 20.79,
+      "z": 50.88,
+      "type": "project",
+      "confirmed": true
+    },
+    {
+      "id": "project-3-4",
+      "map": "factory",
+      "x": 11.73,
+      "z": 53.26,
+      "type": "project",
+      "confirmed": true
+    },
+    {
+      "id": "project-1-1",
+      "map": "factory",
+      "x": 26.53,
+      "z": 38.68,
+      "type": "project",
+      "confirmed": true
+    },
+    {
+      "id": "project-1-2",
+      "map": "factory",
+      "x": 11.88,
+      "z": 39.47,
+      "type": "project",
+      "confirmed": true
+    },
+    {
+      "id": "project-1-3",
+      "map": "factory",
+      "x": 56.46,
+      "z": 21.81,
+      "type": "project",
+      "confirmed": true
+    },
+    {
+      "id": "project-1-4",
+      "map": "factory",
+      "x": 39.99,
+      "z": -15.96,
+      "type": "project",
+      "confirmed": true
+    },
+    {
+      "id": "project-1-5",
+      "map": "factory",
+      "x": 28.01,
+      "z": -34.4,
+      "type": "project",
+      "confirmed": true
+    },
+    {
+      "id": "project-1-6",
+      "map": "factory",
+      "x": 73.39,
+      "z": -36.96,
+      "type": "project",
+      "confirmed": true
+    },
+    {
+      "id": "project-1-7",
+      "map": "factory",
+      "x": 34.79,
+      "z": -35.12,
+      "type": "project",
+      "confirmed": true
+    },
+    {
+      "id": "project-2-1",
+      "map": "factory",
+      "x": -24.78,
+      "z": 27.99,
+      "type": "project",
+      "confirmed": false
+    },
+    {
+      "id": "project-2-2",
+      "map": "factory",
+      "x": 23.33,
+      "z": -47.82,
+      "type": "project",
+      "confirmed": false
+    },
+    {
+      "id": "project-0-1",
+      "map": "factory",
+      "x": -2.84,
+      "z": 44.21,
+      "type": "project",
+      "confirmed": false
+    },
+    {
+      "id": "project-0-2",
+      "map": "factory",
+      "x": -21.27,
+      "z": 44.21,
+      "type": "project",
+      "confirmed": true
+    },
+    {
+      "id": "medical-1-0-1-1",
+      "map": "ground-zero",
+      "x": 106.96,
+      "z": -88.14,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-1-0-1-2",
+      "map": "ground-zero",
+      "x": 143.62,
+      "z": -94.48,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-3-3-1-1",
+      "map": "ground-zero",
+      "x": 17.12,
+      "z": 73.8,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-4-2-1-1",
+      "map": "ground-zero",
+      "x": 93.97,
+      "z": 158.78,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-5-0-1-1",
+      "map": "ground-zero",
+      "x": 74.67,
+      "z": 132.44,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-5-0-1-2",
+      "map": "ground-zero",
+      "x": 38.65,
+      "z": 264.67,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-6-0-1-1",
+      "map": "ground-zero",
+      "x": 136.57,
+      "z": 246.34,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-7-0-1-1",
+      "map": "ground-zero",
+      "x": 14.34,
+      "z": 359.16,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "user-2-0-1-1",
+      "map": "ground-zero",
+      "x": 190.31,
+      "z": 42.4,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-3-1-1-1",
+      "map": "ground-zero",
+      "x": 6.26,
+      "z": -53.37,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-3-3-1-1",
+      "map": "ground-zero",
+      "x": 5.89,
+      "z": 64.2,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-4-0-1-1",
+      "map": "ground-zero",
+      "x": 87.75,
+      "z": 214.65,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-5-1-1-1",
+      "map": "ground-zero",
+      "x": 46.36,
+      "z": 160.47,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-5-1-1-2",
+      "map": "ground-zero",
+      "x": 26.22,
+      "z": 143.04,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-1-1-1",
+      "map": "interchange",
+      "x": 4.82,
+      "z": -296.14,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-1-1-2",
+      "map": "interchange",
+      "x": -23.84,
+      "z": -200.37,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-1-2-1",
+      "map": "interchange",
+      "x": -78.87,
+      "z": 44.69,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-1-2-2",
+      "map": "interchange",
+      "x": -77.64,
+      "z": -149.66,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-1-2-3",
+      "map": "interchange",
+      "x": -66.96,
+      "z": 52.48,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-1-2-4",
+      "map": "interchange",
+      "x": -67.27,
+      "z": -161.4,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-1-2-5",
+      "map": "interchange",
+      "x": 66.02,
+      "z": -30.23,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-1-2-6",
+      "map": "interchange",
+      "x": -60.31,
+      "z": -105.36,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-1-2-7",
+      "map": "interchange",
+      "x": 99.71,
+      "z": -88.71,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-1-4-1",
+      "map": "interchange",
+      "x": 89.86,
+      "z": 113.87,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-1-4-2",
+      "map": "interchange",
+      "x": -90.49,
+      "z": 109.76,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-1-4-3",
+      "map": "interchange",
+      "x": -84.24,
+      "z": 112.09,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-1-4-4",
+      "map": "interchange",
+      "x": -45.76,
+      "z": 125.49,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-1-4-5",
+      "map": "interchange",
+      "x": 87.74,
+      "z": 97.47,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprint-4-1-1",
+      "map": "interchange",
+      "x": 466.47,
+      "z": 79.11,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "financial-1-1-1",
+      "map": "interchange",
+      "x": 2.87,
+      "z": -304.34,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-1-1-2",
+      "map": "interchange",
+      "x": 41.63,
+      "z": -207.34,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-1-1-3",
+      "map": "interchange",
+      "x": 84.24,
+      "z": -211.93,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-1-2-1",
+      "map": "interchange",
+      "x": -63.36,
+      "z": -163.56,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-1-2-2",
+      "map": "interchange",
+      "x": -76.46,
+      "z": -154.35,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-1-2-3",
+      "map": "interchange",
+      "x": -64.99,
+      "z": 39.78,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-1-2-4",
+      "map": "interchange",
+      "x": 24.54,
+      "z": -136.21,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-1-2-5",
+      "map": "interchange",
+      "x": -63.25,
+      "z": 52.08,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-1-2-6",
+      "map": "interchange",
+      "x": -58.82,
+      "z": -50.87,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-1-4-1",
+      "map": "interchange",
+      "x": 87.73,
+      "z": 102.74,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-2-1",
+      "map": "interchange",
+      "x": -292.01,
+      "z": -138.07,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-2-2",
+      "map": "interchange",
+      "x": -326.45,
+      "z": -102.64,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-4-1-1",
+      "map": "interchange",
+      "x": 413.56,
+      "z": 160.67,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-4-1-2",
+      "map": "interchange",
+      "x": -282.21,
+      "z": 132.83,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-4-2-1",
+      "map": "interchange",
+      "x": 138.47,
+      "z": 268.04,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "pmc-1-1-1-1",
+      "map": "lighthouse",
+      "x": 16.43,
+      "z": -806.88,
+      "type": "pmc",
+      "confirmed": true
+    },
+    {
+      "id": "pmc-2-2-1-1",
+      "map": "lighthouse",
+      "x": -68.69,
+      "z": -717.5,
+      "type": "pmc",
+      "confirmed": true
+    },
+    {
+      "id": "pmc-2-0-1-1",
+      "map": "lighthouse",
+      "x": -94.04,
+      "z": -521.26,
+      "type": "pmc",
+      "confirmed": true
+    },
+    {
+      "id": "pmc-2-0-1-2",
+      "map": "lighthouse",
+      "x": 31.66,
+      "z": -568.92,
+      "type": "pmc",
+      "confirmed": true
+    },
+    {
+      "id": "pmc-4-2-1-1",
+      "map": "lighthouse",
+      "x": -71.55,
+      "z": -36.51,
+      "type": "pmc",
+      "confirmed": true
+    },
+    {
+      "id": "pmc-4-2-1-2",
+      "map": "lighthouse",
+      "x": -117.59,
+      "z": -61.94,
+      "type": "pmc",
+      "confirmed": true
+    },
+    {
+      "id": "pmc-4-2-1-3",
+      "map": "lighthouse",
+      "x": -118.45,
+      "z": -43.61,
+      "type": "pmc",
+      "confirmed": true
+    },
+    {
+      "id": "technical-1-1-1-1",
+      "map": "lighthouse",
+      "x": 16.43,
+      "z": -808.83,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-2-0-1-1",
+      "map": "lighthouse",
+      "x": -99.9,
+      "z": -523.32,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-2-0-1-2",
+      "map": "lighthouse",
+      "x": 27.47,
+      "z": -568.21,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-3-1-1-1",
+      "map": "lighthouse",
+      "x": 102.1,
+      "z": -274.14,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-3-6-1-1",
+      "map": "lighthouse",
+      "x": -177.64,
+      "z": -289.01,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-4-1-1-1",
+      "map": "lighthouse",
+      "x": -83.52,
+      "z": -195.57,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-4-1-1-2",
+      "map": "lighthouse",
+      "x": -66.31,
+      "z": -230.77,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-4-2-1-1",
+      "map": "lighthouse",
+      "x": -73.23,
+      "z": -38.1,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-4-2-1-2",
+      "map": "lighthouse",
+      "x": -114.26,
+      "z": -51.34,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "pmc-1-1-1-1",
+      "map": "reserve",
+      "x": 133.68,
+      "z": -220.68,
+      "type": "pmc",
+      "confirmed": true
+    },
+    {
+      "id": "pmc-3-1-1-1",
+      "map": "reserve",
+      "x": 18.69,
+      "z": -87.51,
+      "type": "pmc",
+      "confirmed": true
+    },
+    {
+      "id": "pmc-3-4-1-1",
+      "map": "reserve",
+      "x": 48.07,
+      "z": -109.41,
+      "type": "pmc",
+      "confirmed": true
+    },
+    {
+      "id": "pmc-6-0-1-1",
+      "map": "reserve",
+      "x": -47.71,
+      "z": 170.13,
+      "type": "pmc",
+      "confirmed": true
+    },
+    {
+      "id": "pmc-6-0-1-2",
+      "map": "reserve",
+      "x": 47.03,
+      "z": 107.57,
+      "type": "pmc",
+      "confirmed": true
+    },
+    {
+      "id": "project-6-0-1-1",
+      "map": "reserve",
+      "x": 45.88,
+      "z": 102.87,
+      "type": "project",
+      "confirmed": true
+    },
+    {
+      "id": "project-6-0-1-2",
+      "map": "reserve",
+      "x": -50.88,
+      "z": 181.72,
+      "type": "project",
+      "confirmed": true
+    },
+    {
+      "id": "technical-2-0-1-1",
+      "map": "shoreline",
+      "x": -209.6,
+      "z": 34.56,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-3-1-1-1",
+      "map": "shoreline",
+      "x": -611.99,
+      "z": -266.53,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-3-0-1-1",
+      "map": "shoreline",
+      "x": -525.66,
+      "z": -378.7,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-4-2-1-1",
+      "map": "shoreline",
+      "x": 399.05,
+      "z": 197.51,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-6-2-1-1",
+      "map": "shoreline",
+      "x": 87.64,
+      "z": 145.7,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-7-1-1-1",
+      "map": "shoreline",
+      "x": -234.69,
+      "z": 231.19,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-8-1-3-1",
+      "map": "shoreline",
+      "x": -495.51,
+      "z": 310.75,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-8-2-1-1",
+      "map": "shoreline",
+      "x": -687.89,
+      "z": 122.6,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-10-1-1-1",
+      "map": "shoreline",
+      "x": -304.11,
+      "z": 562.37,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-10-2-1-1",
+      "map": "shoreline",
+      "x": -178.72,
+      "z": 431.53,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "test-2-0-1-1",
+      "map": "shoreline",
+      "x": -135.49,
+      "z": -3.44,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "test-3-2-1-1",
+      "map": "shoreline",
+      "x": -592.43,
+      "z": -185.15,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "test-3-0-2-1",
+      "map": "shoreline",
+      "x": -509.44,
+      "z": -380.79,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "test-4-1-1-1",
+      "map": "shoreline",
+      "x": 433.05,
+      "z": 183.68,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "test-5-1-1-1",
+      "map": "shoreline",
+      "x": 267.3,
+      "z": 215.9,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "test-6-2-1-1",
+      "map": "shoreline",
+      "x": 89.85,
+      "z": 123.28,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "test-8-1-2-1",
+      "map": "shoreline",
+      "x": -495.99,
+      "z": 280.75,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "test-8-2-1-1",
+      "map": "shoreline",
+      "x": -688.14,
+      "z": 124.67,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "test-10-1-1-1",
+      "map": "shoreline",
+      "x": -303.03,
+      "z": 575.82,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "test-10-2-1-1",
+      "map": "shoreline",
+      "x": -175.61,
+      "z": 429.8,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "financial-1-4-1-1",
+      "map": "streets-of-tarkov",
+      "x": 90.8,
+      "z": 1.95,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-1-6-1-1",
+      "map": "streets-of-tarkov",
+      "x": 87.93,
+      "z": -29.06,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-1-6-1-2",
+      "map": "streets-of-tarkov",
+      "x": 86.74,
+      "z": -36.77,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-2-8-1-1",
+      "map": "streets-of-tarkov",
+      "x": 129.82,
+      "z": 131.4,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-2-8-1-2",
+      "map": "streets-of-tarkov",
+      "x": 135.19,
+      "z": 143.72,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-4-2-2-1",
+      "map": "streets-of-tarkov",
+      "x": 21.14,
+      "z": -58.76,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-7-7-1-1",
+      "map": "streets-of-tarkov",
+      "x": 74.22,
+      "z": 299.72,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "financial-8-1-1-1",
+      "map": "streets-of-tarkov",
+      "x": -170.7,
+      "z": 230.48,
+      "type": "financial",
+      "confirmed": true
+    },
+    {
+      "id": "user-1-4-1-1",
+      "map": "streets-of-tarkov",
+      "x": 100.8,
+      "z": -1.16,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-1-6-1-1",
+      "map": "streets-of-tarkov",
+      "x": 89.41,
+      "z": -37.42,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-1-6-1-2",
+      "map": "streets-of-tarkov",
+      "x": 92.78,
+      "z": -27.22,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-1-0-1-1",
+      "map": "streets-of-tarkov",
+      "x": 143.96,
+      "z": 15.7,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-2-8-1-1",
+      "map": "streets-of-tarkov",
+      "x": 138.07,
+      "z": 138.34,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-3-2-1-1",
+      "map": "streets-of-tarkov",
+      "x": 58.08,
+      "z": 51.27,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-4-2-2-1",
+      "map": "streets-of-tarkov",
+      "x": 14.19,
+      "z": -56.22,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-5-1-1-1",
+      "map": "streets-of-tarkov",
+      "x": -31.65,
+      "z": 85.74,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-7-7-1-1",
+      "map": "streets-of-tarkov",
+      "x": 85.77,
+      "z": 290.14,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "medical-1-1",
+      "map": "the-lab",
+      "x": -140.05,
+      "z": -390.14,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-1-2",
+      "map": "the-lab",
+      "x": -129.68,
+      "z": -393.52,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-1-4",
+      "map": "the-lab",
+      "x": -107.23,
+      "z": -446.18,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-1-5",
+      "map": "the-lab",
+      "x": -138.85,
+      "z": -401.5,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-1-6",
+      "map": "the-lab",
+      "x": -127.33,
+      "z": -354.46,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-1-7",
+      "map": "the-lab",
+      "x": -134.95,
+      "z": -398.19,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-1-8",
+      "map": "the-lab",
+      "x": -182.19,
+      "z": -363.43,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-1-9",
+      "map": "the-lab",
+      "x": -134.09,
+      "z": -412.13,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-2-1",
+      "map": "the-lab",
+      "x": -132.02,
+      "z": -377.65,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-2-2",
+      "map": "the-lab",
+      "x": -123.4,
+      "z": -392.6,
+      "type": "medical",
+      "confirmed": false
+    },
+    {
+      "id": "medical-2-3",
+      "map": "the-lab",
+      "x": -136.92,
+      "z": -408.11,
+      "type": "medical",
+      "confirmed": false
+    },
+    {
+      "id": "medical-2-4",
+      "map": "the-lab",
+      "x": -122.74,
+      "z": -364.27,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-2-5",
+      "map": "the-lab",
+      "x": -233.17,
+      "z": -344.65,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-2-6",
+      "map": "the-lab",
+      "x": -234.66,
+      "z": -311.29,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-2-7",
+      "map": "the-lab",
+      "x": -113.44,
+      "z": -363.08,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-2-8",
+      "map": "the-lab",
+      "x": -122.25,
+      "z": -395.81,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-2-9",
+      "map": "the-lab",
+      "x": -139.92,
+      "z": -389.21,
+      "type": "medical",
+      "confirmed": false
+    },
+    {
+      "id": "user-1-1",
+      "map": "the-lab",
+      "x": -267.47,
+      "z": -342.88,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-1-2",
+      "map": "the-lab",
+      "x": -170.99,
+      "z": -345.92,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-2-1",
+      "map": "the-lab",
+      "x": -271.77,
+      "z": -367.25,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-2-2",
+      "map": "the-lab",
+      "x": -119.12,
+      "z": -447.49,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-2-3",
+      "map": "the-lab",
+      "x": -187.1,
+      "z": -409.04,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-2-4",
+      "map": "the-lab",
+      "x": -148.26,
+      "z": -394.83,
+      "type": "user",
+      "confirmed": false
+    },
+    {
+      "id": "user-2-5",
+      "map": "the-lab",
+      "x": -273.35,
+      "z": -327.33,
+      "type": "user",
+      "confirmed": false
+    },
+    {
+      "id": "user-2-6",
+      "map": "the-lab",
+      "x": -162.93,
+      "z": -347.72,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-2-7",
+      "map": "the-lab",
+      "x": -247.45,
+      "z": -382.24,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-2-8",
+      "map": "the-lab",
+      "x": -227,
+      "z": -306.58,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-2-9",
+      "map": "the-lab",
+      "x": -144.03,
+      "z": -409.92,
+      "type": "user",
+      "confirmed": false
+    },
+    {
+      "id": "user-2-10",
+      "map": "the-lab",
+      "x": -174.2,
+      "z": -343.12,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-2-11",
+      "map": "the-lab",
+      "x": -253.17,
+      "z": -365.47,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-2-12",
+      "map": "the-lab",
+      "x": -233.48,
+      "z": -341.45,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-2-13",
+      "map": "the-lab",
+      "x": -216.19,
+      "z": -382.01,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-2-14",
+      "map": "the-lab",
+      "x": -192.24,
+      "z": -399.89,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-2-15",
+      "map": "the-lab",
+      "x": -171.17,
+      "z": -284.03,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "user-2-16",
+      "map": "the-lab",
+      "x": -135.18,
+      "z": -282.9,
+      "type": "user",
+      "confirmed": true
+    },
+    {
+      "id": "blueprints-1",
+      "map": "the-labyrinth",
+      "x": 1.25,
+      "z": 25.3,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprints-2",
+      "map": "the-labyrinth",
+      "x": 6.1,
+      "z": 1.49,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprints-3",
+      "map": "the-labyrinth",
+      "x": -8.29,
+      "z": 20.24,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprints-4",
+      "map": "the-labyrinth",
+      "x": -16.19,
+      "z": 7.6,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprints-5",
+      "map": "the-labyrinth",
+      "x": -15.3,
+      "z": 46.09,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprints-6",
+      "map": "the-labyrinth",
+      "x": -11.8,
+      "z": 23.76,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprints-7",
+      "map": "the-labyrinth",
+      "x": -7.92,
+      "z": 32.02,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprints-8",
+      "map": "the-labyrinth",
+      "x": 13.43,
+      "z": 2.41,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprints-9",
+      "map": "the-labyrinth",
+      "x": 9.66,
+      "z": 2.57,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprints-10",
+      "map": "the-labyrinth",
+      "x": 5.78,
+      "z": -10.94,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprints-11",
+      "map": "the-labyrinth",
+      "x": -0.99,
+      "z": 48.48,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprints-12",
+      "map": "the-labyrinth",
+      "x": 9.31,
+      "z": 26.67,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprints-13",
+      "map": "the-labyrinth",
+      "x": -24.01,
+      "z": -8.54,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "blueprints-14",
+      "map": "the-labyrinth",
+      "x": -2.07,
+      "z": -0.63,
+      "type": "blueprints",
+      "confirmed": true
+    },
+    {
+      "id": "medical-1",
+      "map": "the-labyrinth",
+      "x": -17.13,
+      "z": 30.54,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-2",
+      "map": "the-labyrinth",
+      "x": 11.41,
+      "z": 7.79,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-3",
+      "map": "the-labyrinth",
+      "x": -1.82,
+      "z": 48.48,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-4",
+      "map": "the-labyrinth",
+      "x": -8,
+      "z": 26.61,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-5",
+      "map": "the-labyrinth",
+      "x": -6.06,
+      "z": 8.89,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-6",
+      "map": "the-labyrinth",
+      "x": 6.69,
+      "z": 3.45,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-7",
+      "map": "the-labyrinth",
+      "x": 4.81,
+      "z": -10.21,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-8",
+      "map": "the-labyrinth",
+      "x": 9.36,
+      "z": 29.79,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-9",
+      "map": "the-labyrinth",
+      "x": 11.52,
+      "z": 14.21,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-10",
+      "map": "the-labyrinth",
+      "x": -10.1,
+      "z": 26.45,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-11",
+      "map": "the-labyrinth",
+      "x": -6.22,
+      "z": 22.71,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-12",
+      "map": "the-labyrinth",
+      "x": -2.66,
+      "z": 31.48,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-13",
+      "map": "the-labyrinth",
+      "x": 12.68,
+      "z": 12.12,
+      "type": "medical",
+      "confirmed": false
+    },
+    {
+      "id": "medical-14",
+      "map": "the-labyrinth",
+      "x": -23.2,
+      "z": 35.17,
+      "type": "medical",
+      "confirmed": true
+    },
+    {
+      "id": "medical-15",
+      "map": "the-labyrinth",
+      "x": -23.9,
+      "z": -7.44,
+      "type": "medical",
+      "confirmed": false
+    },
+    {
+      "id": "technical-1-1",
+      "map": "woods",
+      "x": 129.79,
+      "z": -715.03,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-1-2",
+      "map": "woods",
+      "x": 271.34,
+      "z": -504.08,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-1-3",
+      "map": "woods",
+      "x": 211.47,
+      "z": -693.19,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-1-4",
+      "map": "woods",
+      "x": -42.66,
+      "z": -246.02,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-1-5",
+      "map": "woods",
+      "x": -54.25,
+      "z": -490.69,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-1-6",
+      "map": "woods",
+      "x": -125.19,
+      "z": -676.07,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-2-1",
+      "map": "woods",
+      "x": -409.26,
+      "z": -606.75,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-2-1-2",
+      "map": "woods",
+      "x": -451.74,
+      "z": -172.91,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-2-2",
+      "map": "woods",
+      "x": -434.67,
+      "z": -356.06,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-2-3",
+      "map": "woods",
+      "x": -145.31,
+      "z": -272.18,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-3-1",
+      "map": "woods",
+      "x": 338.18,
+      "z": 95.3,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-4-1",
+      "map": "woods",
+      "x": -3.36,
+      "z": -76.93,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-5-1",
+      "map": "woods",
+      "x": -236.78,
+      "z": -20.64,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-5-2",
+      "map": "woods",
+      "x": -203.24,
+      "z": 222.16,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "technical-6-1",
+      "map": "woods",
+      "x": -641.34,
+      "z": 135.88,
+      "type": "technical",
+      "confirmed": true
+    },
+    {
+      "id": "test-1-1",
+      "map": "woods",
+      "x": 255.52,
+      "z": -502.42,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "test-1-2",
+      "map": "woods",
+      "x": 261.82,
+      "z": -425.82,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "test-1-3",
+      "map": "woods",
+      "x": 255.69,
+      "z": -429.33,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "test-1-4",
+      "map": "woods",
+      "x": 290.31,
+      "z": -452.68,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "test-1-5",
+      "map": "woods",
+      "x": 267.58,
+      "z": -507.8,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "test-2-1-1",
+      "map": "woods",
+      "x": -484.78,
+      "z": -170.2,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "test-2-2-1",
+      "map": "woods",
+      "x": -483.91,
+      "z": -381.85,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "test-2-2-2",
+      "map": "woods",
+      "x": -518.19,
+      "z": -197.24,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "test-2-3",
+      "map": "woods",
+      "x": -432.09,
+      "z": -357.92,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "test-3-1",
+      "map": "woods",
+      "x": 226.09,
+      "z": -66.94,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "test-3-2",
+      "map": "woods",
+      "x": 223.52,
+      "z": -73.54,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "test-4-1",
+      "map": "woods",
+      "x": -28.52,
+      "z": 50.28,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "test-4-2",
+      "map": "woods",
+      "x": 51.82,
+      "z": -47.64,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "test-5-1",
+      "map": "woods",
+      "x": -194.15,
+      "z": 234.96,
+      "type": "test",
+      "confirmed": true
+    },
+    {
+      "id": "test-5-2",
+      "map": "woods",
+      "x": -191.57,
+      "z": 215.14,
+      "type": "test",
+      "confirmed": true
+    }
+  ]
+}
