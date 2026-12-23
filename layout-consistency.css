@@ -345,37 +345,37 @@ main tr:nth-child(odd) td{background:#0b100b}
 :focus-visible{outline-color:#8cff65!important}
 
 
-/* Animated Christmas lights: alternating colour cycles, staggered twinkles and a soft glow. Decorative layers never affect layout or clicks. */
+/* Realistic multicolour Christmas string lights, inspired by the supplied reference.
+   Decorative overlays only: no layout changes and no pointer interception. */
 header{position:sticky;isolation:isolate}
-header::before,header::after{content:"";position:absolute;left:0;right:0;height:13px;pointer-events:none;z-index:20;background-repeat:repeat-x}
+header::before,header::after{
+ content:"";position:absolute;left:0;right:0;height:20px;
+ pointer-events:none;z-index:30;background-repeat:repeat-x;
+}
 header::before{
  top:0;
  background-image:
-  linear-gradient(180deg,transparent 0 5px,#263126 5px 6px,transparent 6px),
-  radial-gradient(ellipse at center,#fff 0 7%,#ff5555 15% 35%,rgba(255,45,65,.72) 42%,transparent 75%),
-  radial-gradient(ellipse at center,#fff 0 7%,#65ff35 15% 35%,rgba(101,255,53,.72) 42%,transparent 75%),
-  radial-gradient(ellipse at center,#fff 0 7%,#ffd45a 15% 35%,rgba(255,212,90,.72) 42%,transparent 75%),
-  radial-gradient(ellipse at center,#fff 0 7%,#55c9ff 15% 35%,rgba(85,201,255,.72) 42%,transparent 75%);
- background-size:100% 13px,48px 13px,48px 13px,48px 13px,48px 13px;
- background-position:0 0,0 0,12px 0,24px 0,36px 0;
- animation:christmas-colour-cycle 3.6s ease-in-out infinite,christmas-twinkle 1.7s ease-in-out infinite alternate;
- filter:drop-shadow(0 0 3px rgba(255,255,255,.25));
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='156' height='20' viewBox='0 0 156 20'%3E%3Cpath d='M0 4 Q19 15 39 7 T78 7 T117 7 T156 4' fill='none' stroke='%23110e0d' stroke-width='1.8'/%3E%3Cg stroke='%230d0c0b' stroke-width='1'%3E%3Cpath d='M15 9v3m30-5v3m30 0v3m30-3v3m30-2v3'/%3E%3C/g%3E%3Cg stroke='%230b0b0b' stroke-width='.8'%3E%3Ccircle cx='15' cy='14' r='4.1' fill='%23ff2525'/%3E%3Ccircle cx='45' cy='11' r='4.1' fill='%2300d84a'/%3E%3Ccircle cx='75' cy='14' r='4.1' fill='%23008cff'/%3E%3Ccircle cx='105' cy='11' r='4.1' fill='%23ffd21c'/%3E%3Ccircle cx='135' cy='13' r='4.1' fill='%23ff32ce'/%3E%3C/g%3E%3Cg fill='%23fff' opacity='.8'%3E%3Ccircle cx='13.5' cy='12.5' r='1'/%3E%3Ccircle cx='43.5' cy='9.5' r='1'/%3E%3Ccircle cx='73.5' cy='12.5' r='1'/%3E%3Ccircle cx='103.5' cy='9.5' r='1'/%3E%3Ccircle cx='133.5' cy='11.5' r='1'/%3E%3C/g%3E%3C/svg%3E");
+ background-size:156px 20px;
+ animation:festive-lights-glow 2.8s ease-in-out infinite;
+ filter:drop-shadow(0 0 3px rgba(255,255,255,.12));
 }
 header::after{
- bottom:0;height:10px;
+ bottom:0;
  background-image:
-  linear-gradient(180deg,transparent 0 3px,#263126 3px 4px,transparent 4px),
-  radial-gradient(ellipse at center,#fff 0 7%,#65ff35 15% 35%,rgba(101,255,53,.65) 42%,transparent 75%),
-  radial-gradient(ellipse at center,#fff 0 7%,#ff5555 15% 35%,rgba(255,45,65,.65) 42%,transparent 75%),
-  radial-gradient(ellipse at center,#fff 0 7%,#55c9ff 15% 35%,rgba(85,201,255,.65) 42%,transparent 75%),
-  radial-gradient(ellipse at center,#fff 0 7%,#ffd45a 15% 35%,rgba(255,212,90,.65) 42%,transparent 75%);
- background-size:100% 10px,48px 10px,48px 10px,48px 10px,48px 10px;
- background-position:0 0,0 0,12px 0,24px 0,36px 0;
- animation:christmas-colour-cycle-reverse 4.2s ease-in-out infinite,christmas-twinkle-bottom 1.35s ease-in-out infinite alternate;
- filter:drop-shadow(0 0 3px rgba(255,255,255,.2));
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='156' height='20' viewBox='0 0 156 20'%3E%3Cpath d='M0 4 Q19 15 39 7 T78 7 T117 7 T156 4' fill='none' stroke='%23110e0d' stroke-width='1.8'/%3E%3Cg stroke='%230d0c0b' stroke-width='1'%3E%3Cpath d='M15 9v3m30-5v3m30 0v3m30-3v3m30-2v3'/%3E%3C/g%3E%3Cg stroke='%230b0b0b' stroke-width='.8'%3E%3Ccircle cx='15' cy='14' r='4.1' fill='%2300d84a'/%3E%3Ccircle cx='45' cy='11' r='4.1' fill='%23008cff'/%3E%3Ccircle cx='75' cy='14' r='4.1' fill='%23ffd21c'/%3E%3Ccircle cx='105' cy='11' r='4.1' fill='%23ff32ce'/%3E%3Ccircle cx='135' cy='13' r='4.1' fill='%23ff2525'/%3E%3C/g%3E%3Cg fill='%23fff' opacity='.8'%3E%3Ccircle cx='13.5' cy='12.5' r='1'/%3E%3Ccircle cx='43.5' cy='9.5' r='1'/%3E%3Ccircle cx='73.5' cy='12.5' r='1'/%3E%3Ccircle cx='103.5' cy='9.5' r='1'/%3E%3Ccircle cx='133.5' cy='11.5' r='1'/%3E%3C/g%3E%3C/svg%3E");
+ background-size:156px 20px;
+ animation:festive-lights-glow-reverse 3.2s ease-in-out infinite;
+ filter:drop-shadow(0 0 3px rgba(255,255,255,.12));
 }
-@keyframes christmas-colour-cycle{0%,100%{filter:hue-rotate(0deg) brightness(1) drop-shadow(0 0 3px rgba(255,255,255,.25))}50%{filter:hue-rotate(38deg) brightness(1.55) drop-shadow(0 0 7px rgba(255,255,255,.48))}}
-@keyframes christmas-colour-cycle-reverse{0%,100%{filter:hue-rotate(0deg) brightness(1.1) drop-shadow(0 0 3px rgba(255,255,255,.2))}50%{filter:hue-rotate(-32deg) brightness(1.6) drop-shadow(0 0 7px rgba(255,255,255,.4))}}
-@keyframes christmas-twinkle{0%{opacity:.55}22%{opacity:1}48%{opacity:.72}73%{opacity:1}100%{opacity:.68}}
-@keyframes christmas-twinkle-bottom{0%{opacity:1}30%{opacity:.58}58%{opacity:1}82%{opacity:.72}100%{opacity:1}}
-@media(prefers-reduced-motion:reduce){header::before,header::after{animation:none;opacity:.9;filter:none}}
+@keyframes festive-lights-glow{
+ 0%,100%{opacity:.78;filter:brightness(.82) drop-shadow(0 0 2px rgba(255,255,255,.12))}
+ 35%{opacity:1;filter:brightness(1.28) drop-shadow(0 0 6px rgba(255,255,255,.4))}
+ 60%{opacity:.88;filter:brightness(.98) drop-shadow(0 0 3px rgba(255,255,255,.2))}
+}
+@keyframes festive-lights-glow-reverse{
+ 0%,100%{opacity:1;filter:brightness(1.22) drop-shadow(0 0 5px rgba(255,255,255,.3))}
+ 45%{opacity:.72;filter:brightness(.78) drop-shadow(0 0 2px rgba(255,255,255,.1))}
+ 75%{opacity:1;filter:brightness(1.15) drop-shadow(0 0 5px rgba(255,255,255,.3))}
+}
+@media(prefers-reduced-motion:reduce){header::before,header::after{animation:none;opacity:1;filter:none}}
