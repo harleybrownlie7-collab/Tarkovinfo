@@ -117,6 +117,7 @@ The flea-market history table uses the same `GAME_DB` D1 binding. To set up or u
 
 1. `migrations/0002_flea_market_history.sql` (safe to re-run; it uses `IF NOT EXISTS`).
 2. `migrations/0003_remove_duplicate_flea_index.sql` (removes a secondary index already covered by the table primary key).
+3. `migrations/0004_flea_latest_prices.sql` (creates and backfills a compact latest-price table so analysis and collection do not need to group the full history table for every lookup).
 
 The second migration is a database change and must be run in the D1 Console; deploying the website code alone does not apply it.
 
