@@ -128,6 +128,14 @@ async function collect(db) {
       ).bind(cutoff).run();
       if (!result.meta?.changes || result.meta.changes < 5000) break;
     }
+    // The latest table is intentionally compact, but must not keep prices for
+    // items that have disappeared from the upstream feed indefinitely.
+    try {
+      await db.prepare("DELETE FROM flea_latest_prices WHERE observed_at < ?").bind(cutoff).run();
+    } catch (error) {
+      // Migration 0004 may not have been applied yet; history cleanup still proceeds.
+      if (!String(error?.message || error).includes("flea_latest_prices")) throw error;
+    }
   }
   return { ok: true, collectedAt: now, modes: results, retentionDays: 7 };
 }
