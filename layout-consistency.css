@@ -1,5 +1,5 @@
 /* TarkovInfo shared layout — one consistent shell for every database page. */
-:root{--site-width:1380px;--site-gutter:24px;--accent:#c56bff;--accent-bright:#dfaaff;--accent-deep:#7136a8;--text:#f1e8fa;--muted:#b5a5c4}
+:root{--site-width:1380px;--site-gutter:24px;--accent:#39f000;--accent-bright:#65ff35;--accent-deep:#168b00;--text:#f1e8fa;--muted:#b5a5c4}
 *{box-sizing:border-box}html{min-width:320px;scroll-behavior:smooth}body{min-height:100svh}
 header{position:sticky;top:0;z-index:1000;width:100%;background:rgba(15,11,18,.96);border-bottom:1px solid #3e3446;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 header .nav,header nav.nav{width:min(var(--site-width),calc(100% - 2 * var(--site-gutter)));max-width:var(--site-width);min-height:0;margin:0 auto;padding:14px 0 13px;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-rows:auto auto;align-items:center;column-gap:16px;row-gap:13px}
@@ -7,12 +7,12 @@ header .nav>.brand,header nav.nav>.brand{grid-column:1;grid-row:1;display:flex;f
 header .brand-title{display:block;font-size:20px;line-height:1.15;letter-spacing:2px}
 header .brand-credit,header .donation-credit{display:block;margin:0;color:#c9bdcf;font-size:10px;font-weight:650;line-height:1.25;letter-spacing:.4px;text-decoration:none}
 header .donation-credit{color:var(--accent)}
-header .discord-link,header .support-link{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:5px 9px;border:1px solid #62467a;border-radius:4px;background:#39f00012;color:#d9ffd0;text-decoration:none;font-size:9px;font-weight:800;letter-spacing:.8px;white-space:nowrap}
+header .discord-link,header .support-link{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:5px 9px;border:1px solid #347d24;border-radius:4px;background:#39f00012;color:#d9ffd0;text-decoration:none;font-size:9px;font-weight:800;letter-spacing:.8px;white-space:nowrap}
 header .discord-link{grid-column:2;grid-row:1}header .support-link{grid-column:3;grid-row:1}
 header .discord-link:hover,header .support-link:hover{border-color:var(--accent);background:#39f00024;color:#fff}
 header .navlinks,header nav.nav>.navlinks{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:36px;gap:6px;width:100%;min-width:0;margin:0;padding:0}
 header .navlinks a,header nav.nav>.navlinks a{display:flex;align-items:center;justify-content:center;min-width:0;min-height:36px;height:36px;padding:0 7px;margin:0;border:1px solid transparent;border-radius:4px;color:var(--muted);background:rgba(255,255,255,.018);font-size:11px;font-weight:750;line-height:1.1;text-align:center;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .16s,border-color .16s,color .16s}
-header .navlinks a:hover,header .navlinks a:focus-visible{color:var(--text);border-color:#72538a;background:#2b2034;outline:none}
+header .navlinks a:hover,header .navlinks a:focus-visible{color:var(--text);border-color:#347d24;background:#2b2034;outline:none}
 header .navlinks a.active,header .navlinks a[aria-current="page"]{color:#f5eaff;border-color:var(--accent);background:linear-gradient(135deg,rgba(191,139,237,.22),rgba(191,139,237,.08));box-shadow:inset 0 -2px 0 var(--accent)}
 main{width:min(var(--site-width),calc(100% - 2 * var(--site-gutter)));max-width:var(--site-width);min-height:calc(100svh - 190px);margin:0 auto;padding:30px 0 72px}
 main>.hero{max-width:100%;min-height:160px;padding:28px 0 26px}main>.section-head{min-height:48px;margin:28px 0 15px}
@@ -32,8 +32,8 @@ footer{width:100%;margin:0;padding:24px 18px;text-align:center}
 /* Brighter, cleaner navigation tabs across the whole site. */
 header .navlinks a,header nav.nav>.navlinks a{
   position:relative;
-  border:1px solid #493b55;
-  border-bottom-color:#5a4569;
+  border:1px solid #28651c;
+  border-bottom-color:#347d24;
   border-radius:5px;
   color:#d8cfe0;
   background:linear-gradient(180deg,rgba(111,79,132,.24),rgba(49,37,59,.48));
@@ -41,16 +41,16 @@ header .navlinks a,header nav.nav>.navlinks a{
 }
 header .navlinks a:hover,header .navlinks a:focus-visible{
   color:#fff;
-  border-color:#b987df;
+  border-color:#65ff35;
   background:linear-gradient(180deg,rgba(155,104,190,.38),rgba(75,51,91,.72));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 12px rgba(191,139,237,.16);
   transform:translateY(-1px);
 }
 header .navlinks a.active,header .navlinks a[aria-current="page"]{
   color:#fff;
-  border-color:#c99be9;
+  border-color:#65ff35;
   background:linear-gradient(180deg,rgba(153,102,190,.46),rgba(75,48,91,.82));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 #d2a5f2,0 0 13px rgba(191,139,237,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 #65ff35,0 0 13px rgba(191,139,237,.18);
 }
 @media(prefers-reduced-motion:no-preference){
   header .navlinks a{transition:background .18s,border-color .18s,color .18s,box-shadow .18s,transform .18s}
@@ -59,12 +59,12 @@ header .navlinks a.active,header .navlinks a[aria-current="page"]{
 /* Lock the wordmark to one identical size and alignment on every page. */
 header .nav>.brand,header nav.nav>.brand{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important;min-width:0!important;margin:0!important;padding:0!important;line-height:1!important}
 header .nav>.brand .brand-title,header nav.nav>.brand .brand-title{display:block!important;margin:0!important;padding:0!important;font-family:Arial,Helvetica,sans-serif!important;font-size:20px!important;font-weight:950!important;line-height:1.15!important;letter-spacing:2px!important;color:#39f000!important;text-transform:uppercase!important;white-space:nowrap!important}
-header .nav>.brand .brand-credit,header nav.nav>.brand .brand-credit{display:block!important;margin:0!important;padding:0!important;font-family:Arial,Helvetica,sans-serif!important;font-size:10px!important;font-weight:650!important;line-height:1.2!important;letter-spacing:.5px!important;color:#c9a9df!important;opacity:1!important;text-transform:none!important;white-space:nowrap!important}
+header .nav>.brand .brand-credit,header nav.nav>.brand .brand-credit{display:block!important;margin:0!important;padding:0!important;font-family:Arial,Helvetica,sans-serif!important;font-size:10px!important;font-weight:650!important;line-height:1.2!important;letter-spacing:.5px!important;color:#d9ffd0!important;opacity:1!important;text-transform:none!important;white-space:nowrap!important}
 
 /* Collapsible navigation control */
 header .nav>.nav-toggle{
   grid-column:4;grid-row:1;justify-self:end;align-self:center;
-  min-height:30px;padding:5px 10px;border:1px solid #62467a;border-radius:4px;
+  min-height:30px;padding:5px 10px;border:1px solid #347d24;border-radius:4px;
   background:#39f00012;color:#d9ffd0;font-size:9px;font-weight:850;
   letter-spacing:.7px;white-space:nowrap;cursor:pointer;
 }
@@ -84,7 +84,7 @@ header .nav>.navlinks:not([hidden]){display:grid}
 
 
 /* Consistent item thumbnails across item-bearing database sections. */
-.tarkov-item-thumb{width:34px;height:34px;min-width:34px;object-fit:contain;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;border:1px solid #493b55;border-radius:4px;background:#100c13;padding:2px}
+.tarkov-item-thumb{width:34px;height:34px;min-width:34px;object-fit:contain;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;border:1px solid #28651c;border-radius:4px;background:#100c13;padding:2px}
 .tarkov-item-thumb-empty{color:#9e94a6;font-size:13px}
 .tarkov-item-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:4px 7px;margin:3px 5px 3px 0;border:1px solid #3e3446;border-radius:5px;background:#17121b;color:#e9e3ee;font-size:11px;line-height:1.25;vertical-align:middle}
 .tarkov-item-chip>span:not(.tarkov-item-thumb){overflow-wrap:anywhere}
@@ -155,7 +155,7 @@ main textarea:focus-visible,header a:focus-visible{
 /* PWA install control sits directly beside Discord in the shared header. */
 header .nav>.install-app-nav{
   grid-column:3;grid-row:1;display:inline-flex;align-items:center;justify-content:center;
-  min-height:30px;padding:5px 9px;border:1px solid #62467a;border-radius:4px;
+  min-height:30px;padding:5px 9px;border:1px solid #347d24;border-radius:4px;
   background:#39f00012;color:#d9ffd0;font-size:9px;font-weight:800;
   letter-spacing:.8px;white-space:nowrap;cursor:pointer;
 }
@@ -223,7 +223,7 @@ main a:not(.button):not(.btn){text-underline-offset:3px}
 main a:focus-visible,main button:focus-visible,
 main input:focus-visible,main select:focus-visible,
 main textarea:focus-visible,header a:focus-visible{
-  outline:2px solid #dfaaff;
+  outline:2px solid #65ff35;
   outline-offset:3px;
 }
 main table{border-collapse:separate;border-spacing:0}
