@@ -32,7 +32,7 @@ async function checkVersion(){
  if(checking||document.visibilityState==="hidden")return;
  checking=true;
  try{
-  const response=await fetch("/api/app-version",{cache:"no-store",headers:{"Accept":"application/json"}});
+  const response=await fetch("/api/app-version?check="+Date.now(),{cache:"no-store",headers:{"Accept":"application/json","Cache-Control":"no-cache"}});
   if(!response.ok)return;
   const data=await response.json();
   if(!data||!data.version)return;
@@ -44,15 +44,9 @@ async function checkVersion(){
  }catch(error){console.debug("TarkovInfo update check unavailable",error);}
  finally{checking=false;}
 }
-if("serviceWorker"in navigator){
- window.addEventListener("load",()=>{
-  navigator.serviceWorker.register("/service-worker.js",{scope:"/",updateViaCache:"none"}).then(registration=>{registration.update().catch(()=>{});window.setInterval(()=>registration.update().catch(()=>{}),60000);}).catch(error=>console.warn("TarkovInfo app setup unavailable:",error));
-  checkVersion();
-  window.setInterval(checkVersion,60000);
-  window.addEventListener("focus",checkVersion);
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkVersion();});
- });
-}
+function startUpdateChecks(){checkVersion();window.setInterval(checkVersion,60000);window.addEventListener("focus",checkVersion);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkVersion();});}
+if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("/service-worker.js",{scope:"/",updateViaCache:"none"}).then(registration=>{registration.update().catch(()=>{});window.setInterval(()=>registration.update().catch(()=>{}),60000);}).catch(error=>console.warn("TarkovInfo app setup unavailable:",error));});}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",startUpdateChecks,{once:true});else startUpdateChecks();
 
 let deferredInstallPrompt=null;
 let installHelpOpen=false;
