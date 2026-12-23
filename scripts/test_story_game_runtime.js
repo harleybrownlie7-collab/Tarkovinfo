@@ -464,7 +464,8 @@ for (const [map, nodes] of Object.entries(routes)) {
     if (!nodes[Number(node)]) failed.push(map + ": exit definitions reference missing node " + node);
   }
   const spawnNodes = map === "Customs" ? [0, 1, 5] : [0, 2, 4, 6, 8];
-  const usableExtractionNodes = (extractionNodes[map] || []).filter(node => (exits[map]?.[node] || []).some(index => Number.isInteger(index) && index >= 0 && index < options.length));
+  const mapExitOptions = vm.runInNewContext("(" + exitOptionsSource + ")", {raidMapName:()=>map})();
+  const usableExtractionNodes = (extractionNodes[map] || []).filter(node => (exits[map]?.[node] || []).some(index => Number.isInteger(index) && index >= 0 && index < mapExitOptions.length));
   for (const spawn of spawnNodes) {
     const seen = new Set([spawn]), queue = [spawn];
     while (queue.length) {
