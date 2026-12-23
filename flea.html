@@ -194,6 +194,22 @@ function openHistoryDb(){
 }
 async function readHistory(item){
  const db=await openHistoryDb(),mode=state.mode,itemId=historyItemId(item),cutoff=Date.now()-7*24*60*60*1000;
+ // One-time migration preserves this browser's existing localStorage readings, trimmed to seven days.
+ const legacyKey="tarkovinfo-flea-history:"+mode+":"+itemId;
+ let legacy=[];
+ try{legacy=JSON.parse(localStorage.getItem(legacyKey)||"[]")}catch{legacy=[]}
+ if(Array.isArray(legacy)&&legacy.length){
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction(HISTORY_STORE,"readwrite"),store=tx.objectStore(HISTORY_STORE);
+   legacy.filter(point=>Number(point.time)>=cutoff&&Number(point.price)>0).forEach(point=>{
+    const time=Number(point.time),price=Number(point.price);
+    store.put({key:mode+"|"+itemId+"|"+time,mode,itemId,time,price});
+   });
+   tx.oncomplete=()=>{try{localStorage.removeItem(legacyKey)}catch{}resolve()};
+   tx.onerror=()=>reject(tx.error||new Error("Could not migrate existing browser price history"));
+   tx.onabort=()=>reject(tx.error||new Error("Browser history migration was aborted"));
+  });
+ }
  return new Promise((resolve,reject)=>{
   const tx=db.transaction(HISTORY_STORE,"readonly"),request=tx.objectStore(HISTORY_STORE).index("itemMode").getAll(IDBKeyRange.only([mode,itemId]));
   request.onsuccess=()=>resolve((request.result||[]).filter(point=>Number(point.time)>=cutoff&&Number(point.price)>0).sort((a,b)=>a.time-b.time));
