@@ -7,13 +7,13 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0d0a10",
-  "theme_color": "#0f0c12",
+  "background_color": "#080d08",
+  "theme_color": "#080d08",
   "icons": [
     {
-      "src": "/assets/tarkovinfo-favicon.svg",
+      "src": "/b2a775f6-23ef-40d7-84d8-3bad4ce8f1a8.png",
       "sizes": "any",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
