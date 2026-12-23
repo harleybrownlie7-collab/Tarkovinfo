@@ -502,7 +502,7 @@ header{position:sticky;top:0;z-index:30;background:#0d0a10f5;border-bottom:1px s
   el("questMap").innerHTML='<option value="">All maps</option>';
   el("questTrader").innerHTML='<option value="">All traders</option>';
   updateProgress();
-  const endpoints=[mode+"/tasks",mode+"/maps",mode+"/traders",mode+"/items"];
+  const endpoints=[mode+"/tasks",mode+"/maps",mode+"/traders"];
   const responses=await Promise.allSettled(endpoints.map(fetchFeed));
   if(el("modeSelect").value!==mode)return;
   const errors=[];
@@ -533,14 +533,8 @@ header{position:sticky;top:0;z-index:30;background:#0d0a10f5;border-bottom:1px s
    updateProgress();
    return;
   }
-  if(responses[3]?.status==="fulfilled"){
-   const payload=responses[3].value||{};
-   state.items=asList(payload.items??payload.data?.items??payload).filter(item=>item&&typeof item==="object");
-   buildItemIndex();
-  }else{
-   state.items=[];state.itemIndex={};
-   console.warn("Item names unavailable for quest rewards:",responses[3]?.reason);
-  }
+  // Item lookup is optional and must never delay the main quest database.
+  state.items=[];state.itemIndex={};
   if(!state.maps.length&&responses[1].status==="rejected")console.warn("Map metadata unavailable; showing quests without grouping where maps cannot be resolved.");
   const previous=el("questMap").value;
   el("questMap").innerHTML='<option value="">All maps</option>'+state.maps.map(map=>'<option value="'+safe(map.name)+'">'+safe(map.name)+'</option>').join("");
@@ -549,6 +543,13 @@ header{position:sticky;top:0;z-index:30;background:#0d0a10f5;border-bottom:1px s
   state.loaded=true;
   el("loadStatus").innerHTML="<strong>"+(mode==="pve"?"PvE":mode==="pvp-season"?"PvP Season":"PvP")+" QUEST DATA LOADED</strong> · "+state.tasks.length+" tasks · "+new Set(state.tasks.map(traderName).filter(name=>name!=="Trader not listed")).size+" traders"+(errors.length?" · "+safe(errors.join(" · ")):"");
   render();
+  // Load the item catalogue in the background so quests appear immediately.
+  fetchFeed(mode+"/items").then(payload=>{
+   if(state.mode!==mode)return;
+   state.items=asList(payload?.items??payload?.data?.items??payload).filter(item=>item&&typeof item==="object");
+   buildItemIndex();
+   render();
+  }).catch(error=>console.warn("Quest reward item-name lookup unavailable:",error));
   el("refreshButton").disabled=false;el("refreshButton").textContent="REFRESH QUEST DATABASE";
  }
  el("questSearch").addEventListener("input",render);
