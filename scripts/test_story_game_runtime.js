@@ -321,7 +321,7 @@ if(missionHistoryState.flags.missionHistory.some(x=>x.chapter===7))failed.push("
 const fightState={raidCover:false,raidWeather:["CLEAR"],raidEvent:null,mag:5,ammoReserve:0,magSize:30,stats:{},weapon:"Makarov PM",injuries:{},health:440};
 let retaliation=0,xpAwarded=0,itemsAwarded=0;
 const randomValues=[0,0.5,0.99];let randomIndex=0;
-const fightSandbox={g:fightState,log:()=>{},damage:()=>{retaliation++},loadNextAmmoStack:()=>false,setWeaponCondition:()=>{},weaponCondition:()=>100,WEAPON_STATS:{"Makarov PM":{damage:26,accuracy:.68}},modBonus:()=>({damage:0,accuracy:0}),ammoInfo:()=>({damage:8,penetration:0,name:"9x18mm PM PST gzh"}),weaponAmmoId:()=>"ammo9",awardXP:()=>{xpAwarded++},BOSS_REWARDS:{},addItem:()=>{itemsAwarded++},Math:{random:()=>randomValues[randomIndex++]??0.99}};
+const fightSandbox={g:fightState,log:()=>{},damage:()=>{retaliation++},loadNextAmmoStack:()=>false,setWeaponCondition:()=>{},weaponCondition:()=>100,WEAPON_STATS:{"Makarov PM":{damage:26,accuracy:.68}},modBonus:()=>({damage:0,accuracy:0}),ammoInfo:()=>({damage:8,penetration:0,name:"9x18mm PM PST gzh"}),weaponAmmoId:()=>"ammo9",awardXP:()=>{xpAwarded++},BOSS_REWARDS:{},addItem:()=>{itemsAwarded++},Math:Object.assign(Object.create(Math),{random:()=>randomValues[randomIndex++]??0.99})};
 const fight=vm.runInNewContext("(" + extractFunction("fight") + ")",fightSandbox);
 const survived=fight("Scav",40);
 if(survived!==false||retaliation!==1||xpAwarded!==0||itemsAwarded!==0||fightState.stats.scavKills)failed.push("a non-lethal hit returns a surviving-enemy result, applies retaliation and grants no kill rewards");
