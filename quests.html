@@ -546,7 +546,7 @@ header{position:sticky;top:0;z-index:30;background:#0d0a10f5;border-bottom:1px s
   // Load the item catalogue in the background so quests appear immediately.
   fetchFeed(mode+"/items").then(payload=>{
    if(state.mode!==mode)return;
-   state.items=asList(payload?.items??payload?.data?.items??payload).filter(item=>item&&typeof item==="object");
+   state.items=payload?.items??payload?.data?.items??payload??{};
    buildItemIndex();
    render();
   }).catch(error=>console.warn("Quest reward item-name lookup unavailable:",error));
