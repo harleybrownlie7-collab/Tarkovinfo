@@ -66,8 +66,13 @@ async function collectMode(db, mode, now) {
     if (!price) continue;
     priced++;
     const previous = latest.get(id);
-    // Keep at most one snapshot per item/mode per hour, matching the collector schedule.
-    if (previous && now - Number(previous.observed_at) < 3600) continue;
+        // Record price movements hourly, but checkpoint unchanged prices only every six hours.
+    // This preserves useful chart history without writing identical rows every hour.
+    if (previous) {
+      const age = now - Number(previous.observed_at);
+      if (age < 3600) continue;
+      if (Number(previous.price) === price && age < 6 * 3600) continue;
+    }
     const fallback = safeText(item.normalizedName, 180).replace(/[-_]+/g, " ") || id;
     const name = translated(item.name, translations, fallback);
     const shortName = translated(item.shortName, translations, name);
