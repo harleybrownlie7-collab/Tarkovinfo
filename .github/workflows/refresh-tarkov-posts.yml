@@ -36,8 +36,17 @@ jobs:
           git add data/tarkov-posts.json data/nikita-posts.json
           git commit -m "Refresh cached official Tarkov social posts"
 
-          # Rebase on the latest main in case another site update landed
-          # while the scheduled feed refresh was running.
-          git fetch origin "${GITHUB_REF_NAME}"
-          git rebase "origin/${GITHUB_REF_NAME}"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          # Site edits can land while the feed is being fetched. Retry
+          # the rebase/push so a fresh feed is not lost to a non-fast-forward.
+          for attempt in 1 2 3; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}"
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              echo "Feed cache pushed successfully on attempt ${attempt}."
+              exit 0
+            fi
+            echo "Push attempt ${attempt} raced with another update; retrying."
+            sleep 2
+          done
+          echo "Could not push feed cache after 3 attempts."
+          exit 1
