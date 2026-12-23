@@ -1,8 +1,20 @@
 {
   "account": "nikgeneburn",
   "source": "https://api.fxtwitter.com/2/profile/nikgeneburn/statuses?count=20",
-  "updated_at": "2026-12-23T00:02:00.826788+00:00",
+  "updated_at": "2026-12-23T11:30:41.046373+00:00",
   "posts": [
+    {
+      "text": "Тарков, детка",
+      "url": "https://x.com/nikgeneburn/status/2135690837342220787",
+      "published": "Wed Dec 23 10:55:49 +0000 2026",
+      "image": "https://pbs.twimg.com/amplify_video_thumb/2135690775606198272/img/xqKA1pad4fF3OuHv.jpg"
+    },
+    {
+      "text": "Oof who is that??",
+      "url": "https://x.com/nikgeneburn/status/2135637165447266387",
+      "published": "Wed Dec 23 07:22:33 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HaNOn_nWEAAu1q7.jpg?name=orig"
+    },
     {
       "text": "ебейшие скрины",
       "url": "https://x.com/nikgeneburn/status/2135442868537852224",
@@ -20,18 +32,6 @@
       "url": "https://x.com/nikgeneburn/status/2135273413237436817",
       "published": "Tue Dec 22 07:17:07 +0000 2026",
       "image": "https://pbs.twimg.com/media/HaIDXrBWcAAgFcV.jpg?name=orig"
-    },
-    {
-      "text": "#UNTARControl",
-      "url": "https://x.com/nikgeneburn/status/2135115720614682690",
-      "published": "Mon Dec 21 20:50:30 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HaF0YcnW4AAkOLX.jpg?name=orig"
-    },
-    {
-      "text": "😂😂",
-      "url": "https://x.com/nikgeneburn/status/2135014859083575612",
-      "published": "Mon Dec 21 14:09:43 +0000 2026",
-      "image": ""
     }
   ]
 }
