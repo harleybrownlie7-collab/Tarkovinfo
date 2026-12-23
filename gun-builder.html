@@ -11,8 +11,8 @@
 <meta name="theme-color" content="#0f0b12"><title>TARKOV INFO | Gun Builder</title>
 <link rel="stylesheet" href="layout-consistency.css?v=collapsible-nav-20261222">
 <style>
-:root{--bg:#0d0a10;--panel:#18131c;--line:#3e3446;--lime:#bf8bed;--text:#e9e3ee;--muted:#9e94a6}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#392d43 0,#0d0a10 58%);color:var(--text);font:15px/1.5 "Segoe UI",Arial,sans-serif}
+:root{--bg:#0d0a10;--panel:#18131c;--line:#3e3446;--lime:#39f000;--text:#e9e3ee;--muted:#9e94a6}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#172315 0,#0d0a10 58%);color:var(--text);font:15px/1.5 "Segoe UI",Arial,sans-serif}
 header{position:sticky;top:0;z-index:10;background:#0f0b12ef;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
 .nav{max-width:1380px;margin:auto;padding:14px 22px;display:flex;align-items:center;gap:28px}.brand{font-weight:950;letter-spacing:2px;font-size:20px;color:var(--lime);white-space:nowrap}.brand span{color:#efe9f4}.navlinks{display:flex;gap:22px;flex:1}.nav a{color:var(--muted);text-decoration:none}.nav a:hover{color:var(--lime)}
 main{max-width:1380px;margin:auto;padding:28px 22px 70px}.hero{padding:25px 0 28px}.eyebrow{font-size:11px;color:var(--lime);letter-spacing:3px;font-weight:850}.hero h1{font-size:clamp(34px,5vw,58px);line-height:1;margin:10px 0}.hero p{color:var(--muted);max-width:720px;margin:0}
@@ -28,14 +28,14 @@ main{max-width:1380px;margin:auto;padding:28px 22px 70px}.hero{padding:25px 0 28
 /* SITE-WIDE TWO-ROW NAVIGATION */
 header{position:sticky;top:0;z-index:30;background:#0d0a10f5;border-bottom:1px solid #3e3446;backdrop-filter:blur(12px)}
 .nav{width:100%;max-width:none;margin:0;padding:17px 20px 8px;display:grid;grid-template-columns:minmax(180px,1fr) auto auto;grid-template-rows:auto auto;align-items:center;column-gap:16px;row-gap:12px}
-.brand{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:flex-start;font-weight:950;letter-spacing:2px;font-size:22px;line-height:1.1;color:var(--accent,var(--lime,#bf8bed));white-space:nowrap;text-decoration:none}
+.brand{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:flex-start;font-weight:950;letter-spacing:2px;font-size:22px;line-height:1.1;color:var(--accent,var(--lime,#39f000));white-space:nowrap;text-decoration:none}
 .brand .brand-title,.brand span:first-child{color:inherit}
 .brand-credit{display:block;margin-top:3px;color:#b99acb;font-size:10px;font-weight:650;letter-spacing:.5px;line-height:1.1;text-decoration:none;text-transform:none;opacity:.95}
 .navlinks{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;min-width:0}
 .navlinks a{display:flex;align-items:center;justify-content:center;min-width:0;min-height:36px;padding:8px 6px;background:#141119;border:1px solid #19151f;border-radius:4px;color:var(--muted,#9e94a6);text-align:center;text-decoration:none;font-size:11px;font-weight:750;white-space:nowrap;transition:border-color .15s,background .15s,color .15s}
 .navlinks a:hover{border-color:#c99a36;background:#211b20;color:#f1d28a}
-.navlinks a.active{color:var(--accent,var(--lime,#bf8bed));border-bottom:2px solid var(--accent,var(--lime,#bf8bed));padding-bottom:6px}
-.discord-link,.support-link{grid-row:1;display:inline-flex;align-items:center;justify-content:center;padding:8px 10px;border:1px solid #62467a;border-radius:4px;background:#bf8bed14;color:#d5b0f5;text-decoration:none;font-size:9px;font-weight:850;letter-spacing:.7px;white-space:nowrap}
+.navlinks a.active{color:var(--accent,var(--lime,#39f000));border-bottom:2px solid var(--accent,var(--lime,#39f000));padding-bottom:6px}
+.discord-link,.support-link{grid-row:1;display:inline-flex;align-items:center;justify-content:center;padding:8px 10px;border:1px solid #62467a;border-radius:4px;background:#39f00014;color:#d9ffd0;text-decoration:none;font-size:9px;font-weight:850;letter-spacing:.7px;white-space:nowrap}
 .discord-link{grid-column:2}.support-link{grid-column:3}
 @media(max-width:900px){.nav{padding:14px 12px 8px;column-gap:9px}.navlinks{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.navlinks a{font-size:11px;min-height:34px}.brand{font-size:19px}}
 @media(max-width:520px){.nav{grid-template-columns:minmax(0,1fr) auto auto;padding:12px 8px 7px;row-gap:9px}.brand{font-size:16px}.brand-credit{font-size:9px}.discord-link,.support-link{font-size:8px;padding:7px 6px}.navlinks{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.navlinks a{font-size:10px;min-height:32px;padding:6px 3px}}
