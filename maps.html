@@ -681,6 +681,31 @@ else {
  viewer.addEventListener("load",()=>{loadLiveData();setInterval(()=>{if(!document.hidden)loadLiveData()},30*60*1000);},{once:true});
  document.body.appendChild(viewer);
 }
+
+// Hide accidental raw map-debug metadata if a map asset or viewer injects it.
+// The map IDs and area definitions remain in memory and continue powering markers.
+(function hideRawMapDebugMetadata(){
+ const debugLine=/^Map:\s*[a-f0-9-]{20,}\s*[·|•-]\s*Areas:\s*[A-Za-z0-9_,. -]+$/i;
+ function clean(root){
+  const nodes=root.querySelectorAll?root.querySelectorAll("body *"):[];
+  for(const node of nodes){
+   if(node.children.length)continue;
+   const value=(node.textContent||"").trim();
+   if(debugLine.test(value)){
+    const wrapper=node.closest(".map-meta,.map-message,.map-debug,.debug-info")||node;
+    wrapper.remove();
+   }
+  }
+ }
+ clean(document);
+ const observer=new MutationObserver(records=>{
+  for(const record of records)for(const node of record.addedNodes){
+   if(node.nodeType===Node.ELEMENT_NODE)clean(node);
+   else if(node.nodeType===Node.TEXT_NODE&&debugLine.test((node.textContent||"").trim()))node.parentElement?.remove();
+  }
+ });
+ observer.observe(document.body,{childList:true,subtree:true});
+})();
 </script><script src="visitor-counter.js?v=20261220-v1" defer></script>
 <script src="nav-collapse.js?v=20261222" defer></script>
 </body></html>
