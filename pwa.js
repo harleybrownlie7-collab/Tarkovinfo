@@ -2,6 +2,7 @@
 const VERSION_KEY="tarkovinfo-installed-version";
 let updateVersion=null;
 let checking=false;
+let noticeShown=false;
 function addNotice(){
  if(document.getElementById("tarkovinfo-app-update"))return;
  const notice=document.createElement("div");
@@ -22,7 +23,10 @@ function addNotice(){
  `;
  document.head.appendChild(style);
  document.body.appendChild(notice);
- notice.querySelector("button").addEventListener("click",()=>window.location.reload());
+ notice.querySelector("button").addEventListener("click",()=>{
+  try{if(updateVersion)localStorage.setItem(VERSION_KEY,updateVersion);}catch{}
+  window.location.reload();
+ });
 }
 async function checkVersion(){
  if(checking||document.visibilityState==="hidden")return;
@@ -36,7 +40,7 @@ async function checkVersion(){
   let previous=null;
   try{previous=localStorage.getItem(VERSION_KEY);}catch{}
   if(!previous){try{localStorage.setItem(VERSION_KEY,current);}catch{}return;}
-  if(previous!==current){updateVersion=current;try{localStorage.setItem(VERSION_KEY,current);}catch{}addNotice();}
+  if(previous!==current){updateVersion=current;if(!noticeShown){noticeShown=true;addNotice();}}
  }catch(error){console.debug("TarkovInfo update check unavailable",error);}
  finally{checking=false;}
 }
@@ -44,7 +48,9 @@ if("serviceWorker"in navigator){
  window.addEventListener("load",()=>{
   navigator.serviceWorker.register("/service-worker.js",{scope:"/",updateViaCache:"none"}).then(registration=>{registration.update().catch(()=>{});window.setInterval(()=>registration.update().catch(()=>{}),60000);}).catch(error=>console.warn("TarkovInfo app setup unavailable:",error));
   checkVersion();
-
+  window.setInterval(checkVersion,60000);
+  window.addEventListener("focus",checkVersion);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkVersion();});
  });
 }
 
