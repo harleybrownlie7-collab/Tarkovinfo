@@ -236,7 +236,7 @@ function drawHistory(){
  for(let i=0;i<=4;i++){
   const value=ceiling*(1-i/4),y=top+plotH*i/4;
   ctx.strokeStyle="#101810";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();
-  ctx.fillStyle="#b8adbf";ctx.fillText(value===0?"₽0":"₽"+(value/1000000).toFixed(0)+"m",left-8,y);
+  ctx.fillStyle="#c3c9c0";ctx.fillText(value===0?"₽0":"₽"+(value/1000000).toFixed(0)+"m",left-8,y);
  }
  const firstTime=cutoff,lastTime=now;
  const xFor=time=>left+(Number(time)-firstTime)/Math.max(1,lastTime-firstTime)*plotW;
