@@ -10,7 +10,20 @@ export async function onRequest(context) {
   const match = url.pathname.match(/^\/game-changes\/(\d{9,})-/);
   if (!match) return context.next();
   const detectedAt = Number(match[1]);
-  if (!Number.isFinite(detectedAt) || Date.now()/1000 - detectedAt >= 12*60*60) return context.next();
+  if (!Number.isFinite(detectedAt) || Date.now()/1000 - detectedAt >= 12*60*60) {
+    const response = await context.next();
+    if (!response || !response.headers.get("content-type")?.includes("text/html")) return response;
+    let html = await response.text();
+    const colours = {
+      "#0f0c12":"#080d08","#392d43":"#172315","#0d0a10":"#080d08",
+      "#e9e3ee":"#f5f7f3","#d5b0f5":"#d9ffd0","#59436d":"#28651c",
+      "#bf8bed":"#65ff35","#1d1722":"#151d14","#141017":"#0b100b",
+      "#3e3446":"#286b1d","#614b75":"#28651c","#100d14":"#080d08",
+      "#332a3b":"#1c2b18","#9e94a6":"#aeb7aa"
+    };
+    for (const [from,to] of Object.entries(colours)) html = html.split(from).join(to);
+    return new Response(html,{status:response.status,statusText:response.statusText,headers:response.headers});
+  }
   const session = await readSession(request, env.DISCORD_SESSION_SECRET);
   if (session) return context.next();
   return new Response(lockedPage(url.pathname), { status: 401, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-store, max-age=0", "Vary": "Cookie" } });
