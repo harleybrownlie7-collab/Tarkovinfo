@@ -91,17 +91,20 @@ h1{width:100%;max-width:100%;font-size:clamp(30px,6.2vw,104px);letter-spacing:-.
 
 /* Wrap the title with one complete string of realistic multicolour Christmas lights. */
 
-/* Festive string woven across the title lettering, not a surrounding frame. */
+/* Cable alternates behind and in front of the title so it looks woven through the lettering. */
 .hero-title-lights{position:relative;isolation:isolate;width:min(100%,1420px);padding:0;margin:-8px auto 0}
-.hero-title-lights h1{position:relative;z-index:1;margin:0}
-.title-intertwined-lights{position:absolute;z-index:2;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.title-intertwined-lights .light-wire{fill:none;stroke:#090b08;stroke-width:3.2;stroke-linecap:round;filter:drop-shadow(0 1px 1px #fff4)}
-.title-intertwined-lights .light-bulbs circle{stroke:#10120e;stroke-width:1.6;filter:drop-shadow(0 0 3px currentColor);animation:letter-bulb-twinkle 1.9s ease-in-out infinite alternate}
+.hero-title-lights h1{position:relative;z-index:2;margin:0}
+.title-wire-back,.title-intertwined-lights{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.title-wire-back{z-index:1}
+.title-wire-back path{fill:none;stroke:#090b08;stroke-width:3.6;stroke-linecap:round;filter:drop-shadow(0 1px 1px #fff5)}
+.title-intertwined-lights{z-index:3}
+.title-intertwined-lights .light-wire-front{fill:none;stroke:#090b08;stroke-width:3.6;stroke-linecap:round;filter:drop-shadow(0 1px 1px #fff5)}
+.title-intertwined-lights .light-bulbs circle{stroke:#10120e;stroke-width:1.6;filter:drop-shadow(0 0 4px currentColor);animation:letter-bulb-twinkle 1.9s ease-in-out infinite alternate}
 .title-intertwined-lights .light-bulbs circle:nth-child(3n){animation-delay:.35s}
 .title-intertwined-lights .light-bulbs circle:nth-child(3n + 1){animation-delay:.8s}
 .title-intertwined-lights .light-bulbs circle:nth-child(3n + 2){animation-delay:1.2s}
 @keyframes letter-bulb-twinkle{0%{opacity:.65;filter:brightness(.85) drop-shadow(0 0 2px currentColor)}100%{opacity:1;filter:brightness(1.45) drop-shadow(0 0 8px currentColor)}}
-@media(max-width:700px){.title-intertwined-lights{inset:2% 0 8%;}.title-intertwined-lights .light-wire{stroke-width:2.4}.title-intertwined-lights .light-bulbs circle{r:4.5}}
+@media(max-width:700px){.title-wire-back path,.title-intertwined-lights .light-wire-front{stroke-width:2.6}.title-intertwined-lights .light-bulbs circle{r:4.5}}
 @media(prefers-reduced-motion:reduce){.title-intertwined-lights .light-bulbs circle{animation:none;opacity:1}}
 
 
@@ -120,7 +123,7 @@ h1{width:100%;max-width:100%;font-size:clamp(30px,6.2vw,104px);letter-spacing:-.
 
 
 <section class="hero-copy">
-<div class="hero-title-lights"><h1><span class="title-line">Escape from Tarkov</span><span class="subtitle">Information</span></h1><svg class="title-intertwined-lights" viewBox="0 0 1200 250" preserveAspectRatio="none" aria-hidden="true"><path class="light-wire" d="M18 130 C65 38 105 218 160 115 S255 30 300 130 S390 220 440 112 S530 28 580 128 S670 220 720 110 S810 30 860 130 S950 218 1000 112 S1090 35 1182 128"/><g class="light-bulbs"><circle cx="58" cy="103" r="6" fill="#ff3030"/><circle cx="120" cy="143" r="6" fill="#39f000"/><circle cx="183" cy="100" r="6" fill="#168bff"/><circle cx="245" cy="92" r="6" fill="#ffd43b"/><circle cx="310" cy="139" r="6" fill="#ff40c8"/><circle cx="375" cy="154" r="6" fill="#ff3030"/><circle cx="440" cy="112" r="6" fill="#39f000"/><circle cx="505" cy="92" r="6" fill="#168bff"/><circle cx="570" cy="128" r="6" fill="#ffd43b"/><circle cx="635" cy="161" r="6" fill="#ff40c8"/><circle cx="700" cy="127" r="6" fill="#ff3030"/><circle cx="765" cy="91" r="6" fill="#39f000"/><circle cx="830" cy="106" r="6" fill="#168bff"/><circle cx="895" cy="145" r="6" fill="#ffd43b"/><circle cx="960" cy="145" r="6" fill="#ff40c8"/><circle cx="1025" cy="107" r="6" fill="#ff3030"/><circle cx="1090" cy="91" r="6" fill="#39f000"/><circle cx="1150" cy="116" r="6" fill="#168bff"/></g></svg></div>
+<div class="hero-title-lights"><svg class="title-wire-back" viewBox="0 0 1200 250" preserveAspectRatio="none" aria-hidden="true"><path d="M18 130 C65 38 105 218 160 115 S255 30 300 130 S390 220 440 112 S530 28 580 128 S670 220 720 110 S810 30 860 130 S950 218 1000 112 S1090 35 1182 128"/></svg><h1><span class="title-line">Escape from Tarkov</span><span class="subtitle">Information</span></h1><svg class="title-intertwined-lights" viewBox="0 0 1200 250" preserveAspectRatio="none" aria-hidden="true"><path class="light-wire-front" d="M45 96 C65 38 105 218 160 115 M245 92 C255 30 300 130 310 139 M375 154 C390 220 440 112 505 92 M570 128 C670 220 720 110 765 91 M830 106 C950 218 1000 112 1025 107 M1090 91 C1095 65 1140 80 1182 128"/><g class="light-bulbs"><circle cx="58" cy="103" r="6" fill="#ff3030"/><circle cx="120" cy="143" r="6" fill="#39f000"/><circle cx="183" cy="100" r="6" fill="#168bff"/><circle cx="245" cy="92" r="6" fill="#ffd43b"/><circle cx="310" cy="139" r="6" fill="#ff40c8"/><circle cx="375" cy="154" r="6" fill="#ff3030"/><circle cx="440" cy="112" r="6" fill="#39f000"/><circle cx="505" cy="92" r="6" fill="#168bff"/><circle cx="570" cy="128" r="6" fill="#ffd43b"/><circle cx="635" cy="161" r="6" fill="#ff40c8"/><circle cx="700" cy="127" r="6" fill="#ff3030"/><circle cx="765" cy="91" r="6" fill="#39f000"/><circle cx="830" cy="106" r="6" fill="#168bff"/><circle cx="895" cy="145" r="6" fill="#ffd43b"/><circle cx="960" cy="145" r="6" fill="#ff40c8"/><circle cx="1025" cy="107" r="6" fill="#ff3030"/><circle cx="1090" cy="91" r="6" fill="#39f000"/><circle cx="1150" cy="116" r="6" fill="#168bff"/></g></svg></div>
 <a class="enter-link" href="news.html">Enter Website</a>
 
 
