@@ -93,35 +93,63 @@ header .nav>.navlinks:not([hidden]){display:grid}
 .craft-image-row,.hideout-image-row{align-items:center}
 
 
-/* Vibrant colour refresh — preserve the existing tab geometry and styling. */
+/* Site-wide green, black and white colour scheme. Colour-only override. */
+:root{
+  --accent:#39f000;
+  --accent-bright:#65ff35;
+  --accent-deep:#168b00;
+  --text:#f5f7f4;
+  --muted:#c3c9c1;
+  --line:#39f000;
+  --type-muted:#c3c9c1;
+  --type-strong:#ffffff;
+}
+body{color:#f5f7f4}
+header{
+  background:rgba(7,12,8,.97);
+  border-bottom-color:#263a25;
+}
+header .nav>.brand .brand-title,header nav.nav>.brand .brand-title,
+header .brand-title,header .donation-credit{color:#55f51b!important}
+header .brand-credit,header .donation-credit{color:#d0d8cd}
+header .discord-link,header .support-link,header .nav>.install-app-nav,
+header .nav>.nav-toggle{
+  border-color:#347d24;
+  background:rgba(57,240,0,.08);
+  color:#d9ffd0;
+}
+header .discord-link:hover,header .support-link:hover,
+header .nav>.install-app-nav:hover,header .nav>.nav-toggle:hover{
+  border-color:#65ff35;background:rgba(57,240,0,.18);color:#fff;
+}
 header .navlinks a,header nav.nav>.navlinks a{
-  color:#e5d7f4;
-  border-color:#55416f;
-  border-bottom-color:#76549a;
-  background:linear-gradient(180deg,rgba(116,66,166,.34),rgba(40,29,57,.72));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 2px 8px rgba(0,0,0,.24);
+  color:#eff5ed;
+  border-color:#28651c;
+  border-bottom-color:#39f000;
+  background:linear-gradient(180deg,rgba(40,170,0,.25),rgba(8,18,8,.9));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 8px rgba(0,0,0,.3);
 }
 header .navlinks a:hover,header .navlinks a:focus-visible{
-  color:#fff;
-  border-color:#c58aff;
-  background:linear-gradient(180deg,rgba(157,82,220,.52),rgba(67,39,94,.88));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 14px rgba(177,91,255,.28);
+  color:#fff;border-color:#65ff35;
+  background:linear-gradient(180deg,rgba(57,240,0,.32),rgba(12,34,8,.96));
+  box-shadow:0 0 12px rgba(57,240,0,.2);
 }
 header .navlinks a.active,header .navlinks a[aria-current="page"]{
-  color:#fff;
-  border-color:#d5a3ff;
-  background:linear-gradient(180deg,rgba(169,91,239,.72),rgba(83,43,126,.94));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -2px 0 #e2bdff,0 0 16px rgba(174,91,255,.38);
+  color:#071006;border-color:#65ff35;
+  background:linear-gradient(180deg,#65ff35,#2fce00);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 14px rgba(57,240,0,.25);
 }
-
-
-/* Site-wide primary purple refresh: colour only, retaining existing components. */
-:root{--accent:#c56bff;--accent-bright:#dfaaff;--accent-deep:#7136a8;--line:#a85be8}
-header .brand-title,header .donation-credit{color:#d99aff}
-.refresh-hint{border-color:#8950b8;background:rgba(166,83,224,.12)}
-.tarkov-item-thumb{border-color:#75439b}
-.tarkov-item-chip{border-color:#68408a;background:#1d1427}
-.tarkov-item-chip>b{color:#d99aff}
+.refresh-hint{border-color:#347d24;background:rgba(57,240,0,.08);color:#e9f4e6}
+.tarkov-item-thumb{border-color:#347d24;background:#090e09}
+.tarkov-item-chip{border-color:#285b20;background:#101810;color:#f0f5ed}
+.tarkov-item-chip>b{color:#65ff35}
+main h1,main h2,main h3,main h4{color:#fff}
+main label,main legend,main th{color:#f4fff0}
+main a:focus-visible,main button:focus-visible,
+main input:focus-visible,main select:focus-visible,
+main textarea:focus-visible,header a:focus-visible{
+  outline-color:#65ff35;
+}
 
 
 /* PWA install control sits directly beside Discord in the shared header. */
