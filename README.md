@@ -111,3 +111,12 @@ Cloudflare's Free plan includes Git-connected Pages deployments and currently li
 ## Disclaimer
 
 TARKOV INTEL is an unofficial fan-made reference and is not affiliated with Battlestate Games. Verify raid conditions and patch-sensitive information in-game.
+### Flea market database optimisation
+
+The flea-market history table uses the same `GAME_DB` D1 binding. To set up or update its indexes, open the `tarkovinfo-game` D1 database Console and run these files in order:
+
+1. `migrations/0002_flea_market_history.sql` (safe to re-run; it uses `IF NOT EXISTS`).
+2. `migrations/0003_remove_duplicate_flea_index.sql` (removes a secondary index already covered by the table primary key).
+
+The second migration is a database change and must be run in the D1 Console; deploying the website code alone does not apply it.
+
