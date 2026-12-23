@@ -313,6 +313,12 @@ function extractFunction(name) {
   }
   throw new Error("Could not isolate function: " + name);
 }
+const missionHistoryFn = vm.runInNewContext("(" + extractFunction("recordCampaignMission") + ")", {g:{flags:{missionHistory:[]}}});
+const missionHistoryState = {flags:{missionHistory:[]}};
+const recordMission = vm.runInNewContext("(" + extractFunction("recordCampaignMission") + ")", {g:missionHistoryState});
+recordMission(1);recordMission(1);recordMission(2);recordMission(6,"ESCAPED");
+if(missionHistoryState.flags.missionHistory.length!==3||missionHistoryState.flags.missionHistory[0].name!=="No Way Out"||missionHistoryState.flags.missionHistory[1].name!=="Dormitory Ghosts"||missionHistoryState.flags.missionHistory[2].status!=="ESCAPED")failed.push("mission history records chapter names, escape status and prevents duplicate chapter entries");
+if(missionHistoryState.flags.missionHistory.some(x=>x.chapter===7))failed.push("free-roam chapter is not recorded as a campaign mission");
 const stashSizeFn = extractFunction("stashSize");
 const sizeSandbox = {itemDisplayName:item=>item.name||"",itemImageKey:value=>String(value||"").toLowerCase().replace(/[^a-z0-9]/g,""),TARKOV_ITEM_DIMENSIONS:{}};
 const stashSize = vm.runInNewContext("(" + stashSizeFn + ")", sizeSandbox);
