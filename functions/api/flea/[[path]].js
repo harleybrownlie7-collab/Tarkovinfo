@@ -96,7 +96,15 @@ async function collect(db) {
   // Retention cleanup is expensive on a large history table; run it once daily, not on every collection.
   const utcHour = new Date(now * 1000).getUTCHours();
   if (utcHour === 3) {
-    await db.prepare("DELETE FROM flea_price_snapshots WHERE observed_at < ?").bind(now - 7 * 86400).run();
+    // Delete expired history in bounded batches so a large cleanup does not
+    // monopolise one D1 statement or risk timing out.
+    const cutoff = now - 7 * 86400;
+    for (let batch = 0; batch < 20; batch++) {
+      const result = await db.prepare(
+        "DELETE FROM flea_price_snapshots WHERE rowid IN (SELECT rowid FROM flea_price_snapshots WHERE observed_at < ? ORDER BY observed_at LIMIT 5000)"
+      ).bind(cutoff).run();
+      if (!result.meta?.changes || result.meta.changes < 5000) break;
+    }
   }
   return { ok: true, collectedAt: now, modes: results, retentionDays: 7 };
 }
