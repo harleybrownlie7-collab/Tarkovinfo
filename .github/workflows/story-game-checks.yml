@@ -48,11 +48,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate campaign, map coverage and cloud saves
+      - name: Validate campaign, map coverage and local saves
         run: python scripts/test_story_game.py
       - name: Simulate every story choice and validate transitions
         run: node scripts/test_story_game_runtime.js
-      - name: Verify separate player accounts and cloud saves
+      - name: Verify legacy account import isolation
         run: node scripts/test_game_account_isolation.js
       - name: Verify shared site navigation and page links
         run: python scripts/test_site_consistency.py
