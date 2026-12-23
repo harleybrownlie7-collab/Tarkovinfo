@@ -659,7 +659,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord,staticBossMarkers=[]){
 
  for(const lock of recordsOf(record.locks)){
   const id=typeof lock.key==="string"?lock.key:lock.key?.id,keyItem=live.items?.[id];
-  popupMarker(groups.lock,lock.position,"#a78bfa",keyItem?.name||"Locked door",keyItem?.name?"Key required":"Key information not loaded",7);
+  popupMarker(groups.lock,lock.position,"#39f000",keyItem?.name||"Locked door",keyItem?.name?"Key required":"Key information not loaded",7);
  }
  for(const item of recordsOf(record.lootContainers)){
   const ref=item.lootContainer,id=typeof ref==="object"?ref?.id:ref;
@@ -672,7 +672,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord,staticBossMarkers=[]){
  for(const task of recordsOf(live.tasks))for(const objective of recordsOf(task.objectives)){
   for(const location of recordsOf(objective.possibleLocations)){
    if(String(location.map?.id||location.map||"")!==mapId)continue;
-   for(const position of recordsOf(location.positions))popupMarker(groups.quest,position,taskIsComplete(task)?"#94a3b8":"#8b5cf6",task.name||"Quest objective",(taskIsComplete(task)?"COMPLETED · ":"")+(objective.description||""),7);
+   for(const position of recordsOf(location.positions))popupMarker(groups.quest,position,taskIsComplete(task)?"#94a3b8":"#65ff35",task.name||"Quest objective",(taskIsComplete(task)?"COMPLETED · ":"")+(objective.description||""),7);
   }
   for(const zone of recordsOf(objective.zones)){
    if(String(zone.map?.id||zone.map||"")===mapId)popupMarker(groups.quest,zone.position,taskIsComplete(task)?"#7e8b79":"#f0e66a",task.name||"Quest objective",(taskIsComplete(task)?"COMPLETED · ":"")+(objective.description||zone.name||""),8);
