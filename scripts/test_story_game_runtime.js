@@ -452,5 +452,9 @@ for (const [map, nodes] of Object.entries(routes)) {
 }
 console.log("Map route connectivity and extraction-node checks:", Object.keys(routes).length, "maps checked");
 
+medState.raidActive=true;medState.raidSeconds=10;medState.inventory=[{id:"army_bandage",qty:1}];medState.injuries={bleeding:true,fracture:false,pain:false};useMed("army_bandage");if(medState.injuries.bleeding||medState.inventory.some(x=>x.id==="army_bandage"))failed.push("Army Bandage stops raid bleeding and is consumed");
+medState.inventory=[{id:"esmarch",qty:1}];medState.injuries={bleeding:true,fracture:false,pain:false};useMed("esmarch");if(medState.injuries.bleeding||medState.inventory.some(x=>x.id==="esmarch"))failed.push("Esmarch stops raid bleeding and is consumed");
+medState.inventory=[{id:"cms",qty:1}];medState.injuries={bleeding:false,fracture:true,pain:false};useMed("cms");if(medState.injuries.fracture||medState.inventory.some(x=>x.id==="cms"))failed.push("CMS kit treats raid fracture and is consumed");
+medState.inventory=[{id:"ibuprofen",qty:1}];medState.injuries={bleeding:false,fracture:true,pain:false};useMed("ibuprofen");if(!medState.injuries.pain||medState.painkillerUntil!==310||medState.inventory.some(x=>x.id==="ibuprofen"))failed.push("Ibuprofen suppresses raid pain for five minutes and is consumed");
 if (failed.length) { console.error("Choice simulation failures ("+failed.length+"):");for(const item of failed.slice(0,40))console.error(" - "+item);process.exit(1); }
 console.log("All story choices executed without runtime errors or invalid scene transitions.");
