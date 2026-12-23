@@ -7,9 +7,9 @@ header .nav>.brand,header nav.nav>.brand{grid-column:1;grid-row:1;display:flex;f
 header .brand-title{display:block;font-size:20px;line-height:1.15;letter-spacing:2px}
 header .brand-credit,header .donation-credit{display:block;margin:0;color:#c9bdcf;font-size:10px;font-weight:650;line-height:1.25;letter-spacing:.4px;text-decoration:none}
 header .donation-credit{color:var(--accent)}
-header .discord-link,header .support-link{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:5px 9px;border:1px solid #62467a;border-radius:4px;background:#bf8bed12;color:#d5b0f5;text-decoration:none;font-size:9px;font-weight:800;letter-spacing:.8px;white-space:nowrap}
+header .discord-link,header .support-link{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:5px 9px;border:1px solid #62467a;border-radius:4px;background:#39f00012;color:#d9ffd0;text-decoration:none;font-size:9px;font-weight:800;letter-spacing:.8px;white-space:nowrap}
 header .discord-link{grid-column:2;grid-row:1}header .support-link{grid-column:3;grid-row:1}
-header .discord-link:hover,header .support-link:hover{border-color:var(--accent);background:#bf8bed24;color:#fff}
+header .discord-link:hover,header .support-link:hover{border-color:var(--accent);background:#39f00024;color:#fff}
 header .navlinks,header nav.nav>.navlinks{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:36px;gap:6px;width:100%;min-width:0;margin:0;padding:0}
 header .navlinks a,header nav.nav>.navlinks a{display:flex;align-items:center;justify-content:center;min-width:0;min-height:36px;height:36px;padding:0 7px;margin:0;border:1px solid transparent;border-radius:4px;color:var(--muted);background:rgba(255,255,255,.018);font-size:11px;font-weight:750;line-height:1.1;text-align:center;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .16s,border-color .16s,color .16s}
 header .navlinks a:hover,header .navlinks a:focus-visible{color:var(--text);border-color:#72538a;background:#2b2034;outline:none}
@@ -26,7 +26,7 @@ footer{width:100%;margin:0;padding:24px 18px;text-align:center}
 .data-status{display:none!important}
 
 /* Small site-wide help note for refreshing pages when data fails to load. */
-.refresh-hint{width:min(var(--site-width,1380px),calc(100% - 2 * var(--site-gutter,24px)));margin:10px auto 0;padding:7px 12px;border:1px solid #59436b;border-radius:4px;background:#bf8bed0d;color:#ffffff;font-size:12px;line-height:1.4;text-align:center;letter-spacing:.01em}
+.refresh-hint{width:min(var(--site-width,1380px),calc(100% - 2 * var(--site-gutter,24px)));margin:10px auto 0;padding:7px 12px;border:1px solid #59436b;border-radius:4px;background:#39f0000d;color:#ffffff;font-size:12px;line-height:1.4;text-align:center;letter-spacing:.01em}
 
 
 /* Brighter, cleaner navigation tabs across the whole site. */
@@ -58,18 +58,18 @@ header .navlinks a.active,header .navlinks a[aria-current="page"]{
 
 /* Lock the wordmark to one identical size and alignment on every page. */
 header .nav>.brand,header nav.nav>.brand{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important;min-width:0!important;margin:0!important;padding:0!important;line-height:1!important}
-header .nav>.brand .brand-title,header nav.nav>.brand .brand-title{display:block!important;margin:0!important;padding:0!important;font-family:Arial,Helvetica,sans-serif!important;font-size:20px!important;font-weight:950!important;line-height:1.15!important;letter-spacing:2px!important;color:#bf8bed!important;text-transform:uppercase!important;white-space:nowrap!important}
+header .nav>.brand .brand-title,header nav.nav>.brand .brand-title{display:block!important;margin:0!important;padding:0!important;font-family:Arial,Helvetica,sans-serif!important;font-size:20px!important;font-weight:950!important;line-height:1.15!important;letter-spacing:2px!important;color:#39f000!important;text-transform:uppercase!important;white-space:nowrap!important}
 header .nav>.brand .brand-credit,header nav.nav>.brand .brand-credit{display:block!important;margin:0!important;padding:0!important;font-family:Arial,Helvetica,sans-serif!important;font-size:10px!important;font-weight:650!important;line-height:1.2!important;letter-spacing:.5px!important;color:#c9a9df!important;opacity:1!important;text-transform:none!important;white-space:nowrap!important}
 
 /* Collapsible navigation control */
 header .nav>.nav-toggle{
   grid-column:4;grid-row:1;justify-self:end;align-self:center;
   min-height:30px;padding:5px 10px;border:1px solid #62467a;border-radius:4px;
-  background:#bf8bed12;color:#d5b0f5;font-size:9px;font-weight:850;
+  background:#39f00012;color:#d9ffd0;font-size:9px;font-weight:850;
   letter-spacing:.7px;white-space:nowrap;cursor:pointer;
 }
 header .nav>.nav-toggle:hover,header .nav>.nav-toggle:focus-visible{
-  border-color:#bf8bed;background:#bf8bed24;color:#fff;outline:none;
+  border-color:#39f000;background:#39f00024;color:#fff;outline:none;
 }
 header .nav>.navlinks[hidden]{display:none!important}
 header .nav>.navlinks:not([hidden]){display:grid}
@@ -88,7 +88,7 @@ header .nav>.navlinks:not([hidden]){display:grid}
 .tarkov-item-thumb-empty{color:#9e94a6;font-size:13px}
 .tarkov-item-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:4px 7px;margin:3px 5px 3px 0;border:1px solid #3e3446;border-radius:5px;background:#17121b;color:#e9e3ee;font-size:11px;line-height:1.25;vertical-align:middle}
 .tarkov-item-chip>span:not(.tarkov-item-thumb){overflow-wrap:anywhere}
-.tarkov-item-chip>b{color:#bf8bed;white-space:nowrap}
+.tarkov-item-chip>b{color:#39f000;white-space:nowrap}
 .tarkov-item-chip-list{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:5px}
 .craft-image-row,.hideout-image-row{align-items:center}
 
@@ -156,11 +156,11 @@ main textarea:focus-visible,header a:focus-visible{
 header .nav>.install-app-nav{
   grid-column:3;grid-row:1;display:inline-flex;align-items:center;justify-content:center;
   min-height:30px;padding:5px 9px;border:1px solid #62467a;border-radius:4px;
-  background:#bf8bed12;color:#d5b0f5;font-size:9px;font-weight:800;
+  background:#39f00012;color:#d9ffd0;font-size:9px;font-weight:800;
   letter-spacing:.8px;white-space:nowrap;cursor:pointer;
 }
 header .nav>.install-app-nav:hover,header .nav>.install-app-nav:focus-visible{
-  border-color:var(--accent);background:#bf8bed24;color:#fff;outline:none;
+  border-color:var(--accent);background:#39f00024;color:#fff;outline:none;
 }
 header .nav>.support-link{grid-column:4;grid-row:1}
 header .nav>.nav-toggle{grid-column:5;grid-row:1}
