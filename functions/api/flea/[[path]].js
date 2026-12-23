@@ -66,8 +66,7 @@ async function collectMode(db, mode, now) {
     if (!price) continue;
     priced++;
     const previous = latest.get(id);
-    // Keep one snapshot per item/mode per 3-hour window. This caps writes even when
-    // upstream prices fluctuate on every poll, while retaining useful 24h/7d trends.
+    // Keep at most one snapshot per item/mode per hour, matching the collector schedule.
     if (previous && now - Number(previous.observed_at) < 3600) continue;
     const fallback = safeText(item.normalizedName, 180).replace(/[-_]+/g, " ") || id;
     const name = translated(item.name, translations, fallback);
@@ -112,6 +111,16 @@ export async function onRequest({ request, env }) {
   if (request.method === "GET" && path === "/api/flea/analysis") {
     const mode = url.searchParams.get("mode") || "";
     if (!MODES.has(mode)) return json({ error: "A valid mode is required." }, 400);
+    // Cache public analysis for five minutes to avoid repeating the D1 scan
+    // and historical upstream requests for every visitor.
+    const cache = typeof caches !== "undefined" ? caches.default : null;
+    const cacheKey = new Request(url.toString(), { method: "GET" });
+    if (cache) {
+      try {
+        const cached = await cache.match(cacheKey);
+        if (cached) return cached;
+      } catch { /* Continue without cache if edge caching is unavailable. */ }
+    }
     const now = Math.floor(Date.now() / 1000);
     const target = now - 86400;
     const latestResult = await env.GAME_DB.prepare(
@@ -162,7 +171,14 @@ export async function onRequest({ request, env }) {
       items.push(...results.filter(Boolean));
     }
     items.sort((x,y)=>y.change24hPercent-x.change24hPercent);
-    return json({ok:true,mode,items,compared:items.length,candidates:candidates.length,historyFetched,maxCoverageHours:items.reduce((max,item)=>Math.max(max,item.comparisonHours),0),fullDayAvailable:items.length>0,generatedAt:now,source:"Tarkov.dev historical price endpoint"});
+    const payload = {ok:true,mode,items,compared:items.length,candidates:candidates.length,historyFetched,maxCoverageHours:items.reduce((max,item)=>Math.max(max,item.comparisonHours),0),fullDayAvailable:items.length>0,generatedAt:now,source:"Tarkov.dev historical price endpoint"};
+    const response = new Response(JSON.stringify(payload), {
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" }
+    });
+    if (cache) {
+      try { await cache.put(cacheKey, response.clone()); } catch { /* Cache is an optimisation, not a dependency. */ }
+    }
+    return response;
   }
   if (request.method === "GET" && path === "/api/flea/status") {
     const row = await env.GAME_DB.prepare("SELECT MAX(observed_at) AS latest,COUNT(*) AS snapshots FROM flea_price_snapshots").first();
