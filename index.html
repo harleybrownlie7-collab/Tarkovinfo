@@ -91,26 +91,29 @@ h1{width:100%;max-width:100%;font-size:clamp(30px,6.2vw,104px);letter-spacing:-.
 
 /* Wrap the title with one complete string of realistic multicolour Christmas lights. */
 
-/* Frosted Tarkov title with real string-light bulbs draped across the lettering. */
-.hero-title-lights{position:relative;isolation:isolate;width:min(100%,1420px);margin:-8px auto 0;padding:16px 0 12px}
-.hero-title-lights h1{position:relative;z-index:2;margin:0;color:#edf5f8}
-.hero-title-lights .title-line{display:block;font-weight:950;letter-spacing:-.045em;text-transform:uppercase;
- background:linear-gradient(180deg,#fff 0%,#e9f2f5 36%,#b9cbd2 58%,#f7fbfc 72%,#aabdc5 100%);
+/* Rebuilt winter title: visible icy texture, snow caps and classic hanging fairy-light strands. */
+.hero-title-lights{position:relative;isolation:isolate;width:min(100%,1420px);margin:-8px auto 0;padding:34px 0 18px}
+.hero-title-lights h1{position:relative;z-index:2;margin:0}
+.hero-title-lights .title-line{
+ display:block;color:#eaf6ff;
+ background:linear-gradient(180deg,#fff 0%,#e9f7ff 18%,#b8d7e8 31%,#f8fdff 43%,#8eb3c8 57%,#e8f7ff 72%,#a7c7d9 86%,#fff 100%);
  -webkit-background-clip:text;background-clip:text;color:transparent;
- -webkit-text-stroke:1px rgba(245,252,255,.32);
- text-shadow:0 2px 0 #73858b,0 4px 0 #29383e,0 7px 14px #000b,0 0 18px #d9f3ff28}
-.hero-title-lights .subtitle{position:relative;z-index:2;text-shadow:0 0 10px #d9f3ff35}
-.title-snow-drift{position:absolute;z-index:4;left:1%;right:1%;top:0;height:14px;pointer-events:none;
- background:radial-gradient(ellipse at 4% 75%,#fff 0 3px,transparent 4px),radial-gradient(ellipse at 14% 55%,#e9f7ff 0 4px,transparent 5px),radial-gradient(ellipse at 26% 78%,#fff 0 3px,transparent 4px),radial-gradient(ellipse at 39% 52%,#e9f7ff 0 4px,transparent 5px),radial-gradient(ellipse at 52% 75%,#fff 0 4px,transparent 5px),radial-gradient(ellipse at 65% 55%,#e9f7ff 0 3px,transparent 4px),radial-gradient(ellipse at 78% 78%,#fff 0 4px,transparent 5px),radial-gradient(ellipse at 91% 55%,#e9f7ff 0 4px,transparent 5px);
- filter:drop-shadow(0 2px 3px #d8f5ff8c)}
-.title-fairy-wire{position:absolute;z-index:3;inset:-7px 0 auto;width:100%;height:100%;overflow:visible;pointer-events:none}
-.title-fairy-wire path{fill:none;stroke:#111713;stroke-width:3.1;stroke-linecap:round;filter:drop-shadow(0 1px 1px #fff8)}
-.title-fairy-wire .fairy-bulbs circle{stroke:#0b100d;stroke-width:1.5;filter:drop-shadow(0 0 5px currentColor);animation:christmas-bulb-flash 1.7s ease-in-out infinite alternate}
-.title-fairy-wire .fairy-bulbs circle:nth-child(3n){animation-delay:.35s}
+ -webkit-text-stroke:1.2px rgba(235,249,255,.8);
+ text-shadow:0 1px 0 #fff,0 3px 0 #718b9b,0 5px 0 #314653,0 8px 12px #000d,0 0 22px #bceaff65;
+ filter:drop-shadow(0 0 2px #dff5ff80);
+}
+.hero-title-lights .subtitle{color:#39f000;text-shadow:0 0 9px #39f00055}
+.title-fairy-wire{position:absolute;z-index:3;left:0;top:2px;width:100%;height:calc(100% - 4px);pointer-events:none;overflow:visible}
+.title-fairy-wire path{fill:none;stroke:#080d0a;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #fff8)}
+.title-fairy-wire .fairy-bulbs circle{stroke:#070a08;stroke-width:1.5;filter:drop-shadow(0 0 5px currentColor);animation:christmas-bulb-glow 1.8s ease-in-out infinite alternate}
+.title-fairy-wire .fairy-bulbs circle:nth-child(3n){animation-delay:.3s}
 .title-fairy-wire .fairy-bulbs circle:nth-child(3n + 1){animation-delay:.75s}
 .title-fairy-wire .fairy-bulbs circle:nth-child(3n + 2){animation-delay:1.15s}
-@keyframes christmas-bulb-flash{0%{opacity:.62;filter:brightness(.78) drop-shadow(0 0 2px currentColor)}100%{opacity:1;filter:brightness(1.55) drop-shadow(0 0 9px currentColor)}}
-@media(max-width:700px){.hero-title-lights{padding:12px 0 8px}.title-fairy-wire{inset:-4px 0 auto}.title-fairy-wire .fairy-bulbs circle{r:5}.hero-title-lights .title-line{-webkit-text-stroke:.6px rgba(245,252,255,.3)}}
+.hero-title-lights::before{content:"";position:absolute;z-index:4;left:2%;right:2%;top:13px;height:18px;pointer-events:none;
+ background:radial-gradient(ellipse at 4% 85%,#fff 0 5px,transparent 6px),radial-gradient(ellipse at 13% 55%,#e8f7ff 0 7px,transparent 8px),radial-gradient(ellipse at 24% 82%,#fff 0 5px,transparent 6px),radial-gradient(ellipse at 37% 55%,#edfaff 0 6px,transparent 7px),radial-gradient(ellipse at 50% 80%,#fff 0 7px,transparent 8px),radial-gradient(ellipse at 63% 54%,#eaf8ff 0 6px,transparent 7px),radial-gradient(ellipse at 76% 82%,#fff 0 5px,transparent 6px),radial-gradient(ellipse at 89% 55%,#eaf8ff 0 7px,transparent 8px),radial-gradient(ellipse at 97% 78%,#fff 0 5px,transparent 6px);
+ filter:drop-shadow(0 2px 3px #dff6ffb0)}
+@keyframes christmas-bulb-glow{0%{opacity:.72;filter:brightness(.8) drop-shadow(0 0 2px currentColor)}100%{opacity:1;filter:brightness(1.5) drop-shadow(0 0 8px currentColor)}}
+@media(max-width:700px){.hero-title-lights{padding:26px 0 12px}.title-fairy-wire{top:0}.title-fairy-wire .fairy-bulbs circle{r:5}.hero-title-lights .title-line{-webkit-text-stroke:.7px rgba(235,249,255,.7)}}
 @media(prefers-reduced-motion:reduce){.title-fairy-wire .fairy-bulbs circle{animation:none;opacity:1}}
 
 
