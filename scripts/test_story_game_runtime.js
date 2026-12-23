@@ -191,7 +191,7 @@ const stashMarkup = script.indexOf("PERSONAL STASH ·");
 if (dropZoneMarkup < 0 || stashMarkup < 0 || characterInventoryMarkup < 0 || dropZoneMarkup < stashMarkup || dropZoneMarkup > characterInventoryMarkup) { console.error("Inventory transfer drop zone must appear on the stash page, not character inventory."); process.exit(1); }
 console.log("Inventory transfer placement check: passed");
 const weaponSwitchChecks = [
-  ["switching weapons keeps attachments stored on their original weapon", "g.weapon=it.name;g.magSize=it.capacity||30"],
+  ["switching weapons keeps attachments stored on their original weapon", "g.weapon=it.name;g.magSize=weaponMagazineCapacity(it.name,it.capacity)"],
   ["storing an equipped weapon does not duplicate its attached modifications", 'g.weapon="None";g.mag=0;g.magSize=0']
 ];
 const weaponSwitchFailures = weaponSwitchChecks.filter(([name, snippet]) => !script.includes(snippet)).map(([name]) => name);
