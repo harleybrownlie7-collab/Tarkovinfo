@@ -105,13 +105,27 @@ export async function onRequest({ request, env }) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "");
   if (request.method === "GET" && path === "/api/flea/history") {
+    const cache = typeof caches !== "undefined" ? caches.default : null;
+    const cacheKey = new Request(url.toString(), { method: "GET" });
+    if (cache) {
+      try {
+        const cached = await cache.match(cacheKey);
+        if (cached) return cached;
+      } catch { /* Continue without cache if edge caching is unavailable. */ }
+    }
     const mode = url.searchParams.get("mode") || "";
     const itemId = safeText(url.searchParams.get("itemId"), 100);
     if (!MODES.has(mode) || !itemId) return json({ error: "A valid mode and itemId are required." }, 400);
     const result = await env.GAME_DB.prepare(
       "SELECT item_name,short_name,price,observed_at FROM flea_price_snapshots WHERE mode=? AND item_id=? AND observed_at>=? ORDER BY observed_at ASC LIMIT 2500"
     ).bind(mode, itemId, Math.floor(Date.now() / 1000) - 7 * 86400).all();
-    return json({ ok: true, history: (result.results || []).map(row => ({ name: row.item_name, shortName: row.short_name, price: row.price, time: row.observed_at * 1000 })) });
+    const response = new Response(JSON.stringify({ ok: true, history: (result.results || []).map(row => ({ name: row.item_name, shortName: row.short_name, price: row.price, time: row.observed_at * 1000 })) }), {
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" }
+    });
+    if (cache) {
+      try { await cache.put(cacheKey, response.clone()); } catch { /* Cache is an optimisation, not a dependency. */ }
+    }
+    return response;
   }
   if (request.method === "GET" && path === "/api/flea/analysis") {
     const mode = url.searchParams.get("mode") || "";
@@ -186,8 +200,22 @@ export async function onRequest({ request, env }) {
     return response;
   }
   if (request.method === "GET" && path === "/api/flea/status") {
+    const cache = typeof caches !== "undefined" ? caches.default : null;
+    const cacheKey = new Request(url.toString(), { method: "GET" });
+    if (cache) {
+      try {
+        const cached = await cache.match(cacheKey);
+        if (cached) return cached;
+      } catch { /* Continue without cache if edge caching is unavailable. */ }
+    }
     const row = await env.GAME_DB.prepare("SELECT MAX(observed_at) AS latest,COUNT(*) AS snapshots FROM flea_price_snapshots").first();
-    return json({ ok: true, latestCollectedAt: row?.latest ? row.latest * 1000 : null, snapshots: row?.snapshots || 0, modes: [...MODES], retentionDays: 7 });
+    const response = new Response(JSON.stringify({ ok: true, latestCollectedAt: row?.latest ? row.latest * 1000 : null, snapshots: row?.snapshots || 0, modes: [...MODES], retentionDays: 7 }), {
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=60" }
+    });
+    if (cache) {
+      try { await cache.put(cacheKey, response.clone()); } catch { /* Cache is an optimisation, not a dependency. */ }
+    }
+    return response;
   }
   if (request.method === "POST" && path === "/api/flea/collect") {
     const expected = env.FLEA_CRON_TOKEN;
