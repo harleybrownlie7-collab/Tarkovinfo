@@ -348,10 +348,29 @@ header{position:sticky;top:0;z-index:30;background:#0d0a10f5;border-bottom:1px s
   return [task.name,trader,maps.join(" "),objectives].join(" ").toLowerCase();
  }
 
+ function buildItemIndex(){
+  const index={},source=state.items||{};
+  const entries=Array.isArray(source)?source.map((item,i)=>[String(i),item]):Object.entries(source);
+  for(const [catalogueId,item] of entries){
+   if(!item||typeof item!=="object")continue;
+   const name=item.name||item.shortName||item.normalizedName||item.enName||"";
+   if(!name)continue;
+   for(const key of [catalogueId,item.id,item.normalizedName,item.name,item.shortName]){
+    if(key!==null&&key!==undefined&&String(key))index[String(key).toLowerCase()]=name;
+   }
+  }
+  state.itemIndex=index;
+ }
  function displayValue(value){
   if(value===null||value===undefined||value==="")return "";
-  if(typeof value==="string"||typeof value==="number"||typeof value==="boolean")return String(value);
-  return value.name||value.nickname||value.shortName||value.normalizedName||value.id||"";
+  if(typeof value==="object"){
+   const direct=value.name||value.nickname||value.shortName||value.normalizedName||value.enName;
+   if(direct)return direct;
+   value=value.id||value.itemId||value.item_id||value.templateId||value.template_id||"";
+  }
+  const raw=String(value),known=state.itemIndex?.[raw.toLowerCase()];
+  if(known)return known;
+  return /^[0-9a-f]{24}$/i.test(raw)?"Item name unavailable":raw;
  }
  function renderRewardGroup(rewards){
   if(!rewards||typeof rewards!=="object")return "";
