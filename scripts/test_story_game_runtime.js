@@ -17,6 +17,7 @@ const progressionChecks = [
   ["story deployment requires carried compatible ammunition", 'if(carriedAmmoCount()<=0)'],
   ["free-roam raid deployment requires compatible ammunition", 'function startRaid(chosenMap){if(g.raidActive){log("You are already deployed. Extract before starting another raid.");render();return}if(carriedAmmoCount()<=0)'],
   ["story deployment activates raid state and consumes ammunition", 'g.raidActive=true;g.scene=mission[0];g.location=mission[1]'],
+  ["raid deployment preserves existing injuries and health", 'g.health=Math.max(0,Math.min(g.maxHealth,Number(g.health)||0))'],
   ["chapter handoff returns loaded ammunition before storing gear", 'function secureChapter(){if(g.raidActive)returnRaidAmmo();'],
   ["destroying Reserve evidence clears carried and stashed copies", 'g.stash=g.stash.filter(x=>x.id!=="bunker_data"&&x.id!=="research_case");'],
   ["selling a stashed research case still pays and removes the case", 'if(has("research_case")||g.flags.researchCase){removeItem("research_case");g.stash=g.stash.filter(x=>x.id!=="research_case");'],
