@@ -21,22 +21,22 @@
 .blast-smoke.delay { animation-delay:-6.5s; }
 @media (prefers-reduced-motion: reduce) { .blast-pulse, .blast-smoke { animation:none !important; } }
 </style>
-<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#171020"/><stop offset=".48" stop-color="#513365"/><stop offset="1" stop-color="#24152f"/></linearGradient>
-<radialGradient id="haze"><stop stop-color="#a477bd" stop-opacity=".48"/><stop offset="1" stop-color="#a477bd" stop-opacity="0"/></radialGradient>
-<linearGradient id="fade" x2="0" y2="1"><stop stop-color="#120d19" stop-opacity="0"/><stop offset="1" stop-color="#09070f" stop-opacity=".92"/></linearGradient>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#090d09"/><stop offset=".48" stop-color="#172315"/><stop offset="1" stop-color="#090d09"/></linearGradient>
+<radialGradient id="haze"><stop stop-color="#28651c" stop-opacity=".48"/><stop offset="1" stop-color="#28651c" stop-opacity="0"/></radialGradient>
+<linearGradient id="fade" x2="0" y2="1"><stop stop-color="#090d09" stop-opacity="0"/><stop offset="1" stop-color="#090d09" stop-opacity=".92"/></linearGradient>
 </defs>
 <rect width="1600" height="900" fill="url(#sky)"/>
 <ellipse id="haze-glow" cx="790" cy="520" rx="900" ry="300" fill="url(#haze)"/>
-<g id="clouds" fill="#88709a" opacity=".14">
+<g id="clouds" fill="#28651c" opacity=".14">
 <path d="M0 290Q110 210 210 265T430 235T650 275T890 225T1130 260T1370 220T1600 260V480H0Z"/>
 <path d="M0 390Q160 330 310 370T610 345T920 385T1220 340T1600 370V540H0Z" opacity=".65"/>
 </g>
 <!-- distant low skyline -->
-<path fill="#21152d" d="M0 585L42 585V540H60V585H92V558H118V585H155V530H178V585H220V560H252V585H286V520H302V585H344V550H370V585H410V535H434V585H472V560H506V585H548V525H568V585H604V550H630V585H670V530H690V585H725V560H760V585H800V535H822V585H860V550H890V585H930V520H950V585H990V555H1020V585H1060V535H1080V585H1120V550H1150V585H1190V530H1210V585H1250V560H1280V585H1320V525H1340V585H1380V550H1410V585H1450V535H1470V585H1510V555H1540V585H1600V900H0Z"/>
+<path fill="#090d09" d="M0 585L42 585V540H60V585H92V558H118V585H155V530H178V585H220V560H252V585H286V520H302V585H344V550H370V585H410V535H434V585H472V560H506V585H548V525H568V585H604V550H630V585H670V530H690V585H725V560H760V585H800V535H822V585H860V550H890V585H930V520H950V585H990V555H1020V585H1060V535H1080V585H1120V550H1150V585H1190V530H1210V585H1250V560H1280V585H1320V525H1340V585H1380V550H1410V585H1450V535H1470V585H1510V555H1540V585H1600V900H0Z"/>
 <!-- mid-rise silhouette -->
-<path fill="#170f22" d="M0 620Q65 610 125 620V900H0ZM115 630Q175 600 235 620V900H115ZM230 610Q300 590 370 620V900H230ZM360 635Q425 610 500 625V900H360ZM480 615Q565 590 650 620V900H480ZM635 625Q710 600 790 620V900H635ZM780 610Q865 590 945 620V900H780ZM930 630Q1010 600 1090 620V900H930ZM1070 615Q1150 585 1230 615V900H1070ZM1210 630Q1300 600 1380 620V900H1210ZM1360 610Q1470 580 1600 615V900H1360Z"/>
+<path fill="#090d09" d="M0 620Q65 610 125 620V900H0ZM115 630Q175 600 235 620V900H115ZM230 610Q300 590 370 620V900H230ZM360 635Q425 610 500 625V900H360ZM480 615Q565 590 650 620V900H480ZM635 625Q710 600 790 620V900H635ZM780 610Q865 590 945 620V900H780ZM930 630Q1010 600 1090 620V900H930ZM1070 615Q1150 585 1230 615V900H1070ZM1210 630Q1300 600 1380 620V900H1210ZM1360 610Q1470 580 1600 615V900H1360Z"/>
 <!-- central Tarkov-like tower cluster -->
-<g fill="#100b18">
+<g fill="#090d09">
 <path d="M610 585V455Q610 440 625 440H664V585Z"/>
 <path d="M666 585V365Q666 350 680 350H704V585Z"/>
 <path d="M710 585V300L726 282L741 300V585Z"/>
@@ -45,31 +45,31 @@
 <path d="M834 585V430Q834 415 850 415H878V585Z"/>
 <path d="M885 585V470H921V585Z"/>
 </g>
-<g fill="#100b18" opacity=".9">
+<g fill="#090d09" opacity=".9">
 <path d="M560 585V510Q560 495 576 495H604V585Z"/>
 <path d="M930 585V500Q930 485 946 485H976V585Z"/>
 <path d="M1000 585V525H1045V585Z"/>
 </g>
 <!-- foreground rooftops and trees, kept as a single dark silhouette -->
-<path fill="#0b0811" d="M0 690Q95 675 180 692L180 900H0ZM170 720Q255 680 345 710L345 900H170ZM320 700Q430 670 540 705L540 900H320ZM520 730Q625 690 740 720L740 900H520ZM720 710Q825 675 930 710L930 900H720ZM910 730Q1030 690 1140 720L1140 900H910ZM1120 700Q1240 665 1360 705L1360 900H1120ZM1340 715Q1470 675 1600 700V900H1340Z"/>
-<path fill="#09070e" d="M0 790Q45 730 95 785Q135 720 180 790Q230 735 270 800Q320 725 370 800Q420 745 465 805Q520 730 575 805Q620 745 675 810Q725 740 775 810Q830 735 885 805Q940 740 995 810Q1045 740 1100 810Q1150 735 1210 805Q1260 740 1320 805Q1375 735 1430 805Q1490 740 1540 800L1600 780V900H0Z"/>
+<path fill="#090d09" d="M0 690Q95 675 180 692L180 900H0ZM170 720Q255 680 345 710L345 900H170ZM320 700Q430 670 540 705L540 900H320ZM520 730Q625 690 740 720L740 900H520ZM720 710Q825 675 930 710L930 900H720ZM910 730Q1030 690 1140 720L1140 900H910ZM1120 700Q1240 665 1360 705L1360 900H1120ZM1340 715Q1470 675 1600 700V900H1340Z"/>
+<path fill="#090d09" d="M0 790Q45 730 95 785Q135 720 180 790Q230 735 270 800Q320 725 370 800Q420 745 465 805Q520 730 575 805Q620 745 675 810Q725 740 775 810Q830 735 885 805Q940 740 995 810Q1045 740 1100 810Q1150 735 1210 805Q1260 740 1320 805Q1375 735 1430 805Q1490 740 1540 800L1600 780V900H0Z"/>
 <g opacity=".92">
 <!-- Smoke rises directly from rooftops as a soft, monochrome silhouette. -->
-<g class="smoke-shadow" fill="#21152d">
+<g class="smoke-shadow" fill="#090d09">
 <path d="M300 705C278 674 300 646 285 615C272 588 302 564 292 535C330 560 320 590 337 615C355 642 330 675 342 705Z"/>
 <path d="M1080 702C1058 671 1085 644 1068 614C1055 588 1088 562 1077 532C1115 559 1104 590 1121 615C1140 644 1113 676 1126 704Z" opacity=".85"/>
 </g>
-<g class="smoke-shadow delay" fill="#21152d" opacity=".9">
+<g class="smoke-shadow delay" fill="#090d09" opacity=".9">
 <path d="M1418 700C1397 670 1422 645 1408 617C1395 591 1425 566 1415 540C1450 565 1442 594 1457 618C1473 644 1448 675 1460 701Z"/>
 </g>
 <!-- Flames are dark cut-out shapes attached to the rooflines: no orange, glow or sparks. -->
-<g class="flame-shadow" fill="#100b18">
+<g class="flame-shadow" fill="#090d09">
 <path d="M260 710C242 684 263 664 269 642C280 662 291 674 288 694C301 680 306 667 312 657C326 686 314 703 306 712Z"/>
 </g>
-<g class="flame-shadow delay" fill="#100b18">
+<g class="flame-shadow delay" fill="#090d09">
 <path d="M1060 706C1042 681 1064 661 1070 638C1082 660 1092 672 1088 693C1101 679 1107 666 1112 656C1127 685 1115 701 1107 710Z"/>
 </g>
-<g class="flame-shadow" fill="#100b18" opacity=".88" style="animation-delay:-1.7s">
+<g class="flame-shadow" fill="#090d09" opacity=".88" style="animation-delay:-1.7s">
 <path d="M1410 700C1394 678 1413 657 1419 637C1431 658 1440 670 1436 690C1449 676 1455 665 1460 656C1473 682 1462 697 1454 705Z"/>
 </g>
 </g>
@@ -78,19 +78,19 @@
 <!-- Building-anchored blast and smoke silhouettes: all effects begin at roof level. -->
 <g>
   <!-- A soft expanding blast silhouette briefly appears behind the roofline. -->
-  <ellipse class="blast-pulse" cx="302" cy="694" rx="58" ry="38" fill="#c0b2ca" opacity=".0"/>
-  <ellipse class="blast-pulse delay" cx="1082" cy="686" rx="66" ry="42" fill="#c0b2ca" opacity=".0"/>
+  <ellipse class="blast-pulse" cx="302" cy="694" rx="58" ry="38" fill="#39a900" opacity=".0"/>
+  <ellipse class="blast-pulse delay" cx="1082" cy="686" rx="66" ry="42" fill="#39a900" opacity=".0"/>
   <!-- Thick smoke columns rise from the exact rooftops, widening as they climb. -->
-  <g class="blast-smoke" fill="#24182f" opacity=".9">
+  <g class="blast-smoke" fill="#101810" opacity=".9">
     <path d="M286 704 C270 682 278 663 264 648 C246 628 264 608 279 597 C267 575 286 556 304 548 C310 525 337 522 348 543 C369 553 367 577 352 592 C370 612 359 634 345 647 C355 670 341 691 329 705 Z"/>
   </g>
-  <g class="blast-smoke delay" fill="#21152d" opacity=".88">
+  <g class="blast-smoke delay" fill="#090d09" opacity=".88">
     <path d="M1058 704 C1042 681 1052 662 1038 646 C1021 626 1041 606 1057 595 C1045 574 1065 553 1082 547 C1090 523 1117 524 1128 545 C1148 557 1145 580 1131 595 C1150 615 1138 638 1124 651 C1136 675 1121 693 1110 705 Z"/>
   </g>
-  <g class="blast-smoke" fill="#24182f" opacity=".86" style="animation-delay:-3.8s">
+  <g class="blast-smoke" fill="#101810" opacity=".86" style="animation-delay:-3.8s">
     <path d="M1392 704 C1378 684 1387 665 1374 650 C1358 631 1376 612 1392 601 C1381 581 1399 561 1416 555 C1423 533 1448 533 1460 553 C1478 565 1475 587 1462 602 C1480 621 1468 643 1454 656 C1465 678 1452 695 1440 705 Z"/>
   </g>
 </g>
 <rect width="1600" height="900" fill="url(#fade)"/>
-<rect width="1600" height="900" fill="#160d20" opacity=".12"/>
+<rect width="1600" height="900" fill="#090d09" opacity=".12"/>
 </svg>
