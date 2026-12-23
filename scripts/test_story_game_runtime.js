@@ -463,6 +463,16 @@ for (const [map, nodes] of Object.entries(routes)) {
   for (const node of Object.keys(exits[map] || {})) {
     if (!nodes[Number(node)]) failed.push(map + ": exit definitions reference missing node " + node);
   }
+  const spawnNodes = map === "Customs" ? [0, 1, 5] : [0, 2, 4, 6, 8];
+  const usableExtractionNodes = (extractionNodes[map] || []).filter(node => (exits[map]?.[node] || []).some(index => Number.isInteger(index) && index >= 0 && index < options.length));
+  for (const spawn of spawnNodes) {
+    const seen = new Set([spawn]), queue = [spawn];
+    while (queue.length) {
+      const current = queue.shift();
+      for (const target of graph[current] || []) if (!seen.has(target)) { seen.add(target); queue.push(target); }
+    }
+    if (!usableExtractionNodes.some(node => seen.has(node))) failed.push(map + ": spawn node " + spawn + " cannot reach an extraction with an available exit");
+  }
 }
 console.log("Map route connectivity and extraction-node checks:", Object.keys(routes).length, "maps checked");
 
