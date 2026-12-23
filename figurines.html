@@ -85,6 +85,17 @@ footer{color:#81768a;font-size:11px;margin-top:35px;border-top:1px solid var(--l
 .location-shot img{display:block;width:100%;height:auto;align-self:start;object-fit:contain}
 @media(max-width:650px){.location-images{grid-template-columns:1fr}}
 
+
+/* Click-to-enlarge figurine screenshots */
+.location-shot img,.figurine-infographic img{cursor:zoom-in}
+#figurineLightbox{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:54px 22px 30px;background:rgba(5,3,8,.94);backdrop-filter:blur(8px)}
+#figurineLightbox.is-open{display:flex}
+#figurineLightbox .lightbox-image{display:block;max-width:min(96vw,1800px);max-height:calc(100vh - 115px);width:auto;height:auto;object-fit:contain;border:1px solid #76598c;border-radius:5px;box-shadow:0 18px 70px #000b}
+#figurineLightbox .lightbox-caption{position:absolute;left:70px;right:70px;top:18px;text-align:center;color:#f1eaf5;font-size:14px;font-weight:800}
+#figurineLightbox .lightbox-close{position:absolute;right:18px;top:12px;width:42px;height:42px;border:1px solid #76598c;border-radius:50%;background:#211929;color:#fff;font-size:27px;line-height:1;cursor:pointer}
+#figurineLightbox .lightbox-close:hover{background:#493653}
+#figurineLightbox .lightbox-hint{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:#b8adbf;font-size:11px}
+@media(max-width:600px){#figurineLightbox{padding:58px 10px 35px}#figurineLightbox .lightbox-image{max-width:98vw;max-height:calc(100vh - 125px)}#figurineLightbox .lightbox-caption{left:55px;right:55px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -319,4 +330,37 @@ footer{color:#81768a;font-size:11px;margin-top:35px;border-top:1px solid var(--l
 </main>
 <script>(function(){const selector=document.getElementById("figurineMapSelect");const groups=[...document.querySelectorAll(".location-map-group[data-map]")];if(!selector||!groups.length)return;selector.addEventListener("change",function(){const chosen=selector.value;groups.forEach(group=>{group.hidden=chosen!=="all"&&group.dataset.map!==chosen});if(chosen!=="all"){const target=groups.find(group=>group.dataset.map===chosen);if(target)target.scrollIntoView({behavior:"smooth",block:"start"})}})})();</script>
 <script src="nav-collapse.js?v=20261222" defer></script>
+
+<div id="figurineLightbox" role="dialog" aria-modal="true" aria-label="Enlarged figurine spawn screenshot">
+  <button class="lightbox-close" type="button" aria-label="Close enlarged image">&times;</button>
+  <div class="lightbox-caption" id="figurineLightboxCaption"></div>
+  <img class="lightbox-image" id="figurineLightboxImage" alt="">
+  <div class="lightbox-hint">Click outside the image or press Esc to close</div>
+</div>
+<script>
+(function(){
+  const lightbox=document.getElementById("figurineLightbox");
+  const largeImage=document.getElementById("figurineLightboxImage");
+  const caption=document.getElementById("figurineLightboxCaption");
+  const closeButton=lightbox.querySelector(".lightbox-close");
+  if(!lightbox||!largeImage||!caption||!closeButton)return;
+  function close(){lightbox.classList.remove("is-open");lightbox.setAttribute("aria-hidden","true");largeImage.removeAttribute("src");}
+  function open(img){
+    largeImage.src=img.currentSrc||img.src;
+    largeImage.alt=img.alt||"Enlarged figurine spawn screenshot";
+    const figure=img.closest("figure");
+    const figcaption=figure&&figure.querySelector("figcaption");
+    caption.textContent=figcaption?figcaption.textContent:img.alt;
+    lightbox.classList.add("is-open");lightbox.setAttribute("aria-hidden","false");
+    closeButton.focus();
+  }
+  document.addEventListener("click",function(event){
+    const img=event.target.closest(".location-images img,.figurine-infographic img");
+    if(img){event.preventDefault();open(img);}
+  });
+  closeButton.addEventListener("click",close);
+  lightbox.addEventListener("click",function(event){if(event.target===lightbox)close();});
+  document.addEventListener("keydown",function(event){if(event.key==="Escape"&&lightbox.classList.contains("is-open"))close();});
+})();
+</script>
 </body></html>
