@@ -91,30 +91,6 @@ h1{width:100%;max-width:100%;font-size:clamp(30px,6.2vw,104px);letter-spacing:-.
 
 /* Wrap the title with one complete string of realistic multicolour Christmas lights. */
 
-/* Rebuilt winter title: visible icy texture, snow caps and classic hanging fairy-light strands. */
-.hero-title-lights{position:relative;isolation:isolate;width:min(100%,1420px);margin:-8px auto 0;padding:34px 0 18px}
-.hero-title-lights h1{position:relative;z-index:2;margin:0}
-.hero-title-lights .title-line{
- display:block;color:#eaf6ff;
- background:linear-gradient(180deg,#fff 0%,#e9f7ff 18%,#b8d7e8 31%,#f8fdff 43%,#8eb3c8 57%,#e8f7ff 72%,#a7c7d9 86%,#fff 100%);
- -webkit-background-clip:text;background-clip:text;color:transparent;
- -webkit-text-stroke:1.2px rgba(235,249,255,.8);
- text-shadow:0 1px 0 #fff,0 3px 0 #718b9b,0 5px 0 #314653,0 8px 12px #000d,0 0 22px #bceaff65;
- filter:drop-shadow(0 0 2px #dff5ff80);
-}
-.hero-title-lights .subtitle{color:#39f000;text-shadow:0 0 9px #39f00055}
-.title-fairy-wire{position:absolute;z-index:3;left:0;top:2px;width:100%;height:calc(100% - 4px);pointer-events:none;overflow:visible}
-.title-fairy-wire path{fill:none;stroke:#080d0a;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #fff8)}
-.title-fairy-wire .fairy-bulbs circle{stroke:#070a08;stroke-width:1.5;filter:drop-shadow(0 0 5px currentColor);animation:christmas-bulb-glow 1.8s ease-in-out infinite alternate}
-.title-fairy-wire .fairy-bulbs circle:nth-child(3n){animation-delay:.3s}
-.title-fairy-wire .fairy-bulbs circle:nth-child(3n + 1){animation-delay:.75s}
-.title-fairy-wire .fairy-bulbs circle:nth-child(3n + 2){animation-delay:1.15s}
-.hero-title-lights::before{content:"";position:absolute;z-index:4;left:2%;right:2%;top:13px;height:18px;pointer-events:none;
- background:radial-gradient(ellipse at 4% 85%,#fff 0 5px,transparent 6px),radial-gradient(ellipse at 13% 55%,#e8f7ff 0 7px,transparent 8px),radial-gradient(ellipse at 24% 82%,#fff 0 5px,transparent 6px),radial-gradient(ellipse at 37% 55%,#edfaff 0 6px,transparent 7px),radial-gradient(ellipse at 50% 80%,#fff 0 7px,transparent 8px),radial-gradient(ellipse at 63% 54%,#eaf8ff 0 6px,transparent 7px),radial-gradient(ellipse at 76% 82%,#fff 0 5px,transparent 6px),radial-gradient(ellipse at 89% 55%,#eaf8ff 0 7px,transparent 8px),radial-gradient(ellipse at 97% 78%,#fff 0 5px,transparent 6px);
- filter:drop-shadow(0 2px 3px #dff6ffb0)}
-@keyframes christmas-bulb-glow{0%{opacity:.72;filter:brightness(.8) drop-shadow(0 0 2px currentColor)}100%{opacity:1;filter:brightness(1.5) drop-shadow(0 0 8px currentColor)}}
-@media(max-width:700px){.hero-title-lights{padding:26px 0 12px}.title-fairy-wire{top:0}.title-fairy-wire .fairy-bulbs circle{r:5}.hero-title-lights .title-line{-webkit-text-stroke:.7px rgba(235,249,255,.7)}}
-@media(prefers-reduced-motion:reduce){.title-fairy-wire .fairy-bulbs circle{animation:none;opacity:1}}
 
 
 </style>
@@ -132,15 +108,7 @@ h1{width:100%;max-width:100%;font-size:clamp(30px,6.2vw,104px);letter-spacing:-.
 
 
 <section class="hero-copy">
-<div class="hero-title-lights">
- <svg class="title-fairy-wire" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M8 78 C45 25 80 120 130 70 S210 22 260 76 S340 124 390 70 S470 22 520 76 S600 124 650 70 S730 22 780 76 S860 124 910 70 S990 22 1040 76 S1120 124 1192 70"/>
-  <g class="fairy-bulbs">
-   <circle cx="30" cy="61" r="7" fill="#ff3838"/><circle cx="90" cy="91" r="7" fill="#39f000"/><circle cx="150" cy="59" r="7" fill="#168bff"/><circle cx="210" cy="52" r="7" fill="#ffd43b"/><circle cx="270" cy="84" r="7" fill="#ff42ce"/><circle cx="330" cy="98" r="7" fill="#ff8a24"/><circle cx="390" cy="70" r="7" fill="#ff3838"/><circle cx="450" cy="48" r="7" fill="#39f000"/><circle cx="510" cy="75" r="7" fill="#168bff"/><circle cx="570" cy="106" r="7" fill="#ffd43b"/><circle cx="630" cy="82" r="7" fill="#ff42ce"/><circle cx="690" cy="55" r="7" fill="#ff8a24"/><circle cx="750" cy="68" r="7" fill="#ff3838"/><circle cx="810" cy="97" r="7" fill="#39f000"/><circle cx="870" cy="89" r="7" fill="#168bff"/><circle cx="930" cy="58" r="7" fill="#ffd43b"/><circle cx="990" cy="49" r="7" fill="#ff42ce"/><circle cx="1050" cy="76" r="7" fill="#ff8a24"/><circle cx="1110" cy="98" r="7" fill="#ff3838"/><circle cx="1170" cy="75" r="7" fill="#39f000"/>
-  </g>
- </svg>
- <h1><span class="title-line">Escape from Tarkov</span><span class="subtitle">Information</span></h1>
- <div class="title-snow-drift" aria-hidden="true"></div>
+<h1><span class="title-line">Escape from Tarkov</span><span class="subtitle">Information</span></h1>
 </div>
 <a class="enter-link" href="news.html">Enter Website</a>
 
