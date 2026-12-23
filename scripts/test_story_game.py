@@ -88,6 +88,7 @@ require("missionLog+" in GAME and "MISSION HISTORY" in GAME, "campaign page disp
 require('g.inventory=g.inventory.filter(x=>!["medcase","medrecords","drive"].includes(x.id));g.stash=g.stash.filter(x=>!["medcase","medrecords","drive"].includes(x.id))' in GAME, "Therapist hand-in removes Chapter 2 evidence from inventory and stash")
 require('g.inventory=g.inventory.filter(x=>x.id!=="drive");g.stash=g.stash.filter(x=>x.id!=="drive")' in GAME, "Skier sale and evidence destruction remove the drive from inventory and stash")
 require('but "+enemy+" is still fighting and returns fire.","bad");return false}damage(baseDamage)' in GAME, "non-lethal hits do not count as defeated enemies or grant kill-only rewards")
+require('g.raidCombatants={};g.raidEncounters={};g.raidEncounterHistory=[];g.raidPaths={};g.raidMission=null;g.raidContract=null;g.raidCover=false;g.raidStealth=false;g.raidIntelFlags={}' in GAME, "death clears active raid combat, encounter, route and objective state")
 require("cloudSaveQueue" in GAME and "cloudSaveVersion" in GAME and "flushCloudSave" in GAME, "cloud saves are queued and versioned")
 require('await flushCloudSave();await api("logout","POST",{})' in GAME, "sign-out waits for the latest cloud save")
 require('await flushCloudSave();await api("state","DELETE")' in GAME, "campaign deletion waits for pending cloud writes")
