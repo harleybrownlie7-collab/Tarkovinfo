@@ -25,12 +25,19 @@ jobs:
         run: python3 scripts/update_tarkov_posts.py
       - name: Commit updated feed when changed
         run: |
+          set -euo pipefail
           if git diff --quiet -- data/tarkov-posts.json data/nikita-posts.json; then
             echo "Feed cache unchanged."
             exit 0
           fi
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/tarkov-posts.json data/nikita-posts.json
           git commit -m "Refresh cached official Tarkov social posts"
-          git push
+
+          # Rebase on the latest main in case another site update landed
+          # while the scheduled feed refresh was running.
+          git fetch origin "${GITHUB_REF_NAME}"
+          git rebase "origin/${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
