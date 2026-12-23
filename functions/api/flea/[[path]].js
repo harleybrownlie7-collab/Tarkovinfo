@@ -68,7 +68,7 @@ async function collectMode(db, mode, now) {
     const previous = latest.get(id);
     // Keep one snapshot per item/mode per 3-hour window. This caps writes even when
     // upstream prices fluctuate on every poll, while retaining useful 24h/7d trends.
-    if (previous && now - Number(previous.observed_at) < 3 * 3600) continue;
+    if (previous && now - Number(previous.observed_at) < 3600) continue;
     const fallback = safeText(item.normalizedName, 180).replace(/[-_]+/g, " ") || id;
     const name = translated(item.name, translations, fallback);
     const shortName = translated(item.shortName, translations, name);
