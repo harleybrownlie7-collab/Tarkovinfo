@@ -233,3 +233,85 @@ main :where(.badge,.tag,.chip,.pill){line-height:1.35}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
 }
+
+
+/* ================================================================
+   TARKOVINFO GREEN / BLACK / WHITE SITE THEME
+   Central override layer: preserve existing layouts and behaviour.
+   ================================================================ */
+:root{
+  --accent:#39f000!important;
+  --accent-bright:#8cff65!important;
+  --accent-deep:#168b00!important;
+  --text:#f5f7f3!important;
+  --muted:#c3c9c0!important;
+  --line:#287d1b!important;
+  --site-green:#39f000;
+  --site-green-soft:#8cff65;
+  --site-black:#080b08;
+  --site-panel:#101510;
+  --site-panel-2:#151d14;
+}
+body,main{color:#f5f7f3!important}
+body{
+  background-color:#100d13!important;
+  background-image:radial-gradient(ellipse at 50% -18%,#29202f 0,#100d13 60%)!important;
+}
+header{
+  background:rgba(7,10,7,.97)!important;
+  border-bottom:1px solid #287d1b!important;
+}
+header .brand,header .brand-title,header .donation-credit{color:#39f000!important}
+header .brand-credit{color:#d7e2d2!important}
+header .discord-link,header .support-link,header .install-app-nav,header .nav-toggle{
+  color:#baffaa!important;border-color:#39a927!important;background:#10200d!important;
+}
+header .discord-link:hover,header .support-link:hover,header .install-app-nav:hover,header .nav-toggle:hover{
+  color:#fff!important;border-color:#8cff65!important;background:#1c3a13!important;
+}
+header .navlinks a,header nav.nav>.navlinks a{
+  color:#e9eee6!important;border:1px solid #286b1d!important;
+  background:linear-gradient(180deg,#172016,#0c110b)!important;
+  box-shadow:inset 0 1px 0 #ffffff12,0 2px 7px #0007!important;
+}
+header .navlinks a:hover,header .navlinks a:focus-visible{
+  color:#fff!important;border-color:#8cff65!important;
+  background:linear-gradient(180deg,#24551a,#10200d)!important;
+  box-shadow:0 0 12px #39f00035!important;
+}
+header .navlinks a.active,header .navlinks a[aria-current="page"]{
+  color:#071006!important;border-color:#8cff65!important;
+  background:linear-gradient(90deg,#39f000,#70ff36)!important;
+  box-shadow:inset 0 -2px 0 #1a9e00,0 0 12px #39f00030!important;
+}
+main h1,main h2,main h3,main h4,main label,main legend,main th{color:#f7faf5!important}
+main p,main li,main dd,main .muted,main .description,main .subtext,main small{color:#d0d8cc}
+main a:not(.button):not(.btn){color:#8cff65}
+main a:hover{color:#c1ffad}
+main .eyebrow,main .section-head .eyebrow{color:#8cff65!important}
+main .panel,main .data-panel,main .card,main .info-card,main .section-card,
+main .spawn-card,main .location-map,main .note,main .map-selector{
+  background:linear-gradient(145deg,#151d14,#0b100b)!important;
+  border-color:#286b1d!important;color:#f5f7f3!important;
+}
+main input,main select,main textarea{
+  background:#080d08!important;color:#f5f7f3!important;
+  border:1px solid #39852b!important;
+}
+main input::placeholder,main textarea::placeholder{color:#9da99a!important}
+main button,main .button,main .btn{
+  border-color:#39a927!important;
+}
+main table th{
+  background:#193015!important;color:#c8ffb6!important;border-color:#286b1d!important;
+}
+main table td{border-color:#263d22!important;color:#edf3e9}
+main tr:nth-child(even) td{background:#101710}
+main tr:nth-child(odd) td{background:#0b100b}
+.refresh-hint{
+  border-color:#39852b!important;background:#10200d!important;color:#e6f4e0!important;
+}
+.tarkov-item-thumb{border-color:#39852b!important;background:#080d08!important}
+.tarkov-item-chip{border-color:#286b1d!important;background:#101810!important;color:#f5f7f3!important}
+.tarkov-item-chip>b{color:#8cff65!important}
+:focus-visible{outline-color:#8cff65!important}
