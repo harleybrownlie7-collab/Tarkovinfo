@@ -145,3 +145,91 @@ header .nav>.nav-toggle{grid-column:5;grid-row:1}
   header .nav>.support-link{grid-column:4;grid-row:1}
   header .nav>.nav-toggle{grid-column:1/-1;grid-row:3;justify-self:start}
 }
+
+
+/* -------------------------------------------------------------------------
+   Site-wide readability pass: clearer type hierarchy, stronger contrast,
+   calmer spacing and consistent focus states across every shared-shell page.
+   ------------------------------------------------------------------------- */
+:root{
+  --type-body:15px;
+  --type-small:13px;
+  --type-muted:#c0b5ca;
+  --type-strong:#fbf7ff;
+  --type-line:1.65;
+}
+body{
+  color:var(--text,#f1e8fa);
+  font-size:var(--type-body);
+  line-height:var(--type-line);
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+}
+main{font-size:var(--type-body);line-height:var(--type-line)}
+main p, main li, main dd{
+  line-height:1.65;
+}
+main p{max-width:82ch}
+main h1,main h2,main h3,main h4{
+  color:var(--type-strong);
+  line-height:1.2;
+  text-wrap:pretty;
+}
+main h1{letter-spacing:.015em}
+main h2{letter-spacing:.01em}
+main .hero p,main .section-head p,
+main .muted,main .description,main .subtext,
+main small,.refresh-hint{
+  color:var(--type-muted);
+}
+main label,main legend{color:#eee5f6;font-weight:650}
+main input,main select,main textarea,main button{
+  font:inherit;
+}
+main input,main select,main textarea{
+  color:#fbf7ff;
+  line-height:1.45;
+}
+main input::placeholder,main textarea::placeholder{color:#a99bb5;opacity:1}
+main a:not(.button):not(.btn){text-underline-offset:3px}
+main a:focus-visible,main button:focus-visible,
+main input:focus-visible,main select:focus-visible,
+main textarea:focus-visible,header a:focus-visible{
+  outline:2px solid #dfaaff;
+  outline-offset:3px;
+}
+main table{border-collapse:separate;border-spacing:0}
+main th{
+  color:#f6eaff;
+  font-weight:800;
+  letter-spacing:.025em;
+}
+main td,main th{line-height:1.5}
+main .panel,main .data-panel,main .card,
+main .info-card,main .section-card{
+  color:#eee7f5;
+}
+main .panel p,main .data-panel p,
+main .card p,main .info-card p{line-height:1.6}
+main .eyebrow{
+  font-size:12px;
+  letter-spacing:.16em;
+  line-height:1.4;
+}
+main .section-head{row-gap:7px}
+main .section-head h2{font-size:clamp(19px,2vw,24px)}
+main .section-head p{font-size:14px}
+main .hero h1{line-height:1.08;text-wrap:balance}
+main .hero p{font-size:15px;line-height:1.7}
+main :where(.badge,.tag,.chip,.pill){line-height:1.35}
+@media(max-width:700px){
+  :root{--type-body:14px;--type-small:12px}
+  main{line-height:1.6}
+  main p{max-width:none}
+  main .hero{gap:14px}
+  main .section-head{align-items:flex-start;flex-direction:column}
+  main .section-head p{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
