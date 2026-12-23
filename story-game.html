@@ -794,6 +794,7 @@ function resolveRaidPath(which){
 const p=g.raidPaths&&g.raidPaths[g.scene];if(!p||p.used)return;
 const option=p[which];if(!option)return;p.used=true;
 if(option[3]){g.energy=Math.max(0,g.energy-7);const roll=Math.random();if(roll<.08){damage(500);log("FATAL ROUTE — You are caught in a lethal ambush.","bad")}else if(roll<.32){fight("an ambush patrol",105);log("You chose a dangerous route and walked into an ambush.","bad")}else if(roll<.48){damage(32);log("You are hit while crossing the exposed route.","bad")}}
+if(!g.raidActive||g.dead){save();render();return}
 g.scene=option[2];g.location=raidMapName()+" - "+option[0];g.raidSeconds+=Math.floor(30+Math.random()*90);tickRaidInjuries();log("ROUTE CHANGED — "+option[0]+". "+option[1],"good");save();render();
 }
 function raidEncounterKey(){return g.raidActive?raidMapName()+":node:"+Number(g.raidNode||0):g.scene}
