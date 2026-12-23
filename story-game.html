@@ -289,7 +289,7 @@ if(match)return TARKOV_ITEM_IMAGES[match];
 }
 return "";
 }
-async function loadTarkovItemImages(){
+async async function loadTarkovItemImages(){
 if(tarkovItemImagesReady||tarkovItemImagesLoading)return;
 tarkovItemImagesLoading=true;
 try{
