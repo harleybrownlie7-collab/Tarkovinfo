@@ -343,3 +343,23 @@ main tr:nth-child(odd) td{background:#0b100b}
 .tarkov-item-chip{border-color:#286b1d!important;background:#101810!important;color:#f5f7f3!important}
 .tarkov-item-chip>b{color:#8cff65!important}
 :focus-visible{outline-color:#8cff65!important}
+
+
+/* Christmas header lights: decorative only, absolutely positioned so navigation never shifts or loses clicks. */
+header{position:sticky;isolation:isolate}
+header::before,header::after{content:"";position:absolute;left:0;right:0;height:10px;pointer-events:none;z-index:20;background-repeat:repeat-x}
+header::before{top:0;background-image:
+ radial-gradient(circle at 10px 4px,#ff4b4b 0 2px,rgba(255,75,75,.35) 2.5px,transparent 5px),
+ radial-gradient(circle at 34px 4px,#65ff35 0 2px,rgba(101,255,53,.35) 2.5px,transparent 5px),
+ radial-gradient(circle at 58px 4px,#ffd45a 0 2px,rgba(255,212,90,.35) 2.5px,transparent 5px),
+ radial-gradient(circle at 82px 4px,#55c9ff 0 2px,rgba(85,201,255,.35) 2.5px,transparent 5px);
+ background-size:96px 10px;animation:christmas-lights-top 1.8s steps(2,end) infinite alternate}
+header::after{bottom:0;height:8px;background-image:
+ radial-gradient(circle at 10px 3px,#65ff35 0 1.8px,rgba(101,255,53,.25) 2.5px,transparent 5px),
+ radial-gradient(circle at 34px 3px,#ff4b4b 0 1.8px,rgba(255,75,75,.25) 2.5px,transparent 5px),
+ radial-gradient(circle at 58px 3px,#55c9ff 0 1.8px,rgba(85,201,255,.25) 2.5px,transparent 5px),
+ radial-gradient(circle at 82px 3px,#ffd45a 0 1.8px,rgba(255,212,90,.25) 2.5px,transparent 5px);
+ background-size:96px 8px;animation:christmas-lights-bottom 2.2s steps(2,end) infinite alternate}
+@keyframes christmas-lights-top{0%{opacity:.62;filter:brightness(.8)}100%{opacity:1;filter:brightness(1.55)}}
+@keyframes christmas-lights-bottom{0%{opacity:1;filter:brightness(1.45)}100%{opacity:.58;filter:brightness(.75)}}
+@media(prefers-reduced-motion:reduce){header::before,header::after{animation:none;opacity:.9}}
