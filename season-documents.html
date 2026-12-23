@@ -27,20 +27,21 @@ const BASE="https://raw.githubusercontent.com/VOctavian/kord-breach-documents/ma
 const names={customs:"Customs",interchange:"Interchange",streets:"Streets of Tarkov",reserve:"Reserve",factory:"Factory",woods:"Woods",icebreaker:"Icebreaker",groundzero:"Ground Zero",lab:"The Lab",shoreline:"Shoreline",lighthouse:"Lighthouse",labyrinth:"The Labyrinth"};
 const mapSelect=document.getElementById('mapSelect'),typeSelect=document.getElementById('typeSelect'),search=document.getElementById('search'),cards=document.getElementById('cards'),count=document.getElementById('count'),intro=document.getElementById('mapIntro');
 let points=[]; let docNames={};
+const blankScreenshots=new Set(['assets/screenshots/labyrinth-meditsinskaea-b692b3a9.jpg','assets/screenshots/labyrinth-tehnicheskaea-4f8e564e.jpg','assets/screenshots/labyrinth-tehnicheskaea-8e70be40.jpg']);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function render(){
  const map=mapSelect.value,type=typeSelect.value,q=search.value.trim().toLowerCase();
  const rows=points.filter(p=>(map==='all'||p.map===map)&&(type==='all'||p.doc===type)&&(!q||[p.captionEn,p.caption,p.docNameEn,p.docName,p.mapName,names[p.map],docNames[p.doc]].join(' ').toLowerCase().includes(q)));
- const totalShots=rows.reduce((n,p)=>n+(p.images||[]).length,0);
+ const totalShots=rows.reduce((n,p)=>n+(p.images||[]).filter(src=>!blankScreenshots.has(src)).length,0);
  count.textContent=rows.length+' locations · '+totalShots+' screenshots';
  intro.textContent=map==='all'?'KORD BREACH · screenshots are separated into individual map sections below.':(names[map]||map)+' · '+rows.length+' documented spawn locations';
  if(!rows.length){cards.innerHTML='<div class="empty">No screenshots match these filters.</div>';return;}
  const groups=[...new Set(rows.map(p=>p.map))].sort((a,b)=>(names[a]||a).localeCompare(names[b]||b));
  cards.innerHTML=groups.map(mapId=>{
    const group=rows.filter(p=>p.map===mapId);
-   const groupShots=group.reduce((n,p)=>n+(p.images||[]).length,0);
+   const groupShots=group.reduce((n,p)=>n+(p.images||[]).filter(src=>!blankScreenshots.has(src)).length,0);
    const entries=group.map(p=>{
-     const images=p.images||[];if(!images.length)return '';
+     const images=(p.images||[]).filter(src=>!blankScreenshots.has(src));if(!images.length)return '';
      const caption=p.captionEn||'Location details not available in English';
      const typeName=docNames[p.doc]||p.docNameEn||'Season document';
      const gallery=images.map((image,j)=>{const src=BASE+image;return '<img loading="lazy" src="'+esc(src)+'" alt="'+esc((names[p.map]||p.map)+' — '+caption+' screenshot '+(j+1))+'" data-full="'+esc(src)+'" onerror="this.remove()">'}).join('');
