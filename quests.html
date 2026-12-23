@@ -76,6 +76,26 @@ select,input,button{font:inherit}
 .quest-meta{margin-top:4px;color:var(--muted);font-size:10px;line-height:1.45}
 .quest-other-maps{margin-top:3px;color:#867991;font-size:9px}
 .quest-map-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.quest-map-link{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid #695080;border-radius:4px;background:#251c2d;color:#d9b8f5;text-decoration:none;font-size:9px;font-weight:850;letter-spacing:.35px}.quest-map-link:hover,.quest-map-link:focus-visible{border-color:var(--accent);background:#352642;color:#fff;outline:none}
+
+.quest-detail-toggle{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:5px 9px;border:1px solid #654a7c;border-radius:4px;background:#241a2d;color:#d9b8f5;font-size:9px;font-weight:900;letter-spacing:.45px;cursor:pointer}
+.quest-detail-toggle:hover{border-color:var(--accent);background:#352642;color:#fff}
+.quest-detail-panel{grid-column:1/-1;margin-top:5px;padding:13px 14px;border:1px solid #493653;border-radius:5px;background:linear-gradient(145deg,#1c1522,#120e16);color:#d8cddd}
+.quest-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.quest-detail-section{min-width:0;padding:10px 11px;border:1px solid #34283e;border-radius:4px;background:#130f17}
+.quest-detail-section.wide{grid-column:1/-1}
+.quest-detail-section h4{margin:0 0 8px;color:#d6a9f4;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.quest-detail-section p{margin:5px 0;color:#c8bdcf;font-size:11px;line-height:1.55}
+.quest-objective{padding:8px 0;border-top:1px solid #302638}
+.quest-objective:first-of-type{border-top:0;padding-top:0}
+.quest-objective strong{display:block;color:#f0e8f5;font-size:11px}
+.quest-objective small{display:block;margin-top:3px;color:#a99caf;font-size:10px;line-height:1.5}
+.quest-detail-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.quest-detail-tag{display:inline-flex;padding:3px 6px;border:1px solid #51405f;border-radius:3px;background:#211829;color:#d5c1e2;font-size:9px}
+.quest-source-link{display:inline-flex;margin-top:7px;color:#d8a9ff;font-size:10px;font-weight:850;text-decoration:none}
+.quest-source-link:hover{text-decoration:underline;color:#fff}
+.quest-card{grid-template-columns:minmax(0,1fr) 84px 76px}
+@media(max-width:580px){.quest-detail-grid{grid-template-columns:1fr}.quest-detail-section.wide{grid-column:auto}.quest-detail-panel{grid-column:1/-1;padding:10px}.quest-card{grid-template-columns:minmax(0,1fr) auto}}
+
 .quest-level{text-align:right;color:#c6b8d0;font-size:10px;white-space:nowrap}
 .quest-check{display:flex;align-items:center;justify-content:flex-end;gap:6px;color:#b9adbf;font-size:10px;white-space:nowrap;cursor:pointer}
 .quest-check input{width:14px;height:14px;margin:0;accent-color:var(--accent);cursor:pointer}
@@ -327,6 +347,84 @@ header{position:sticky;top:0;z-index:30;background:#0d0a10f5;border-bottom:1px s
   const objectives=asList(task.objectives).map(objective=>objective?.description||objective?.type||"").join(" ");
   return [task.name,trader,maps.join(" "),objectives].join(" ").toLowerCase();
  }
+
+ function displayValue(value){
+  if(value===null||value===undefined||value==="")return "";
+  if(typeof value==="string"||typeof value==="number"||typeof value==="boolean")return String(value);
+  return value.name||value.nickname||value.shortName||value.normalizedName||value.id||"";
+ }
+ function renderRewardGroup(rewards){
+  if(!rewards||typeof rewards!=="object")return "";
+  const lines=[];
+  for(const reward of asList(rewards.items)){
+   if(!reward)continue;
+   const item=displayValue(reward.item||reward.name||reward);
+   const count=Number(reward.count||reward.quantity||1);
+   if(item)lines.push((count>1?count+" × ":"")+item);
+  }
+  for(const standing of asList(rewards.traderStanding)){
+   const trader=displayValue(standing.trader||standing.name);
+   const value=standing.standing??standing.value;
+   if(trader&&value!==undefined)lines.push(trader+" reputation "+(Number(value)>0?"+":"")+value);
+  }
+  for(const unlock of asList(rewards.traderUnlock))lines.push("Unlock trader: "+displayValue(unlock));
+  for(const unlock of asList(rewards.offerUnlock))lines.push("Unlock offer: "+displayValue(unlock));
+  for(const unlock of asList(rewards.craftUnlock))lines.push("Unlock craft: "+displayValue(unlock));
+  for(const skill of asList(rewards.skillLevelReward)){
+   const name=displayValue(skill.skill||skill.name||skill);
+   const value=skill.level??skill.value;
+   if(name)lines.push(name+(value!==undefined?" +"+value:""));
+  }
+  return lines.length?'<ul>'+lines.map(line=>'<li>'+safe(line)+'</li>').join("")+'</ul>':'<p>Reward details are not supplied by the live task feed.</p>';
+ }
+ function renderQuestDetails(task){
+  const objectives=asList(task.objectives);
+  const objectiveHtml=objectives.length?objectives.map((objective,index)=>{
+   const description=objective?.description||objective?.type||"Objective details unavailable";
+   const tags=[];
+   if(objective?.optional)tags.push("OPTIONAL");
+   if(objective?.count!==undefined&&objective?.count!==null)tags.push("COUNT: "+objective.count);
+   if(objective?.foundInRaid===true)tags.push("FOUND IN RAID");
+   if(objective?.dogTagLevel!==undefined)tags.push("DOG TAG LEVEL: "+objective.dogTagLevel);
+   if(objective?.distance!==undefined)tags.push("DISTANCE: "+objective.distance+" m");
+   if(objective?.shotType)tags.push("WEAPON: "+displayValue(objective.shotType));
+   const items=[...asList(objective?.items),...(objective?.item?[objective.item]:[])].map(displayValue).filter(Boolean);
+   const targets=asList(objective?.targetNames).map(displayValue).filter(Boolean);
+   const maps=asList(objective?.maps).map(displayValue).filter(Boolean);
+   const zones=asList(objective?.zones).map(zone=>displayValue(zone?.name||zone?.id||zone)).filter(Boolean);
+   const extra=[];
+   if(items.length)extra.push("Required items: "+items.join(", "));
+   if(targets.length)extra.push("Targets: "+targets.join(", "));
+   if(maps.length)extra.push("Map: "+maps.join(", "));
+   if(zones.length)extra.push("Areas: "+zones.join(", "));
+   if(objective?.bodyParts?.length)extra.push("Body parts: "+asList(objective.bodyParts).map(displayValue).join(", "));
+   if(objective?.usingWeapon)extra.push("Weapon requirement: "+displayValue(objective.usingWeapon));
+   if(objective?.wearing)extra.push("Must wear: "+asList(objective.wearing).map(displayValue).join(", "));
+   if(objective?.notWearing)extra.push("Must not wear: "+asList(objective.notWearing).map(displayValue).join(", "));
+   if(objective?.exitName)extra.push("Extract: "+displayValue(objective.exitName));
+   if(objective?.exitStatus)extra.push("Extract status: "+displayValue(objective.exitStatus));
+   return '<div class="quest-objective"><strong>'+(index+1)+'. '+safe(description)+'</strong>'+(tags.length?'<div class="quest-detail-tags">'+tags.map(tag=>'<span class="quest-detail-tag">'+safe(tag)+'</span>').join("")+'</div>':"")+(extra.length?'<small>'+extra.map(safe).join(" · ")+'</small>':"")+'</div>';
+  }).join(""):'<p>No objective breakdown is available for this quest in the live feed.</p>';
+  const requirements=[];
+  for(const requirement of asList(task.taskRequirements)){
+   const name=displayValue(requirement?.task||requirement?.name||requirement);
+   const status=asList(requirement?.status).map(displayValue).join("/");
+   if(name)requirements.push(name+(status?" ("+status+")":""));
+  }
+  for(const requirement of asList(task.traderRequirements)){
+   const trader=displayValue(requirement?.trader||requirement?.name);
+   const value=requirement?.value??requirement?.compareValue;
+   if(trader)requirements.push(trader+(value!==undefined?" requirement: "+value:""));
+  }
+  const wiki=task.wikiLink||task.wiki||"";
+  const sourceLink=typeof wiki==="string"&&/^https:\/\//i.test(wiki)?'<a class="quest-source-link" href="'+safe(wiki)+'" target="_blank" rel="noopener noreferrer">OPEN QUEST WIKI WALKTHROUGH ↗</a>':"";
+  const start=renderRewardGroup(task.startRewards),finish=renderRewardGroup(task.finishRewards);
+  const other=[];
+  if(task.experience!==undefined)other.push("Experience: "+Number(task.experience).toLocaleString());
+  if(task.factionName&&task.factionName!=="Any")other.push("Faction: "+task.factionName);
+  if(task.restartable===true)other.push("Restartable quest");
+  return '<div class="quest-detail-panel"><div class="quest-detail-grid"><section class="quest-detail-section wide"><h4>Full objective breakdown · '+objectives.length+' objectives</h4>'+objectiveHtml+'</section><section class="quest-detail-section"><h4>Unlock requirements</h4>'+(requirements.length?'<ul>'+requirements.map(line=>'<li>'+safe(line)+'</li>').join("")+'</ul>':'<p>No prerequisite details supplied by the live feed.</p>')+'</section><section class="quest-detail-section"><h4>Quest information</h4><p>Trader: '+safe(traderName(task))+'</p><p>Minimum level: '+safe(task.minPlayerLevel??"Not specified")+'</p>'+(other.length?'<p>'+other.map(safe).join(" · ")+'</p>':"")+sourceLink+'</section><section class="quest-detail-section"><h4>Starting rewards</h4>'+start+'</section><section class="quest-detail-section"><h4>Completion rewards</h4>'+finish+'</section></div></div>';
+ }
  function render(){
   const query=el("questSearch").value.trim().toLowerCase();
   const selectedMap=el("questMap").value;
@@ -369,10 +467,11 @@ header{position:sticky;top:0;z-index:30;background:#0d0a10f5;border-bottom:1px s
     const trader=traderName(task);
     const objectives=asList(task.objectives).map(objective=>objective?.description).filter(Boolean);
     const objectiveText=objectives.slice(0,2).join(" · ")||"Objective information unavailable";
+    const details=renderQuestDetails(task);
     const badges=(isKappa(task)?'<span class="badge badge-kappa">KAPPA REQUIRED</span>':"")+(isLightkeeper(task)?'<span class="badge badge-lightkeeper">LIGHTKEEPER REQUIRED</span>':"");
     const allMaps=questMaps(task),otherMaps=allMaps.filter(name=>name!==mapName);
     const otherMapText=otherMaps.length?'<div class="quest-other-maps">Also appears on: '+safe(otherMaps.join(", "))+'</div>':"";
-    return '<article class="quest-card'+(done?" is-done":"")+'"><div class="quest-main"><div class="quest-title"><strong>'+safe(task.name||"Unnamed quest")+'</strong>'+badges+'</div><div class="quest-meta">'+safe(trader)+' · '+safe(objectiveText)+'</div>'+otherMapText+questMapLinks(task)+'</div><div class="quest-level">LEVEL '+safe(task.minPlayerLevel??"—")+'</div><label class="quest-check"><input type="checkbox" data-quest-id="'+safe(key)+'"'+(done?" checked":"")+'><span>Done</span></label></article>';
+    return '<article class="quest-card'+(done?" is-done":"")+'"><div class="quest-main"><div class="quest-title"><strong>'+safe(task.name||"Unnamed quest")+'</strong>'+badges+'</div><div class="quest-meta">'+safe(trader)+' · '+safe(objectiveText)+'</div>'+otherMapText+questMapLinks(task)+'<button class="quest-detail-toggle" type="button" aria-expanded="false">＋ FULL QUEST DETAILS</button></div><div class="quest-level">LEVEL '+safe(task.minPlayerLevel??"—")+'</div><label class="quest-check"><input type="checkbox" data-quest-id="'+safe(key)+'"'+(done?" checked":"")+'><span>Done</span></label><div class="quest-detail-host" hidden>'+details+'</div></article>';
    }).join("");
    return '<section class="map-section"><header class="map-heading"><h3>'+safe(mapName)+'</h3><small>'+rows.length+' QUEST'+(rows.length===1?"":"S")+'</small></header><div class="quest-list">'+cards+'</div></section>';
   }).join("");
@@ -435,6 +534,16 @@ header{position:sticky;top:0;z-index:30;background:#0d0a10f5;border-bottom:1px s
  el("questMap").addEventListener("change",render);
  el("questTrader").addEventListener("change",render);
  el("questFilter").addEventListener("change",render);
+ el("questResults").addEventListener("click",event=>{
+  const button=event.target.closest(".quest-detail-toggle");
+  if(!button)return;
+  const card=button.closest(".quest-card"),panel=card?.querySelector(".quest-detail-host");
+  if(!panel)return;
+  const open=panel.hidden;
+  panel.hidden=!open;
+  button.setAttribute("aria-expanded",String(open));
+  button.textContent=open?"− HIDE QUEST DETAILS":"＋ FULL QUEST DETAILS";
+ });
  el("questResults").addEventListener("change",event=>{
   const checkbox=event.target.closest("[data-quest-id]");
   if(!checkbox)return;
