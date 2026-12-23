@@ -188,19 +188,19 @@ main{max-width:1100px;margin:0 auto;padding:42px 22px 80px}.hero{margin-bottom:2
 <section class="official-x-feed" aria-labelledby="official-x-heading">
   <div class="official-x-head">
     <div><span class="eyebrow">OFFICIAL UPDATES</span><h2 id="official-x-heading">LATEST FROM ESCAPE FROM TARKOV</h2><p>Latest available posts from the official @tarkov X account.</p></div>
-    <a class="official-x-follow" href="https://x.com/tarkov" target="_blank" rel="noopener noreferrer">FOLLOW @TARKOV ↗</a>
+    <div class="official-x-actions"><button class="official-x-refresh" type="button" onclick="window.location.reload()">RELOAD POSTS ↻</button> <a class="official-x-follow" href="https://x.com/tarkov" target="_blank" rel="noopener noreferrer">FOLLOW @TARKOV ↗</a></div>
   </div>
   <div id="tarkov-posts" class="official-x-posts" aria-live="polite"><p class="feed-status">Loading the latest posts…</p></div>
-  <p class="official-x-note">Posts are retrieved through a public RSS feed and cached for up to five minutes. Feed availability depends on the external provider.</p>
+  <p class="official-x-note">The feed cache is refreshed automatically every 30 minutes. Use RELOAD POSTS to reload the latest published cache; the last successful refresh time appears below the posts. Feed availability depends on the external provider.</p>
 </section>
 
 <section class="official-x-feed nikita-x-feed" aria-labelledby="nikita-x-heading">
   <div class="official-x-head">
     <div><span class="eyebrow">DEVELOPER UPDATES</span><h2 id="nikita-x-heading">LATEST FROM NIKITA BUYANOV</h2><p>Five latest available posts from Nikita's personal @nikgeneburn X account.</p></div>
-    <a class="official-x-follow" href="https://x.com/nikgeneburn" target="_blank" rel="noopener noreferrer">FOLLOW @NIKGENEBURN ↗</a>
+    <div class="official-x-actions"><button class="official-x-refresh" type="button" onclick="window.location.reload()">RELOAD POSTS ↻</button> <a class="official-x-follow" href="https://x.com/nikgeneburn" target="_blank" rel="noopener noreferrer">FOLLOW @NIKGENEBURN ↗</a></div>
   </div>
   <div id="nikita-posts" class="official-x-posts" aria-live="polite"><p class="feed-status">Loading Nikita's latest posts…</p></div>
-  <p class="official-x-note">Posts are retrieved through a public feed and cached by the scheduled updater. Feed availability depends on the external provider.</p>
+  <p class="official-x-note">The feed cache is refreshed automatically every 30 minutes. Use RELOAD POSTS to reload the latest published cache; the last successful refresh time appears below the posts. Feed availability depends on the external provider.</p>
 </section>
 </main>
 <style>
@@ -211,6 +211,8 @@ main{max-width:1100px;margin:0 auto;padding:42px 22px 80px}.hero{margin-bottom:2
 .official-x-head p,.official-x-note{margin:0;color:#c3c9c1;font-size:12px;line-height:1.55}
 .official-x-follow{display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;border:1px solid #172315;border-radius:5px;color:#39f000;text-decoration:none;font-size:11px;font-weight:800;letter-spacing:.6px;white-space:nowrap}
 .official-x-follow:hover{background:#101810;border-color:#39f000;color:#fff}
+.official-x-refresh{display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;border:1px solid #355b2a;border-radius:5px;background:#101810;color:#d9ffd0;font-size:11px;font-weight:800;letter-spacing:.6px;cursor:pointer}
+.official-x-refresh:hover{border-color:#39f000;color:#39f000}
 .official-x-posts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:16px 0}
 .official-x-post{min-width:0;background:#080d08;border:1px solid #101810;border-radius:7px;padding:15px;color:#f0f5ee}
 .official-x-post p{margin:0 0 12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
