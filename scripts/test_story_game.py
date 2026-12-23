@@ -77,6 +77,13 @@ for scene in ["wake", "dorms", "interchange", "reserve", "lighthouse", "labs", "
 require(GAME.count("g.flags.chapterTwoComplete=true") == 3, "all three Chapter 2 outcomes mark only Chapter 2 complete")
 require(GAME.count("g.flags.campaignComplete=true;g.flags.permanentlyEscaped=true") == 3, "only the three final escape endings complete the campaign")
 require('g.flags.campaignComplete=true;g.scene="campaignend"' not in GAME, "Chapter 2 cannot prematurely complete the full campaign")
+require("missionHistory:[]" in GAME, "new campaigns initialise an empty mission history")
+require("x.flags.missionHistory=Array.isArray(x.flags.missionHistory)?x.flags.missionHistory:[]" in GAME, "older cloud saves safely initialise mission history")
+require("function recordCampaignMission(chapter,ending)" in GAME and "g.flags.missionHistory.some(x=>Number(x.chapter)===n)" in GAME, "campaign mission history records each chapter at most once")
+require("if((Number(g.chapter)||1)>chapterBefore)recordCampaignMission(chapterBefore)" in GAME, "chapter transitions record the completed chapter")
+require('recordCampaignMission(chapterBefore,"ESCAPED")' in GAME, "final escape is recorded in mission history")
+require("missionLog+" in GAME and "MISSION HISTORY" in GAME, "campaign page displays completed mission history")
+
 
 require('g.inventory=g.inventory.filter(x=>!["medcase","medrecords","drive"].includes(x.id));g.stash=g.stash.filter(x=>!["medcase","medrecords","drive"].includes(x.id))' in GAME, "Therapist hand-in removes Chapter 2 evidence from inventory and stash")
 require('g.inventory=g.inventory.filter(x=>x.id!=="drive");g.stash=g.stash.filter(x=>x.id!=="drive")' in GAME, "Skier sale and evidence destruction remove the drive from inventory and stash")
