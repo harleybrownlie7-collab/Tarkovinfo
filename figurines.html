@@ -90,214 +90,78 @@ footer{color:#81768a;font-size:11px;margin-top:35px;border-top:1px solid var(--l
 <body>
 <header><nav class="nav"><a class="brand" href="index.html"><span class="brand-title">TARKOV INFO</span><span class="brand-credit">by ClownPrince ↗</span></a><div class="navlinks"><a href="index.html">Home</a><a href="news.html">News</a><a href="patch-notes.html">Patch Notes</a><a href="changes.html">Game Changes</a><a href="maps.html">Maps</a><a href="bosses.html">Bosses</a><a href="extracts.html">Extracts</a><a href="keys.html">Keys</a><a href="quests.html">Quests</a><a href="loot.html">Loot</a><a href="items.html">Items</a><a href="ammo.html">Ammo</a><a href="hideout.html">Hideout</a><a href="crafts.html">Crafts</a><a href="barters.html">Barters</a><a href="flea.html">Flea Market</a><a href="figurines.html" class="active" aria-current="page">Figurine Spawns</a><a href="season-documents.html">Season Documents</a><a href="story-game.html">Story Game</a></div><a class="discord-link" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">DISCORD ↗</a><a class="support-link" href="https://streamelements.com/clownprinceoftarkov/tip" target="_blank" rel="noopener noreferrer">SUPPORT ↗</a></nav></header><div class="refresh-hint" role="note">If something doesn’t load or work, please press the white Refresh tab.</div>
 <main>
-<div class="eyebrow">Tarkov collectible reference · Updated 22 December 2026</div>
-<h1>Figurine Spawns</h1>
-<p class="intro">Current known fixed figurine spawn locations, organised by map. Each location lists the figurines reported there. A location row can represent more than one nearby exact spawn point.</p>
-<div class="note"><strong>Data accuracy:</strong> This replaces the older location list and screenshot placeholders. The locations below follow the December 22, 2026 XPJournal rebuild (359 reported spots across nine maps). A question mark means the figurine at that location is not confirmed. Treat community reports as guides, not guaranteed live spawn rates.</div>
-<div class="map-selector"><label for="figurineMapSelect">Show map</label><select id="figurineMapSelect"><option value="all">All Maps</option></select><span id="figurineCount" class="small">Loading map locations…</span></div>
-<div id="figurineMapSections"></div>
-<footer>Location research: <a href="https://xpjournal.com/tarkov-figurines/" target="_blank" rel="noopener noreferrer">XPJournal — Tarkov Figurine Spawns</a> (updated 22 December 2026). Additional community context: <a href="https://www.reddit.com/r/EscapefromTarkov/comments/1ycuut6/discussion_figurines_are_back_post_spawn/" target="_blank" rel="noopener noreferrer">community spawn reports</a>. Spawn availability can change with game updates. TarkovInfo is an independent community reference and is not affiliated with Battlestate Games.</footer>
+<div class="eyebrow">Tarkov collectible reference</div>
+<h1>Loose Figurine Spawns</h1>
+<p class="intro">Figurines reported on each map, grouped by location.</p>
+<div class="spawn-map-grid"><article class="spawn-map"><h2 class="spawn-map-title">Factory</h2><ul><li>Mechanic</li><li>Scav</li><li>Tagilla</li><li>Cultist (Night Factory)</li></ul></article>
+<article class="spawn-map"><h2 class="spawn-map-title">Customs</h2><ul><li>BEAR</li><li>Cultist</li><li>Elvisvista</li><li>Fence</li><li>Prapor</li><li>Reshala</li><li>Scav</li><li>Skier</li></ul></article>
+<article class="spawn-map"><h2 class="spawn-map-title">Woods</h2><ul><li>BTR</li><li>Cultist</li><li>Jaegar</li><li>Rzhy</li><li>Scav</li><li>Mastichin</li><li>USEC</li></ul></article>
+<article class="spawn-map"><h2 class="spawn-map-title">Lighthouse</h2><ul><li>BD Leader</li><li>BTR</li><li>Jaegar</li><li>Lightkeeper</li><li>Peacekeeper</li><li>Rzhy</li><li>Scav</li><li>Walking Tank</li><li>Wedge</li><li>USEC</li></ul></article>
+<article class="spawn-map"><h2 class="spawn-map-title">Shoreline</h2><ul><li>BD Operator</li><li>Cultist</li><li>Jaegar</li><li>Peacekeeper</li><li>Scav</li><li>Wedge</li><li>Therapist</li></ul></article>
+<article class="spawn-map"><h2 class="spawn-map-title">Reserve</h2><ul><li>BEAR</li><li>BD Operator</li><li>BD Team Leader</li><li>Den</li><li>Prapor</li><li>Scav</li><li>Walking Tank</li></ul></article>
+<article class="spawn-map"><h2 class="spawn-map-title">Interchange</h2><ul><li>Cat</li><li>Jaegar</li><li>Killa</li><li>Mechanic</li><li>Peacekeeper</li><li>Ragman</li><li>Scav</li><li>Skier</li></ul></article>
+<article class="spawn-map"><h2 class="spawn-map-title">Streets</h2><ul><li>BTR</li><li>Cat</li><li>Mutkevich</li><li>Elvisvista</li><li>Fence</li><li>Ragman</li><li>Ref</li><li>Scav</li><li>Mastichin</li></ul></article>
+<article class="spawn-map"><h2 class="spawn-map-title">GZ</h2><ul><li>Den</li><li>Mutkevich</li><li>Ref</li><li>Scav</li><li>Therapist</li></ul></article></div>
+<section class="location-screenshots" aria-labelledby="location-screenshots-title">
+  <div class="location-title">
+    <span class="eyebrow">Map-by-map reference</span>
+    <h2 id="location-screenshots-title">Location screenshots</h2>
+    <p class="intro">Map screenshot spaces for the exact figurine spawn locations.</p>
+  </div>
+  <p class="location-guidance">Choose a map to view only its figurine spawn screenshots, or select All Maps to see everything.</p>
+  <div class="map-selector"><label for="figurineMapSelect">Show map</label><select id="figurineMapSelect"><option value="all">All Maps</option><option value="factory">Factory</option><option value="customs">Customs</option><option value="woods">Woods</option><option value="lighthouse">Lighthouse</option><option value="shoreline">Shoreline</option><option value="reserve">Reserve</option><option value="interchange">Interchange</option><option value="streets">Streets</option><option value="ground-zero">Ground Zero</option></select></div>
+  <div class="location-map-list">
+    <section class="location-map-group" data-map="factory"><h3>Factory</h3><div class="location-images">
+      <figure class="location-shot"><figcaption>1. First floor offices 2</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/First%20floor%20offices%202.png" alt="Factory figurine spawn location 1" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>2. First floor offices 3</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/First%20floor%20offices%203.png" alt="Factory figurine spawn location 2" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>3. First floor offices</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/First%20floor%20offices.png" alt="Factory figurine spawn location 3" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>4. Forklift outside medical lab</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/Forklift%20outside%20medical%20lab.png" alt="Factory figurine spawn location 4" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>5. Medical lab</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/Medical%20lab.png" alt="Factory figurine spawn location 5" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>6. Medical tent</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/Medical%20tent.png" alt="Factory figurine spawn location 6" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>7. Polkihim</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/Polkihim.png" alt="Factory figurine spawn location 7" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>8. Rafters shack, gate zero</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/Rafters%20shack%2C%20gate%20zero.JPG" alt="Factory figurine spawn location 8" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>9. Transit to customs</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/Transit%20to%20customs.png" alt="Factory figurine spawn location 9" loading="lazy"></figure>
+    </div></section>
+    <section class="location-map-group" data-map="customs"><h3>Customs</h3><div class="location-images">
+      <figure class="location-shot"><figcaption>1. Bunkbed, Fortress</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/custom.png" alt="Customs figurine spawn location 1" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>2. Garages (behind Big Red)</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/custom%202.png" alt="Customs figurine spawn location 2" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>3. Depot / Chemical Warehouse</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/custom%203.png" alt="Customs figurine spawn location 3" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>4. Dorms — Two-Story, Room 205</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/custom%204.png" alt="Customs figurine spawn location 4" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>5. Dorms — Three-Story, Overseer Room</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/custom%205.png" alt="Customs figurine spawn location 5" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>6. Gas Station Office</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/custom%206.png" alt="Customs figurine spawn location 6" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>7. Streamer / Greenscreen Warehouse</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/customs%207.png" alt="Customs figurine spawn location 7" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>8. Warehouse 3</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/custom%208.png" alt="Customs figurine spawn location 8" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>9. Lower Section of Warehouse 4</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/custom%209.png" alt="Customs figurine spawn location 9" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>10. Old Gas Station</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/custom%2010.png" alt="Customs figurine spawn location 10" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>11. Dorms — Room 314</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/custom%2011.png" alt="Customs figurine spawn location 11" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>12. Three-Story Guard Room</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/custom%2012.png" alt="Customs figurine spawn location 12" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>13. Dorms — Three-Story, Room 204</figcaption><img src="https://raw.githubusercontent.com/harleybrownlie7-collab/Tarkovinfo/main/custom%2013.png" alt="Customs figurine spawn location 13" loading="lazy"></figure>
+    </div></section>
+    <section class="location-map-group" data-map="woods"><h3>Woods</h3><div class="location-images">
+      <figure class="location-shot"><figcaption>1. Shatun's Hideout House</figcaption><img src="woods-figurine-spawns/Shatun%27s%20hideout%20house.webp" alt="Woods figurine spawn 1 — Shatun's Hideout House" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>2. Emercom Medical — Screenshot 2</figcaption><img src="woods-figurine-spawns/Emercom%20medical%203.webp" alt="Woods figurine spawn 2 — Emercom Medical" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>3. Emercom Medical — Screenshot 3</figcaption><img src="woods-figurine-spawns/Emercom%20medical%202.webp" alt="Woods figurine spawn 3 — Emercom Medical" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>4. BTR Junction</figcaption><img src="woods-figurine-spawns/BTR%20junction.webp" alt="Woods figurine spawn 4 — BTR Junction" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>5. Scav Village — Screenshot 2</figcaption><img src="woods-figurine-spawns/Scav%20village%203.webp" alt="Woods figurine spawn 5 — Scav Village" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>6. Scav Village — Screenshot 3</figcaption><img src="woods-figurine-spawns/Scav%20village%202.webp" alt="Woods figurine spawn 6 — Scav Village" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>7. Cultist Bunker — Screenshot 2</figcaption><img src="woods-figurine-spawns/Cultist%20bunker%204.webp" alt="Woods figurine spawn 7 — Cultist Bunker" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>8. Cultist Bunker — Screenshot 3</figcaption><img src="woods-figurine-spawns/Cultist%20bunker%203.webp" alt="Woods figurine spawn 8 — Cultist Bunker" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>9. USEC Camp</figcaption><img src="woods-figurine-spawns/Usec%20camp.webp" alt="Woods figurine spawn 9 — USEC Camp" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>10. Cultist Bunker — Screenshot 4</figcaption><img src="woods-figurine-spawns/Cultist%20bunker%202.webp" alt="Woods figurine spawn 10 — Cultist Bunker" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>11. Emercom Medical</figcaption><img src="woods-figurine-spawns/Emercom%20medical.webp" alt="Woods figurine spawn 11 — Emercom Medical" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>12. Scav Village</figcaption><img src="woods-figurine-spawns/Scav%20village.webp" alt="Woods figurine spawn 12 — Scav Village" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>13. Cultist Bunker</figcaption><img src="woods-figurine-spawns/Cultist%20bunker.webp" alt="Woods figurine spawn 13 — Cultist Bunker" loading="lazy"></figure>
+      <figure class="location-shot"><figcaption>14. Shed Next to Shatun's Hideout</figcaption><img src="woods-figurine-spawns/Shed%20next%20Shatun%27s%20hideout.webp" alt="Woods figurine spawn 14 — Shed next to Shatun's Hideout" loading="lazy"></figure>
+    </div></section>
+    <section class="location-map-group" data-map="lighthouse"><h3>Lighthouse</h3><div class="location-image-space" aria-label="Lighthouse screenshot area"></div></section>
+    <section class="location-map-group" data-map="shoreline"><h3>Shoreline</h3><div class="location-image-space" aria-label="Shoreline screenshot area"></div></section>
+    <section class="location-map-group" data-map="reserve"><h3>Reserve</h3><div class="location-image-space" aria-label="Reserve screenshot area"></div></section>
+    <section class="location-map-group" data-map="interchange"><h3>Interchange</h3><div class="location-image-space" aria-label="Interchange screenshot area"></div></section>
+    <section class="location-map-group" data-map="streets"><h3>Streets</h3><div class="location-image-space" aria-label="Streets screenshot area"></div></section>
+    <section class="location-map-group" data-map="ground-zero"><h3>Ground Zero</h3><div class="location-image-space" aria-label="Ground Zero screenshot area"></div></section>
+  </div>
+</section>
 </main>
-<style>
-.figurine-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 24px;padding:13px 15px;background:#18131c;border:1px solid #493653;border-radius:5px}
-.map-selector select{min-width:220px;padding:10px 12px;background:#0f0b12;border:1px solid #62467a;border-radius:4px;color:#e9e3ee;font:inherit;font-weight:700}
-.figurine-map-section{margin:30px 0 38px;padding-bottom:28px;border-bottom:2px solid #493653;scroll-margin-top:105px}
-.figurine-map-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px;padding:14px 17px;background:linear-gradient(100deg,#30233a,#1b1521);border:1px solid #594367;border-left:4px solid #bf8bed;border-radius:6px}
-.figurine-map-heading h2{margin:0;font-size:24px;letter-spacing:.03em}.figurine-map-heading span{color:#c8b4d9;font-size:11px;font-weight:800;white-space:nowrap}
-.figurine-spawn-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.figurine-spawn{min-width:0;padding:13px 15px;background:linear-gradient(145deg,#211a28,#151119);border:1px solid #3e3446;border-radius:6px}
-.figurine-spawn h3{margin:0 0 9px;font-size:13px;color:#f1eaf5}.figurine-tags{display:flex;flex-wrap:wrap;gap:6px}
-.figurine-tag{display:inline-flex;padding:4px 7px;border:1px solid #5b4670;border-radius:4px;background:#241a2d;color:#d9c4e9;font-size:10px;font-weight:750}
-.figurine-tag.uncertain{border-style:dashed;color:#b8a9c4}
-.figurine-map-section[hidden]{display:none!important}
-@media(max-width:650px){.figurine-spawn-list{grid-template-columns:1fr}.figurine-map-heading{align-items:flex-start;flex-direction:column}.figurine-map-heading span{white-space:normal}}
-</style>
-<script>
-(function(){
-const data={
-"Factory":[
-["2F lab, cabinet and floor","Tagilla, Cultist, Scav, Mechanic"],
-["2F office, lockers","Tagilla, Scav, Mechanic"],
-["1F office, shelves by the fire barrel","Tagilla, Scav, Mechanic"],
-["Medical tent","Tagilla, Scav, Mechanic"],
-["Bench by the Customs transit, on it and under it","Tagilla, Scav, Mechanic"],
-["1F breach room, fallen shelf","Tagilla, Cultist"],
-["1F office, fallen cabinet next to the breach room","Tagilla, Mechanic"],
-["1F office, metal shelf and fallen shelf","Scav, Mechanic"],
-["3F big office, wall shelf over the lit screen","Tagilla, Cultist?, Mechanic"],
-["3F locked room (Emergency Exit Key)","Cultist"],
-["Cabin next to the Courtyard Gate extract, wall shelf","Tagilla"],
-["Yellow vehicle next to Gate 1","Cultist"],
-["Gate 2, metal shelf","Mechanic"],
-["2F office, wooden benches","Mechanic"],
-["Yellow vehicle by the servers, under the 1986 sign","Mechanic"],
-["1F safe room, bookshelf by the window","Scav?"]],
-"Customs":[
-["3-story dorms, 314 marked room (key), wall shelf","Cultist, Scav, BEAR, Elvisvista, Prapor, Skier"],
-["3-story dorms, overseer room (key), shelf","Reshala, Cultist, Scav, Elvisvista, Prapor, Skier"],
-["3-story dorms, 220 (key), desk","Reshala, Cultist, Fence, Prapor"],
-["3-story dorms, 203 (key), tables","Reshala, Cultist, Fence, Prapor"],
-["3-story dorms, 214 (key), cabinet","Reshala, Cultist, Scav, Prapor?"],
-["3-story dorms, 204 (key), bed","Reshala, Scav, BEAR"],
-["3-story dorms, 205, floor by the door","Cultist, Elvisvista, Prapor"],
-["3-story dorms, 305, desk","Scav, BEAR, Elvisvista"],
-["3-story dorms, 303 (key), shelf","Cultist, Fence"],
-["3-story dorms, guard desk, floor","Prapor"],
-["2-story dorms, 208, shelf","Reshala, Scav, BEAR, Elvisvista, Fence"],
-["2-story dorms, 205, desk","Scav, BEAR, Elvisvista, Fence"],
-["2-story dorms, 201, shelf","Reshala, Scav, Skier"],
-["2-story dorms, 114 (key), wall shelf","Elvisvista, Prapor, Skier"],
-["Laboratory building, 2F archive room, shelf","Reshala, Cultist, Scav, Elvisvista, Fence?, Prapor"],
-["Scav base (ZB-1013), 1F living quarters, middle and south","Scav, BEAR, Elvisvista, Prapor, Skier"],
-["Bunkhouse next to the Gate Near Medblock extract","Scav, BEAR, Elvisvista"],
-["Old gas station, shelf","Scav, BEAR, Prapor"],
-["Warehouse 17, 2F poker room, table and floor","Reshala, Cultist, BEAR"],
-["Crane yard security post (key), desk","Fence, Prapor, Skier"],
-["South industrial plant, 4F scaffolding, far corner","Reshala, Cultist, Prapor"],
-["North industrial plant, 3F office, metal shelf","Elvisvista, Skier"],
-["Tarcone director's office (key), breach door room","Prapor, Skier"],
-["Red Paradigm warehouse, 2F, shelf behind the offices","BEAR, Elvisvista"],
-["Bus depot bunkhouse, floor","Cultist, Skier"],
-["Boiler building, 2F company director's room (key)","Cultist?, Scav?, Prapor"],
-["New gas station, back left room, cabinet","Elvisvista"],
-["Garage 11, wall shelf","BEAR"],
-["Warehouse 4, basement","Prapor"],
-["Warehouse 7, on a pillar","Reshala"],
-["Cabin near Crack house","Prapor?"]],
-"Woods":[
-["Mountain bunker, toilet","Cultist, Ryzhy, Scav, Mastichin, Jaeger"],
-["Mountain bunker, stool in the hallway","Ryzhy, USEC, BTR, Jaeger"],
-["EMERCOM camp, metal tables","Ryzhy?, Scav, Mastichin, BTR"],
-["Northeast village, green house, barn and outdoor toilet","Cultist, Ryzhy, BTR"],
-["Northeast village, brick house with stables, ironing board and garage","Scav, USEC, BTR, Jaeger"],
-["Northeast village, eastern house, floor and firewood","Mastichin, BTR, Jaeger"],
-["USEC camp, southern tent, floor and under the metal table","Cultist, Jaeger"],
-["USEC camp, crates behind the northern tent","Jaeger"],
-["USEC camp, exact spot unknown","Ryzhy?"],
-["Sawmill, cabin 2","Cultist, USEC"],
-["ZB-014 bunker, behind a broken crate","Scav, Mastichin"],
-["Train depot, northwest building, desk","Cultist?, Scav"],
-["Scav bunker","Ryzhy?, Jaeger"],
-["Scav house extract","BTR"],
-["USEC checkpoint bunkhouse, floor","USEC"],
-["Behind the cabin in the forest south of the USEC checkpoint","Cultist"],
-["Dilapidated village, overgrown house south of the church","Scav"],
-["Table at the Co-op extract","USEC?"],
-["Sawmill guardhouse","BTR?"]],
-"Reserve":[
-["Bunker, room before the D-2 extract, desk and control panel","Scav, Den, BEAR, Prapor, Black Division Operator, Black Division Team Leader"],
-["Bunker control room, cabinet and desk","Scav, Den, BEAR, Walking Tank, Black Division Team Leader"],
-["Bunker, central hallway, locker and cabinet","Den, Walking Tank, Prapor, Black Division Operator"],
-["White Bishop, 1F commander's office by the west entrance","Den, BEAR, Walking Tank"],
-["Train depot, under a train","Den, Black Division Operator"],
-["Black Pawn, 2F, room with green crates at the south end","Black Division Operator, Black Division Team Leader"],
-["Train depot guard barrack in the north, desk","Walking Tank"],
-["White Knight, 3F, room at the end of the hall","Den"],
-["White Knight repair building, roof","Walking Tank"],
-["Southern checkpoint tower, 1F desk and 2F window","Den, Prapor"],
-["Helicopter at the parade ground, wooden crates","BEAR"],
-["Black Bishop basement, door to the north storage","Walking Tank?, Black Division Operator"]],
-"Lighthouse":[
-["Hidden drug lab","Ryzhy, Scav, Walking Tank, BTR, Jaeger, Lightkeeper, Peacekeeper, Wedge"],
-["Mountain cabin east of water treatment building 3","Ryzhy, Walking Tank, BTR, Peacekeeper, Black Division Team Leader, Wedge"],
-["Southern Road extract, first bunkhouse, shelf","Ryzhy, Scav, BTR, Black Division Team Leader, Wedge"],
-["Southern Road extract, last bunkhouse, floor","Ryzhy, USEC, Walking Tank, BTR, Black Division Team Leader"],
-["Cottage north of the blue chalet, table by the fridges","Scav, USEC, BTR, Lightkeeper, Black Division Team Leader"],
-["Black chalet, stairs to the top floor","Scav, USEC, Jaeger, Peacekeeper, Black Division Team Leader"],
-["Black chalet, top floor","Ryzhy, BTR, Wedge"],
-["Black chalet, cinema armchair","Walking Tank, BTR"],
-["Black chalet, shelf by the garage and basement bathroom","Jaeger, Lightkeeper"],
-["Blue chalet, 1F laundry room, bowl","Ryzhy, Scav, Lightkeeper, Peacekeeper"],
-["North freight yard warehouse, by the forklift, a locker and out front","Ryzhy, Scav, USEC, Walking Tank, BTR, Peacekeeper"],
-["Water treatment building 1, upstairs left office, shelf","Ryzhy, Jaeger, Black Division Team Leader"],
-["Water treatment building 1, sleeping quarters, bed","Peacekeeper, Black Division Team Leader"],
-["Lighthouse peninsula, technical building, metal rack","BTR, Peacekeeper, Black Division Team Leader"],
-["Northern seaside house, boat and metal shelf","Ryzhy, Jaeger, Lightkeeper"],
-["Water treatment building 3, blue van","Ryzhy, BTR"],
-["Bunkhouse outside the southeast gate of water treatment","Peacekeeper, Wedge"],
-["Main road construction site, bunkhouse","Jaeger, Peacekeeper"],
-["Water treatment building 1, stacked bunkhouse outside","Lightkeeper"],
-["Water treatment building 2, back of a Toyota truck","USEC"],
-["Water treatment building 2, left office, shelf by the filing cabinet","Lightkeeper?"]],
-"Shoreline":[
-["Smugglers' base, yellow van","Cultist, Jaeger, Peacekeeper"],
-["Crashed UAV drone near the smugglers' base","Scav, Therapist, Wedge"],
-["Admin building, 2F management office with the safe, sofa","Cultist, Scav, Therapist"],
-["Admin building, 2F west storage room with the safe, floor","Wedge"],
-["Abandoned village, chairman's house, entrance","Jaeger, Peacekeeper"],
-["Bus by the construction site, south main road","Peacekeeper, Therapist"],
-["Bus depot office","Jaeger"],
-["West village, house, shelf in the first room on the left","Jaeger"],
-["Weather station tower","Therapist"]],
-"Interchange":[
-["The National store, metal shelf and cabinet","Killa, Peacekeeper, Ragman"],
-["Goshan entrance, L-shaped flower bed","Killa, Ragman"],
-["Power station, office cabinet","Hideout Cat, Mechanic, Skier"],
-["Power station, top of a locker","Killa, Ragman"],
-["Power station, bunkhouse","Jaeger, Ragman"],
-["Path to River extract, bunkhouses","Mechanic, Ragman, Skier"],
-["Brutal store, flower bed","Ragman, Skier"],
-["Generic store, floor","Killa"],
-["Gnezdo outpost, tent","Killa"],
-["OLI escalators, broken crate at the bottom","Peacekeeper"],
-["IDEA store entrance, broken crate","Hideout Cat"],
-["Mall 2F, flower bed by the big window","Jaeger"],
-["Near the flare extract","Killa?, Mechanic?"],
-["Corner with black lockers near Goshan","Mechanic?"]],
-"Ground Zero":[
-["Tarbank, third floor (signed 5), small and big shelves","Mutkevich, Den, Elvisvista, Ref, Therapist"],
-["TerraGroup, 2F, office 4 (key), cabinet and floor","Den, Elvisvista, Therapist"],
-["Cafe in front of TerraGroup, staircase shelf","Den, Elvisvista, Ref"],
-["Cafe in front of TerraGroup, kitchen sink","Elvisvista, Ref, Therapist"],
-["Cafe in front of TerraGroup, floor and behind the counter","Den, Elvisvista"],
-["Fusion building, Kyshperski office, glass room","Mutkevich, Den, Elvisvista, Therapist"],
-["Capital Insight, kitchen behind reception","Mutkevich, Elvisvista, Therapist"],
-["Capital Insight, room behind reception","Ref, Therapist"],
-["Tarbank, first floor","Mutkevich, Den"],
-["Car dealership, shelf","Elvisvista, Therapist"],
-["Underground parking utility room (key)","Scav, Ref"],
-["EMERCOM checkpoint tent, tin on a table","Elvisvista"]],
-"Streets of Tarkov":[
-["TerraGroup security post, office behind reception, shelf","Mutkevich, Hideout Cat"],
-["Vet clinic, back office, desk","Mutkevich"],
-["Zmeisky 6, music room, shelf","Mastichin, Fence"],
-["Zmeisky 5, apartment 20 (key), bedroom floor","Hideout Cat"],
-["Concordia, apartment 63 drug room, shelf","BTR"],
-["Concordia, apartment 8, bathroom sink","Fence"],
-["Chekannaya 13, kitchen next to the marked room","Hideout Cat"],
-["Chekannaya 15 apartment (key), floor","Ref"],
-["Financial institution, 2F locked office (key)","Fence"],
-["Aspect company building (key), 1F metal shelf","Elvisvista"]]
-};
-const root=document.getElementById('figurineMapSections');
-const selector=document.getElementById('figurineMapSelect');
-const total=Object.values(data).reduce((n,rows)=>n+rows.length,0);
-Object.entries(data).forEach(([map,rows])=>{
- const slug=map.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
- const section=document.createElement('section');section.className='figurine-map-section';section.dataset.map=slug;
- const heading=document.createElement('div');heading.className='figurine-map-heading';
- const h=document.createElement('h2');h.textContent=map;
- const meta=document.createElement('span');meta.textContent=rows.length+' REPORTED LOCATIONS';
- heading.append(h,meta);
- const grid=document.createElement('div');grid.className='figurine-spawn-list';
- rows.forEach(([spot,figs])=>{
-  const card=document.createElement('article');card.className='figurine-spawn';
-  const title=document.createElement('h3');title.textContent=spot;
-  const tags=document.createElement('div');tags.className='figurine-tags';
-  figs.split(', ').forEach(name=>{const tag=document.createElement('span');tag.className='figurine-tag'+(name.endsWith('?')?' uncertain':'');tag.textContent=name.replace('?','')+(name.endsWith('?')?' · unconfirmed':'');tags.append(tag)});
-  card.append(title,tags);grid.append(card);
- });
- section.append(heading,grid);root.append(section);
- const option=document.createElement('option');option.value=slug;option.textContent=map;selector.append(option);
-});
-document.getElementById('figurineCount').textContent=total+' grouped location entries · 9 maps';
-selector.addEventListener('change',()=>{
- const value=selector.value;
- root.querySelectorAll('.figurine-map-section').forEach(section=>{section.hidden=value!=='all'&&section.dataset.map!==value});
- if(value!=='all'){const target=root.querySelector('[data-map="'+value+'"]');if(target)target.scrollIntoView({behavior:'smooth',block:'start'})}
-});
-})();
-</script>
 <script>(function(){const selector=document.getElementById("figurineMapSelect");const groups=[...document.querySelectorAll(".location-map-group[data-map]")];if(!selector||!groups.length)return;selector.addEventListener("change",function(){const chosen=selector.value;groups.forEach(group=>{group.hidden=chosen!=="all"&&group.dataset.map!==chosen});if(chosen!=="all"){const target=groups.find(group=>group.dataset.map===chosen);if(target)target.scrollIntoView({behavior:"smooth",block:"start"})}})})();</script>
 <script src="nav-collapse.js?v=20261222" defer></script>
 </body></html>
