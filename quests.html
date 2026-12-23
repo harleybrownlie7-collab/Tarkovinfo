@@ -166,7 +166,7 @@ header{position:sticky;top:0;z-index:30;background:#0d0a10f5;border-bottom:1px s
  const el=id=>document.getElementById(id);
  const safe=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
  const asList=value=>Array.isArray(value)?value:(value&&typeof value==="object"?Object.values(value):[]);
- const state={mode:"pve",tasks:[],maps:[],traders:{},traderIndex:{},completed:new Set(),loaded:false};
+ const state={mode:"pve",tasks:[],maps:[],traders:{},traderIndex:{},items:[],itemIndex:{},completed:new Set(),loaded:false};
  function unwrap(value){return value&&Object.prototype.hasOwnProperty.call(value,"data")?value.data:value}
  function applyTranslations(value,dictionary){
   if(Array.isArray(value)){for(let i=0;i<value.length;i++)value[i]=applyTranslations(value[i],dictionary);return value}
@@ -368,6 +368,8 @@ header{position:sticky;top:0;z-index:30;background:#0d0a10f5;border-bottom:1px s
    if(trader&&value!==undefined)lines.push(trader+" reputation "+(Number(value)>0?"+":"")+value);
   }
   for(const unlock of asList(rewards.traderUnlock))lines.push("Unlock trader: "+displayValue(unlock));
+   for(const unlock of asList(rewards.traderStandingUnlock))lines.push("Unlock trader standing: "+displayValue(unlock));
+   for(const unlock of asList(rewards.questUnlock))lines.push("Unlock quest: "+displayValue(unlock));
   for(const unlock of asList(rewards.offerUnlock))lines.push("Unlock offer: "+displayValue(unlock));
   for(const unlock of asList(rewards.craftUnlock))lines.push("Unlock craft: "+displayValue(unlock));
   for(const skill of asList(rewards.skillLevelReward)){
@@ -500,7 +502,7 @@ header{position:sticky;top:0;z-index:30;background:#0d0a10f5;border-bottom:1px s
   el("questMap").innerHTML='<option value="">All maps</option>';
   el("questTrader").innerHTML='<option value="">All traders</option>';
   updateProgress();
-  const endpoints=[mode+"/tasks",mode+"/maps",mode+"/traders"];
+  const endpoints=[mode+"/tasks",mode+"/maps",mode+"/traders",mode+"/items"];
   const responses=await Promise.allSettled(endpoints.map(fetchFeed));
   if(el("modeSelect").value!==mode)return;
   const errors=[];
@@ -530,6 +532,14 @@ header{position:sticky;top:0;z-index:30;background:#0d0a10f5;border-bottom:1px s
    el("refreshButton").disabled=false;el("refreshButton").textContent="RETRY QUEST DATABASE";
    updateProgress();
    return;
+  }
+  if(responses[3]?.status==="fulfilled"){
+   const payload=responses[3].value||{};
+   state.items=asList(payload.items??payload.data?.items??payload).filter(item=>item&&typeof item==="object");
+   buildItemIndex();
+  }else{
+   state.items=[];state.itemIndex={};
+   console.warn("Item names unavailable for quest rewards:",responses[3]?.reason);
   }
   if(!state.maps.length&&responses[1].status==="rejected")console.warn("Map metadata unavailable; showing quests without grouping where maps cannot be resolved.");
   const previous=el("questMap").value;
