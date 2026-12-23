@@ -256,7 +256,7 @@ function runChoice(sceneKey, choice) {
     has:id=>state.inventory.some(x=>x.id===id),
     traderRep:(id,n)=>{state.reputation[id]=(state.reputation[id]||0)+n;},
     damage:n=>{state.health=Math.max(0,state.health-n);if(!state.health){state.dead=true;state.scene="dead";}},
-    fight:()=>true, weaponAmmoId:()=> "ammo9", extract:()=>{state.raidActive=false;state.scene="hideout";},
+    fight:()=>true, weaponAmmoId:()=> "ammo9", ammoInfo:id=>({name:"9×18mm ammunition",price:20,calibre:"9×18mm"}), extract:()=>{state.raidActive=false;state.scene="hideout";},
     secureChapter:()=>{state.stash.push(...state.inventory);state.inventory=[];state.raidActive=false;state.location="Hideout";},
     turnInQuestItem:()=>true, awardXP:()=>{}, recordRaidVisit:()=>{}, recordRaidLoot:()=>{},
     raidMissionProgress:()=>0, fmt:x=>String(x), save:()=>{}, render:()=>{},
