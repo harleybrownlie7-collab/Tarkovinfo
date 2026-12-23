@@ -51,11 +51,20 @@ async function collectMode(db, mode, now) {
   const raw = collection(feed);
   const items = (Array.isArray(raw) ? raw : Object.values(raw || {}))
     .filter(item => item && typeof item === "object");
-  const latestResult = await db.prepare(
-    "SELECT p.item_id,p.price,p.observed_at FROM flea_price_snapshots p JOIN (SELECT item_id,MAX(observed_at) AS observed_at FROM flea_price_snapshots WHERE mode=? GROUP BY item_id) latest ON latest.item_id=p.item_id AND latest.observed_at=p.observed_at WHERE p.mode=?"
-  ).bind(mode, mode).all();
+  let latestResult;
+  try {
+    latestResult = await db.prepare(
+      "SELECT item_id,price,observed_at FROM flea_latest_prices WHERE mode=?"
+    ).bind(mode).all();
+  } catch {
+    // Backward-compatible fallback until migration 0004 is applied in D1.
+    latestResult = await db.prepare(
+      "SELECT p.item_id,p.price,p.observed_at FROM flea_price_snapshots p JOIN (SELECT item_id,MAX(observed_at) AS observed_at FROM flea_price_snapshots WHERE mode=? GROUP BY item_id) latest ON latest.item_id=p.item_id AND latest.observed_at=p.observed_at WHERE p.mode=?"
+    ).bind(mode, mode).all();
+  }
   const latest = new Map((latestResult.results || []).map(row => [row.item_id, row]));
   const writes = [];
+  const latestWrites = [];
   let priced = 0, inserted = 0;
   for (const item of items) {
     const id = safeText(item.id || item.bsgId || item.normalizedName, 100);
@@ -77,15 +86,29 @@ async function collectMode(db, mode, now) {
     const name = translated(item.name, translations, fallback);
     const shortName = translated(item.shortName, translations, name);
     const icon = safeText(item.iconLink || item.img || item.icon || item.imageLink, 500);
+    const avg24h = numberFrom(item, ["avg24hPrice", "avg24h", "avgPrice"]);
+    const change48h = changeFrom(item);
     writes.push(db.prepare(
       "INSERT OR IGNORE INTO flea_price_snapshots (mode,item_id,item_name,short_name,icon_url,price,avg24h_price,change48h_percent,observed_at) VALUES (?,?,?,?,?,?,?,?,?)"
-    ).bind(mode, id, name, shortName, icon || null, price,
-      numberFrom(item, ["avg24hPrice", "avg24h", "avgPrice"]),
-      changeFrom(item), now));
+    ).bind(mode, id, name, shortName, icon || null, price, avg24h, change48h, now));
+    latestWrites.push(db.prepare(
+      "INSERT INTO flea_latest_prices (mode,item_id,item_name,short_name,icon_url,price,avg24h_price,change48h_percent,observed_at) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(mode,item_id) DO UPDATE SET item_name=excluded.item_name,short_name=excluded.short_name,icon_url=excluded.icon_url,price=excluded.price,avg24h_price=excluded.avg24h_price,change48h_percent=excluded.change48h_percent,observed_at=excluded.observed_at WHERE excluded.observed_at > flea_latest_prices.observed_at"
+    ).bind(mode, id, name, shortName, icon || null, price, avg24h, change48h, now));
   }
   for (let i = 0; i < writes.length; i += 80) {
     await db.batch(writes.slice(i, i + 80));
     inserted += writes.slice(i, i + 80).length;
+  }
+  // Keep the compact latest-price table current when its migration is installed.
+  if (latestWrites.length) {
+    try {
+      for (let i = 0; i < latestWrites.length; i += 80) {
+        await db.batch(latestWrites.slice(i, i + 80));
+      }
+    } catch (error) {
+      // Do not fail collection before migration 0004 has been applied.
+      if (!String(error?.message || error).includes("flea_latest_prices")) throw error;
+    }
   }
   return { mode, items: items.length, priced, snapshotsAdded: inserted };
 }
@@ -150,9 +173,17 @@ export async function onRequest({ request, env }) {
     }
     const now = Math.floor(Date.now() / 1000);
     const target = now - 86400;
-    const latestResult = await env.GAME_DB.prepare(
-      "SELECT p.item_id,p.item_name,p.short_name,p.icon_url,p.price,p.observed_at,p.change48h_percent FROM flea_price_snapshots p JOIN (SELECT item_id,MAX(observed_at) AS observed_at FROM flea_price_snapshots WHERE mode=? GROUP BY item_id) latest ON latest.item_id=p.item_id AND latest.observed_at=p.observed_at WHERE p.mode=?"
-    ).bind(mode, mode).all();
+    let latestResult;
+    try {
+      latestResult = await env.GAME_DB.prepare(
+        "SELECT item_id,item_name,short_name,icon_url,price,observed_at,change48h_percent FROM flea_latest_prices WHERE mode=?"
+      ).bind(mode).all();
+    } catch {
+      // Backward-compatible fallback until migration 0004 is applied in D1.
+      latestResult = await env.GAME_DB.prepare(
+        "SELECT p.item_id,p.item_name,p.short_name,p.icon_url,p.price,p.observed_at,p.change48h_percent FROM flea_price_snapshots p JOIN (SELECT item_id,MAX(observed_at) AS observed_at FROM flea_price_snapshots WHERE mode=? GROUP BY item_id) latest ON latest.item_id=p.item_id AND latest.observed_at=p.observed_at WHERE p.mode=?"
+      ).bind(mode, mode).all();
+    }
     const latest = latestResult.results || [];
     const pricedWithMovement = latest.filter(row => Number(row.price)>0 && row.change48h_percent !== null && Number.isFinite(Number(row.change48h_percent)));
     const gainCandidates = [...pricedWithMovement].sort((a,b)=>Number(b.change48h_percent)-Number(a.change48h_percent)).slice(0,100);
