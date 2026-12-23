@@ -108,4 +108,16 @@ window.addEventListener("appinstalled",()=>{
 });
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setupInstallButtons,{once:true});
 else setupInstallButtons();
+
+/* Shared navigation collapse control used by every database page. */
+document.addEventListener("click",event=>{
+ const button=event.target.closest(".nav-toggle");
+ if(!button)return;
+ const nav=document.getElementById(button.getAttribute("aria-controls")||"site-navlinks");
+ if(!nav)return;
+ const willHide=!nav.hidden;
+ nav.hidden=willHide;
+ button.setAttribute("aria-expanded",String(!willHide));
+ button.textContent=willHide?"SHOW MENU +":"HIDE MENU −";
+});
 })();
