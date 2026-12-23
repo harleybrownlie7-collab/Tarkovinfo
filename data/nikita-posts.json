@@ -1,13 +1,19 @@
 {
   "account": "nikgeneburn",
-  "source": "https://api.fxtwitter.com/2/profile/nikgeneburn/statuses?count=20",
-  "updated_at": "2026-12-23T13:48:47.607502+00:00",
+  "source": "https://api.fxtwitter.com/2/profile/nikgeneburn/statuses?count=20&with_replies=1",
+  "updated_at": "2026-12-23T22:31:48.600685+00:00",
   "posts": [
     {
       "text": "Тарков, детка",
       "url": "https://x.com/nikgeneburn/status/2135690837342220787",
       "published": "Wed Dec 23 10:55:49 +0000 2026",
       "image": "https://pbs.twimg.com/amplify_video_thumb/2135690775606198272/img/xqKA1pad4fF3OuHv.jpg"
+    },
+    {
+      "text": "@crying_bulo4ka да пошел ты нахуй, уебан корявый))",
+      "url": "https://x.com/nikgeneburn/status/2135667391577116893",
+      "published": "Wed Dec 23 09:22:39 +0000 2026",
+      "image": ""
     },
     {
       "text": "Oof who is that??",
@@ -26,12 +32,6 @@
       "url": "https://x.com/nikgeneburn/status/2135433087274070378",
       "published": "Tue Dec 22 17:51:37 +0000 2026",
       "image": ""
-    },
-    {
-      "text": "End of the Line location will be available for all modes.  #UNTARControl",
-      "url": "https://x.com/nikgeneburn/status/2135273413237436817",
-      "published": "Tue Dec 22 07:17:07 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HaIDXrBWcAAgFcV.jpg?name=orig"
     }
   ]
 }

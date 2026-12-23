@@ -1,8 +1,14 @@
 {
   "account": "tarkov",
-  "source": "https://api.fxtwitter.com/2/profile/tarkov/statuses?count=20",
-  "updated_at": "2026-12-23T13:48:46.723704+00:00",
+  "source": "https://api.fxtwitter.com/2/profile/tarkov/statuses?count=20&with_replies=1",
+  "updated_at": "2026-12-23T22:31:47.288341+00:00",
   "posts": [
+    {
+      "text": "At the start of #UNTARControl, Flea Market will be unavailable in seasonal mode. To unlock it, you will need to complete a global task by gathering fuel for Peacekeeper. The more players actively participate, the faster trading will open up.\n\nAs we have already mentioned, seasonal Flea Market will use Euros exclusively. Peacekeeper will also start selling his wares for Euros across all game modes.\n\nLevel-based item restrictions will be disabled for seasonal Flea Market. As soon as it unlocks, you will have access to the entire assortment.\n\nMore item types will be available for listing in seasonal mode compared to PvP or PvE Flea Market.\n\nOnce Flea Market opens, the final result of the global task will matter too. The more total fuel is gathered, the better the trading conditions will be.\n\n#EscapefromTarkov",
+      "url": "https://x.com/tarkov/status/2135737227187478677",
+      "published": "Wed Dec 23 14:00:09 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HaOnPlPXAAAHjOe.jpg?name=orig"
+    },
     {
       "text": "Ask the silence who leads. It answers in his voice, and it does not repeat itself.\n\n#EscapefromTarkov",
       "url": "https://x.com/tarkov/status/2135345092156178936",
@@ -26,12 +32,6 @@
       "url": "https://x.com/tarkov/status/2133910945004998828",
       "published": "Fri Dec 18 13:03:10 +0000 2026",
       "image": "https://pbs.twimg.com/media/HZ0pMN-WsAAQtpB.jpg?name=orig"
-    },
-    {
-      "text": "Even in a place as harsh as Tarkov, there is time to celebrate. For the holidays, we are launching a gift card system - an ideal way to treat a friend or invite a new player and become EXFIL Brothers!\n\nA gift card can include:\n● #EscapefromTarkov editions and PvE Upgrade;\n● TarCoin packs;\n● #TarkovArena and tactical map bundle.\n\nEach gift card features a personalized greeting with selectable custom designs to make your gift memorable!\n\nHoliday discounts apply to gift cards as well. You can purchase a gift until January 11, and the recipient can redeem it at any time.\n\nLearn more and get a gift card on the website: https://gift-card.tarkov.com",
-      "url": "https://x.com/tarkov/status/2133887510790996387",
-      "published": "Fri Dec 18 11:30:02 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HZ0MROfXcAAWzEg.jpg?name=orig"
     }
   ]
 }
