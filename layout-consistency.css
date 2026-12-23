@@ -1,7 +1,7 @@
 /* TarkovInfo shared layout — one consistent shell for every database page. */
 :root{--site-width:1380px;--site-gutter:24px;--accent:#39f000;--accent-bright:#65ff35;--accent-deep:#168b00;--text:#f1e8fa;--muted:#b5a5c4}
 *{box-sizing:border-box}html{min-width:320px;scroll-behavior:smooth}body{min-height:100svh}
-header{position:sticky;top:0;z-index:1000;width:100%;background:rgba(15,11,18,.96);border-bottom:1px solid #3e3446;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+header{position:sticky;top:0;z-index:1000;width:100%;background:rgba(15,11,18,.96);border-bottom:1px solid #101810;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 header .nav,header nav.nav{width:min(var(--site-width),calc(100% - 2 * var(--site-gutter)));max-width:var(--site-width);min-height:0;margin:0 auto;padding:14px 0 13px;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-rows:auto auto;align-items:center;column-gap:16px;row-gap:13px}
 header .nav>.brand,header nav.nav>.brand{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;width:max-content;max-width:100%;color:var(--accent);text-decoration:none;font-size:20px;font-weight:950;letter-spacing:2px;line-height:1.15;white-space:nowrap}
 header .brand-title{display:block;font-size:20px;line-height:1.15;letter-spacing:2px}
@@ -12,7 +12,7 @@ header .discord-link{grid-column:2;grid-row:1}header .support-link{grid-column:3
 header .discord-link:hover,header .support-link:hover{border-color:var(--accent);background:#39f00024;color:#fff}
 header .navlinks,header nav.nav>.navlinks{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:36px;gap:6px;width:100%;min-width:0;margin:0;padding:0}
 header .navlinks a,header nav.nav>.navlinks a{display:flex;align-items:center;justify-content:center;min-width:0;min-height:36px;height:36px;padding:0 7px;margin:0;border:1px solid transparent;border-radius:4px;color:var(--muted);background:rgba(255,255,255,.018);font-size:11px;font-weight:750;line-height:1.1;text-align:center;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .16s,border-color .16s,color .16s}
-header .navlinks a:hover,header .navlinks a:focus-visible{color:var(--text);border-color:#347d24;background:#2b2034;outline:none}
+header .navlinks a:hover,header .navlinks a:focus-visible{color:var(--text);border-color:#347d24;background:#101810;outline:none}
 header .navlinks a.active,header .navlinks a[aria-current="page"]{color:#f5eaff;border-color:var(--accent);background:linear-gradient(135deg,rgba(191,139,237,.22),rgba(191,139,237,.08));box-shadow:inset 0 -2px 0 var(--accent)}
 main{width:min(var(--site-width),calc(100% - 2 * var(--site-gutter)));max-width:var(--site-width);min-height:calc(100svh - 190px);margin:0 auto;padding:30px 0 72px}
 main>.hero{max-width:100%;min-height:160px;padding:28px 0 26px}main>.section-head{min-height:48px;margin:28px 0 15px}
@@ -26,7 +26,7 @@ footer{width:100%;margin:0;padding:24px 18px;text-align:center}
 .data-status{display:none!important}
 
 /* Small site-wide help note for refreshing pages when data fails to load. */
-.refresh-hint{width:min(var(--site-width,1380px),calc(100% - 2 * var(--site-gutter,24px)));margin:10px auto 0;padding:7px 12px;border:1px solid #59436b;border-radius:4px;background:#39f0000d;color:#ffffff;font-size:12px;line-height:1.4;text-align:center;letter-spacing:.01em}
+.refresh-hint{width:min(var(--site-width,1380px),calc(100% - 2 * var(--site-gutter,24px)));margin:10px auto 0;padding:7px 12px;border:1px solid #172315;border-radius:4px;background:#39f0000d;color:#ffffff;font-size:12px;line-height:1.4;text-align:center;letter-spacing:.01em}
 
 
 /* Brighter, cleaner navigation tabs across the whole site. */
@@ -84,9 +84,9 @@ header .nav>.navlinks:not([hidden]){display:grid}
 
 
 /* Consistent item thumbnails across item-bearing database sections. */
-.tarkov-item-thumb{width:34px;height:34px;min-width:34px;object-fit:contain;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;border:1px solid #28651c;border-radius:4px;background:#100c13;padding:2px}
+.tarkov-item-thumb{width:34px;height:34px;min-width:34px;object-fit:contain;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;border:1px solid #28651c;border-radius:4px;background:#080d08;padding:2px}
 .tarkov-item-thumb-empty{color:#9e94a6;font-size:13px}
-.tarkov-item-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:4px 7px;margin:3px 5px 3px 0;border:1px solid #3e3446;border-radius:5px;background:#17121b;color:#e9e3ee;font-size:11px;line-height:1.25;vertical-align:middle}
+.tarkov-item-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:4px 7px;margin:3px 5px 3px 0;border:1px solid #101810;border-radius:5px;background:#080d08;color:#e9e3ee;font-size:11px;line-height:1.25;vertical-align:middle}
 .tarkov-item-chip>span:not(.tarkov-item-thumb){overflow-wrap:anywhere}
 .tarkov-item-chip>b{color:#39f000;white-space:nowrap}
 .tarkov-item-chip-list{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:5px}
@@ -282,8 +282,8 @@ main :where(.badge,.tag,.chip,.pill){line-height:1.35}
 }
 body,main{color:#f5f7f3!important}
 body{
-  background-color:#100d13!important;
-  background-image:radial-gradient(ellipse at 50% -18%,#29202f 0,#100d13 60%)!important;
+  background-color:#080d08!important;
+  background-image:radial-gradient(ellipse at 50% -18%,#101810 0,#080d08 60%)!important;
 }
 header{
   background:rgba(7,10,7,.97)!important;
