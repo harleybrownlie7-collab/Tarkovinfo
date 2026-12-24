@@ -31,5 +31,5 @@ fetch("data/local-game-file-changes.json?v="+Date.now(),{cache:"no-store"}).then
  const found=(data.changes||[]).find(e=>String(e.time)===String(stamp)&&String(e.name)===String(file));
  if(found)render(found);else{document.getElementById("name").textContent=file||"File change";document.getElementById("diff").textContent="This file change is no longer in the active report.";}
 }).catch(()=>{document.getElementById("diff").textContent="Could not load the local file change report.";});
-</script>  <script src="nav-collapse.js"></script>
+</script>  <script src="nav-collapse.js?v=20261224-recipes-fix1"></script>
 </body></html>
