@@ -8,6 +8,7 @@ A cheeky Twitch chat bot for the ClownPrince channel. It reads Tarkov item and f
 - `!item <item>` — returns catalogue category, weight, base value and flea value.
 - `!ammo <round>` — returns available calibre, damage, penetration and armour-damage fields.
 - `!bestammo <calibre>` — ranks feed-listed rounds by penetration, then damage.
+- `!weapon <name>` — looks up a weapon's listed calibre and returns the highest-penetration matching rounds when the feed supplies compatible-calibre data.
 - `!boss <name or map>` — searches boss spawn chances and named spawn areas.
 - `!key <name or map>` — finds mapped key locks and their maps.
 - `!map <name>` — returns map extract and boss-entry summaries.
