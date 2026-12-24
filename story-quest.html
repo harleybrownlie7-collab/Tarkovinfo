@@ -3,4 +3,4 @@ const quests=[{"id":"survivor","slug":"survivor-1-prepare-the-story-and-armoured
 const slug=new URLSearchParams(location.search).get("quest");
 const q=quests.find(x=>x.slug===slug);
 if(q){document.title=q.heading+" | TARKOV INFO";document.getElementById("title").textContent=q.heading;document.getElementById("body").innerHTML='<p class="eyebrow">'+q.id.toUpperCase()+' ENDING</p>'+q.body; }else{document.getElementById("title").textContent="Quest walkthrough not found";document.getElementById("body").innerHTML='<p class="error">This quest link is invalid or out of date. Return to the Main Story and open the quest again.</p>';}
-</script><script src="pwa.js?v=20261224-mobile-nav" defer></script><script src="nav-collapse.js?v=20261224-mobile-nav" defer></script></body></html>
+</script><script src="pwa.js?v=20261224-mobile-nav" defer></script><script src="nav-collapse.js?v=20261224-recipes-fix1" defer></script></body></html>
