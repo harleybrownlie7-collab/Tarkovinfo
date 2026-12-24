@@ -4,7 +4,9 @@ A cheeky Twitch chat bot for the ClownPrince channel. It reads Tarkov item and f
 
 ## Included in this first build
 
-- `!price <item>` — looks up an item by full name, short name or partial name.
+- `!price <item>` — looks up the flea price by full name, short name or partial name.
+- `!item <item>` — returns catalogue category, weight, base value and flea value.
+- `!ammo <round>` — returns available calibre, damage, penetration and armour-damage fields.
 - `!eft` / `!help` — displays commands.
 - Cheeky, low-frequency automatic chat replies to greetings and common Tarkov conversation topics.
 - PvE / regular PvP / PvP Season feed selection through `TARKOV_MODE`.
