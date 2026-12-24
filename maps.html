@@ -609,7 +609,15 @@ $id("questRows").addEventListener("change",event=>{
 });
 ["lootSearch","lootMap"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderLoot));
 ["keySearch","keyFilter"].forEach(id=>$id(id).addEventListener(id.endsWith("Search")?"input":"change",renderKeys));
-$id("modeSelect").addEventListener("change",loadLiveData);$id("reloadData").addEventListener("click",loadLiveData);$id("loadKeys").addEventListener("click",loadKeyData);
+function syncGameMode(sourceId){
+ const mode=$id(sourceId).value;
+ for(const id of ["modeSelect","mapModeSelect","guideModeSelect"]){if($id(id))$id(id).value=mode;}
+ loadLiveData();
+}
+$id("modeSelect").addEventListener("change",()=>syncGameMode("modeSelect"));
+$id("mapModeSelect").addEventListener("change",()=>syncGameMode("mapModeSelect"));
+$id("guideModeSelect").addEventListener("change",()=>syncGameMode("guideModeSelect"));
+$id("reloadData").addEventListener("click",loadLiveData);$id("loadKeys").addEventListener("click",loadKeyData);
 
 function guideMode(){return $id("modeSelect")?.value||"pve"}
 const RAID_PLAN_KEY="tarkovIntelRaidPlans.v1",RAID_CHECK_KEY="tarkovIntelPreRaidChecklist.v1";
@@ -677,7 +685,7 @@ if(document.body.dataset.page==="guides")setStatus("Raid planner ready · saved 
 else {
  const viewer=document.createElement("script");
  viewer.id="mapViewerScript";
- viewer.src="map-viewer.js?v=20261222-item-thumbnails-v24";
+ viewer.src="map-viewer.js?v=20261224-mode-sync-v25";
  viewer.addEventListener("load",()=>{loadLiveData();setInterval(()=>{if(!document.hidden)loadLiveData()},30*60*1000);},{once:true});
  document.body.appendChild(viewer);
 }
