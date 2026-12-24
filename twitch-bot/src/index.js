@@ -244,18 +244,56 @@ async function keyReply(query) {
   ).join(" || ") + " — TarkovInfo map locks";
 }
 
+function humanizeId(value) {
+  return clean(value)
+    .replace(/^ex_/, "")
+    .replace(/^boss/, "")
+    .replace(/_/g, " ")
+    .replace(/\\bpmc\\b/gi, "PMC")
+    .replace(/\\busec\\b/gi, "USEC")
+    .replace(/\\bbear\\b/gi, "BEAR")
+    .replace(/\\b([a-z])/g, letter => letter.toUpperCase());
+}
+
+function bossDisplayName(spawn, mobs = {}) {
+  const boss = spawn?.boss || spawn?.mobInfo || spawn?.mob || spawn;
+  const id = typeof boss === "string"
+    ? boss
+    : boss?.normalizedName || boss?.id || spawn?.BossName || spawn?.bossName || spawn?.id;
+  const known = {
+    bossBully: "Reshala", bossKilla: "Killa", bossTagilla: "Tagilla",
+    bossGluhar: "Glukhar", bossSanitar: "Sanitar", bossKojaniy: "Shturman",
+    bossZryachiy: "Zryachiy", bossKnight: "Knight", bossBoar: "Big Pipe",
+    bossBoarSniper: "Birdeye", bossPartisan: "Partisan", bossKolontay: "Kolontay",
+    bossBullyBlackDiv: "Black Division", bossSectantPriest: "Cultist Priest"
+  };
+  if (id && known[id]) return known[id];
+  const resolved = (typeof boss === "object" ? boss?.name : null) ||
+    mobs?.[id]?.name || spawn?.name || spawn?.bossName;
+  return resolved || (id ? humanizeId(id) : null);
+}
+
+function extractDisplayName(extract) {
+  const candidate = extract?.name || extract?.Name || extract?.normalizedName ||
+    extract?.exitName || extract?.description || extract?.id;
+  return candidate ? humanizeId(candidate) : "Unnamed extract";
+}
+
 async function mapReply(query) {
   if (!query) return "Try !map Customs, !map Woods or another map name.";
   const data = await loadMaps();
   const map = data.maps.find(candidate => mapNameMatches(candidate, query));
   if (!map) return `Couldn't find map "${clean(query).slice(0, 40)}" in the ${mode.toUpperCase()} feed.`;
+  const mapLabel = map.name && !/^\\d+$/.test(String(map.name))
+    ? map.name
+    : humanizeId(map.normalizedName || map.nameId || map.id);
   const bosses = listValues(map.bosses ?? map.bossSpawns ?? map.BossLocationSpawn)
-    .map(spawn => {
-      const b = spawn.boss || spawn.mobInfo || spawn.mob || spawn;
-      return (typeof b === "object" ? b.name || b.normalizedName : b) || spawn.name || spawn.bossName;
-    }).filter(Boolean);
-  const extracts = listValues(map.extracts).map(extract => extract.name).filter(Boolean);
-  return `${map.name || map.normalizedName || map.id}: ${extracts.length} extracts${extracts.length ? " (" + extracts.slice(0, 4).join(", ") + ")" : ""}; ${bosses.length} boss entries${bosses.length ? " (" + [...new Set(bosses)].slice(0, 4).join(", ") + ")" : ""}. — TarkovInfo`;
+    .map(spawn => bossDisplayName(spawn, data.mobs))
+    .filter(name => name && !/pmc(?:bear|usec)/i.test(name));
+  const extracts = listValues(map.extracts).map(extractDisplayName).filter(Boolean);
+  const uniqueBosses = [...new Set(bosses)];
+  const uniqueExtracts = [...new Set(extracts)];
+  return `${mapLabel}: ${uniqueExtracts.length} extracts${uniqueExtracts.length ? " (" + uniqueExtracts.slice(0, 4).join(", ") + ")" : ""}; ${uniqueBosses.length} boss entries${uniqueBosses.length ? " (" + uniqueBosses.slice(0, 4).join(", ") : ""}. — TarkovInfo`;
 }
 
 async function extractReply(query) {
