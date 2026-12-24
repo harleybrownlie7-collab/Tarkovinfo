@@ -89,39 +89,44 @@ function render(){let rows=R.map((r,i)=>({r,i}));const q=search.value.trim().toL
 search.addEventListener('input',render);mode.addEventListener('change',render);sort.addEventListener('change',render);render();
 async function loadImages(){
  try{
-  // JSON API collections are objects keyed by item ID, not arrays.
-  const [itemsResponse, namesResponse]=await Promise.all([
+  const [itemsRes,namesRes]=await Promise.all([
    fetch('https://json.tarkov.dev/regular/items',{cache:'no-store'}),
    fetch('https://json.tarkov.dev/regular/items_en',{cache:'no-store'})
   ]);
-  if(!itemsResponse.ok)throw new Error('Item feed HTTP '+itemsResponse.status);
-  if(!namesResponse.ok)throw new Error('English item names HTTP '+namesResponse.status);
-  const [itemsPayload,namesPayload]=await Promise.all([itemsResponse.json(),namesResponse.json()]);
-  const items=itemsPayload.data||itemsPayload.items||itemsPayload;
-  const names=namesPayload.data||namesPayload.translations||namesPayload;
-  const records=Array.isArray(items)?items:Object.entries(items);
-  let loaded=0;
-  for(const entry of records){
-   const id=Array.isArray(entry)?entry[0]:entry.id;
-   const item=Array.isArray(entry)?entry[1]:entry;
+  if(!itemsRes.ok)throw new Error('items feed HTTP '+itemsRes.status);
+  if(!namesRes.ok)throw new Error('English dictionary HTTP '+namesRes.status);
+  const [rawItems,rawNames]=await Promise.all([itemsRes.json(),namesRes.json()]);
+  const items=rawItems.data||rawItems;
+  const dict=rawNames.data||rawNames.translations||rawNames;
+  const getText=k=>{
+   if(!k)return '';
+   if(typeof dict[k]==='string')return dict[k];
+   if(typeof dict[k.toLowerCase()]==='string')return dict[k.toLowerCase()];
+   return '';
+  };
+  let total=0,withImages=0;
+  for(const [id,item] of Object.entries(items)){
    if(!item||typeof item!=='object')continue;
-   const url=item.baseImageLink||item.iconLink||item.image512pxLink||item.gridImageLink||
-    (id?'https://assets.tarkov.dev/'+id+'-base-image.webp':'');
-   if(!url)continue;
-   const nameKey=item.name;
-   const shortKey=item.shortName;
-   const name=(nameKey&&names[nameKey])||item.name||'';
-   const short=(shortKey&&names[shortKey])||item.shortName||'';
-   if(name&&!/^[0-9a-f]{24}\s+(Name|ShortName)$/i.test(name))imageMap.set(norm(name),url);
-   if(short&&!/^[0-9a-f]{24}\s+(Name|ShortName)$/i.test(short))imageMap.set(norm(short),url);
-   if(id)imageMap.set('id:'+id,url);
-   loaded++;
+   total++;
+   const url=item.baseImageLink||item.imageLink||item.image512pxLink||item.iconLink||item.gridImageLink||
+    'https://assets.tarkov.dev/'+id+'-icon.webp';
+   const translatedName=getText(item.name)||item.name||'';
+   const translatedShort=getText(item.shortName)||item.shortName||'';
+   const normalized=item.normalizedName||'';
+   const keys=[translatedName,translatedShort,normalized];
+   for(const key of keys){
+    if(!key)continue;
+    const value=norm(key);
+    if(value&&!/^[0-9a-f]{24}(name|shortname)$/.test(value))imageMap.set(value,url);
+   }
+   imageMap.set('id:'+id,url);
+   if(item.baseImageLink||item.imageLink||item.image512pxLink||item.iconLink||item.gridImageLink)withImages++;
   }
-  console.info('Recipes: indexed '+loaded+' item image records and English names');
+  console.info('Recipes image index:',{items:total,itemsWithSourceImage:withImages,lookupKeys:imageMap.size});
   render();
  }catch(e){
-  console.error('Recipes: item images failed to load:',e);
-  count.textContent=count.textContent+' · item images unavailable';
+  console.error('Recipes image feed failed:',e);
+  count.textContent=count.textContent+' · image feed error';
  }
 }
 loadImages();
