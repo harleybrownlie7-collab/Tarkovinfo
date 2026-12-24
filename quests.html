@@ -234,7 +234,7 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   return lookups.byId.get(key)||lookups.byName.get(key)||lookups.byName.get(key.replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""))||"";
  }
  function questMaps(task){
-  if(task.storyGuide)return ["Main Story"];
+  if(task.storyGuide)return [];
   const lookups=mapLookups(),names=new Set();
   const add=reference=>{
    if(reference===null||reference===undefined||reference==="")return;
@@ -300,7 +300,7 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   return String(trader||"");
  }
  function traderName(task){
-  if(task.storyGuide)return "Main Story";
+  if(task.storyGuide)return "Story Guide";
   const trader=traderReference(task),id=traderId(task);
   const known=state.traderIndex[id.toLowerCase()]||state.traders?.[id]||null;
   const label=task?.traderName||
@@ -352,9 +352,9 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
  }
  function updateProgress(){
   const groups=[
-   ["all",state.tasks],
-   ["kappa",state.tasks.filter(isKappa)],
-   ["lightkeeper",state.tasks.filter(isLightkeeper)]
+   ["all",state.tasks.filter(task=>!task.storyGuide)],
+   ["kappa",state.tasks.filter(task=>!task.storyGuide&&isKappa(task))],
+   ["lightkeeper",state.tasks.filter(task=>!task.storyGuide&&isLightkeeper(task))]
   ];
   for(const [key,tasks] of groups){
    const total=tasks.length,done=tasks.filter(task=>state.completed.has(taskKey(task))).length;
@@ -512,7 +512,6 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
    }
   }
   const mapOrder=state.maps.map(map=>map.name).filter(name=>groups.has(name));
-  if(groups.has("Main Story"))mapOrder.push("Main Story");
   if(groups.has("No map specified"))mapOrder.push("No map specified");
   const groupHtml=mapOrder.map(mapName=>{
    const rows=groups.get(mapName);
@@ -523,7 +522,7 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
     const objectives=asList(task.objectives).map(objective=>objective?.description).filter(Boolean);
     const objectiveText=objectives.slice(0,2).join(" · ")||"Objective information unavailable";
     const details=renderQuestDetails(task);
-    const badges=(isKappa(task)?'<span class="badge badge-kappa">KAPPA REQUIRED</span>':"")+(isLightkeeper(task)?'<span class="badge badge-lightkeeper">LIGHTKEEPER REQUIRED</span>':"");
+    const badges=(task.storyGuide?'<span class="badge" style="background:#173018;border:1px solid #397b2c;color:#9cff83">MAIN STORY</span>':"")+(isKappa(task)?'<span class="badge badge-kappa">KAPPA REQUIRED</span>':"")+(isLightkeeper(task)?'<span class="badge badge-lightkeeper">LIGHTKEEPER REQUIRED</span>':"");
     const allMaps=questMaps(task),otherMaps=allMaps.filter(name=>name!==mapName);
     const otherMapText=otherMaps.length?'<div class="quest-other-maps">Also appears on: '+safe(otherMaps.join(", "))+'</div>':"";
     return '<article class="quest-card'+(done?" is-done":"")+'"><div class="quest-main"><div class="quest-title"><strong>'+safe(task.name||"Unnamed quest")+'</strong>'+badges+'</div><div class="quest-meta">'+safe(trader)+' · '+safe(objectiveText)+'</div>'+otherMapText+questMapLinks(task)+'<button class="quest-detail-toggle" type="button" aria-expanded="false">＋ FULL QUEST DETAILS</button></div><div class="quest-level">LEVEL '+safe(task.minPlayerLevel??"—")+'</div><label class="quest-check"><input type="checkbox" data-quest-id="'+safe(key)+'"'+(done?" checked":"")+'><span>Done</span></label><div class="quest-detail-host" hidden>'+details+'</div></article>';
