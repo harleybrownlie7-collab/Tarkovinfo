@@ -65,12 +65,28 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "Please choose a different username. Profanity and abusive language are not allowed." }, 400);
   }
 
+  const visitorId = request.headers.get("X-Greeting-Visitor") || "";
+  if (!/^[a-f0-9-]{36}$/i.test(visitorId)) {
+    return json({ error: "Please refresh the page and try again." }, 400);
+  }
+
   try {
+    const cooldownKey = "cooldown:" + visitorId;
+    const lastSent = await env.GREETINGS.get(cooldownKey);
+    if (lastSent) {
+      const remaining = Math.max(1, 43200 - Math.floor((Date.now() - Number(lastSent)) / 1000));
+      return json({
+        error: "You've already said hello from this browser. Please try again in " + Math.ceil(remaining / 3600) + " hours.",
+        retryAfterSeconds: remaining
+      }, 429);
+    }
+
     const existing = await env.GREETINGS.get(KEY, "json");
     const greetings = Array.isArray(existing) ? existing : [];
     greetings.unshift({ username, createdAt: new Date().toISOString() });
     const latest = greetings.slice(0, LIMIT);
     await env.GREETINGS.put(KEY, JSON.stringify(latest));
+    await env.GREETINGS.put(cooldownKey, String(Date.now()), { expirationTtl: 43200 });
     return json({ greetings: latest });
   } catch {
     return json({ error: "Could not save your greeting. Please try again." }, 500);
