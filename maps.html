@@ -146,7 +146,14 @@ body[data-page="crafts"] #database > .data-grid > .data-panel:not(#crafts){displ
 body[data-page="barters"] #database > .data-grid > .data-panel:not(#barters){display:none!important}
 
 .map-legend{position:absolute;z-index:900;left:12px;bottom:42px;width:min(350px,calc(100% - 24px));max-height:min(48%,270px);overflow:auto;padding:10px 12px;background:rgba(18,13,23,.94);border:1px solid #172315;border-radius:7px;box-shadow:0 4px 16px #0009;color:#edf3e9;backdrop-filter:blur(7px)}
-.map-legend>strong{display:block;margin-bottom:7px;color:#65ff35;font-size:10px;letter-spacing:1.4px}
+.map-legend>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;user-select:none}
+.map-legend>summary::-webkit-details-marker{display:none}
+.map-legend>summary strong{display:block;color:#65ff35;font-size:10px;letter-spacing:1.4px}
+.map-legend-toggle{display:grid;place-items:center;width:20px;height:20px;border:1px solid #31532a;border-radius:4px;color:#a7ff8b;font-size:15px;line-height:1}
+.map-legend:not([open]){width:auto;max-height:none;overflow:visible;padding:8px 11px}
+.map-legend:not([open]) .map-legend-toggle{font-size:0}
+.map-legend:not([open]) .map-legend-toggle::before{content:"+";font-size:15px}
+.map-legend[open]>summary{margin-bottom:7px}
 .map-legend-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
 .map-legend-grid span{display:flex;align-items:center;gap:7px;min-width:0;color:#e9eee6;font-size:10px;line-height:1.25;white-space:nowrap}
 .map-legend-grid i{display:inline-block;flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:var(--swatch);border:1px solid rgba(255,255,255,.72);box-shadow:0 0 5px var(--swatch)}
@@ -175,8 +182,8 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
 <main><section class="hero"><div><h1>MAPS</h1></div></section>
 <section id="maps"><div class="section-head"><div><h2>TACTICAL MAPS</h2><p>Select a location to view its map. Scroll to zoom and drag to move around.</p></div><label class="page-mode-control">GAME MODE<select id="mapModeSelect"><option value="pve" selected>PvE</option><option value="regular">PvP</option><option value="pvp-season">PvP Season</option></select></label></div>
 <div class="layout"><aside class="panel"><div class="panel-title">SELECT LOCATION</div><input id="filter" class="search" placeholder="Search locations..." autocomplete="off"><div id="mapList" class="map-list"></div></aside>
-<section class="panel viewer"><div class="viewer-top"><div><h3 id="mapTitle">CUSTOMS</h3><span id="mapSub">INTERACTIVE MAP · COMMUNITY CARTOGRAPHY</span></div><div class="tools"><button class="tool" id="minus">− ZOOM</button><button class="tool" id="plus">+ ZOOM</button><button class="tool" id="reset">RESET</button><button class="tool" id="fullscreen">FULL SCREEN</button></div></div><div id="mapStage"><div class="map-img-wrap" id="mapWrap"></div><div class="map-message" id="mapMessage"><div><b>LOADING MAP DATA</b>Fetching map artwork…</div></div><div class="map-legend" id="mapLegend" aria-label="Map marker colour key">
- <strong>MAP KEY</strong>
+<section class="panel viewer"><div class="viewer-top"><div><h3 id="mapTitle">CUSTOMS</h3><span id="mapSub">INTERACTIVE MAP · COMMUNITY CARTOGRAPHY</span></div><div class="tools"><button class="tool" id="minus">− ZOOM</button><button class="tool" id="plus">+ ZOOM</button><button class="tool" id="reset">RESET</button><button class="tool" id="fullscreen">FULL SCREEN</button></div></div><div id="mapStage"><div class="map-img-wrap" id="mapWrap"></div><div class="map-message" id="mapMessage"><div><b>LOADING MAP DATA</b>Fetching map artwork…</div></div><details class="map-legend" id="mapLegend" aria-label="Map marker colour key" open>
+ <summary><strong>MAP KEY</strong><span class="map-legend-toggle" aria-hidden="true">−</span></summary>
  <div class="map-legend-grid">
   <span><i style="--swatch:#ff4d6d"></i>Boss spawns</span>
   <span><i style="--swatch:#3b82f6"></i>PMC spawns</span>
@@ -198,7 +205,7 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   <span><i style="--swatch:#a3e635"></i>BTR stops</span>
   <span><i style="--swatch:#cbd5e1"></i>Stationary weapons</span>
  </div>
-</div></div><div class="map-meta"><span id="zoomText">ZOOM 100%</span><span id="credit">Map artwork by community contributors · tarkov.dev</span></div></section></div>
+</details></div><div class="map-meta"><span id="zoomText">ZOOM 100%</span><span id="credit">Map artwork by community contributors · tarkov.dev</span></div></section></div>
 <div class="note"><strong>Map credits:</strong> Interactive SVG maps are provided by the tarkov.dev community map project and its contributors. Map artwork remains the property of its respective creators. This is an unofficial community resource.</div></section>
 
 <section id="database"><div class="section-head"><div><h2>LIVE RAID DATABASE</h2><p>Search the live game data for bosses, extracts, keys, quests and loot by mode.</p></div></div>
