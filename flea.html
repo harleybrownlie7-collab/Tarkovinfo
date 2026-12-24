@@ -143,7 +143,7 @@ async function loadMarket(){
 function sortedItems(){
  const q=$("search").value.trim().toLowerCase(),sort=$("sort").value;
  let rows=state.items.filter(item=>(item.displayName+" "+(item.displayShortName||"")+" "+(item.normalizedName||"")).toLowerCase().includes(q));
- const direction=state.sortDirection==="desc"?-1:1;
+ const direction=sort==="changeLast24hPercentAsc"?1:(state.sortDirection==="desc"?-1:1);
  const numeric=(a,b)=>{const av=a,bv=b;if(av===null||av===undefined)return bv===null||bv===undefined?0:1;if(bv===null||bv===undefined)return -1;return (Number(av)-Number(bv))*direction};
  if(sort==="name")rows.sort((a,b)=>(a.displayName||a.name||"").localeCompare(b.displayName||b.name||"")*direction);
  else if(sort==="changeLast24hPercent"||sort==="changeLast24hPercentAsc")rows.sort((a,b)=>numeric(itemChange(a),itemChange(b)));
@@ -293,7 +293,7 @@ $("mode").addEventListener("change",()=>{state.selected=null;state.history=[];st
 $("search").addEventListener("input",render);
 function updateSortHeaders(){document.querySelectorAll(".market-table thead th[data-sort-key]").forEach(th=>{const key=th.dataset.sortKey,active=key===$("sort").value,indicator=th.querySelector(".sort-indicator");th.setAttribute("aria-sort",active?(state.sortDirection==="asc"?"ascending":"descending"):"none");if(indicator)indicator.textContent=active?(state.sortDirection==="asc"?"↑":"↓"):"↕"})}
 function setTableSort(key){const valid=["name","price","avg24hPrice","changeLast24hPercent","pricePerSlot"];if(!valid.includes(key))return;if($("sort").value===key)state.sortDirection=state.sortDirection==="asc"?"desc":"asc";else{ $("sort").value=key;state.sortDirection=key==="price"||key==="name"?"asc":"desc";}updateSortHeaders();render()}
-$("sort").addEventListener("change",()=>{const key=$("sort").value;state.sortDirection=key==="price"||key==="name"||key==="changeLast24hPercentAsc"?"asc":"desc";if(key==="changeLast24hPercentAsc")$("sort").value="changeLast24hPercent";updateSortHeaders();render()});
+$("sort").addEventListener("change",()=>{const key=$("sort").value;state.sortDirection=key==="price"||key==="name"||key==="changeLast24hPercentAsc"?"asc":"desc";updateSortHeaders();render()});
 document.querySelector(".market-table thead").addEventListener("click",event=>{const button=event.target.closest("[data-sort-key]");if(button)setTableSort(button.dataset.sortKey)});
 $("refresh").addEventListener("click",loadMarket);updateSortHeaders();
 $("rows").addEventListener("click",event=>{const button=event.target.closest("[data-item]");if(!button)return;const item=state.items.find(x=>String(x.id||x.normalizedName||x.name)===button.dataset.item);if(item)selectItem(item)});
