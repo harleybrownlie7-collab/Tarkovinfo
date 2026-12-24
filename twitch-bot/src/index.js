@@ -245,6 +245,30 @@ async function bestAmmoReply(query) {
   }).join(" || ") + " — highest penetration entries in TarkovInfo, not a universal best-in-slot claim.";
 }
 
+async function weaponReply(query) {
+  if (!query) return "Try !weapon M4A1 or !weapon AK-74N. I'll check its listed calibre and matching rounds.";
+  const items = await loadItems();
+  const weapon = findItem(items, query);
+  if (!weapon) return `Couldn't find weapon "${clean(query).slice(0, 40)}" in the item catalogue.`;
+  const properties = weapon.properties || {};
+  const calibre = properties.ammoCaliber || properties.caliber || weapon.ammoCaliber || null;
+  if (!calibre) return `${itemName(weapon)} is in the catalogue, but its compatible calibre isn't exposed in this feed.`;
+  const rounds = items.filter(item => {
+    const stats = ammoStats(item);
+    return stats.calibre && String(stats.calibre).toLowerCase() === String(calibre).toLowerCase() &&
+      Number.isFinite(stats.penetration) && Number.isFinite(stats.damage);
+  }).sort((a, b) => {
+    const aa = ammoStats(a), bb = ammoStats(b);
+    return bb.penetration - aa.penetration || bb.damage - aa.damage;
+  });
+  if (!rounds.length) return `${itemName(weapon)} uses ${calibre}, but no matching ammo stats were found.`;
+  return `${itemName(weapon)} (${calibre}) — highest-pen rounds: ` +
+    rounds.slice(0, 3).map(item => {
+      const stats = ammoStats(item);
+      return `${itemName(item)} ${stats.penetration} pen / ${stats.damage} dmg`;
+    }).join(" | ") + " — TarkovInfo feed.";
+}
+
 function limitedReply(user, key) {
   const now = Date.now();
   const previous = lastCommandAt.get(user) || 0;
@@ -364,7 +388,8 @@ client.on("message", async (_channel, tags, message, self) => {
         key: keyReply,
         map: mapReply,
         extract: extractReply,
-        bestammo: bestAmmoReply
+        bestammo: bestAmmoReply,
+        weapon: weaponReply
       };
       const reply = await handlers[command](query);
       client.say(_channel, reply.slice(0, 480));
@@ -377,7 +402,7 @@ client.on("message", async (_channel, tags, message, self) => {
 
   if (/^!eft\s*$/i.test(text) || /^!help\s*$/i.test(text)) {
     if (limitedReply(user, "help")) {
-      client.say(_channel, "Commands: !price <item> | !item <item> | !ammo <round> | !bestammo <calibre> | !boss <name/map> | !key <name/map> | !map <name> | !extract <name/map> — TarkovInfo intel. 🤡");
+      client.say(_channel, "Commands: !price <item> | !item <item> | !ammo <round> | !bestammo <calibre> | !weapon <name> | !boss <name/map> | !key <name/map> | !map <name> | !extract <name/map> — TarkovInfo intel. 🤡");
     }
     return;
   }
