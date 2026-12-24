@@ -1,4 +1,4 @@
-@import url("mobile-experience.css?v=20261224-mobile-v6");
+@import url("mobile-experience.css?v=20261224-mobile-v7");
 /* TarkovInfo shared layout — one consistent shell for every database page. */
 :root{--site-width:1380px;--site-gutter:24px;--accent:#39f000;--accent-bright:#65ff35;--accent-deep:#168b00;--text:#f5f7f3;--muted:#c3c9c0}
 *{box-sizing:border-box}html{min-width:320px;scroll-behavior:smooth}body{min-height:100svh}
