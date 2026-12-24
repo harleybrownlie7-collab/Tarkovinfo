@@ -151,8 +151,8 @@ client.on("message", async (_channel, tags, message, self) => {
     return;
   }
 
-  const infoMatch = text.match(/^!item\\s+(.+)$/i);
-  const ammoMatch = text.match(/^!ammo\\s+(.+)$/i);
+  const infoMatch = text.match(/^!item\s+(.+)$/i);
+  const ammoMatch = text.match(/^!ammo\s+(.+)$/i);
   if (infoMatch || ammoMatch) {
     if (!limitedReply(user, infoMatch ? "item" : "ammo")) return;
     try {
@@ -187,7 +187,7 @@ client.on("message", async (_channel, tags, message, self) => {
     return;
   }
 
-  if (/^!eft\\s*$/i.test(text) || /^!help\\s*$/i.test(text)) {
+  if (/^!eft\s*$/i.test(text) || /^!help\s*$/i.test(text)) {
     if (limitedReply(user, "help")) {
       client.say(_channel, "Commands: !price <item> | !item <item> | !ammo <round> | !eft — powered by TarkovInfo. Don't blame me for your hideout spending. 🤡");
     }
