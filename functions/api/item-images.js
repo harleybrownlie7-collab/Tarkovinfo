@@ -3,7 +3,7 @@ export async function onRequestGet({ request }) {
   const mode = requestUrl.searchParams.get('mode') === 'regular' ? 'regular' : 'pve';
   const headers = {
     "Content-Type": "application/json; charset=utf-8",
-    "Cache-Control": "public, max-age=1800, s-maxage=3600",
+    "Cache-Control": "public, max-age=300, s-maxage=600",
     "Access-Control-Allow-Origin": "*"
   };
   try {
@@ -38,7 +38,9 @@ export async function onRequestGet({ request }) {
     for (const [entryId, item] of entries) {
       if (!item || typeof item !== "object" || Array.isArray(item)) continue;
       const id = item.id || item._id || entryId;
-      const image = item.baseImageLink || item.gridImageLink || item.iconLink || item.iconLinkFallback || item.imageLink ||
+      // Recipe cards need the complete inspect render (especially full weapons), not the cropped grid/icon tile.
+      const image = item.inspectImageLink || item.imageLink || item.image512pxLink ||
+        item.baseImageLink || item.gridImageLink || item.iconLink || item.iconLinkFallback ||
         (id ? "https://assets.tarkov.dev/" + id + "-icon.webp" : "");
       
       const name = resolve(item.name) || resolve(id + " Name") || item.normalizedName || "";
