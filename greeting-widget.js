@@ -8,6 +8,17 @@
     #tgw-toggle:hover{background:#1a2b16}
     #tgw-panel{display:none;width:min(320px,calc(100vw - 32px));max-height:min(440px,calc(100vh - 100px));overflow:hidden;margin-bottom:10px;border:1px solid #3c9b2a;border-radius:8px;background:#0b100b;box-shadow:0 12px 38px #000b}
     #tgw-panel.tgw-open{display:flex;flex-direction:column}
+    /* Final responsive visibility guard: desktop is open even if an older
+       cached script previously applied an inline hidden state. */
+    @media(min-width:701px){
+      #tgw-panel{display:flex!important;flex-direction:column!important}
+      #tgw-toggle{display:none!important}
+    }
+    @media(max-width:700px){
+      #tgw-panel{display:none!important}
+      #tgw-toggle{display:inline-block!important}
+      #tgw-panel.tgw-open{display:flex!important}
+    }
     #tgw-head{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-bottom:1px solid #263a22;background:#111a10}
     #tgw-head strong{font-size:12px;letter-spacing:1.2px;color:#a7ff8b}
     #tgw-close{border:0;background:transparent;color:#b8c5b3;font-size:20px;cursor:pointer}
