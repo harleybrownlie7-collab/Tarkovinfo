@@ -7,11 +7,17 @@ A cheeky Twitch chat bot for the ClownPrince channel. It reads Tarkov item and f
 - `!price <item>` — looks up the flea price by full name, short name or partial name.
 - `!item <item>` — returns catalogue category, weight, base value and flea value.
 - `!ammo <round>` — returns available calibre, damage, penetration and armour-damage fields.
+- `!bestammo <calibre>` — ranks feed-listed rounds by penetration, then damage.
+- `!boss <name or map>` — searches boss spawn chances and named spawn areas.
+- `!key <name or map>` — finds mapped key locks and their maps.
+- `!map <name>` — returns map extract and boss-entry summaries.
+- `!extract <name or map>` — finds extraction names and faction restrictions.
 - `!eft` / `!help` — displays commands.
 - Cheeky, low-frequency automatic chat replies to greetings and common Tarkov conversation topics.
 - PvE / regular PvP / PvP Season feed selection through `TARKOV_MODE`.
 - In-memory item caching and per-user command cooldowns.
-- No D1 dependency and no extra price database. The existing `/api/flea/items` route is used.
+- Uses TarkovInfo's existing flea item feed plus a cached `/api/flea/maps` proxy for map, boss, key-lock and extraction intelligence.
+- No D1 dependency and no extra price database.
 
 ## Requirements
 
@@ -46,4 +52,4 @@ Generate a chat token for the separate bot account using a trusted Twitch OAuth 
 
 ## Notes
 
-The bot reports prices present in the TarkovInfo item feed; it does not invent a price if the feed has none. The live API can be unavailable or upstream data may be delayed. The first version intentionally uses deterministic banter rather than an AI service, so it has no AI API bill.
+The bot reports prices and game facts present in the TarkovInfo / Tarkov.dev feeds; it does not invent missing prices, boss chances, key locks or extracts. The map and item feeds are cached in bot memory for the configured price-cache interval. Upstream data may be delayed or unavailable. Ammunition ranking is a simple feed-based sort (penetration, then damage), not a universal loadout recommendation. Replies are deterministic cheeky banter rather than an AI service, so there is no AI API bill.
