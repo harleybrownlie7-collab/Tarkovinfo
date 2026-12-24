@@ -95,7 +95,13 @@ function hasMarket(item){return !(Array.isArray(item?.types)&&item.types.include
 function imageUrl(item){return item?.iconLink||item?.img||item?.icon||item?.imageLink||""}
 function labelMode(mode){return mode==="pve"?"PvE":mode==="pvp-season"?"PvP Season":"PvP"}
 function setStatus(message){$("status").innerHTML=message}
-async function fetchJson(path){const response=await fetch(ROOT+path,{cache:"no-store",headers:{Accept:"application/json"}});if(!response.ok)throw new Error("Market feed returned HTTP "+response.status+" for "+path);return response.json()}
+async function fetchJson(path){
+ const parts=String(path).split("/");
+ const mode=parts[0],language=parts[1]==="items_en"?"en":"base";
+ const response=await fetch("/api/flea/items?"+new URLSearchParams({mode,language}).toString(),{cache:"no-store",headers:{Accept:"application/json"}});
+ if(!response.ok)throw new Error("Market feed proxy returned HTTP "+response.status+" for "+mode+"/items"+(language==="en"?"_en":""));
+ return response.json();
+}
 function unwrapCollection(payload){let data=payload?.data??payload;return data?.items??data}
 function translationDictionary(payload){const data=payload?.data??payload;return data&&typeof data==="object"&&!Array.isArray(data)?data:{}}
 function translationValue(value,dictionary,fallback){if(typeof value!=="string"||!value)return fallback;const translated=dictionary[value];if(typeof translated==="string"&&translated.trim())return translated.trim();return fallback}
@@ -109,7 +115,7 @@ async function loadMarket(){
   const [payload,englishPayload]=await Promise.all([fetchJson(state.mode+"/items"),fetchJson(state.mode+"/items_en")]);
   if(request!==state.request)return;
   const raw=unwrapCollection(payload),dictionary=translationDictionary(englishPayload);
-  state.items=values(raw).filter(item=>item&&typeof item==="object").map(item=>normalizeItem(item,dictionary)).filter(item=>item.displayName!=="Unknown item");
+  state.items=values(raw).filter(item=>item&&typeof item==="object").map(item=>normalizeItem(item,dictionary));
   state.analysisFullDay=false;
   state.analysisWindowLabel="Tarkov.dev live feed · 48h movement";
   document.querySelectorAll("[data-analysis-window]").forEach(el=>el.textContent=state.analysisWindowLabel);
@@ -149,7 +155,7 @@ function render(){
  const analysisRows=(items,metric)=>items.length?items.map(item=>{const metricValue=metric==="change"?pct(itemChange(item)):money(itemPrice(item)/slots(item));const sub=metric==="change"?"Now "+money(itemPrice(item))+" · "+(state.analysisFullDay?"24h comparison":"Tarkov.dev 48h feed comparison"):"Item size · "+slots(item)+" slot"+(slots(item)===1?"":"s");return '<div class="analysis-row"><div class="analysis-item">'+(imageUrl(item)?'<img loading="lazy" src="'+esc(imageUrl(item))+'" alt="">':'')+'<div><strong>'+esc(item.displayName||item.displayShortName||"Unknown item")+'</strong><small>'+sub+'</small></div></div><span class="analysis-value '+(metric==="change"?changeClass(itemChange(item)):"")+'">'+metricValue+'</span></div>'}).join(""):'<div class="empty">Loading live-feed movement data…</div>';
  $("analysisFallers").innerHTML=analysisRows(fallerList,"change");
  $("analysisSlots").innerHTML=analysisRows(slotLeaders,"slot");
- $("movers").innerHTML=risers.length?risers.slice(0,5).map(item=>'<div class="mover"><div class="mover-item">'+(imageUrl(item)?'<img loading="lazy" src="'+esc(imageUrl(item))+'" alt="'+esc(item.displayName||"")+'">':'<span style="width:42px;height:42px;flex:0 0 42px"></span>')+'<div class="mover-copy"><strong>'+esc(item.displayName||item.displayShortName||"Unknown item")+'</strong><small>From '+money(previousPrice(item))+' → Now '+money(itemPrice(item))+' · compared with Tarkov.dev's 48-hour feed movement</small></div></div><b class="'+changeClass(itemChange(item))+'">'+pct(itemChange(item))+'</b></div>').join(""):'<div class="empty">Building live-feed movement comparison…</div>';
+ $("movers").innerHTML=risers.length?risers.slice(0,5).map(item=>'<div class="mover"><div class="mover-item">'+(imageUrl(item)?'<img loading="lazy" src="'+esc(imageUrl(item))+'" alt="'+esc(item.displayName||"")+'">':'<span style="width:42px;height:42px;flex:0 0 42px"></span>')+'<div class="mover-copy"><strong>'+esc(item.displayName||item.displayShortName||"Unknown item")+'</strong><small>From '+money(previousPrice(item))+' → Now '+money(itemPrice(item))+' · compared with Tarkov.dev 48-hour feed movement</small></div></div><b class="'+changeClass(itemChange(item))+'">'+pct(itemChange(item))+'</b></div>').join(""):'<div class="empty">Building live-feed movement comparison…</div>';
 }
 function historyKey(item){return "tarkovinfo-flea-history:"+state.mode+":"+(item.id||item.bsgId||item.normalizedName||item.name)}
 function readHistory(item){try{return JSON.parse(localStorage.getItem(historyKey(item))||"[]")}catch{return []}}
