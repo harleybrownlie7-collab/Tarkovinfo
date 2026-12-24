@@ -17,14 +17,24 @@ function safeText(value, max = 100) {
 }
 
 async function upstreamJson(path) {
-  const response = await fetch(UPSTREAM + path, {
-    headers: { Accept: "application/json" },
-    cf: { cacheTtl: 300, cacheEverything: true }
-  });
-  if (!response.ok) {
-    throw new Error("Tarkov.dev returned HTTP " + response.status);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort("Tarkov.dev request timed out"), 12000);
+  try {
+    const response = await fetch(UPSTREAM + path, {
+      headers: { Accept: "application/json" },
+      signal: controller.signal,
+      cf: { cacheTtl: 300, cacheEverything: true }
+    });
+    if (!response.ok) {
+      throw new Error("Tarkov.dev returned HTTP " + response.status + " for " + path);
+    }
+    return await response.json();
+  } catch (error) {
+    if (controller.signal.aborted) throw new Error("Tarkov.dev request timed out after 12 seconds");
+    throw error;
+  } finally {
+    clearTimeout(timeout);
   }
-  return response.json();
 }
 
 function historyRows(payload) {
