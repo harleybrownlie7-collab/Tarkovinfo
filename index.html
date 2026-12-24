@@ -105,6 +105,10 @@ h1{width:100%;max-width:100%;font-size:clamp(30px,6.2vw,104px);letter-spacing:-.
 .tarkov-status-value .tarkov-target-date{display:block;margin-top:5px;color:#d5e5ce;font-size:10px;font-weight:700;letter-spacing:.025em}
 @media(max-width:560px){.tarkov-status-value .tarkov-target-date{font-size:8px;line-height:1.35}}
 
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .home-snowfall,.flare-scene{display:none!important}
+}
 </style>
   <link rel="stylesheet" href="tarkov-background.css">
 <link rel="stylesheet" href="layout-consistency.css?v=green-20261223">
@@ -116,7 +120,7 @@ h1{width:100%;max-width:100%;font-size:clamp(30px,6.2vw,104px);letter-spacing:-.
 <script>
 (()=>{const scene=document.querySelector(".flare-scene");if(scene&&Math.random()<0.5)scene.classList.add("green-flare");})();
 </script>
-<a class="creator-link" href="https://www.twitch.tv/clownprince" target="_blank" rel="noopener noreferrer"><span>by ClownPrince ↗</span><img class="creator-logo-image" src="/b2a775f6-23ef-40d7-84d8-3bad4ce8f1a8.png" alt="ClownPrince logo" loading="eager"></a>
+<a class="creator-link" href="https://www.twitch.tv/clownprince" target="_blank" rel="noopener noreferrer"><span>by ClownPrince ↗</span><img class="creator-logo-image" src="/b2a775f6-23ef-40d7-84d8-3bad4ce8f1a8.png" alt="ClownPrince logo" loading="eager" decoding="async"></a>
 <div class="home-top-actions"><a class="twitch-link-home" href="https://www.twitch.tv/clownprince" target="_blank" rel="noopener noreferrer">TWITCH ↗</a><a class="donation-credit-home" href="https://streamelements.com/clownprinceoftarkov/tip" target="_blank" rel="noopener noreferrer">SUPPORT ↗</a><button class="install-app-home" id="install-app-link" type="button">INSTALL APP ↗</button><a class="discord-link-home" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">DISCORD ↗</a></div>
 
 
