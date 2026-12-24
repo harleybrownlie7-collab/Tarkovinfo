@@ -31,6 +31,24 @@ def first_image(status):
     return (media.get("external") or {}).get("thumbnail_url") or ""
 
 
+def first_video(status):
+    """Return a directly playable MP4 rendition for native X video posts."""
+    media = status.get("media") or {}
+    for video in media.get("videos") or []:
+        formats = video.get("formats") or []
+        mp4s = [item for item in formats if item.get("container") == "mp4" and item.get("url")]
+        if mp4s:
+            mp4s.sort(key=lambda item: (item.get("bitrate") or 0, item.get("height") or 0), reverse=True)
+            return mp4s[0]["url"]
+        direct = video.get("url") or video.get("transcode_url") or ""
+        if direct and (".mp4" in direct.lower() or "video.twimg.com" in direct.lower()):
+            return direct
+    external = media.get("external") or {}
+    if external.get("type") == "video":
+        return external.get("url") or ""
+    return ""
+
+
 def fetch_rss_posts(account):
     """Fallback timeline source when FxTwitter's JSON timeline is unavailable."""
     url = RSS_TEMPLATE.format(account)
@@ -97,6 +115,7 @@ def fetch_posts(account):
                     "url": f"https://x.com/{account}/status/{post_id}",
                     "published": status.get("created_at") or "",
                     "image": first_image(status),
+                    "video": first_video(status),
                 })
                 if len(posts) == 5:
                     break
