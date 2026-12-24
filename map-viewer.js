@@ -166,7 +166,8 @@ function renderMapVariantControl(key){
 function liveMapDataForViewer(key){
  const wantedToken=mapDataToken(key);
  const accepted=new Set(LIVE_MAP_ALIASES[String(key||"").toLowerCase()]||[wantedToken]);
- let candidates=mapVariantRecords(key);
+ const allCandidates=mapVariantRecords(key);
+ let candidates=allCandidates;
  if(candidates.length>1&&activeMapVariantToken){
   const selected=candidates.filter(map=>[map?.normalizedName,map?.name].some(value=>mapDataToken(value)===activeMapVariantToken));
   if(selected.length)candidates=selected;
@@ -190,11 +191,18 @@ function liveMapDataForViewer(key){
  const extractMatchKey=extract=>mapDataToken(extractName(extract))+"|"+extractPositionKey(extract.position);
  // Some API snapshots leave Night Factory's factions blank. Recover those
  // only from a matching daytime exit at the same name and map position.
- const primaryExtracts=recordsOf(primary.extracts).length?recordsOf(primary.extracts):recordsOf(primary.extractions);
  const primaryExtractFactions=new Map();
- for(const extract of primaryExtracts){
-  const faction=String(extract.faction||"").trim().toLowerCase();
-  if(faction)primaryExtractFactions.set(extractMatchKey(extract),faction);
+ // Some API variants (notably Night Factory and Ground Zero 21+) omit
+ // faction values. Recover only exact name + XYZ matches from sibling variants;
+ // never borrow a faction for a differently positioned exit.
+ for(const variant of allCandidates){
+  const siblingExtracts=recordsOf(variant.extracts).length?recordsOf(variant.extracts):recordsOf(variant.extractions);
+  for(const extract of siblingExtracts){
+   const faction=String(extract.faction||"").trim().toLowerCase();
+   if(!faction)continue;
+   const matchKey=extractMatchKey(extract);
+   if(!primaryExtractFactions.has(matchKey))primaryExtractFactions.set(matchKey,faction);
+  }
  }
  const mergedBosses=[],seenBosses=new Set();
  const mergedSpawns=[],seenSpawns=new Set();
@@ -687,7 +695,9 @@ function addLiveMarkers(record,overlays,mapConfigRecord,staticBossMarkers=[]){
  }
 
  for(const extract of recordsOf(record.extracts||record.extractions)){
-  if(!isWithinMarkerArea(extract.position))continue;
+  // Do not discard a game-data extraction solely because its coordinates
+  // fall outside the artwork bounds. Some valid exits sit beyond the map image.
+  if(!pointFor(extract.position))continue;
   const rawFaction=String(extract.faction||"").trim().toLowerCase();
   const faction=["pmc","scav","shared"].includes(rawFaction)?rawFaction:"unknown";
   const color=faction==="pmc"?"#2dd4bf":faction==="scav"?"#f59e0b":faction==="shared"?"#ec4899":"#94a3b8";
