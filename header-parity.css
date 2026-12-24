@@ -1,3 +1,4 @@
+@import url("mobile-experience.css?v=20261224-mobile-v1");
 /* TARKOVINFO HEADER MASTER SPECIFICATION
    Loaded last on every page. Only the active tab may differ. */
 :root{--ti-header-width:1380px;--ti-header-gutter:24px;--ti-tab-height:36px;--ti-tab-gap:6px}
