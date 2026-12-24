@@ -55,8 +55,9 @@ async function loadItems(force = false) {
   const response = await fetch(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(12000) });
   if (!response.ok) throw new Error(`TarkovInfo returned HTTP ${response.status}`);
   const payload = await response.json();
-  const items = Array.isArray(payload) ? payload : (payload.items || payload.data || payload.results || []);
-  if (!Array.isArray(items)) throw new Error("TarkovInfo returned an unexpected item feed.");
+  const raw = Array.isArray(payload) ? payload : (payload.items || payload.data?.items || payload.data || payload.results || []);
+  const items = Array.isArray(raw) ? raw : (raw && typeof raw === "object" ? Object.values(raw) : []);
+  if (!items.length) throw new Error("TarkovInfo returned an empty or unexpected item feed.");
   itemsCache = { at: Date.now(), items };
   return items;
 }
