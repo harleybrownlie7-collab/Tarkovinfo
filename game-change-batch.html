@@ -9,7 +9,7 @@ const $=id=>document.getElementById(id);
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function labelMode(m){return ({pve:"PvE",regular:"PvP","pvp-season":"PvP Season",local:"Local PC"})[m]||m||"Unknown"}
 function labelSource(s){return ({maps:"Maps & bosses",tasks:"Quests",items:"Items & equipment",traders:"Traders","local-files":"Local game files"})[s]||s||"Game data"}
-function cleanName(x){let n=String(x.name||"").trim();if(x.source==="maps"){n=n.replace(/\s+Name$/i,"").trim();if(/^[a-f0-9]{20,}$/i.test(n))n="Map data · "+n.slice(0,8).toUpperCase()}return n||"Game data record"}
+function cleanName(x){let n=String(x.name||"").trim();if(x.source==="maps"){n=n.replace(/\s+Name$/i,"").trim();const maps={"56f40101d2720b2a4d8b45d6":"Customs","5704e3c2d2720bac5b8b4567":"Woods","5704e4dad2720bb55b8b4567":"Lighthouse","5704e554d2720bac5b8b456e":"Shoreline","5704e5fad2720bc05b8b4567":"Reserve","5714dbc024597771384a510d":"Interchange","5714dc692459777137212e12":"Streets of Tarkov","5b0fc42d86f7744a585f9105":"The Lab","653e6760052c01c1c805532f":"Ground Zero","6733700029c367a3d40b02af":"The Labyrinth"};if(maps[n])return maps[n];if(/^[a-f0-9]{20,}$/i.test(n))n="Map data · "+n.slice(0,8).toUpperCase()}return n||"Game data record"}
 function fingerprint(x){return JSON.stringify({mode:x.mode,source:x.source,kind:x.kind,name:x.name,field:x.field,before:x.before,after:x.after,summary:x.summary})}
 async function load(){
  try{
