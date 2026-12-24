@@ -90,34 +90,33 @@ search.addEventListener('input',render);mode.addEventListener('change',render);s
 async function loadImages(){
  const status=message=>{count.textContent=R.length+' recipes loaded · '+message;};
  try{
-  status('loading shared item images…');
-  // Match the Items page exactly: mode/items plus mode/items_en, then apply translations.
-  const modeName='pve';
-  const [itemsResponse,translationsResponse]=await Promise.all([
-   fetch('https://json.tarkov.dev/'+modeName+'/items',{cache:'no-store',headers:{Accept:'application/json'}}),
-   fetch('https://json.tarkov.dev/'+modeName+'/items_en',{cache:'no-store',headers:{Accept:'application/json'}})
-  ]);
-  if(!itemsResponse.ok)throw new Error('Items feed HTTP '+itemsResponse.status);
-  const payload=await itemsResponse.json();
-  const raw=payload.data||payload;
-  let dictionary={};
-  if(translationsResponse.ok){
-   const t=await translationsResponse.json();
-   dictionary=t.data||t;
+  status('loading Items page catalogue…');
+  // Exact same endpoint and translation flow used by Items page.
+  const response=await fetch('https://json.tarkov.dev/pve/items',{cache:'no-cache',headers:{Accept:'application/json'}});
+  if(!response.ok)throw new Error('pve/items returned HTTP '+response.status);
+  const json=await response.json();
+  const data=json&&json.data?json.data:json;
+  if(Array.isArray(json.translations)&&json.translations.length){
+   const tr=await fetch('https://json.tarkov.dev/pve/items_en',{cache:'no-cache',headers:{Accept:'application/json'}});
+   if(tr.ok){
+    const translated=await tr.json();
+    const dictionary=translated&&translated.data?translated.data:translated;
+    const apply=value=>{
+     if(Array.isArray(value)){for(let i=0;i<value.length;i++)value[i]=apply(value[i]);return value;}
+     if(value&&typeof value==='object'){for(const key of Object.keys(value))value[key]=apply(value[key]);return value;}
+     if(typeof value==='string'&&Object.prototype.hasOwnProperty.call(dictionary,value))return dictionary[value];
+     return value;
+    };
+    apply(data);
+   }else console.warn('Recipes: item translations unavailable',tr.status);
   }
-  const translate=value=>{
-   if(Array.isArray(value))return value.map(translate);
-   if(value&&typeof value==='object'){
-    const out={};for(const key of Object.keys(value))out[key]=translate(value[key]);return out;
-   }
-   return typeof value==='string'&&Object.prototype.hasOwnProperty.call(dictionary,value)?dictionary[value]:value;
-  };
-  const translated=translate(raw);
-  const records=Array.isArray(translated)?translated:Object.values(translated||{});
-  let matched=0;
+  const payload=data.items||{};
+  const records=Array.isArray(payload)?payload:Object.values(payload);
+  let indexed=0,urls=0;
   for(const item of records){
    if(!item||typeof item!=='object')continue;
-   const url=item.gridImageLink||item.iconLink||item.imageLink||item.baseImageLink||'';
+   const url=item.gridImageLink||item.iconLink||item.imageLink||'';
+   if(url)urls++;
    if(!url)continue;
    for(const label of [item.name,item.shortName,item.normalizedName]){
     if(label){
@@ -125,11 +124,11 @@ async function loadImages(){
      if(key&&!imageMap.has(key))imageMap.set(key,url);
     }
    }
-   matched++;
+   indexed++;
   }
   render();
-  status(matched+' item images indexed · '+imageMap.size+' names matched');
-  console.info('Recipes shared Items feed:',{records:records.length,images:matched,names:imageMap.size});
+  status(indexed+' items indexed · '+urls+' image URLs · '+imageMap.size+' names matched');
+  console.info('Recipes: exact Items page feed result',{records:records.length,indexed,urls,names:imageMap.size});
  }catch(e){
   console.error('Recipes image loading failed:',e);
   status('IMAGE LOAD ERROR: '+e.message);
