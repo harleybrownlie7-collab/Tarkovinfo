@@ -172,7 +172,7 @@
   if (!window.matchMedia("(max-width: 600px)").matches) {
     panel.classList.add("tgw-open");
     toggle.style.display = "none";
-    if (refreshTimer === null) refreshTimer = setInterval(load, 5000);
+    if (refreshTimer === null) refreshTimer = setInterval(load, 60000);
     load();
   }
 })();
