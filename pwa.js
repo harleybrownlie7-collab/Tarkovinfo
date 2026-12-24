@@ -45,7 +45,7 @@ async function checkVersion(){
  finally{checking=false;}
 }
 function startUpdateChecks(){checkVersion();window.setInterval(checkVersion,60000);window.addEventListener("focus",checkVersion);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkVersion();});}
-if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("/service-worker.js",{scope:"/",updateViaCache:"none"}).then(registration=>{registration.update().catch(()=>{});window.setInterval(()=>registration.update().catch(()=>{}),60000);}).catch(error=>console.warn("TarkovInfo app setup unavailable:",error));});}
+if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("/service-worker.js",{scope:"/",updateViaCache:"none"}).then(registration=>{registration.update().catch(()=>{});window.setInterval(()=>registration.update().catch(()=>{}),300000);}).catch(error=>console.warn("TarkovInfo app setup unavailable:",error));});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",startUpdateChecks,{once:true});else startUpdateChecks();
 
 let deferredInstallPrompt=null;
