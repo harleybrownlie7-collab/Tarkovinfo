@@ -8,10 +8,10 @@ const R = [
 ["Black Division Team Leader figurine ×1","Spiritus Systems LV-119 Plate Carrier (Black Division V1) ×1","66 min","All modes"],
 ["Wedge figurine ×1 + Black Division Team Leader figurine ×1 + Black Division Operator figurine ×1","M18 smoke grenade (Green) ×4 + Sudak-Tudak marine repair kit ×1","66 min","All modes"],
 ["BD dogtag • Ferrum ×5","Briefcase with documents ×1","5h 55m","Season only"],
-["Ref figurine ×5","Random Arena Battlepass item ×1","11h 6m","All modes","Repeatable"],
+["Ref figurine ×5","A random item from the Arena Battlepass ×1","11h 6m","All modes","Repeatable"],
 ["PMC Origins figurine ×1","PMC Origins figurine ×1","66 min","All modes","Repeatable"],
 ["Christmas tree ornament (Silver) ×1 + Red ×1 + Violet ×1","Ded Moroz figurine ×2","66 min","All modes"],
-["Jaeger figurine ×1","MTs-255-12 shotgun ×1 + Salty Dog beef sausage ×1","66 min","All modes"],
+["Jaeger figurine ×1","MTs-255-12 12ga shotgun ×1 + Salty Dog beef sausage ×1","66 min","All modes"],
 ["Lightkeeper figurine ×1","Sacred Amulet ×1","66 min","All modes"],
 ["Ragman figurine ×1","Shemagh (Green) + Round frame sunglasses + RayBench Hipster Reserve sunglasses + Ghost balaclava (4 items from pool)","66 min","All modes"],
 ["BTR figurine ×1","OFZ 30x165mm shell ×1","66 min","All modes"],
@@ -26,11 +26,11 @@ const R = [
 ["Prapor figurine ×1","42 Signature Blend English Tea ×1","66 min","All modes"],
 ["Skier figurine ×1","Pompon hat ×1 + Broken GPhone smartphone ×1","66 min","All modes"],
 ["Therapist figurine ×1","Salewa first aid kit ×1","66 min","All modes"],
-["Walking Tank figurine ×1","5 items from pool: BNTI Module-3M, Mosin Infantry, AK-74, WARTECH TV-109/TV-106 rig, FORT Kiver-M helmet","66 min","All modes"],
+["Walking Tank figurine ×1","5 items from pool: BNTI Module-3M body armor, Mosin 7.62x54R bolt-action rifle (Infantry), Kalashnikov AK-74 5.45x39 assault rifle, WARTECH TV-109 + TV-106 chest rig (A-TACS FG), FORT Kiver-M bulletproof helmet","66 min","All modes"],
 ["Mastichin figurine ×1","Voron's hideout key ×1 + Note with code word Voron ×1 + Raven ×1","66 min","All modes"],
 ["6-STEN-140-M military battery ×1","Old house toilet key ×1","66 min","All modes"],
-["Domontovich ushanka hat ×1","Supply department director's office key ×1 + ZiD SP-81 signal pistol ×1 + Dan Jackiel whiskey ×1","66 min","All modes"],
-["Nut Sack balaclava ×1","SSh-68 steel helmet ×1 + BOSS cap ×1 + Ushanka ear flap hat ×2 + Bomber beanie ×1 OR SSh-68 steel helmet ×1 + BOSS cap ×1 + Ushanka ear flap hat ×1 + Kinda cowboy hat ×1 + Bomber beanie ×1","66 min","All modes"],
+["Domontovich ushanka hat ×1","Supply department director's office key ×1 + ZiD SP-81 26x75 signal pistol ×1 + Bottle of Dan Jackiel whiskey ×1","66 min","All modes"],
+["Nut sack ×1","SSh-68 steel helmet (Olive Drab) ×1 + BOSS cap ×1 + Ushanka ear flap hat ×2 + Bomber beanie ×1 OR SSh-68 steel helmet (Olive Drab) ×1 + BOSS cap ×1 + Ushanka ear flap hat ×1 + Kinda cowboy hat ×1 + Bomber beanie ×1","66 min","All modes"],
 ["Christmas tree ornament (Red) ×1","Christmas tree ornament (Silver) ×1","66 min","All modes"],
 ["Christmas tree ornament (Silver) ×1","Christmas tree ornament (Violet) ×1","66 min","All modes"],
 ["Christmas tree ornament (Violet) ×1","Christmas tree ornament (Red) ×1","66 min","All modes"],
@@ -44,20 +44,20 @@ const R = [
 ["Nailhead + Xenoalien + Pointy guy + Petya Crooker + Count Bloodsucker figurines ×1 each","Tagilla's welding mask ZABEY (Replica) ×1","66 min","All modes"],
 ["Nailhead figurine ×1","Pack of nails ×1","66 min","All modes"],
 ["Xenoalien figurine ×1","Xenomorph sealing foam ×1","66 min","All modes"],
-["Pointy guy figurine ×1","Rusted bloody key ×1","66 min","All modes"],
+["Pointy guy figurine ×1","Rusty bloody key ×1","66 min","All modes"],
 ["Petya Crooker figurine ×1","Video cassette with the Cyborg Killer movie ×1","66 min","All modes"],
 ["Count Bloodsucker figurine ×1","Medical bloodset ×1","66 min","All modes"],
 ["Secure container Gamma (The Unheard Edition) ×1","Secure container Gamma (Edge of Darkness Edition) ×1","6 min","All modes"],
 ["Secure container Kappa ×1","Secure container Kappa (Desecrated) ×1","66 min","All modes"],
 ["Cultist figurine ×1","Spooky skull mask ×1","66 min","All modes"],
 ["Cultist figurine ×5","Cultist knife ×1","11h 6m","All modes"],
-["Killa figurine ×1","Maska-1SCh Killa helmet + face shield ×1","66 min","All modes"],
-["Tagilla figurine ×1","Tagilla welding mask Gorilla OR UBEY ×1 (random)","66 min","All modes"],
-["Reshala figurine ×1","Golden TT-33 pistol ×1","66 min","All modes"],
+["Killa figurine ×1","Maska-1SCh bulletproof helmet (Killa Edition) ×1 + Maska-1SCh face shield (Killa Edition) ×1","66 min","All modes"],
+["Tagilla figurine ×1","Tagilla's welding mask Gorilla ×1 OR Tagilla's welding mask UBEY ×1 (random)","66 min","All modes"],
+["Reshala figurine ×1","TT-33 7.62x25 TT pistol (Golden) ×1","66 min","All modes"],
 ["Den figurine ×1","Deadlyslob's beard oil + Baddie's red beard (2 items; duplicates possible)","66 min","All modes"],
-["Politician Mutkevich figurine ×1","Tarkovskaya vodka ×3","66 min","All modes"],
+["Politician Mutkevich figurine ×1","Bottle of Tarkovskaya vodka ×3","66 min","All modes"],
 ["Scav figurine ×1","Scav backpack + Scav vest (2 items; duplicates possible)","66 min","All modes"],
-["Ryzhy figurine ×1","Obdolbos cocktail injector + Pack of sugar ×1","66 min","All modes"],
+["Ryzhy figurine ×1","Obdolbos cocktail injector ×1 + Pack of sugar ×1","66 min","All modes"],
 ["BEAR operative figurine ×1","Grizzly medical kit ×1","66 min","All modes"],
 ["USEC operative figurine ×1","HighCom Trooper TFO body armor (MultiCam) ×1","66 min","All modes"],
 ["Mr Kerman's cat hologram ×1","Mr Kerman's cat hologram ×1 + TerraGroup Labs access keycard ×1","66 min","All modes"],
@@ -76,22 +76,16 @@ const R = [
 const list=document.getElementById('recipes'),search=document.getElementById('search'),mode=document.getElementById('mode'),sort=document.getElementById('sort'),count=document.getElementById('count');
 const clean=s=>s.replace(/×\s*\d+/g,'').replace(/\s+/g,' ').trim();
 const norm=s=>clean(s).toLowerCase().normalize('NFKD').replace(/[’']/g,'').replace(/[^a-z0-9]/g,'');
-const aliases={
- // Explicit, verified display-name aliases only. Never guess with substring matching.
- 'nut sack':'nut sack balaclava'
-};
-let fullImageMap=new Map(),shortImageCandidates=new Map();
+// Exact item-name matching only. Ambiguous catalogue names deliberately remain unmatched.
+const aliases={};
+let fullImageCandidates=new Map(),shortImageCandidates=new Map();
 function itemChip(name){
  const n=clean(name), wanted=norm(aliases[n.toLowerCase()]||n);
- let url=fullImageMap.get(wanted);
- if(!url){
-  const candidates=shortImageCandidates.get(wanted);
-  if(candidates&&candidates.size===1)url=[...candidates][0];
- }
+ const full=fullImageCandidates.get(wanted);
+ let url=full&&full.size===1?[...full][0]:'';
+ if(!url){const short=shortImageCandidates.get(wanted);if(short&&short.size===1)url=[...short][0];}
  const safe=n.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
- const thumb=url
-  ?'<img loading="lazy" src="'+url+'" alt="'+safe+'" onerror="this.onerror=null;this.parentElement.classList.add('image-missing');this.remove()">'
-  :'<span class="image-placeholder" aria-label="Image not matched">?</span>';
+ const thumb=url?'<img loading="lazy" src="'+url+'" alt="'+safe+'" onerror="this.onerror=null;this.parentElement.classList.add(\'image-missing\');this.remove()">':'<span class="image-placeholder" aria-label="Image not verified">?</span>';
  return '<div class="item">'+thumb+'<span>'+safe+'</span></div>';
 }
 function splitRecipeItems(value){
@@ -116,7 +110,7 @@ search.addEventListener('input',render);mode.addEventListener('change',render);s
 async function loadImages(){
  const status=message=>{count.textContent=R.length+' recipes loaded · '+message;};
  try{
-  status('checking exact item names…');
+  status('verifying exact item names…');
   const response=await fetch('https://json.tarkov.dev/pve/items',{cache:'no-cache',headers:{Accept:'application/json'}});
   if(!response.ok)throw new Error('pve/items returned HTTP '+response.status);
   const json=await response.json(),data=json&&json.data?json.data:json;
@@ -128,36 +122,24 @@ async function loadImages(){
      if(Array.isArray(value)){for(let i=0;i<value.length;i++)value[i]=apply(value[i]);return value;}
      if(value&&typeof value==='object'){for(const key of Object.keys(value))value[key]=apply(value[key]);return value;}
      return typeof value==='string'&&Object.prototype.hasOwnProperty.call(dictionary,value)?dictionary[value]:value;
-    };
-    apply(data);
+    };apply(data);
    }
   }
   const payload=data.items||{},records=Array.isArray(payload)?payload:Object.values(payload);
-  const shortCounts=new Map();
-  let fullCount=0;
+  const add=(map,key,url)=>{if(!key||!url)return;const k=norm(key);if(!map.has(k))map.set(k,new Set());map.get(k).add(url);};
   for(const item of records){
    if(!item||typeof item!=='object')continue;
    const url=item.gridImageLink||item.iconLink||item.imageLink||'';
    if(!url)continue;
-   for(const label of [item.name,item.normalizedName]){
-    if(label){fullImageMap.set(norm(label),url);fullCount++;}
-   }
-   if(item.shortName){
-    const key=norm(item.shortName);
-    if(!shortImageCandidates.has(key))shortImageCandidates.set(key,new Set());
-    shortImageCandidates.get(key).add(url);
-   }
+   add(fullImageCandidates,item.name,url);add(fullImageCandidates,item.normalizedName,url);add(shortImageCandidates,item.shortName,url);
   }
-  let uniqueShort=0;
-  for(const [key,urls] of shortImageCandidates)if(urls.size===1)uniqueShort++;
   render();
-  const total=fullImageMap.size+uniqueShort;
-  status(total+' exact image matches · '+fullImageMap.size+' full-name matches · '+uniqueShort+' unique short names');
-  console.info('Recipes exact image audit',{records:records.length,fullNameKeys:fullImageMap.size,uniqueShortNames:uniqueShort,ambiguousShortNames:[...shortImageCandidates].filter(([,v])=>v.size>1).length});
- }catch(e){
-  console.error('Recipes image loading failed:',e);
-  status('IMAGE LOAD ERROR: '+e.message);
- }
+  const uniqueFull=[...fullImageCandidates.values()].filter(x=>x.size===1).length;
+  const ambiguousFull=[...fullImageCandidates.values()].filter(x=>x.size>1).length;
+  const uniqueShort=[...shortImageCandidates.values()].filter(x=>x.size===1).length;
+  status(uniqueFull+' unique full-name matches · '+uniqueShort+' unique short-name matches · '+ambiguousFull+' ambiguous names');
+  console.info('Cultist recipe image verification',{records:records.length,uniqueFull,uniqueShort,ambiguousFull});
+ }catch(e){console.error('Recipes image verification failed:',e);status('IMAGE VERIFICATION ERROR: '+e.message);}
 }
 loadImages();
 })();
