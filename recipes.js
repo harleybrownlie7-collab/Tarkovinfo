@@ -78,11 +78,14 @@ const clean=s=>s.replace(/×\s*\d+/g,'').replace(/\s+/g,' ').trim();
 const norm=s=>clean(s).toLowerCase().normalize('NFKD').replace(/[’']/g,'').replace(/[^a-z0-9]/g,'');
 // Exact item-name matching only. Ambiguous catalogue names deliberately remain unmatched.
 const aliases={};
+const verifiedImageOverrides={
+ 'sacred amulet':'https://assets.tarkov.dev/64d0b40fbe2eed70e254e2d4-icon.webp'
+};
 let fullImageCandidates=new Map(),shortImageCandidates=new Map();
 function itemChip(name){
- const n=clean(name), wanted=norm(aliases[n.toLowerCase()]||n);
+ const n=clean(name), wanted=norm(aliases[n.toLowerCase()]||n);\n const verifiedOverride=verifiedImageOverrides[n.toLowerCase()];
  const full=fullImageCandidates.get(wanted);
- let url=full&&full.size===1?[...full][0]:'';
+ let url=verifiedOverride||(full&&full.size===1?[...full][0]:'');
  if(!url){const short=shortImageCandidates.get(wanted);if(short&&short.size===1)url=[...short][0];}
  const safe=n.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
  const thumb=url?'<img loading="lazy" src="'+url+'" alt="'+safe+'" onerror="this.onerror=null;this.parentElement.classList.add(\'image-missing\');this.remove()">':'<span class="image-placeholder" aria-label="Image not verified">?</span>';
