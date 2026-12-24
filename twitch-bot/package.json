@@ -1,0 +1,16 @@
+{
+  "name": "clownprincebot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ClownPrinceBot - Twitch chat companion for TarkovInfo flea prices and Tarkov information.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "tmi.js": "^1.8.5"
+  }
+}
