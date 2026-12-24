@@ -69,13 +69,10 @@ async function collectMode(db, mode, now) {
     if (!price) continue;
     priced++;
     const previous = latest.get(id);
-        // Record price movements hourly, but checkpoint unchanged prices only every six hours.
-    // This preserves useful chart history without writing identical rows every hour.
-    if (previous) {
-      const age = now - Number(previous.observed_at);
-      if (age < 3600) continue;
-      if (Number(previous.price) === price && age < 6 * 3600) continue;
-    }
+        // Store only actual price movements. Repeated unchanged-price checkpoints
+    // add D1 writes without improving the graph, so leave the last changed price
+    // in the compact table until the upstream price moves again.
+    if (previous && Number(previous.price) === price) continue;
     const fallback = safeText(item.normalizedName, 180).replace(/[-_]+/g, " ") || id;
     const name = translated(item.name, translations, fallback);
     const shortName = translated(item.shortName, translations, name);
