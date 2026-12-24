@@ -1532,7 +1532,7 @@ $("craftSearch").addEventListener("input",renderCraftLinks);
  $("barterTrader").addEventListener("change",renderBarterLinks);
  $("loadBarters").addEventListener("click",loadBarterData);
  $("questRows").addEventListener("change",event=>{const input=event.target.closest("[data-task-progress]");if(!input)return;setQuestProgress(input.dataset.taskProgress,input.checked);renderQuestLinks();if(tacticalMap)renderMap(active)});
- $("plus").onclick=()=>tacticalMap&&tacticalMap.zoomIn();$("minus").onclick=()=>tacticalMap&&tacticalMap.zoomOut();$("reset").onclick=()=>{if(tacticalMap){const c=mapConfig.maps[mapNameToKey[maps[active].name]];tacticalMap.fitBounds(boundsFor(c.bounds))}};
+ $("plus").onclick=()=>tacticalMap&&tacticalMap.zoomIn();$("minus").onclick=()=>tacticalMap&&tacticalMap.zoomOut();$("reset").onclick=()=>{if(tacticalMap)renderMap(active)};
  document.body.addEventListener("click",e=>{const b=e.target.closest("[data-jump='1']");if(b)jumpToMap(b.dataset.map,b.hasAttribute("data-x")?{x:Number(b.dataset.x),z:Number(b.dataset.z)}:null,b.dataset.label||"Selected location")});
 }
 async function jumpToMap(key,p,label){
