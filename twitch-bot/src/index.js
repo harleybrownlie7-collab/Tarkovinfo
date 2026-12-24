@@ -160,9 +160,9 @@ function bossRows(mapData) {
       const zones = (Array.isArray(rawZones) ? rawZones : String(rawZones).split(","))
         .map(x => typeof x === "string" ? x.trim() : x?.name || x?.Name || x?.spawnName || x?.spawnKey || x?.zoneName)
         .filter(Boolean)
-        .map(value => clean(value).replace(/^Zone/i, "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").trim());
+        .map(value => clean(value).replace(/^Zone/i, "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/([A-Za-z])(\\d)/g, "$1 $2").replace(/[_-]+/g, " ").trim());
       rows.push({
-        map: map.name || map.Name || map.normalizedName || map.id,
+        map: canonicalMapName(map.name || map.Name || map.normalizedName || map.id, map),
         name,
         chance: spawn.spawnChance ?? spawn.BossChance ?? spawn.chance,
         zones: [...new Set(zones)],
@@ -251,19 +251,30 @@ const SITE_MAP_NAMES = [
 ];
 
 function canonicalMapName(query, fallback = null) {
-  const q = clean(query).toLowerCase().replace(/[^a-z0-9]/g, "");
-  const aliases = {
-    labs: "The Lab", lab: "The Lab", streets: "Streets of Tarkov",
-    streetsoftarkov: "Streets of Tarkov", labyrinth: "The Labyrinth"
+  const ids = {
+    "56f40101d2720b2a4d8b45d6": "Customs",
+    "55f2d3fd4bdc2d5f408b4567": "Factory",
+    "5704e3c2d2720bac5b8b4567": "Woods",
+    "5704e554d2720bac5b8b456e": "Shoreline",
+    "5714dbc024597771384a510d": "Interchange",
+    "5b0fc42d86f7744a585f9105": "The Lab",
+    "5704e5fad2720bc05b8b4567": "Reserve",
+    "5704e4dad2720bb55b8b4567": "Lighthouse",
+    "5714dc692459777137212e12": "Streets of Tarkov",
+    "653e6760052c01c1c805532f": "Ground Zero"
   };
-  if (aliases[q]) return aliases[q];
-  return SITE_MAP_NAMES.find(name =>
-    name.toLowerCase().replace(/[^a-z0-9]/g, "") === q
-  ) || SITE_MAP_NAMES.find(name =>
-    name.toLowerCase().replace(/[^a-z0-9]/g, "").includes(q)
-  ) || fallback?.name || fallback?.normalizedName || clean(query);
+  const aliases = { labs: "The Lab", lab: "The Lab", streets: "Streets of Tarkov", streetsoftarkov: "Streets of Tarkov", labyrinth: "The Labyrinth" };
+  const values = [query, fallback?.name, fallback?.Name, fallback?.normalizedName, fallback?.id, fallback?.tdevId].filter(Boolean);
+  for (const value of values) {
+    const key = clean(value).toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (ids[key]) return ids[key];
+    if (aliases[key]) return aliases[key];
+    const match = SITE_MAP_NAMES.find(name => name.toLowerCase().replace(/[^a-z0-9]/g, "") === key);
+    if (match) return match;
+  }
+  const q = clean(query).toLowerCase().replace(/[^a-z0-9]/g, "");
+  return SITE_MAP_NAMES.find(name => name.toLowerCase().replace(/[^a-z0-9]/g, "").includes(q)) || clean(query);
 }
-
 function mapPageUrl(mapName) {
   return "https://tarkovinfo.pages.dev/maps.html?map=" + encodeURIComponent(mapName);
 }
