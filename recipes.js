@@ -10,7 +10,7 @@ const R = [
 ["BD dogtag • Ferrum ×5","Briefcase with documents ×1","5h 55m","Season only"],
 ["Ref figurine ×5","A random item from the Arena Battlepass ×1","11h 6m","All modes","Repeatable"],
 ["PMC Origins figurine ×1","PMC Origins figurine ×1","66 min","All modes","Repeatable"],
-["Christmas tree ornament (Silver) ×1 + Red ×1 + Violet ×1","Ded Moroz figurine ×2","66 min","All modes"],
+["Christmas tree ornament (Silver) ×1 + Christmas tree ornament (Red) ×1 + Christmas tree ornament (Violet) ×1","Ded Moroz figurine ×2","66 min","All modes"],
 ["Jaeger figurine ×1","MTs-255-12 12ga shotgun ×1 + Salty Dog beef sausage ×1","66 min","All modes"],
 ["Lightkeeper figurine ×1","Sacred Amulet ×1","66 min","All modes"],
 ["Ragman figurine ×1","Shemagh (Green) + Round frame sunglasses + RayBench Hipster Reserve sunglasses + Ghost balaclava (4 items from pool)","66 min","All modes"],
@@ -22,7 +22,7 @@ const R = [
 ["Elvisvista figurine ×1","Elvisvista figurine ×1 + Baseball cap ×1","66 min","All modes"],
 ["Fence figurine ×1","Fence figurine ×3","66 min","All modes"],
 ["Mechanic figurine ×1","Screw nuts ×2 + Leatherman Multitool ×1","66 min","All modes"],
-["Peacekeeper figurine ×1","MF-UNTAR body armor ×2 OR body armor ×1 + UNTAR helmet ×1","66 min","All modes"],
+["Peacekeeper figurine ×1","MF-UNTAR body armor ×2 OR MF-UNTAR body armor ×1 + UNTAR helmet ×1","66 min","All modes"],
 ["Prapor figurine ×1","42 Signature Blend English Tea ×1","66 min","All modes"],
 ["Skier figurine ×1","Pompon hat ×1 + Broken GPhone smartphone ×1","66 min","All modes"],
 ["Therapist figurine ×1","Salewa first aid kit ×1","66 min","All modes"],
@@ -70,7 +70,7 @@ const R = [
 ["LEDX Skin Transilluminator ×1","TerraGroup Blue Folders materials ×1","11h 6m","All modes"],
 ["Left half of a Physical Bitcoin ×1","Right half of a Physical Bitcoin ×1","11m 6s","All modes","Repeatable"],
 ["Right half of a Physical Bitcoin ×1","Left half of a Physical Bitcoin ×1","11m 6s","All modes","Repeatable"],
-["Left + right half of a Physical Bitcoin ×1 each","Physical Bitcoin ×1","11m 6s","All modes","Repeatable"],
+["Left half of a Physical Bitcoin ×1 + Right half of a Physical Bitcoin ×1","Physical Bitcoin ×1","11m 6s","All modes","Repeatable"],
 ["Secure container Gamma (Loui Peeton) ×1","Secure container Gamma (Loui Peeton) ×1","66 min","All modes","Repeatable"]
 ];
 const list=document.getElementById('recipes'),search=document.getElementById('search'),mode=document.getElementById('mode'),sort=document.getElementById('sort'),count=document.getElementById('count');
@@ -88,24 +88,27 @@ function itemChip(name){
  const thumb=url?'<img loading="lazy" src="'+url+'" alt="'+safe+'" onerror="this.onerror=null;this.parentElement.classList.add(\'image-missing\');this.remove()">':'<span class="image-placeholder" aria-label="Image not verified">?</span>';
  return '<div class="item">'+thumb+'<span>'+safe+'</span></div>';
 }
-function splitRecipeItems(value){
- const text=String(value||'').trim();
- const pool=text.match(/(\d+)\s+items?\s+from\s+pool\s*:\s*(.+)$/i);
- if(pool){
-  return pool[2].split(',').map(x=>x.trim()).filter(Boolean).map(x=>({name:x,pool:true,quantity:1}));
- }
- return text.split(/\s+\+\s+/).map(x=>x.trim()).filter(Boolean).map(x=>({name:x,pool:false,quantity:1}));
+function splitRecipeGroups(value){
+ let text=String(value||'').trim();
+ text=text.replace(/\s*\(\d+\s+items?\s+from\s+pool\)\s*$/i,'')
+          .replace(/\s*\(\d+\s+items?;\s*duplicates possible\)\s*$/i,'')
+          .replace(/\s*\(random\)\s*$/i,'');
+ const pool=text.match(/^\d+\s+items?\s+from\s+pool\s*:\s*(.+)$/i);
+ if(pool)return [pool[1].split(',').map(x=>x.trim()).filter(Boolean)];
+ return text.split(/\s+OR\s+/i).map(group=>group.split(/\s+\+\s+/).map(x=>x.trim()).filter(Boolean));
 }
-function renderRecipeItem(entry){
- const name=typeof entry==='string'?entry:entry.name;
- const pool=typeof entry==='object'&&entry.pool;
+function renderRecipeItems(value){
+ const groups=splitRecipeGroups(value);
+ return groups.map((group,index)=>(index?'<span class="outcome-or">OR</span>':'')+group.map(renderRecipeItem).join('')).join('');
+}
+function renderRecipeItem(name){
  if(/^(random|any)\s+(foods?|drinks?|items?)$/i.test(name)){
   const safe=name.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   return '<div class="item item-random"><span class="random-mark">?</span><span>'+safe+'</span></div>';
  }
  return itemChip(name);
 }
-function render(){let rows=R.map((r,i)=>({r,i}));const q=search.value.trim().toLowerCase();if(q)rows=rows.filter(x=>x.r[0].toLowerCase().includes(q)||x.r[1].toLowerCase().includes(q));const m=mode.value;if(m==='pvp')rows=rows.filter(x=>x.r[3].toLowerCase().includes('pvp'));else if(m==='pve')rows=rows.filter(x=>x.r[3]==='All modes');else if(m==='repeatable')rows=rows.filter(x=>x.r[4]==='Repeatable');if(sort.value==='name')rows.sort((a,b)=>a.r[0].localeCompare(b.r[0]));if(sort.value==='timer')rows.sort((a,b)=>a.r[2].localeCompare(b.r[2]));count.textContent=rows.length+' recipes shown · '+R.length+' loaded';list.innerHTML=rows.length?rows.map(({r,i})=>'<article class="recipe"><div class="side"><span class="side-label">SACRIFICE</span><div class="items">'+splitRecipeItems(r[0]).map(renderRecipeItem).join('')+'</div><div class="meta">'+r[2]+' sacrifice time <span class="tag">'+r[3]+'</span>'+(r[4]?'<span class="tag">'+r[4]+'</span>':'')+'</div></div><div class="arrow">→</div><div class="side"><span class="side-label">REWARD / OUTCOME</span><div class="items">'+splitRecipeItems(r[1]).map(renderRecipeItem).join('')+'</div></div></article>').join(''):'<div class="empty">No recipes match this search.</div>'}
+function render(){let rows=R.map((r,i)=>({r,i}));const q=search.value.trim().toLowerCase();if(q)rows=rows.filter(x=>x.r[0].toLowerCase().includes(q)||x.r[1].toLowerCase().includes(q));const m=mode.value;if(m==='pvp')rows=rows.filter(x=>x.r[3].toLowerCase().includes('pvp'));else if(m==='pve')rows=rows.filter(x=>x.r[3]==='All modes');else if(m==='repeatable')rows=rows.filter(x=>x.r[4]==='Repeatable');if(sort.value==='name')rows.sort((a,b)=>a.r[0].localeCompare(b.r[0]));if(sort.value==='timer')rows.sort((a,b)=>a.r[2].localeCompare(b.r[2]));count.textContent=rows.length+' recipes shown · '+R.length+' loaded';list.innerHTML=rows.length?rows.map(({r,i})=>'<article class="recipe"><div class="side"><span class="side-label">SACRIFICE</span><div class="items">'+renderRecipeItems(r[0])+'</div><div class="meta">'+r[2]+' sacrifice time <span class="tag">'+r[3]+'</span>'+(r[4]?'<span class="tag">'+r[4]+'</span>':'')+'</div></div><div class="arrow">→</div><div class="side"><span class="side-label">REWARD / OUTCOME</span><div class="items">'+renderRecipeItems(r[1])+'</div></div></article>').join(''):'<div class="empty">No recipes match this search.</div>'}
 search.addEventListener('input',render);mode.addEventListener('change',render);sort.addEventListener('change',render);render();
 async function loadImages(){
  const status=message=>{count.textContent=R.length+' recipes loaded · '+message;};
