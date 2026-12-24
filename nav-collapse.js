@@ -1,7 +1,10 @@
 /* TarkovInfo navigation collapse control — shared across all pages. */
 (() => {
   // One-time cleanup of retired Behind Enemy Lines local save data on next site visit.
-  try { localStorage.removeItem('tarkovInfoBehindEnemyLines_v1'); } catch (_) {}
+  try {
+    localStorage.removeItem('tarkovInfoBehindEnemyLines_v1');
+    localStorage.removeItem('tarkovInfoBehindEnemyLines_v1::guest');
+  } catch (_) {}
 
   const nav = document.querySelector('header nav.nav');
   const links = nav?.querySelector('.navlinks');
