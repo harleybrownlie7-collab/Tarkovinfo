@@ -173,29 +173,6 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   <span class="key-item"><i class="dot dot-done"></i>Completed by you</span>
  </div>
 
- <section class="main-story-hub" aria-labelledby="mainStoryHeading">
-  <div class="story-hub-heading"><div><span class="story-hub-kicker">CAMPAIGN WALKTHROUGHS</span><h2 id="mainStoryHeading">MAIN STORY QUESTS</h2><p>Browse the dedicated written walkthroughs for the main story chapters and their four possible endings.</p></div><a href="main-story.html">MAIN STORY HUB ↗</a></div>
-  <div class="story-hub-subheading">CHAPTER WALKTHROUGHS</div>
-  <div class="story-chapter-grid">
-   <a href="story-chapter.html?chapter=tour"><span>01</span><strong>Tour</strong><small>Opening campaign</small></a>
-   <a href="story-chapter.html?chapter=falling-skies"><span>02</span><strong>Falling Skies</strong><small>Aircraft investigation</small></a>
-   <a href="story-chapter.html?chapter=batya"><span>03</span><strong>Batya</strong><small>Bogatyr squad investigation</small></a>
-   <a href="story-chapter.html?chapter=the-unheard"><span>04</span><strong>The Unheard</strong><small>Blue Ice and TerraGroup records</small></a>
-   <a href="story-chapter.html?chapter=blue-fire"><span>05</span><strong>Blue Fire</strong><small>Product 1156</small></a>
-   <a href="story-chapter.html?chapter=they-are-already-here"><span>06</span><strong>They Are Already Here</strong><small>Eye of the World / ARRS</small></a>
-   <a href="story-chapter.html?chapter=accidental-witness"><span>07</span><strong>Accidental Witness</strong><small>Kozlov investigation</small></a>
-   <a href="story-chapter.html?chapter=the-labyrinth"><span>08</span><strong>The Labyrinth</strong><small>Underground facility</small></a>
-   <a href="story-chapter.html?chapter=the-ticket"><span>09</span><strong>The Ticket</strong><small>Escape and ending branch</small></a>
-   <a href="story-chapter.html?chapter=boreas"><span>10</span><strong>Boreas</strong><small>Icebreaker archive recovery</small></a>
-  </div>
-  <div class="story-hub-subheading">THE TICKET — ENDING WALKTHROUGHS</div>
-  <div class="story-ending-grid">
-   <a href="main-story.html#survivor"><strong>Survivor</strong><small>And Survived</small></a>
-   <a href="main-story.html#savior"><strong>Savior</strong><small>For Humanity</small></a>
-   <a href="main-story.html#fallen"><strong>Fallen</strong><small>To Fall in the Darkness</small></a>
-   <a href="main-story.html#debtor"><strong>Debtor</strong><small>But You Didn't Escape From Yourself</small></a>
-  </div>
- </section>
  <div class="results-head"><h2>QUESTS BY MAP</h2><span id="groupCount">Waiting for data</span></div>
  <section id="questResults" aria-live="polite"><div class="empty"><strong>LOADING QUESTS</strong>Connecting to the Tarkov game-data feed…</div></section>
 </main>
@@ -257,6 +234,7 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   return lookups.byId.get(key)||lookups.byName.get(key)||lookups.byName.get(key.replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""))||"";
  }
  function questMaps(task){
+  if(task.storyGuide)return ["Main Story"];
   const lookups=mapLookups(),names=new Set();
   const add=reference=>{
    if(reference===null||reference===undefined||reference==="")return;
@@ -322,6 +300,7 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   return String(trader||"");
  }
  function traderName(task){
+  if(task.storyGuide)return "Main Story";
   const trader=traderReference(task),id=traderId(task);
   const known=state.traderIndex[id.toLowerCase()]||state.traders?.[id]||null;
   const label=task?.traderName||
@@ -387,7 +366,7 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
  function taskSearchText(task){
   const maps=questMaps(task),trader=traderName(task);
   const objectives=asList(task.objectives).map(objective=>objective?.description||objective?.type||"").join(" ");
-  return [task.name,trader,maps.join(" "),objectives].join(" ").toLowerCase();
+  return [task.name,trader,maps.join(" "),objectives,task.storyGuide?.summary||""].join(" ").toLowerCase();
  }
 
  function buildItemIndex(){
@@ -441,6 +420,7 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   return lines.length?'<ul>'+lines.map(line=>'<li>'+safe(line)+'</li>').join("")+'</ul>':'<p>Reward details are not supplied by the live task feed.</p>';
  }
  function renderQuestDetails(task){
+  if(task.storyGuide)return '<div class="quest-detail-panel"><section class="quest-detail-section wide"><h4>MAIN STORY WALKTHROUGH</h4><p>'+safe(task.storyGuide.summary)+'</p><a class="quest-source-link" href="'+safe(task.storyGuide.url)+'">OPEN WRITTEN WALKTHROUGH ↗</a></section></div>';
   const objectives=asList(task.objectives);
   const objectiveHtml=objectives.length?objectives.map((objective,index)=>{
    const description=objective?.description||objective?.type||"Objective details unavailable";
@@ -571,6 +551,23 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
    const payload=responses[0].value||{};
    const list=payload.tasks??payload.data?.tasks??payload;
    state.tasks=asList(list).filter(task=>task&&typeof task==="object"&&(task.id||task.name));
+   const mainStoryGuides=[
+    ["tour","Tour","Opening campaign walkthrough","story-chapter.html?chapter=tour","Follow the opening campaign and its objectives."],
+    ["falling-skies","Falling Skies","Aircraft investigation","story-chapter.html?chapter=falling-skies","Investigate the aircraft crash and follow the evidence trail."],
+    ["batya","Batya","Bogatyr squad investigation","story-chapter.html?chapter=batya","Investigate the Bogatyr squad and its missing members."],
+    ["the-unheard","The Unheard","Blue Ice and TerraGroup records","story-chapter.html?chapter=the-unheard","Follow the Blue Ice investigation and TerraGroup records."],
+    ["blue-fire","Blue Fire","Product 1156","story-chapter.html?chapter=blue-fire","Investigate Product 1156 and the EMERCOM evidence."],
+    ["they-are-already-here","They Are Already Here","Eye of the World / ARRS","story-chapter.html?chapter=they-are-already-here","Follow the Eye of the World investigation and ARRS objectives."],
+    ["accidental-witness","Accidental Witness","Kozlov investigation","story-chapter.html?chapter=accidental-witness","Investigate Kozlov, the debt collector and the related evidence."],
+    ["the-labyrinth","The Labyrinth","Underground facility","story-chapter.html?chapter=the-labyrinth","Explore the underground facility and recover the research evidence."],
+    ["the-ticket","The Ticket","Escape and ending branch","story-chapter.html?chapter=the-ticket","Complete the central escape storyline and make the ending decisions."],
+    ["boreas","Boreas","Icebreaker archive recovery","story-chapter.html?chapter=boreas","Investigate the Boreas and recover the archive drives."],
+    ["survivor","Survivor","And Survived","main-story.html#survivor","Follow the Survivor ending requirements."],
+    ["savior","Savior","For Humanity","main-story.html#savior","Follow the Savior ending requirements."],
+    ["fallen","Fallen","To Fall in the Darkness","main-story.html#fallen","Follow the Fallen ending requirements."],
+    ["debtor","Debtor","But You Didn't Escape From Yourself","main-story.html#debtor","Follow the Debtor ending requirements."]
+   ].map(([id,name,subtitle,url,summary])=>({id:"story-"+id,name,storyGuide:{url,summary},objectives:[{description:subtitle}],minPlayerLevel:"—",traderName:"Main Story"}));
+   state.tasks.push(...mainStoryGuides);
    state.tasks.sort((a,b)=>(Number(a.minPlayerLevel)||0)-(Number(b.minPlayerLevel)||0)||String(a.name||"").localeCompare(String(b.name||"")));
   }else errors.push("Tasks: "+(responses[0].reason?.message||"request failed"));
   if(responses[1].status==="fulfilled"){
