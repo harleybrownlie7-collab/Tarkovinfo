@@ -133,3 +133,60 @@
   html { scroll-behavior:auto!important; }
   *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; }
 }
+
+/* Page-specific mobile layouts for the larger data tools. */
+@media (max-width:700px) {
+  /* Interactive map viewer: keep the artwork dominant and controls reachable. */
+  main .layout { grid-template-columns:minmax(0,1fr)!important; }
+  main .map-list {
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    max-height:190px!important;
+    overflow-y:auto!important;
+    padding:4px 7px 8px!important;
+  }
+  main .map-btn { min-height:39px!important; padding:7px 8px!important; gap:5px; font-size:11px!important; }
+  main #mapStage { height:clamp(300px,54svh,520px)!important; min-height:300px!important; }
+  main .viewer-top { align-items:flex-start!important; flex-direction:column!important; padding:10px!important; }
+  main .viewer-top .tools { width:100%; }
+  main .viewer-top .tool { flex:1 1 auto; min-height:38px!important; }
+  main .map-meta { align-items:flex-start!important; flex-direction:column!important; }
+  main .intel-toolbar { align-items:stretch!important; flex-direction:column!important; gap:8px!important; }
+  main .intel-toolbar>* { width:100%!important; min-width:0!important; }
+  main .data-grid { grid-template-columns:minmax(0,1fr)!important; }
+  main .data-panel.wide { grid-column:auto!important; }
+
+  /* Flea market: readable chart and horizontally scrollable price history. */
+  main .market-hero { gap:10px!important; }
+  main .toolbar { align-items:stretch!important; flex-direction:column!important; }
+  main .toolbar>* { width:100%!important; min-width:0!important; }
+  main .analysis-grid { grid-template-columns:minmax(0,1fr)!important; }
+  main .detail-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+  main .chart-wrap { height:205px!important; min-width:0!important; }
+  main .table-wrap { max-width:100%; overflow-x:auto!important; -webkit-overflow-scrolling:touch; }
+  main .market-table { min-width:570px; }
+
+  /* Figurine gallery: two large image cards per row on phones. */
+  main .spawn-map-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:9px!important; }
+  main .spawn-map { min-width:0!important; }
+  main .spawn-map img { width:100%; height:auto; object-fit:contain; }
+
+  /* Quest dashboard and progress panels. */
+  main .progress-grid { grid-template-columns:minmax(0,1fr)!important; }
+  main .story-hub-heading { flex-direction:column!important; align-items:flex-start!important; }
+  main .results-head { align-items:flex-start!important; flex-direction:column!important; }
+
+  /* Story pages and flowcharts. */
+  main .story-panel { padding:7px!important; overflow-x:auto!important; }
+  main .story-panel img, main .panel figure img { max-width:100%!important; height:auto!important; }
+  main .chapter-nav { display:flex!important; flex-wrap:wrap!important; gap:7px!important; }
+  main .chapter-nav>* { flex:1 1 130px; }
+  main .panel { overflow-wrap:anywhere; }
+  main pre,main code { max-width:100%; overflow-x:auto; }
+}
+@media (max-width:420px) {
+  main .map-list { grid-template-columns:repeat(2,minmax(0,1fr))!important; max-height:175px!important; }
+  main .detail-grid { grid-template-columns:minmax(0,1fr)!important; }
+  main .spawn-map-grid { grid-template-columns:minmax(0,1fr)!important; }
+  main .market-table { min-width:520px; }
+}
