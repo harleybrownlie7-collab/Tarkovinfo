@@ -1,37 +1,42 @@
 {
   "account": "tarkov",
   "source": "https://api.fxtwitter.com/2/profile/tarkov/statuses?count=20&with_replies=1",
-  "updated_at": "2026-12-24T19:16:27.805375+00:00",
+  "updated_at": "2026-12-24T23:47:24.269378+00:00",
   "posts": [
     {
       "text": "It’s been a huge year for Tarkov, with one more big moment just ahead. None of it would be possible without our extraordinary community. Your passion, dedication, and feedback are invaluable to us. Thank you for being here.\n\nTonight, we hope you get to spend some time with the people you care about and enjoy the holidays. We wish you and your loved ones warmth, happiness, and good health.\n\nDon’t forget to get some rest, because UNTAR Control is almost here!\n\nHave a very merry Christmas!\n\n#EscapefromTarkov",
       "url": "https://x.com/tarkov/status/2136129824108208318",
       "published": "Thu Dec 24 16:00:12 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HaTzjJDW0AI7SjQ.jpg?name=orig"
+      "image": "https://pbs.twimg.com/media/HaTzjJDW0AI7SjQ.jpg?name=orig",
+      "video": ""
     },
     {
       "text": "At the start of #UNTARControl, Flea Market will be unavailable in seasonal mode. To unlock it, you will need to complete a global task by gathering fuel for Peacekeeper. The more players actively participate, the faster trading will open up.\n\nAs we have already mentioned, seasonal Flea Market will use Euros exclusively. Peacekeeper will also start selling his wares for Euros across all game modes.\n\nLevel-based item restrictions will be disabled for seasonal Flea Market. As soon as it unlocks, you will have access to the entire assortment.\n\nMore item types will be available for listing in seasonal mode compared to PvP or PvE Flea Market.\n\nOnce Flea Market opens, the final result of the global task will matter too. The more total fuel is gathered, the better the trading conditions will be.\n\n#EscapefromTarkov",
       "url": "https://x.com/tarkov/status/2135737227187478677",
       "published": "Wed Dec 23 14:00:09 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HaOnPlPXAAAHjOe.jpg?name=orig"
+      "image": "https://pbs.twimg.com/media/HaOnPlPXAAAHjOe.jpg?name=orig",
+      "video": ""
     },
     {
       "text": "Ask the silence who leads. It answers in his voice, and it does not repeat itself.\n\n#EscapefromTarkov",
       "url": "https://x.com/tarkov/status/2135345092156178936",
       "published": "Tue Dec 22 12:01:57 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HaJEaOqXwAAWkVm.jpg?name=orig"
+      "image": "https://pbs.twimg.com/media/HaJEaOqXwAAWkVm.jpg?name=orig",
+      "video": ""
     },
     {
       "text": "In this video, we disassemble the FAMAS F1 Valorisé, a modified variant of the famous French assault rifle. The FAMAS is one of the first bullpup rifles to be adopted into military service. It is known for its high rate of fire and compact size while retaining a full-length barrel. In this version, the standard carrying handle has been replaced by a low-profile Picatinny rail, expanding its customization options.\nhttps://youtu.be/Yg5qMuyUFmE \n\n#EscapefromTarkov",
       "url": "https://x.com/tarkov/status/2135027593044775329",
       "published": "Mon Dec 21 15:00:19 +0000 2026",
-      "image": "https://pbs.twimg.com/amplify_video_thumb/2134977830186315776/img/tvOZ9l8QVHfSJfoB.jpg"
+      "image": "https://pbs.twimg.com/amplify_video_thumb/2134977830186315776/img/tvOZ9l8QVHfSJfoB.jpg",
+      "video": "https://video.twimg.com/amplify_video/2134977830186315776/vid/avc1/3840x2160/bbT4LLoLPGaf-ylS.mp4?tag=29"
     },
     {
       "text": "The UN presence in the #UNTARControl season will also affect location extracts.\n\nThe total number of exits will remain at its usual level, but familiar spots will come with new restrictions. They will be unavailable during the early stages of a raid, and using them may require a specific item, a certain skill level, or no particular gear equipped.\n\nSome locations will feature a new type of extract: those controlled by peacekeepers. You will be able to extract through them at any time with no additional requirements, provided UN troops do not consider you hostile in the current raid.\n\nSolo-only extracts will also be introduced. Only solo players will be able to use them, as they will be unavailable to anyone who queued in a group. Just like standard extracts, these may also come with usage conditions.\n\nAs part of seasonal progression, you will be able to unlock more extracts, giving you greater tactical flexibility.\n\n#EscapefromTarkov",
       "url": "https://x.com/tarkov/status/2133940371499405673",
       "published": "Fri Dec 18 15:00:05 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HZ0_leRXkAAP2VG.jpg?name=orig"
+      "image": "https://pbs.twimg.com/media/HZ0_leRXkAAP2VG.jpg?name=orig",
+      "video": ""
     }
   ]
 }

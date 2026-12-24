@@ -1,37 +1,42 @@
 {
   "account": "nikgeneburn",
   "source": "https://api.fxtwitter.com/2/profile/nikgeneburn/statuses?count=20&with_replies=1",
-  "updated_at": "2026-12-24T19:16:28.506971+00:00",
+  "updated_at": "2026-12-24T23:47:25.155351+00:00",
   "posts": [
     {
       "text": "12/26",
       "url": "https://x.com/nikgeneburn/status/2136165345996231056",
       "published": "Thu Dec 24 18:21:21 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HaUvBCGXQAAY9NL.jpg?name=orig"
+      "image": "https://pbs.twimg.com/media/HaUvBCGXQAAY9NL.jpg?name=orig",
+      "video": ""
     },
     {
       "text": "Merry Christmas double time!",
       "url": "https://x.com/nikgeneburn/status/2136156696980705704",
       "published": "Thu Dec 24 17:46:59 +0000 2026",
-      "image": ""
+      "image": "",
+      "video": ""
     },
     {
       "text": "Merry Christmas!",
       "url": "https://x.com/nikgeneburn/status/2136139221068837310",
       "published": "Thu Dec 24 16:37:32 +0000 2026",
-      "image": ""
+      "image": "",
+      "video": ""
     },
     {
       "text": "\"They arrived under a blue flag to end the conflict. The conflict is what keeps them paid.\" #UNTARControl",
       "url": "https://x.com/nikgeneburn/status/2136132444973867035",
       "published": "Thu Dec 24 16:10:36 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HaUQGC0XMAAH4CH.jpg?name=orig"
+      "image": "https://pbs.twimg.com/media/HaUQGC0XMAAH4CH.jpg?name=orig",
+      "video": ""
     },
     {
       "text": "@StrudelHyme planned next year",
       "url": "https://x.com/nikgeneburn/status/2135997016300036514",
       "published": "Thu Dec 24 07:12:28 +0000 2026",
-      "image": ""
+      "image": "",
+      "video": ""
     }
   ]
 }
