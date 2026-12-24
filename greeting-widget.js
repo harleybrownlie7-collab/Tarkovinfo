@@ -167,12 +167,6 @@
     }
   });
 
-  // Keep the entry button clear on phones: greetings start collapsed on mobile.
-  // Desktop retains the existing automatically-open greeting panel.
-  if (!window.matchMedia("(max-width: 600px)").matches) {
-    panel.classList.add("tgw-open");
-    toggle.style.display = "none";
-    if (refreshTimer === null) refreshTimer = setInterval(load, 60000);
-    load();
-  }
+  // The greeting panel is intentionally collapsed on every device.
+  // Visitors open it only when they tap "Say Hello".
 })();
