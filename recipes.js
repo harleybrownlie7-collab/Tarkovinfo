@@ -95,6 +95,10 @@ let imageRecords=[];
 function itemChip(name){
  const n=clean(name), wanted=norm(aliases[n.toLowerCase()]||n);
  let url=verifiedImageOverrides[n.toLowerCase()]||'';
+ // CultistCircle edition labels vary slightly; both are the same Gamma container item.
+ if(!url && /^secure container gamma\\s*\\((?:the unheard edition|edge of darkness edition)\\)$/i.test(n)){
+  url='https://assets.tarkov.dev/5857a8bc2459772bad15db29-icon.webp';
+ }
  if(!url){
   const exact=imageRecords.filter(x=>x.keys.includes(wanted));
   const exactUrls=[...new Set(exact.map(x=>x.url))];
