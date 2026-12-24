@@ -190,3 +190,63 @@
   main .spawn-map-grid { grid-template-columns:minmax(0,1fr)!important; }
   main .market-table { min-width:520px; }
 }
+
+
+/* Mobile finishing pass: thumb navigation, safe-area spacing and robust controls. */
+@media (max-width:700px) {
+  body { padding-bottom:calc(68px + env(safe-area-inset-bottom))!important; }
+  #ti-mobile-dock {
+    position:fixed; z-index:1200; left:0; right:0; bottom:0;
+    display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:4px; padding:7px 8px calc(7px + env(safe-area-inset-bottom));
+    border-top:1px solid #347d24;
+    background:rgba(7,12,7,.97);
+    -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+    box-shadow:0 -8px 26px #0008;
+  }
+  #ti-mobile-dock a,#ti-mobile-dock button {
+    display:flex; align-items:center; justify-content:center;
+    min-width:0; min-height:43px; padding:7px 3px;
+    border:1px solid #285b20; border-radius:5px;
+    background:linear-gradient(180deg,#172416,#0b110a);
+    color:#d9ffd0; font:800 9px/1.1 Arial, sans-serif;
+    letter-spacing:.25px; text-decoration:none; white-space:nowrap;
+    touch-action:manipulation;
+  }
+  #ti-mobile-dock a[aria-current="page"] {
+    border-color:#65ff35; background:#1b3514; color:#fff;
+    box-shadow:inset 0 -2px #65ff35;
+  }
+  #ti-mobile-dock button { cursor:pointer; }
+  main { padding-bottom:30px!important; }
+  main .hero { overflow-wrap:anywhere; }
+  main .hero h1 { max-width:100%; }
+  main .section-head > * { min-width:0; max-width:100%; }
+  main :where(.toolbar,.filters,.filter-bar,.controls,.search-row) > * { min-width:0; }
+  main :where(input,select,textarea) { min-height:44px!important; }
+  main :where(button,.button,.btn,[role="button"]) { min-height:42px; }
+  main :where(a,button,input,select,textarea,[tabindex]):focus-visible {
+    outline:2px solid #8cff65!important; outline-offset:2px!important;
+  }
+  main :where(.panel,.card,.data-panel,.info-card) { overflow-wrap:anywhere; }
+  main :where(.table-wrap,.table-container,.table-scroll,.results-table-wrap) {
+    max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain;
+  }
+  main :where(table) { white-space:normal; }
+  main :where(.map-stage,#mapStage,#map,#mapContainer) { touch-action:pan-x pan-y; }
+  main :where(.leaflet-container) { max-width:100%; }
+  main :where(.modal,.dialog,.popup,.lightbox) { max-width:calc(100vw - 20px); }
+  img[loading="lazy"] { content-visibility:auto; }
+}
+@media (max-width:420px) {
+  #ti-mobile-dock { gap:3px; padding-inline:5px; }
+  #ti-mobile-dock a,#ti-mobile-dock button { font-size:8px; min-height:41px; }
+  main { width:calc(100% - 18px)!important; }
+}
+@media (min-width:701px) {
+  #ti-mobile-dock { display:none!important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #ti-mobile-dock * { scroll-behavior:auto!important; transition:none!important; }
+}
