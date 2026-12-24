@@ -327,12 +327,12 @@ client.on("message", async (_channel, tags, message, self) => {
       if (!item) {
         client.say(_channel, "Couldn't find that item in the TarkovInfo catalogue. Try a shorter name.");
       } else if (ammoMatch) {
-        const p = item.properties || {};
+        const stats = ammoStats(item);
         const fields = [
-          p.caliber ? String(p.caliber) : null,
-          p.damage != null ? `${p.damage} damage` : null,
-          p.penetrationPower != null ? `${p.penetrationPower} pen` : null,
-          p.armorDamage != null ? `${p.armorDamage}% armour damage` : null
+          stats.calibre ? String(stats.calibre) : null,
+          Number.isFinite(stats.damage) ? `${stats.damage} damage` : null,
+          Number.isFinite(stats.penetration) ? `${stats.penetration} pen` : null,
+          stats.armour != null ? `${stats.armour}% armour damage` : null
         ].filter(Boolean);
         client.say(_channel, fields.length
           ? `${itemName(item)}: ${fields.join(" | ")} — TarkovInfo`
