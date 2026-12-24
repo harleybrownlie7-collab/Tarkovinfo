@@ -10,6 +10,14 @@
   const links = nav?.querySelector('.navlinks');
   if (!nav || !links) return;
 
+  // Add the Recipes destination to every shared navigation without editing every page.
+  if (!links.querySelector('a[href="recipes.html"]')) {
+    const recipesLink = document.createElement('a');
+    recipesLink.href = 'recipes.html';
+    recipesLink.textContent = 'Recipes';
+    links.appendChild(recipesLink);
+  }
+
   const mobileViewport = window.matchMedia('(max-width: 700px)').matches;
   const KEY = mobileViewport
     ? 'tarkovinfo-navigation-collapsed-mobile'
@@ -63,7 +71,8 @@
       ['index.html', 'HOME'],
       ['maps.html', 'MAPS'],
       ['quests.html', 'QUESTS'],
-      ['flea.html', 'FLEA']
+      ['flea.html', 'FLEA'],
+      ['recipes.html', 'RECIPES']
     ];
     const current = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
     destinations.forEach(([href, label]) => {
