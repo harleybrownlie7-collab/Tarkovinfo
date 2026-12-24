@@ -1,0 +1,31 @@
+# Keep HTML fresh so deployments and data changes appear promptly
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Cache versioned stylesheets and scripts for returning visitors
+/*.css
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/*.js
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+# Cache image assets for one week
+/*.png
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/*.jpg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/*.jpeg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/*.webp
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/*.gif
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/*.svg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/*.ico
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+# Cache web fonts
+/*.woff
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+/*.woff2
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
