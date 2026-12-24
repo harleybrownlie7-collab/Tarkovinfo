@@ -22,7 +22,13 @@
     .tgw-greeting:last-child{border-bottom:0}
     .tgw-greeting b{color:#a7ff8b}
     .tgw-empty{padding:16px 8px;color:#9ca99a;font-size:12px}
-    @media(max-width:480px){#tarkov-greeting-widget{right:14px;bottom:14px}#tgw-toggle{padding:11px 13px}}
+    @media(max-width:600px){
+      /* Keep the greeting control in the homepage flow, never over the entry button. */
+      #tarkov-greeting-widget{position:relative;right:auto;bottom:auto;align-self:flex-end;margin:6px 0 0;z-index:2}
+      #tgw-toggle{padding:10px 12px}
+      #tgw-panel{width:min(320px,calc(100vw - 48px));max-height:min(38svh,320px)}
+      #tgw-list{flex-basis:120px;max-height:120px}
+    }
   `;
   document.head.appendChild(style);
 
@@ -161,9 +167,12 @@
     }
   });
 
-  // Open the greeting panel automatically on every homepage visit.
-  panel.classList.add("tgw-open");
-  toggle.style.display = "none";
-  if (refreshTimer === null) refreshTimer = setInterval(load, 5000);
-  load();
+  // Keep the entry button clear on phones: greetings start collapsed on mobile.
+  // Desktop retains the existing automatically-open greeting panel.
+  if (!window.matchMedia("(max-width: 600px)").matches) {
+    panel.classList.add("tgw-open");
+    toggle.style.display = "none";
+    if (refreshTimer === null) refreshTimer = setInterval(load, 5000);
+    load();
+  }
 })();
