@@ -51,17 +51,11 @@ async function collectMode(db, mode, now) {
   const raw = collection(feed);
   const items = (Array.isArray(raw) ? raw : Object.values(raw || {}))
     .filter(item => item && typeof item === "object");
-  let latestResult;
-  try {
-    latestResult = await db.prepare(
-      "SELECT item_id,price,observed_at FROM flea_latest_prices WHERE mode=?"
-    ).bind(mode).all();
-  } catch {
-    // Backward-compatible fallback until migration 0004 is applied in D1.
-    latestResult = await db.prepare(
-      "SELECT p.item_id,p.price,p.observed_at FROM flea_price_snapshots p JOIN (SELECT item_id,MAX(observed_at) AS observed_at FROM flea_price_snapshots WHERE mode=? GROUP BY item_id) latest ON latest.item_id=p.item_id AND latest.observed_at=p.observed_at WHERE p.mode=?"
-    ).bind(mode, mode).all();
-  }
+  // The compact latest-price table is required. Never fall back to grouping
+  // the seven-day snapshot history: that full-history scan exhausted D1 reads.
+  const latestResult = await db.prepare(
+    "SELECT item_id,price,observed_at FROM flea_latest_prices WHERE mode=?"
+  ).bind(mode).all();
   const latest = new Map((latestResult.results || []).map(row => [row.item_id, row]));
   const writes = [];
   const latestWrites = [];
