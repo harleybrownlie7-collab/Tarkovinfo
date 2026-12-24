@@ -815,7 +815,7 @@ async function renderMap(index){
  if(!cfg||!cfg.bounds){message("MAP DATA NOT FOUND","No coordinate configuration is available for this map.");return}
  const div=document.createElement("div");div.id="tacticalLeaflet";div.style.cssText="width:100%;height:100%;background:#0b120d";$("mapWrap").appendChild(div);
  const bounds=boundsFor(cfg.bounds);
- const map=L.map(div,{crs:crsFor(cfg),minZoom:cfg.minZoom??1,maxZoom:Math.max(7,cfg.maxZoom??6),zoomControl:true,attributionControl:false,scrollWheelZoom:true,maxBounds:bounds.pad(.55),maxBoundsViscosity:.72});
+ const map=L.map(div,{crs:crsFor(cfg),minZoom:cfg.minZoom??1,maxZoom:Math.max(7,cfg.maxZoom??6),zoomControl:true,attributionControl:false,scrollWheelZoom:true,maxBounds:bounds.pad(1.5),maxBoundsViscosity:.72});
  // Keep live intelligence above vector artwork and floor overlays. Leaflet's
  // default SVG overlay pane is below subsequently-added artwork in some cases.
  map.createPane("intelMarkerPane");
@@ -903,8 +903,8 @@ async function renderMap(index){
   if(point&&allowedMarkerView.contains(point))viewBounds.extend(point);
  };
  for(const spawn of recordsOf(record?.spawns||record?.spawnLocations))extendViewForPosition(spawn.position);
- const viewExtracts=recordsOf(record?.extracts).length?recordsOf(record.extracts):recordsOf(record?.extractions);
- for(const extract of viewExtracts)extendViewForPosition(extract.position);
+ const viewExtracts=recordsOf(record?.extracts).length?recordsOf(record.extract):recordsOf(record?.extractions);
+ for(const extract of viewExtracts){const point=pointFor(extract.position);if(point)viewBounds.extend(point)}
  for(const transit of recordsOf(record?.transits))extendViewForPosition(transit.position);
  for(const boss of recordsOf(record?.bosses||record?.bossSpawns||record?.BossLocationSpawn)){
   for(const location of recordsOf(boss.spawnLocations||boss.locations)){
@@ -1014,7 +1014,7 @@ function renderBossLinks(){
 }
 function renderExtractLinks(){
  const q=$("extractSearch").value.toLowerCase(),filter=$("extractMap").value,rows=[];
- for(const m of live.maps){if(filter&&String(m.id)!==filter)continue;for(const e of m.extracts||[]){const faction=e.faction||"Shared",detail=getExtractRequirements(e,m);if((e.name+" "+m.name+" "+faction+" "+detail).toLowerCase().includes(q))rows.push({m,e,faction,detail})}}
+ for(const m of live.maps){if(filter&&String(m.id)!==filter)continue;for(const e of (Array.isArray(m.extracts)?m.extracts:(m.extractions||[]))){const faction=e.faction||"Shared",detail=getExtractRequirements(e,m);if((e.name+" "+m.name+" "+faction+" "+detail).toLowerCase().includes(q))rows.push({m,e,faction,detail})}}
  rows.sort((a,b)=>a.m.name.localeCompare(b.m.name)||a.e.name.localeCompare(b.e.name));$("extractCount").textContent=rows.length+" extraction entries";
  $("extractRows").innerHTML=rows.length?rows.map(x=>'<div class="data-row jump-row"><div><strong>'+esc(x.e.name||"Unnamed extract")+'</strong><div class="data-detail">'+esc(x.detail)+' · '+esc(posLabel(x.e.position))+'</div></div><div class="muted">'+esc(x.m.name)+'</div><div class="right"><span class="pilltag">'+esc(x.faction.toUpperCase())+'</span>'+jumpButton(x.m.normalizedName,x.e.position,x.e.name||"Extract")+'</div></div>').join(""):'<div class="data-empty">No extraction entries match that search.</div>';
 }
