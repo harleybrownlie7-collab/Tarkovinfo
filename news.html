@@ -235,7 +235,7 @@ main{max-width:1100px;margin:0 auto;padding:42px 22px 80px}.hero{margin-bottom:2
     target.replaceChildren();
     feed.posts.slice(0,5).forEach(post=>{
       const card=document.createElement("article");card.className="official-x-post";
-      const youtubeMatch=clean(post.text).match(/https?:\\/\\/(?:www\\.)?(?:youtube\\.com\\/watch\\?v=|youtu\\.be\\/)([A-Za-z0-9_-]{6,})/i);
+      const youtubeMatch=clean(post.text).match(/https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
       if(youtubeMatch){
         const frame=document.createElement("iframe");
         frame.src="https://www.youtube-nocookie.com/embed/"+youtubeMatch[1];
