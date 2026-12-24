@@ -169,96 +169,18 @@ export async function onRequest({ request, env }) {
   if (request.method === "GET" && path === "/api/flea/analysis") {
     const mode = url.searchParams.get("mode") || "";
     if (!MODES.has(mode)) return json({ error: "A valid mode is required." }, 400);
-    // Public edge-cached analysis: use the shared D1 snapshots, not browser
-    // localStorage or one upstream historical request per item.
-    const cache = typeof caches !== "undefined" ? caches.default : null;
-    const cacheKey = new Request(url.toString(), { method: "GET" });
-    if (cache) {
-      try {
-        const cached = await cache.match(cacheKey);
-        if (cached) return cached;
-      } catch { /* Continue without cache if edge caching is unavailable. */ }
-    }
-    const now = Math.floor(Date.now() / 1000);
-    const target = now - 86400;
-    const earliest = now - 30 * 3600;
-    let rows = [];
-    try {
-      // The time-bounded scan is deliberately limited to the recent 30 hours.
-      // It finds each item's latest saved price and its closest saved reading
-      // at or before the 24-hour comparison point.
-      const result = await env.GAME_DB.prepare(
-        `WITH recent AS (
-           SELECT item_id,MAX(observed_at) AS latest_at
-           FROM flea_price_snapshots
-           WHERE mode=? AND observed_at>=?
-           GROUP BY item_id
-         ),
-         baseline AS (
-           SELECT item_id,MAX(observed_at) AS prior_at
-           FROM flea_price_snapshots
-           WHERE mode=? AND observed_at>=? AND observed_at<=?
-           GROUP BY item_id
-         )
-         SELECT current.item_id,current.item_name,current.short_name,current.icon_url,
-                current.price,current.observed_at,previous.price AS prior_price,
-                previous.observed_at AS prior_at
-         FROM recent
-         JOIN flea_price_snapshots current
-           ON current.mode=? AND current.item_id=recent.item_id
-          AND current.observed_at=recent.latest_at
-         LEFT JOIN baseline ON baseline.item_id=current.item_id
-         LEFT JOIN flea_price_snapshots previous
-           ON previous.mode=? AND previous.item_id=baseline.item_id
-          AND previous.observed_at=baseline.prior_at
-         WHERE current.price>0
-         ORDER BY current.item_id`
-      ).bind(mode, earliest, mode, earliest, target, mode, mode).all();
-      rows = result.results || [];
-    } catch (error) {
-      return json({
-        error: "Shared flea history is unavailable. Check that migrations 0002 and 0003 are applied and GAME_DB is bound.",
-        detail: safeText(error?.message || error, 300)
-      }, 503);
-    }
-    const items = [];
-    for (const row of rows) {
-      const currentTime = Number(row.observed_at);
-      const priorTime = Number(row.prior_at);
-      const currentPrice = Number(row.price);
-      const priorPrice = Number(row.prior_price);
-      if (!(priorPrice > 0) || !(currentPrice > 0) || !priorTime) continue;
-      const hours = (currentTime - priorTime) / 3600;
-      // A valid comparison needs a genuine saved reading roughly one day ago.
-      if (hours < 20 || hours > 30) continue;
-      items.push({
-        id: row.item_id,
-        name: row.item_name,
-        shortName: row.short_name,
-        iconUrl: row.icon_url,
-        currentPrice,
-        priorPrice,
-        change24hPercent: ((currentPrice - priorPrice) / priorPrice) * 100,
-        currentTime,
-        priorTime,
-        comparisonHours: hours
-      });
-    }
-    items.sort((a, b) => b.change24hPercent - a.change24hPercent);
+    // SAFETY: do not scan the large snapshot table on public page views.
+    // Live feed movement remains available in flea.html while a compact,
+    // incremental summary table is introduced for historical comparisons.
     const payload = {
-      ok: true, mode, items, compared: items.length,
-      candidates: rows.length, historyFetched: 0,
-      maxCoverageHours: items.reduce((max, item) => Math.max(max, item.comparisonHours), 0),
-      fullDayAvailable: items.length > 0,
-      generatedAt: now, source: "TarkovInfo shared D1 price history"
+      ok: true, mode, items: [], compared: 0, candidates: 0,
+      historyFetched: 0, maxCoverageHours: 0, fullDayAvailable: false,
+      generatedAt: Math.floor(Date.now() / 1000),
+      source: "Live feed fallback; D1 analysis paused to protect row-read quota"
     };
-    const response = new Response(JSON.stringify(payload), {
+    return new Response(JSON.stringify(payload), {
       headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" }
     });
-    if (cache) {
-      try { await cache.put(cacheKey, response.clone()); } catch { /* Cache is an optimisation, not a dependency. */ }
-    }
-    return response;
   }
   if (request.method === "GET" && path === "/api/flea/status") {
     const cache = typeof caches !== "undefined" ? caches.default : null;
