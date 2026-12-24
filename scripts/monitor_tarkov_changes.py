@@ -36,7 +36,7 @@ def detail_value(value):
         return ", ".join(str(k)+"="+str(v) for k,v in list(value.items())[:5] if not isinstance(v,(dict,list))) or "Structured record"
     return str(value)
 
-def exact_diff(before,after,path="",limit=24):
+def exact_diff(before,after,path="",limit=100):
     out=[]
     def walk(old,new,p):
         if len(out)>=limit: return
@@ -44,8 +44,8 @@ def exact_diff(before,after,path="",limit=24):
             for key in sorted(set(old)|set(new)):
                 if str(key).replace("_","").replace("-","").lower() in IGNORED_FIELDS: continue
                 q=f"{p}.{key}" if p else str(key)
-                if key not in old: out.append(f"Added {q}: {detail_value(new[key])}")
-                elif key not in new: out.append(f"Removed {q}: {detail_value(old[key])}")
+                if key not in old: out.append({"path":q,"kind":"added","before":None,"after":detail_value(new[key])})
+                elif key not in new: out.append({"path":q,"kind":"removed","before":detail_value(old[key]),"after":None})
                 else: walk(old[key],new[key],q)
                 if len(out)>=limit: break
         elif isinstance(old,list) and isinstance(new,list):
@@ -57,15 +57,14 @@ def exact_diff(before,after,path="",limit=24):
             oi={ident(v,i):v for i,v in enumerate(old)}; ni={ident(v,i):v for i,v in enumerate(new)}
             for key in sorted(set(oi)|set(ni)):
                 q=f"{p}[{key}]"
-                if key not in oi: out.append(f"Added {q}: {detail_value(ni[key])}")
-                elif key not in ni: out.append(f"Removed {q}: {detail_value(oi[key])}")
+                if key not in oi: out.append({"path":q,"kind":"added","before":None,"after":detail_value(ni[key])})
+                elif key not in ni: out.append({"path":q,"kind":"removed","before":detail_value(oi[key]),"after":None})
                 else: walk(oi[key],ni[key],q)
                 if len(out)>=limit: break
         elif canonical(old)!=canonical(new):
-            out.append(f"Changed {p}: {nice(old)} → {nice(new)}")
+            out.append({"path":p,"kind":"modified","before":nice(old),"after":nice(new)})
     walk(before,after,path)
-    return "; ".join(out) if out else "No field-level difference could be isolated from this record."
-
+    return out
 def list_diff(before,after):
     return exact_diff(before,after)
 def title(value):
@@ -216,7 +215,7 @@ def main():
                     if source=="items":
                         fields=[x for x in fields if x[0].split(".")[-1].replace("_","").replace("-","").lower() not in IGNORED_FIELDS]
                     for path,before,after,kind in fields:
-                        detected.append({"time":now,"mode":mode,"source":source,"kind":"MODIFIED" if kind=="modified" else kind.upper(),"name":name,"field":title(path),"summary":summarise_field(path,before,after,kind),"before":nice(before),"after":nice(after),"details":exact_diff(before,after,path) if isinstance(before,(list,dict)) and isinstance(after,(list,dict)) else (f"Changed from {nice(before)} to {nice(after)}" if canonical(before)!=canonical(after) else "")})
+                        detected.append({"time":now,"mode":mode,"source":source,"kind":"MODIFIED" if kind=="modified" else kind.upper(),"name":name,"field":title(path),"summary":summarise_field(path,before,after,kind),"before":nice(before),"after":nice(after),"details":exact_diff(before,after,path) if isinstance(before,(list,dict)) and isinstance(after,(list,dict)) else [],"detail_text":""})
             for key,obj in old.items():
                 if key not in indexed:
                     detected.append({"time":now,"mode":mode,"source":source,"kind":"REMOVED","name":display_name(source,key,obj,translations if source=="items" else None),"field":"Record","summary":f"{display_name(source,key,obj)} no longer appears in the public feed."})
