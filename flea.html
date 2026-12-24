@@ -87,9 +87,9 @@ const money=value=>{const n=Number(value);return Number.isFinite(n)&&n>0?"₽"+M
 const pct=value=>{const n=Number(value);return Number.isFinite(n)?(n>0?"+":"")+n.toFixed(1)+"%":"—"};
 const changeClass=value=>Number(value)>0?"positive":Number(value)<0?"negative":"neutral";
 function itemPrice(item){if(Array.isArray(item?.types)&&item.types.includes("noFlea"))return null;for(const key of ["lastLowPrice","low24hPrice"]){const n=Number(item?.[key]);if(Number.isFinite(n)&&n>0)return n}return null}
-function itemChange(item){const value=item?.change24hPercent;if(value===null||value===undefined||value==="")return null;const n=Number(value);return Number.isFinite(n)?n:null}
+function itemChange(item){const value=item?.change24hPercent;if(value!==null&&value!==undefined&&value!==""){const n=Number(value);if(Number.isFinite(n))return n}for(const key of ["changeLast48hPercent","diff48h"]){const n=Number(item?.[key]);if(Number.isFinite(n))return n}return null}
 function avgPrice(item){for(const key of ["avg24hPrice","avg24h","avgPrice"]){const n=Number(item?.[key]);if(Number.isFinite(n)&&n>0)return n}return null}
-function previousPrice(item){const previous=Number(item?.previous24hPrice);return Number.isFinite(previous)&&previous>0?previous:null}
+function previousPrice(item){const previous=Number(item?.previous24hPrice);if(Number.isFinite(previous)&&previous>0)return previous;const change=itemChange(item),current=itemPrice(item);if(change!==null&&current>0&&1+change/100>0)return current/(1+change/100);return null}
 function slots(item){const n=Number(item?.width||1)*Number(item?.height||1);if(Number.isFinite(Number(item?.slots))&&Number(item.slots)>0)return Number(item.slots);return Number.isFinite(n)&&n>0?n:1}
 function hasMarket(item){return !(Array.isArray(item?.types)&&item.types.includes("noFlea")) && (itemPrice(item)!==null || avgPrice(item)!==null)}
 function imageUrl(item){return item?.iconLink||item?.img||item?.icon||item?.imageLink||""}
@@ -111,12 +111,12 @@ async function load24hAnalysis(){
   state.items.forEach(item=>{const match=byId.get(String(item.id||item.bsgId||""));item.change24hPercent=match?Number(match.change24hPercent):null;item.previous24hPrice=match?Number(match.priorPrice):null;item.comparisonHours=match?Number(match.comparisonHours):0;});
   state.analysisCompared=Number(payload.compared)||0;
   state.analysisFullDay=payload.fullDayAvailable===true;
-  state.analysisWindowLabel=state.analysisFullDay?"24-hour change":("Tracking window · "+Math.max(0,Number(payload.maxCoverageHours)||0).toFixed(1)+"h");
+  state.analysisWindowLabel=state.analysisFullDay?"24-hour change":"Live feed movement · 48h fallback";
   document.querySelectorAll("[data-analysis-window]").forEach(el=>el.textContent=state.analysisWindowLabel);
  }catch(error){
   console.warn("24-hour market analysis unavailable:",error);
   state.items.forEach(item=>{item.change24hPercent=null;item.previous24hPrice=null;});
-  state.analysisCompared=0;state.analysisFullDay=false;state.analysisWindowLabel="Waiting for price history";
+  state.analysisCompared=0;state.analysisFullDay=false;state.analysisWindowLabel="Live feed movement · 48h fallback";
   document.querySelectorAll("[data-analysis-window]").forEach(el=>el.textContent=state.analysisWindowLabel);
  }
 }
