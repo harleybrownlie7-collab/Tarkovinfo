@@ -173,10 +173,13 @@
   function syncGreetingLayout() {
     if (mobileGreetingLayout.matches) {
       panel.classList.remove("tgw-open");
-      toggle.style.display = "";
+      panel.style.setProperty("display", "none", "important");
+      toggle.style.setProperty("display", "inline-block", "important");
     } else {
       panel.classList.add("tgw-open");
-      toggle.style.display = "none";
+      panel.style.setProperty("display", "flex", "important");
+      panel.style.setProperty("flex-direction", "column");
+      toggle.style.setProperty("display", "none", "important");
       status.textContent = "";
       load();
     }
