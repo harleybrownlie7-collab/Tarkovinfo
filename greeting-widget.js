@@ -124,21 +124,31 @@
     }
   }
 
-  toggle.addEventListener("click", () => {
-    panel.classList.toggle("tgw-open");
-    if (panel.classList.contains("tgw-open")) {
-      status.textContent = "";
-      load();
-      if (refreshTimer === null) refreshTimer = setInterval(load, 60000);
-      input.focus();
-    }
-  });
-  close.addEventListener("click", () => {
+  function openGreetingPanel() {
+    panel.classList.add("tgw-open");
+    panel.style.setProperty("display", "flex", "important");
+    panel.style.setProperty("flex-direction", "column", "important");
+    toggle.style.setProperty("display", "none", "important");
+    status.textContent = "";
+    load();
+    if (refreshTimer === null) refreshTimer = setInterval(load, 60000);
+  }
+
+  function closeGreetingPanel() {
     panel.classList.remove("tgw-open");
-    panel.style.removeProperty("display");
-    panel.style.removeProperty("flex-direction");
-    toggle.style.removeProperty("display");
-    if (refreshTimer !== null) { clearInterval(refreshTimer); refreshTimer = null; }
+    panel.style.setProperty("display", "none", "important");
+    toggle.style.setProperty("display", "inline-block", "important");
+    if (refreshTimer !== null) {
+      clearInterval(refreshTimer);
+      refreshTimer = null;
+    }
+  }
+
+  toggle.addEventListener("click", openGreetingPanel);
+  close.addEventListener("click", event => {
+    event.preventDefault();
+    event.stopPropagation();
+    closeGreetingPanel();
   });
   const visitorStorageKey = "tarkovinfo_greeting_visitor_id";
   let visitorId = "";
@@ -185,19 +195,9 @@
   function syncGreetingLayout() {
     const isMobile = window.innerWidth <= 700;
     if (isMobile) {
-      panel.classList.remove("tgw-open");
-      panel.style.removeProperty("display");
-      panel.style.setProperty("display", "none", "important");
-      toggle.style.removeProperty("display");
-      toggle.style.setProperty("display", "inline-block", "important");
+      closeGreetingPanel();
     } else {
-      panel.style.removeProperty("display");
-      panel.style.removeProperty("flex-direction");
-      panel.classList.add("tgw-open");
-      toggle.style.removeProperty("display");
-      toggle.style.setProperty("display", "none", "important");
-      status.textContent = "";
-      load();
+      openGreetingPanel();
     }
   }
   syncGreetingLayout();
