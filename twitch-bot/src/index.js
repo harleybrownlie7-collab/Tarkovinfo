@@ -103,16 +103,38 @@ async function loadMaps(force = false) {
 }
 
 function bossRows(mapData) {
+  const knownBossNames = {
+    bossBully: "Reshala",
+    bossKilla: "Killa",
+    bossTagilla: "Tagilla",
+    bossGluhar: "Glukhar",
+    bossSanitar: "Sanitar",
+    bossKojaniy: "Shturman",
+    bossZryachiy: "Zryachiy",
+    bossKnight: "Knight",
+    bossBoar: "Big Pipe",
+    bossBoarSniper: "Birdeye",
+    bossPartisan: "Partisan",
+    bossKolontay: "Kolontay",
+    bossBullyBlackDiv: "Black Division",
+    bossScourgeEventLab: "Scourge Event Boss"
+  };
   const rows = [];
   for (const map of mapData.maps) {
-    for (const spawn of listValues(map.bosses ?? map.bossSpawns ?? map.BossLocationSpawn)) {
-      const boss = spawn.boss || spawn.mobInfo || spawn.mob || spawn;
-      const id = typeof boss === "string" ? boss : (boss.id || boss.normalizedName || spawn.mob || spawn.id);
-      const name = (typeof boss === "object" ? boss.name : null) || spawn.name ||
-        mapData.mobs?.[id]?.name || (typeof boss === "object" ? boss.normalizedName : null) ||
-        spawn.normalizedName || spawn.BossName || spawn.bossName || id || "Unknown";
-      const places = listValues(spawn.spawnLocations || spawn.locations || []);
-      const zones = places.map(x => x.name || x.spawnName || x.spawnKey || x.zoneName).filter(Boolean);
+    const spawns = listValues(map.bosses ?? map.bossSpawns ?? map.BossLocationSpawn);
+    for (const spawn of spawns) {
+      const boss = spawn.boss || spawn.mobInfo || spawn.mob || null;
+      const rawId = typeof boss === "string"
+        ? boss
+        : boss?.normalizedName || boss?.id || spawn.BossName || spawn.bossName || spawn.id;
+      if (!rawId || /^pmc(BEAR|USEC)$/i.test(String(rawId))) continue;
+      const name = (typeof boss === "object" ? boss?.name : null) ||
+        knownBossNames[rawId] || spawn.name || spawn.normalizedName ||
+        mapData.mobs?.[rawId]?.name || String(rawId).replace(/^boss/, "").replace(/([a-z])([A-Z])/g, "$1 $2");
+      const rawZones = spawn.spawnLocations || spawn.locations || spawn.BossZone || spawn.bossZone || [];
+      const zones = (Array.isArray(rawZones) ? rawZones : String(rawZones).split(","))
+        .map(x => typeof x === "string" ? x.trim() : x?.name || x?.spawnName || x?.spawnKey || x?.zoneName)
+        .filter(Boolean);
       rows.push({
         map: map.name || map.id,
         name,
@@ -122,7 +144,9 @@ function bossRows(mapData) {
       });
     }
   }
-  return rows;
+  return [...new Map(rows.map(row => [
+    [row.map, row.name, row.chance, row.zones.join(",")].join("|"), row
+  ])).values()];
 }
 
 function itemById(items, id) {
