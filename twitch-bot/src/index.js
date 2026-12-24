@@ -40,7 +40,7 @@ function itemPrice(item) {
   // Tarkov.dev's translated item feed supplies live flea fields; support common
   // field names so a harmless upstream schema addition does not break chat.
   return item.lastLowPrice ?? item.lowestPrice ?? item.fleaPrice ??
-    item.avg24hPrice ?? item.averagePrice ?? item.price ?? null;
+    item.price ?? null;
 }
 
 function itemName(item) {
@@ -191,6 +191,15 @@ client.on("message", async (_channel, tags, message, self) => {
     if (limitedReply(user, "help")) {
       client.say(_channel, "Commands: !price <item> | !item <item> | !ammo <round> | !eft — powered by TarkovInfo. Don't blame me for your hideout spending. 🤡");
     }
+    return;
+  }
+
+  if (text.toLowerCase().includes("clownprincebot") && limitedReply(user, "mention")) {
+    client.say(_channel, choose([
+      `Yes, ${user}? Your favourite questionable source of Tarkov advice is listening. 🤡`,
+      "I heard my name. Is it a compliment? I'll assume it was.",
+      "At your service. I accept payment in LEDX and emotional support."
+    ]));
     return;
   }
 
