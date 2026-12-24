@@ -33,20 +33,41 @@ def detail_value(value):
         for k in ("name","Name","shortName","nickname","boss","Boss","type","Type","id","Id","zone","Zone"):
             v=value.get(k)
             if v not in (None,"","Name") and not isinstance(v,(dict,list)): return str(v)
-        return ", ".join(str(k)+"="+str(v) for k,v in list(value.items())[:4] if not isinstance(v,(dict,list))) or "Structured record"
+        return ", ".join(str(k)+"="+str(v) for k,v in list(value.items())[:5] if not isinstance(v,(dict,list))) or "Structured record"
     return str(value)
 
+def exact_diff(before,after,path="",limit=24):
+    out=[]
+    def walk(old,new,p):
+        if len(out)>=limit: return
+        if isinstance(old,dict) and isinstance(new,dict):
+            for key in sorted(set(old)|set(new)):
+                if str(key).replace("_","").replace("-","").lower() in IGNORED_FIELDS: continue
+                q=f"{p}.{key}" if p else str(key)
+                if key not in old: out.append(f"Added {q}: {detail_value(new[key])}")
+                elif key not in new: out.append(f"Removed {q}: {detail_value(old[key])}")
+                else: walk(old[key],new[key],q)
+                if len(out)>=limit: break
+        elif isinstance(old,list) and isinstance(new,list):
+            def ident(item,index):
+                if isinstance(item,dict):
+                    for key in ("id","uid","name","shortName","boss","type","zone","position"):
+                        if item.get(key) not in (None,""): return key+":"+canonical(item[key])
+                return "index:"+str(index)
+            oi={ident(v,i):v for i,v in enumerate(old)}; ni={ident(v,i):v for i,v in enumerate(new)}
+            for key in sorted(set(oi)|set(ni)):
+                q=f"{p}[{key}]"
+                if key not in oi: out.append(f"Added {q}: {detail_value(ni[key])}")
+                elif key not in ni: out.append(f"Removed {q}: {detail_value(oi[key])}")
+                else: walk(oi[key],ni[key],q)
+                if len(out)>=limit: break
+        elif canonical(old)!=canonical(new):
+            out.append(f"Changed {p}: {nice(old)} → {nice(new)}")
+    walk(before,after,path)
+    return "; ".join(out) if out else "No field-level difference could be isolated from this record."
+
 def list_diff(before,after):
-    if not isinstance(before,list) or not isinstance(after,list): return ""
-    old={canonical(x):x for x in before}; new={canonical(x):x for x in after}
-    added=[new[k] for k in new.keys()-old.keys()]
-    removed=[old[k] for k in old.keys()-new.keys()]
-    if not added and not removed: return "Entries were rearranged or updated."
-    parts=[]
-    if added: parts.append("Added: "+"; ".join(detail_value(x) for x in added[:8]))
-    if removed: parts.append("Removed: "+"; ".join(detail_value(x) for x in removed[:8]))
-    if len(added)>8 or len(removed)>8: parts.append("Additional entries: "+str(max(0,len(added)-8)+max(0,len(removed)-8)))
-    return " | ".join(parts)
+    return exact_diff(before,after)
 def title(value):
     text=str(value).replace("_"," ").replace("-"," ")
     text=re.sub(r"([a-z0-9])([A-Z])",r"\1 \2",text)
@@ -195,7 +216,7 @@ def main():
                     if source=="items":
                         fields=[x for x in fields if x[0].split(".")[-1].replace("_","").replace("-","").lower() not in IGNORED_FIELDS]
                     for path,before,after,kind in fields:
-                        detected.append({"time":now,"mode":mode,"source":source,"kind":"MODIFIED" if kind=="modified" else kind.upper(),"name":name,"field":title(path),"summary":summarise_field(path,before,after,kind),"before":nice(before),"after":nice(after),"details":list_diff(before,after) if isinstance(before,list) and isinstance(after,list) else ""})
+                        detected.append({"time":now,"mode":mode,"source":source,"kind":"MODIFIED" if kind=="modified" else kind.upper(),"name":name,"field":title(path),"summary":summarise_field(path,before,after,kind),"before":nice(before),"after":nice(after),"details":exact_diff(before,after,path) if isinstance(before,(list,dict)) and isinstance(after,(list,dict)) else (f"Changed from {nice(before)} to {nice(after)}" if canonical(before)!=canonical(after) else "")})
             for key,obj in old.items():
                 if key not in indexed:
                     detected.append({"time":now,"mode":mode,"source":source,"kind":"REMOVED","name":display_name(source,key,obj,translations if source=="items" else None),"field":"Record","summary":f"{display_name(source,key,obj)} no longer appears in the public feed."})
