@@ -416,11 +416,56 @@ async function priceReply(query) {
 }
 
 const banter = [
-  { test: /\b(hello|hi|hey|hiya)\b/i, replies: ["Alright, who's brought the snacks and the spare magazines? 🤡", "Welcome in! Try not to donate your kit to the first Scav you meet."] },
-  { test: /\b(customs|woods|interchange|reserve|shoreline|lighthouse|factory|streets|ground zero)\b/i, replies: ["Map choice noted. The insurance company is already rubbing its hands together.", "Remember: the best route is the one where you actually extract."] },
-  { test: /\b(ledx|gpu|graphics card|bitcoin|marked key)\b/i, replies: ["That item has expensive taste. Use !price followed by the name and I'll check the feed."] },
-  { test: /\b(scav|scavs)\b/i, replies: ["Scavs: proof that confidence and terrible aim can coexist.", "Keep your head on a swivel. That mumble wasn't a friendly hello."] },
-  { test: /\b(extract|extracting|survived)\b/i, replies: ["An extraction? Look at you, making responsible life choices. 🥳", "Survived and kept the loot. Somebody frame this moment."] }
+  { test: /\b(hello|hi|hey|hiya|evening|morning)\b/i, replies: [
+    "Alright, who's brought the snacks and spare magazines? 🤡",
+    "Welcome in! Try not to donate your kit to the first Scav you meet.",
+    "Welcome to the circus. The raids are serious; the clown is questionable."
+  ] },
+  { test: /\b(customs|woods|interchange|reserve|shoreline|lighthouse|factory|streets|ground zero|labs|labyrinth|terminal|icebreaker)\b/i, replies: [
+    "Map choice noted. The insurance company is already rubbing its hands together.",
+    "Remember: the best route is the one where you actually extract.",
+    "Need the map? Try !map followed by the map name."
+  ] },
+  { test: /\b(ledx|gpu|graphics card|bitcoin|marked key)\b/i, replies: [
+    "That item has expensive taste. Use !price followed by the name and I'll check the feed.",
+    "Careful with that loot. You're carrying more value than my entire wardrobe."
+  ] },
+  { test: /\b(scav|scavs)\b/i, replies: [
+    "Scavs: proof that confidence and terrible aim can coexist.",
+    "Keep your head on a swivel. That mumble wasn't a friendly hello."
+  ] },
+  { test: /\b(extract|extracting|survived|made it out)\b/i, replies: [
+    "An extraction? Look at you, making responsible life choices. 🥳",
+    "Survived and kept the loot. Somebody frame this moment."
+  ] },
+  { test: /\b(died|death|got killed|lost my kit|lost everything|one tapped)\b/i, replies: [
+    "A tactical donation to the local population. Happens to the best of us. 🤡",
+    "Unlucky raid. Rebuild the kit and go again."
+  ] },
+  { test: /\b(boss|reshala|killa|tagilla|glukhar|sanitar|shturman|zryachiy|partisan|knight|big pipe|birdeye|cultist)\b/i, replies: [
+    "Boss hunting? Check !boss followed by a boss name or map. Try not to become the loot.",
+    "If the boss music starts, I recommend a very professional tactical retreat."
+  ] },
+  { test: /\b(ammo|bullet|bullets|m995|m855a1|bp|7n40|ap sx)\b/i, replies: [
+    "Ammo matters. Try !ammo followed by the round, or !bestammo and a calibre.",
+    "A good round solves problems. A bad peek creates new ones."
+  ] },
+  { test: /\b(quest|questing|task|tasks|therapist|mechanic|peacekeeper|skier|prapor)\b/i, replies: [
+    "Another trader task? They really should learn to do their own shopping.",
+    "Quest tip: check your route before the raid. The clown accepts no responsibility for lost quest items."
+  ] },
+  { test: /\b(rat|extract camper|extract camping|camped)\b/i, replies: [
+    "The bushes have claimed another victim. Nature is healing.",
+    "Check your corners. Some players have made the bush their permanent residence."
+  ] },
+  { test: /\b(pve|pvp|hardcore)\b/i, replies: [
+    "PvE, PvP or hardcore — the clown's advice remains questionable in every mode.",
+    "Raid mode debate? Just remember to insure your kit."
+  ] },
+  { test: /\b(lurk|lurking|just watching)\b/i, replies: [
+    "Lurkers are welcome. The clown sees you... respectfully. 🤡",
+    "Enjoy the lurk. No pressure to chat — just don't let the Scavs hear you."
+  ] }
 ];
 
 function maybeBanter(message, user) {
