@@ -903,7 +903,7 @@ async function renderMap(index){
   if(point&&allowedMarkerView.contains(point))viewBounds.extend(point);
  };
  for(const spawn of recordsOf(record?.spawns||record?.spawnLocations))extendViewForPosition(spawn.position);
- const viewExtracts=recordsOf(record?.extracts).length?recordsOf(record.extract):recordsOf(record?.extractions);
+ const viewExtracts=recordsOf(record?.extracts).length?recordsOf(record?.extracts):recordsOf(record?.extractions);
  for(const extract of viewExtracts){const point=pointFor(extract.position);if(point)viewBounds.extend(point)}
  for(const transit of recordsOf(record?.transits))extendViewForPosition(transit.position);
  for(const boss of recordsOf(record?.bosses||record?.bossSpawns||record?.BossLocationSpawn)){
