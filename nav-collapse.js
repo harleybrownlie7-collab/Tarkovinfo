@@ -21,9 +21,13 @@
     else if (!mobileViewport) collapsed = localStorage.getItem('tarkovinfo-navigation-collapsed') === '1';
   } catch (_) {}
 
-  const toggle = document.createElement('button');
-  toggle.type = 'button';
-  toggle.className = 'nav-toggle';
+  let toggle = nav.querySelector('.nav-toggle');
+  if (!toggle) {
+    toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'nav-toggle';
+    nav.appendChild(toggle);
+  }
   toggle.setAttribute('aria-controls', 'site-navigation-links');
   links.id = 'site-navigation-links';
 
@@ -37,13 +41,53 @@
   };
 
   toggle.addEventListener('click', () => apply(!collapsed));
-  const install = document.createElement('button');
-  install.type = 'button';
-  install.id = 'install-app-link';
-  install.className = 'install-app-nav';
-  install.textContent = 'INSTALL APP ↗';
-  install.setAttribute('aria-label', 'Install TarkovInfo app');
-  nav.appendChild(install);
-  nav.appendChild(toggle);
+
+  // Reuse the install control already present in the shared header.
+  let install = nav.querySelector('.install-app-nav');
+  if (!install) {
+    install = document.createElement('button');
+    install.type = 'button';
+    install.id = 'install-app-link';
+    install.className = 'install-app-nav';
+    install.textContent = 'INSTALL APP ↗';
+    install.setAttribute('aria-label', 'Install TarkovInfo app');
+    nav.appendChild(install);
+  }
+
+  // Compact five-destination dock for thumb-friendly mobile navigation.
+  if (mobileViewport && !document.getElementById('ti-mobile-dock')) {
+    const dock = document.createElement('nav');
+    dock.id = 'ti-mobile-dock';
+    dock.setAttribute('aria-label', 'Quick navigation');
+    const destinations = [
+      ['index.html', 'HOME'],
+      ['maps.html', 'MAPS'],
+      ['quests.html', 'QUESTS'],
+      ['flea.html', 'FLEA']
+    ];
+    const current = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    destinations.forEach(([href, label]) => {
+      const link = document.createElement('a');
+      link.href = href;
+      link.textContent = label;
+      if (current === href) {
+        link.setAttribute('aria-current', 'page');
+        link.classList.add('active');
+      }
+      dock.appendChild(link);
+    });
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.textContent = 'MORE';
+    more.setAttribute('aria-label', 'Open full site navigation');
+    more.addEventListener('click', () => {
+      apply(true);
+      apply(false);
+      nav.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    dock.appendChild(more);
+    document.body.appendChild(dock);
+  }
+
   apply(collapsed);
 })();
