@@ -89,7 +89,11 @@
     });
   }
 
+  let refreshTimer = null;
+  let loadingGreetings = false;
   async function load() {
+    if (loadingGreetings) return;
+    loadingGreetings = true;
     try {
       const response = await fetch("/api/greetings", { cache: "no-store" });
       const data = await response.json();
@@ -97,6 +101,8 @@
       render(Array.isArray(data.greetings) ? data.greetings : []);
     } catch (error) {
       status.textContent = error.message || "Greetings are temporarily unavailable.";
+    } finally {
+      loadingGreetings = false;
     }
   }
 
@@ -106,12 +112,14 @@
     if (panel.classList.contains("tgw-open")) {
       status.textContent = "";
       load();
+      if (refreshTimer === null) refreshTimer = setInterval(load, 5000);
       input.focus();
     }
   });
   close.addEventListener("click", () => {
     panel.classList.remove("tgw-open");
     toggle.style.display = "";
+    if (refreshTimer !== null) { clearInterval(refreshTimer); refreshTimer = null; }
   });
   form.addEventListener("submit", async event => {
     event.preventDefault();
