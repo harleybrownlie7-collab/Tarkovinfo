@@ -122,17 +122,55 @@ function mapDataToken(value){
  return String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"");
 }
 const LIVE_MAP_ALIASES={
- factory:["factory","nightfactory"],
+ factory:["factory","nightfactory","infectedfactory"],
  "ground-zero":["groundzero","groundzero21","groundzero21plus"],
  "the-lab":["thelab","lab","thelabdark"],
  "the-labyrinth":["thelabyrinth","labyrinth"]
 };
+let activeMapVariantToken="";
+function mapVariantRecords(key){
+ const wantedToken=mapDataToken(key);
+ const accepted=new Set(LIVE_MAP_ALIASES[String(key||"").toLowerCase()]||[wantedToken]);
+ return recordsOf(live.maps).filter(map=>
+  [map?.normalizedName,map?.name].some(value=>accepted.has(mapDataToken(value)))
+ );
+}
+function renderMapVariantControl(key){
+ let tools=$("tacticalMapVariantTools");
+ if(!tools){
+  const toolbar=document.querySelector(".viewer-top .tools");
+  if(!toolbar)return;
+  tools=document.createElement("span");
+  tools.id="tacticalMapVariantTools";
+  tools.style.cssText="display:none;align-items:center;gap:6px";
+  toolbar.prepend(tools);
+ }
+ const candidates=mapVariantRecords(key);
+ const unique=[...new Map(candidates.map(map=>[mapDataToken(map.name||map.normalizedName),map])).values()];
+ if(unique.length<2){tools.style.display="none";tools.replaceChildren();activeMapVariantToken="";return;}
+ const wanted=mapDataToken(key);
+ if(!unique.some(map=>mapDataToken(map.name||map.normalizedName)===activeMapVariantToken)){
+  activeMapVariantToken=unique.some(map=>mapDataToken(map.name||map.normalizedName)===wanted)?wanted:mapDataToken(unique[0].name||unique[0].normalizedName);
+ }
+ tools.style.display="inline-flex";
+ tools.innerHTML='<label for="tacticalMapVariant" style="font-size:10px;color:#a3b18a;letter-spacing:.08em">VARIANT</label><select id="tacticalMapVariant" class="tool" aria-label="Select map variant">'+unique.map(map=>{
+  const value=mapDataToken(map.name||map.normalizedName);
+  const label=String(map.name||map.normalizedName||"Map variant");
+  return '<option value="'+esc(value)+'"'+(value===activeMapVariantToken?' selected':'')+'>'+esc(label)+'</option>';
+ }).join("")+'</select>';
+ $("tacticalMapVariant").addEventListener("change",event=>{
+  activeMapVariantToken=event.target.value;
+  renderMap(active);
+ });
+}
 function liveMapDataForViewer(key){
  const wantedToken=mapDataToken(key);
  const accepted=new Set(LIVE_MAP_ALIASES[String(key||"").toLowerCase()]||[wantedToken]);
- const candidates=recordsOf(live.maps).filter(map=>
-  [map?.normalizedName,map?.name].some(value=>accepted.has(mapDataToken(value)))
- );
+ let candidates=mapVariantRecords(key);
+ if(candidates.length>1&&activeMapVariantToken){
+  const selected=candidates.filter(map=>[map?.normalizedName,map?.name].some(value=>mapDataToken(value)===activeMapVariantToken));
+  if(selected.length)candidates=selected;
+ }
  if(!candidates.length)return null;
  const primary=candidates.find(map=>
   [map?.normalizedName,map?.name].some(value=>mapDataToken(value)===wantedToken)
@@ -759,6 +797,7 @@ async function renderMap(index){
  $("credit").textContent="Boss, extract and spawn markers are visible by default. Use the layers button (top-right) to switch other map information on or off.";
  message("LOADING "+selected.name.toUpperCase(),"Preparing map artwork, floors and location markers…");clearMap();
  const key=mapNameToKey[selected.name],cfg=mapConfig?.maps?.[key];
+ renderMapVariantControl(key);
  if(!cfg||!cfg.bounds){message("MAP DATA NOT FOUND","No coordinate configuration is available for this map.");return}
  const div=document.createElement("div");div.id="tacticalLeaflet";div.style.cssText="width:100%;height:100%;background:#0b120d";$("mapWrap").appendChild(div);
  const bounds=boundsFor(cfg.bounds);
