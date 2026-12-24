@@ -548,7 +548,7 @@ if(document.body.dataset.page==="guides")setStatus("Raid planner ready · saved 
 else {
  const viewer=document.createElement("script");
  viewer.id="mapViewerScript";
- viewer.src="map-viewer.js?v=20261222-item-thumbnails-v24";
+ viewer.src="map-viewer.js?v=20261224-floor-markers-v32";
  viewer.addEventListener("load",()=>{loadLiveData();setInterval(()=>{if(!document.hidden)loadLiveData()},30*60*1000);},{once:true});
  document.body.appendChild(viewer);
 }
