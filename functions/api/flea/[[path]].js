@@ -169,8 +169,8 @@ export async function onRequest({ request, env }) {
   if (request.method === "GET" && path === "/api/flea/analysis") {
     const mode = url.searchParams.get("mode") || "";
     if (!MODES.has(mode)) return json({ error: "A valid mode is required." }, 400);
-    // Cache public analysis for five minutes to avoid repeating the D1 scan
-    // and historical upstream requests for every visitor.
+    // Public edge-cached analysis: use the shared D1 snapshots, not browser
+    // localStorage or one upstream historical request per item.
     const cache = typeof caches !== "undefined" ? caches.default : null;
     const cacheKey = new Request(url.toString(), { method: "GET" });
     if (cache) {
@@ -181,63 +181,77 @@ export async function onRequest({ request, env }) {
     }
     const now = Math.floor(Date.now() / 1000);
     const target = now - 86400;
-    let latestResult;
+    const earliest = now - 30 * 3600;
+    let rows = [];
     try {
-      latestResult = await env.GAME_DB.prepare(
-        "SELECT item_id,item_name,short_name,icon_url,price,observed_at,change48h_percent FROM flea_latest_prices WHERE mode=?"
-      ).bind(mode).all();
-    } catch {
-      // Backward-compatible fallback until migration 0004 is applied in D1.
-      latestResult = await env.GAME_DB.prepare(
-        "SELECT p.item_id,p.item_name,p.short_name,p.icon_url,p.price,p.observed_at,p.change48h_percent FROM flea_price_snapshots p JOIN (SELECT item_id,MAX(observed_at) AS observed_at FROM flea_price_snapshots WHERE mode=? GROUP BY item_id) latest ON latest.item_id=p.item_id AND latest.observed_at=p.observed_at WHERE p.mode=?"
-      ).bind(mode, mode).all();
+      // The time-bounded scan is deliberately limited to the recent 30 hours.
+      // It finds each item's latest saved price and its closest saved reading
+      // at or before the 24-hour comparison point.
+      const result = await env.GAME_DB.prepare(
+        `WITH recent AS (
+           SELECT item_id,MAX(observed_at) AS latest_at
+           FROM flea_price_snapshots
+           WHERE mode=? AND observed_at>=?
+           GROUP BY item_id
+         ),
+         baseline AS (
+           SELECT item_id,MAX(observed_at) AS prior_at
+           FROM flea_price_snapshots
+           WHERE mode=? AND observed_at>=? AND observed_at<=?
+           GROUP BY item_id
+         )
+         SELECT current.item_id,current.item_name,current.short_name,current.icon_url,
+                current.price,current.observed_at,previous.price AS prior_price,
+                previous.observed_at AS prior_at
+         FROM recent
+         JOIN flea_price_snapshots current
+           ON current.mode=? AND current.item_id=recent.item_id
+          AND current.observed_at=recent.latest_at
+         LEFT JOIN baseline ON baseline.item_id=current.item_id
+         LEFT JOIN flea_price_snapshots previous
+           ON previous.mode=? AND previous.item_id=baseline.item_id
+          AND previous.observed_at=baseline.prior_at
+         WHERE current.price>0
+         ORDER BY current.item_id`
+      ).bind(mode, earliest, mode, earliest, target, mode, mode).all();
+      rows = result.results || [];
+    } catch (error) {
+      return json({
+        error: "Shared flea history is unavailable. Check that migrations 0002 and 0003 are applied and GAME_DB is bound.",
+        detail: safeText(error?.message || error, 300)
+      }, 503);
     }
-    const latest = latestResult.results || [];
-    const pricedWithMovement = latest.filter(row => Number(row.price)>0 && row.change48h_percent !== null && Number.isFinite(Number(row.change48h_percent)));
-    const gainCandidates = [...pricedWithMovement].sort((a,b)=>Number(b.change48h_percent)-Number(a.change48h_percent)).slice(0,100);
-    const fallCandidates = [...pricedWithMovement].sort((a,b)=>Number(a.change48h_percent)-Number(b.change48h_percent)).slice(0,100);
-    const candidateMap = new Map([...gainCandidates,...fallCandidates].map(row=>[row.item_id,row]));
-    const candidates = [...candidateMap.values()];
-    const extractReadings = (payload) => {
-      const root = payload?.data ?? payload;
-      // Tarkov.dev wraps historical points in a data object keyed by item; each point has
-      // timestamp (milliseconds), price (average), priceMin (lowest), and offerCount.
-      const rows = Array.isArray(root) ? root
-        : Array.isArray(root?.prices) ? root.prices
-        : Array.isArray(root?.history) ? root.history
-        : Array.isArray(root?.items) ? root.items
-        : root && typeof root === "object" ? Object.values(root).find(Array.isArray) || [] : [];
-      return rows.map(row => {
-        const rawTime = row?.timestamp ?? row?.time ?? row?.date ?? row?.observedAt ?? row?.createdAt ?? row?.updated;
-        let time = typeof rawTime === "string" && !/^\\d+(\\.\\d+)?$/.test(rawTime) ? Math.floor(Date.parse(rawTime)/1000) : Number(rawTime);
-        if (time > 100000000000) time = Math.floor(time/1000);
-        // Compare lowest listing to lowest listing, not historical average to current lowest.
-        const price = Number(row?.priceMin ?? row?.lowPrice ?? row?.lowestPrice ?? row?.lastLowPrice ?? row?.low ?? row?.price ?? row?.avgPrice ?? row?.averagePrice);
-        return { time, price };
-      }).filter(point => Number.isFinite(point.time) && point.time>0 && Number.isFinite(point.price) && point.price>0);
-    };
     const items = [];
-    let historyFetched = 0;
-    for (let i=0;i<candidates.length;i+=8) {
-      const batch = candidates.slice(i,i+8);
-      const results = await Promise.all(batch.map(async row => {
-        try {
-          const response = await fetch(UPSTREAM+mode+"/prices/"+encodeURIComponent(row.item_id), { headers:{Accept:"application/json"}, cf:{cacheTtl:300} });
-          if (!response.ok) return null;
-          const readings = extractReadings(await response.json()).sort((x,y)=>x.time-y.time);
-          if (!readings.length) return null;
-          const currentTime = Number(row.observed_at);
-          const currentPrice = Number(row.price);
-          const prior = readings.filter(point=>point.time<=target).at(-1);
-          if (!prior || currentTime-prior.time<20*3600 || currentTime-prior.time>30*3600) return null;
-          historyFetched++;
-          return { id:row.item_id,name:row.item_name,shortName:row.short_name,iconUrl:row.icon_url,currentPrice,priorPrice:prior.price,change24hPercent:((currentPrice-prior.price)/prior.price)*100,currentTime,priorTime:prior.time,comparisonHours:(currentTime-prior.time)/3600 };
-        } catch { return null; }
-      }));
-      items.push(...results.filter(Boolean));
+    for (const row of rows) {
+      const currentTime = Number(row.observed_at);
+      const priorTime = Number(row.prior_at);
+      const currentPrice = Number(row.price);
+      const priorPrice = Number(row.prior_price);
+      if (!(priorPrice > 0) || !(currentPrice > 0) || !priorTime) continue;
+      const hours = (currentTime - priorTime) / 3600;
+      // A valid comparison needs a genuine saved reading roughly one day ago.
+      if (hours < 20 || hours > 30) continue;
+      items.push({
+        id: row.item_id,
+        name: row.item_name,
+        shortName: row.short_name,
+        iconUrl: row.icon_url,
+        currentPrice,
+        priorPrice,
+        change24hPercent: ((currentPrice - priorPrice) / priorPrice) * 100,
+        currentTime,
+        priorTime,
+        comparisonHours: hours
+      });
     }
-    items.sort((x,y)=>y.change24hPercent-x.change24hPercent);
-    const payload = {ok:true,mode,items,compared:items.length,candidates:candidates.length,historyFetched,maxCoverageHours:items.reduce((max,item)=>Math.max(max,item.comparisonHours),0),fullDayAvailable:items.length>0,generatedAt:now,source:"Tarkov.dev historical price endpoint"};
+    items.sort((a, b) => b.change24hPercent - a.change24hPercent);
+    const payload = {
+      ok: true, mode, items, compared: items.length,
+      candidates: rows.length, historyFetched: 0,
+      maxCoverageHours: items.reduce((max, item) => Math.max(max, item.comparisonHours), 0),
+      fullDayAvailable: items.length > 0,
+      generatedAt: now, source: "TarkovInfo shared D1 price history"
+    };
     const response = new Response(JSON.stringify(payload), {
       headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300" }
     });
