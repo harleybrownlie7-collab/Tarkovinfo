@@ -70,6 +70,28 @@ export async function onRequest({ request }) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "");
 
+  if (request.method === "GET" && path === "/api/flea/items") {
+    const mode = url.searchParams.get("mode") || "";
+    const language = url.searchParams.get("language") || "base";
+    if (!MODES.has(mode) || !["base", "en"].includes(language)) {
+      return json({ ok: false, error: "A valid game mode and language are required." }, 400, {
+        "Cache-Control": "no-store"
+      });
+    }
+    try {
+      const endpoint = mode + "/items" + (language === "en" ? "_en" : "");
+      const payload = await upstreamJson(endpoint);
+      return json(payload, 200, {
+        "Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=600"
+      });
+    } catch (error) {
+      return json({
+        ok: false,
+        error: safeText(error?.message || error, 300)
+      }, 502, { "Cache-Control": "public, max-age=30, s-maxage=30" });
+    }
+  }
+
   if (request.method === "GET" && path === "/api/flea/history") {
     const mode = url.searchParams.get("mode") || "";
     const itemId = safeText(url.searchParams.get("itemId"), 100);
