@@ -422,3 +422,19 @@ main.home>.home-snowfall::after{
 }
 @keyframes home-snow-straight{from{background-position:0 -150px}to{background-position:0 150px}}
 @media(prefers-reduced-motion:reduce){main.home>.home-snowfall::before,main.home>.home-snowfall::after{animation:none;background-position:0 0}}
+
+/* Performance: keep decorative motion and expensive blur effects lightweight. */
+@media (prefers-reduced-motion: reduce) {
+  header::before, header::after,
+  header .navlinks::before, header .navlinks::after,
+  main.home > .home-snowfall::before, main.home > .home-snowfall::after {
+    animation: none !important;
+    filter: none !important;
+  }
+}
+@media (max-width: 700px) {
+  header {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
