@@ -77,10 +77,16 @@ const list=document.getElementById('recipes'),search=document.getElementById('se
 const clean=s=>s.replace(/×\s*\d+/g,'').replace(/\s+/g,' ').trim();
 const norm=s=>clean(s).toLowerCase().normalize('NFKD').replace(/[’']/g,'').replace(/[^a-z0-9]/g,'');
 // Prefer exact names; use a unique strongest catalogue-name match only as fallback.
-const aliases={'nut sack':'nut sack balaclava'};
+const aliases={
+ 'nut sack':'nut sack balaclava',
+ 'secure container gamma (the unheard edition)':'secure container gamma',
+ 'secure container gamma (edge of darkness edition)':'secure container gamma',
+ 'tt-33 7.62x25 tt pistol (golden)':'tokarev tt-33 7.62x25 tt pistol (golden)'
+};
 const verifiedImageOverrides={
  'sacred amulet':'https://assets.tarkov.dev/64d0b40fbe2eed70e254e2d4-icon.webp',
- 'pmc origins figurine':'https://assets.tarkov.dev/6841b6b674a3c16f5e03d653-icon.webp'
+ 'pmc origins figurine':'https://assets.tarkov.dev/6841b6b674a3c16f5e03d653-icon.webp',
+ 'tt-33 7.62x25 tt pistol (golden)':'https://assets.tarkov.dev/5b3b713c5acfc4330140bd8d-icon.webp'
 };
 let imageRecords=[];
 function itemChip(name){
