@@ -95,10 +95,27 @@ async function loadMaps(force = false) {
   if (!response.ok) throw new Error(`TarkovInfo maps feed returned HTTP ${response.status}`);
   const payload = await response.json();
   const data = payload.data ?? payload;
-  const maps = listValues(Array.isArray(data) ? data : (data.maps ?? data.locations ?? []))
-    .filter(map => map && typeof map === "object" && (map.id || map.name));
-  if (!maps.length) throw new Error("No map records were returned by TarkovInfo.");
-  mapsCache = { at: Date.now(), maps, mobs: data.mobs || data.MobInfo || data.mobInfo || data.mobInfos || {} };
+  const rawMaps = Array.isArray(data) ? data : (data.maps ?? data.locations ?? []);
+  const maps = Array.isArray(rawMaps)
+    ? rawMaps
+    : (rawMaps && typeof rawMaps === "object"
+      ? Object.entries(rawMaps).map(([key, value]) => ({
+          ...(value && typeof value === "object" ? value : {}),
+          id: value?.id || key,
+          name: value?.name || value?.Name || key
+        }))
+      : []);
+  const validMaps = maps.filter(map => map && typeof map === "object" &&
+    (map.id || map.name || map.normalizedName));
+  if (!validMaps.length) {
+    throw new Error("TarkovInfo map feed shape was not recognised. Top-level fields: " +
+      Object.keys(data || {}).slice(0, 12).join(", "));
+  }
+  mapsCache = {
+    at: Date.now(),
+    maps: validMaps,
+    mobs: data.mobs || data.MobInfo || data.mobInfo || data.mobInfos || {}
+  };
   return mapsCache;
 }
 
