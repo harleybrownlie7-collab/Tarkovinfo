@@ -12,7 +12,14 @@
 
   const KEY = 'tarkovinfo-navigation-collapsed';
   let collapsed = false;
-  try { collapsed = localStorage.getItem(KEY) === '1'; } catch (_) {}
+  try {
+    const saved = localStorage.getItem(KEY);
+    collapsed = saved === null
+      ? window.matchMedia('(max-width: 700px)').matches
+      : saved === '1';
+  } catch (_) {
+    collapsed = window.matchMedia('(max-width: 700px)').matches;
+  }
 
   const toggle = document.createElement('button');
   toggle.type = 'button';
