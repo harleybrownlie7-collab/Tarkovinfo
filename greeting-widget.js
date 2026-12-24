@@ -118,7 +118,7 @@
     if (panel.classList.contains("tgw-open")) {
       status.textContent = "";
       load();
-      if (refreshTimer === null) refreshTimer = setInterval(load, 5000);
+      if (refreshTimer === null) refreshTimer = setInterval(load, 60000);
       input.focus();
     }
   });
