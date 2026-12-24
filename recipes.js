@@ -79,7 +79,8 @@ const norm=s=>clean(s).toLowerCase().normalize('NFKD').replace(/[’']/g,'').rep
 // Prefer exact names; use a unique strongest catalogue-name match only as fallback.
 const aliases={'nut sack':'nut sack balaclava'};
 const verifiedImageOverrides={
- 'sacred amulet':'https://assets.tarkov.dev/64d0b40fbe2eed70e254e2d4-icon.webp'
+ 'sacred amulet':'https://assets.tarkov.dev/64d0b40fbe2eed70e254e2d4-icon.webp',
+ 'pmc origins figurine':'https://assets.tarkov.dev/6841b6b674a3c16f5e03d653-icon.webp'
 };
 let imageRecords=[];
 function itemChip(name){
@@ -123,7 +124,7 @@ function renderRecipeItems(value){
  return groups.map((group,index)=>(index?'<span class="outcome-or">OR</span>':'')+group.map(renderRecipeItem).join('')).join('');
 }
 function renderRecipeItem(name){
- if(/^(random|any)\s+(foods?|drinks?|items?)$/i.test(name)){
+ if(/^(random|any)\s+(foods?|drinks?|items?)$/i.test(name)||/^a random item from the Arena Battlepass$/i.test(name)){
   const safe=name.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   return '<div class="item item-random"><span class="random-mark">?</span><span>'+safe+'</span></div>';
  }
