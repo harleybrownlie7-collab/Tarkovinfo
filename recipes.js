@@ -237,5 +237,5 @@ async function loadImages(){
   status('IMAGE LOAD ERROR: '+error.message);
  }
 }
-loadImages();
+loadLiveRecipes().then(()=>loadImages());
 })();
