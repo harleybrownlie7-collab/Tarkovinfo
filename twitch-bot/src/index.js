@@ -208,42 +208,6 @@ function ammoStats(item) {
   };
 }
 
-async function bossReply(query) {
-  if (!query) return "Try !boss Reshala or !boss Customs. I can't track a boss down with interpretive dance. 🤡";
-  const data = await loadMaps();
-  const rows = bossRows(data).filter(row =>
-    (row.name + " " + row.map + " " + row.zones.join(" ")).toLowerCase().includes(query.toLowerCase())
-  );
-  if (!rows.length) return `No boss records matched "${clean(query).slice(0, 40)}" in the ${mode.toUpperCase()} feed.`;
-  return rows.slice(0, 3).map(row =>
-    `${row.name} — ${row.map}: ${pct(row.chance) || "chance n/a"}` +
-    (row.zones.length ? ` | areas: ${row.zones.slice(0, 3).join(", ")}` : "")
-  ).join(" || ") + " — TarkovInfo";
-}
-
-async function keyReply(query) {
-  if (!query) return "Try !key dorms, !key marked or !key RB-PSP2.";
-  const [data, items] = await Promise.all([loadMaps(), loadItems()]);
-  const q = query.toLowerCase();
-  const rows = [];
-  for (const map of data.maps) {
-    for (const lock of listValues(map.locks || [])) {
-      const keyId = typeof lock.key === "string" ? lock.key : lock.key?.id;
-      const item = itemById(items, keyId);
-      const keyName = itemName(item || (typeof lock.key === "object" ? lock.key : { id: keyId }));
-      const lockName = clean(lock.name || lock.description || lock.id || "");
-      if ((keyName + " " + (map.name || "") + " " + lockName).toLowerCase().includes(q)) {
-        rows.push({ keyName, map: map.name || map.id, lockName });
-      }
-    }
-  }
-  if (!rows.length) return `No mapped key locks matched "${clean(query).slice(0, 40)}". Try a map name or part of the key name.`;
-  const unique = [...new Map(rows.map(row => [row.keyName + "|" + row.map + "|" + row.lockName, row])).values()];
-  return unique.slice(0, 3).map(row =>
-    `${row.keyName} — ${row.map}${row.lockName ? " (" + row.lockName + ")" : ""}`
-  ).join(" || ") + " — TarkovInfo map locks";
-}
-
 function humanizeId(value) {
   return clean(value)
     .replace(/^ex_/, "")
