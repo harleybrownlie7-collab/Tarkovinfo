@@ -9,6 +9,7 @@ In Cloudflare Dashboard:
 1. Open **Workers & Pages → D1** and select the database already bound to the TarkovInfo Pages project as **GAME_DB**.
 2. Open its **Console**.
 3. Run the complete SQL from `migrations/0002_flea_market_history.sql`.
+4. Run the complete SQL from `migrations/0004_flea_latest_prices.sql`. This creates the compact latest-price table without backfilling or scanning the historical snapshots. The hourly collector populates it incrementally.
 
 Do not create a new database unless the Pages project is also updated so its `GAME_DB` binding points to that database.
 
@@ -35,4 +36,4 @@ After the migration and secrets are in place:
 - Run **Collect Tarkov flea market prices** once from the GitHub Actions tab using **Run workflow**.
 - Open an item on the Flea Market page. Its chart will use shared database readings when available.
 
-The collector stores a snapshot when an item's price changes, with a six-hour checkpoint when the price remains unchanged. It retains seven days and collects PvE, regular PvP and PvP Season independently. The public market page reads the shared D1 history, so new visitors see the same collected history rather than relying on their own browser storage. Public 24-hour market analysis is calculated from those saved snapshots and cached at the edge for five minutes. The workflow runs hourly; GitHub's scheduled workflow timing is approximate, not a guaranteed exact clock.
+The collector stores a snapshot when an item's price changes, with a six-hour checkpoint when the price remains unchanged. It retains seven days and collects PvE, regular PvP and PvP Season independently. It reads current prices from the compact `flea_latest_prices` table; it must never fall back to grouping the full snapshot history. The public market page reads the shared D1 history, so new visitors see the same collected history rather than relying on their own browser storage. Public historical 24-hour analysis is currently paused to protect D1 row-read quota; live-feed 48-hour movement remains available as the fallback. The workflow runs hourly; GitHub's scheduled workflow timing is approximate, not a guaranteed exact clock.
