@@ -169,7 +169,7 @@
 
   // Desktop: show the greeting panel automatically.
   // Mobile: keep it collapsed so it never crowds the small screen.
-  const mobileGreetingLayout = window.matchMedia("(hover: none) and (pointer: coarse)");
+  const mobileGreetingLayout = window.matchMedia("(max-width: 700px)");
   function syncGreetingLayout() {
     if (mobileGreetingLayout.matches) {
       panel.classList.remove("tgw-open");
