@@ -362,7 +362,7 @@ footer{color:#9da99a;font-size:11px;margin-top:35px;border-top:1px solid var(--l
 </section>
 </main>
 <script>(function(){const selector=document.getElementById("figurineMapSelect");const groups=[...document.querySelectorAll(".location-map-group[data-map]")];if(!selector||!groups.length)return;selector.addEventListener("change",function(){const chosen=selector.value;groups.forEach(group=>{group.hidden=chosen!=="all"&&group.dataset.map!==chosen});if(chosen!=="all"){const target=groups.find(group=>group.dataset.map===chosen);if(target)target.scrollIntoView({behavior:"smooth",block:"start"})}})})();</script>
-<script src="nav-collapse.js?v=20261222" defer></script>
+<script src="nav-collapse.js?v=20261224-recipes-fix1" defer></script>
 
 <div id="figurineLightbox" role="dialog" aria-modal="true" aria-label="Enlarged figurine spawn screenshot">
   <button class="lightbox-close" type="button" aria-label="Close enlarged image">&times;</button>
