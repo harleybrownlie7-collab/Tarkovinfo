@@ -1,8 +1,14 @@
 {
   "account": "tarkov",
   "source": "https://api.fxtwitter.com/2/profile/tarkov/statuses?count=20&with_replies=1",
-  "updated_at": "2026-12-24T15:36:50.367526+00:00",
+  "updated_at": "2026-12-24T19:16:27.805375+00:00",
   "posts": [
+    {
+      "text": "It’s been a huge year for Tarkov, with one more big moment just ahead. None of it would be possible without our extraordinary community. Your passion, dedication, and feedback are invaluable to us. Thank you for being here.\n\nTonight, we hope you get to spend some time with the people you care about and enjoy the holidays. We wish you and your loved ones warmth, happiness, and good health.\n\nDon’t forget to get some rest, because UNTAR Control is almost here!\n\nHave a very merry Christmas!\n\n#EscapefromTarkov",
+      "url": "https://x.com/tarkov/status/2136129824108208318",
+      "published": "Thu Dec 24 16:00:12 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HaTzjJDW0AI7SjQ.jpg?name=orig"
+    },
     {
       "text": "At the start of #UNTARControl, Flea Market will be unavailable in seasonal mode. To unlock it, you will need to complete a global task by gathering fuel for Peacekeeper. The more players actively participate, the faster trading will open up.\n\nAs we have already mentioned, seasonal Flea Market will use Euros exclusively. Peacekeeper will also start selling his wares for Euros across all game modes.\n\nLevel-based item restrictions will be disabled for seasonal Flea Market. As soon as it unlocks, you will have access to the entire assortment.\n\nMore item types will be available for listing in seasonal mode compared to PvP or PvE Flea Market.\n\nOnce Flea Market opens, the final result of the global task will matter too. The more total fuel is gathered, the better the trading conditions will be.\n\n#EscapefromTarkov",
       "url": "https://x.com/tarkov/status/2135737227187478677",
@@ -26,12 +32,6 @@
       "url": "https://x.com/tarkov/status/2133940371499405673",
       "published": "Fri Dec 18 15:00:05 +0000 2026",
       "image": "https://pbs.twimg.com/media/HZ0_leRXkAAP2VG.jpg?name=orig"
-    },
-    {
-      "text": "We’re continuing our series of Steam bundles featuring games where cold calculation and adaptability are the keys to victory.\n\nNext up is the #EscapefromTarkov & Broken Arrow bundle. If you want to switch from boots-on-the-ground operator action to the perspective of a field commander, this is a great reason to jump in!\n\nhttps://store.steampowered.com/bundle/108582/Escape_from_Tarkov_Broken_Arrow/\n\nThe bundle comes with a 10% discount, which also applies if you already own one of the games. Available until December 24, 1:00 PM GMT / 8:00 AM EST.",
-      "url": "https://x.com/tarkov/status/2133910945004998828",
-      "published": "Fri Dec 18 13:03:10 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HZ0pMN-WsAAQtpB.jpg?name=orig"
     }
   ]
 }
