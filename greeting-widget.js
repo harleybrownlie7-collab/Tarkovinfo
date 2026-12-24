@@ -167,6 +167,20 @@
     }
   });
 
-  // The greeting panel is intentionally collapsed on every device.
-  // Visitors open it only when they tap "Say Hello".
+  // Desktop: show the greeting panel automatically.
+  // Mobile: keep it collapsed so it never crowds the small screen.
+  const mobileGreetingLayout = window.matchMedia("(max-width: 600px)");
+  function syncGreetingLayout() {
+    if (mobileGreetingLayout.matches) {
+      panel.classList.remove("tgw-open");
+      toggle.style.display = "";
+    } else {
+      panel.classList.add("tgw-open");
+      toggle.style.display = "none";
+      status.textContent = "";
+      load();
+    }
+  }
+  syncGreetingLayout();
+  mobileGreetingLayout.addEventListener("change", syncGreetingLayout);
 })();
