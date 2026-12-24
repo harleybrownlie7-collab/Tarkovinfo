@@ -3,7 +3,7 @@
 
   const style = document.createElement("style");
   style.textContent = `
-    #tarkov-greeting-widget{position:fixed;right:clamp(160px,12vw,220px);bottom:24px;z-index:99999;font-family:Arial,Helvetica,sans-serif;color:#f3f6f1}
+    #tarkov-greeting-widget{position:absolute;right:clamp(28px,3vw,48px);bottom:clamp(28px,3vh,48px);z-index:99999;font-family:Arial,Helvetica,sans-serif;color:#f3f6f1}
     #tgw-toggle{border:1px solid #45e51b;background:#101810;color:#eaffdf;padding:12px 16px;border-radius:7px;font-weight:800;letter-spacing:.3px;box-shadow:0 5px 24px #0009;cursor:pointer}
     #tgw-toggle:hover{background:#1a2b16}
     #tgw-panel{display:none;width:min(320px,calc(100vw - 32px));max-height:min(440px,calc(100vh - 100px));overflow:hidden;margin-bottom:10px;border:1px solid #3c9b2a;border-radius:8px;background:#0b100b;box-shadow:0 12px 38px #000b}
@@ -67,7 +67,8 @@
   list.id = "tgw-list";
   panel.append(head, form, status, list);
   root.append(panel, toggle);
-  document.body.appendChild(root);
+  const homeFrame = document.querySelector(".home");
+  (homeFrame || document.body).appendChild(root);
 
   function render(greetings) {
     list.replaceChildren();
