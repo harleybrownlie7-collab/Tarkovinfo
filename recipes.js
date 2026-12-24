@@ -143,7 +143,7 @@ async function loadImages(){
  const status=message=>{count.textContent=R.length+' recipes loaded · '+message;};
  try{
   status('loading the same catalogue as Items…');
-  const response=await fetch('/api/item-images?recipes=1',{cache:'no-store',headers:{Accept:'application/json'}});
+  const response=await fetch('/api/item-images?mode=pve&recipes=1',{cache:'no-store',headers:{Accept:'application/json'}});
   if(!response.ok)throw new Error('TarkovInfo item catalogue HTTP '+response.status);
   const payload=await response.json();
   if(!Array.isArray(payload.items)||!payload.items.length)throw new Error(payload.error||payload.detail||'No item records returned');
