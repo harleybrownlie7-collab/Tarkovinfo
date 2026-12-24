@@ -317,30 +317,32 @@ async function bossReply(query) {
   );
   if (!rows.length) {
     const mapName = canonicalMapName(query);
-    if (SITE_MAP_NAMES.includes(mapName)) return `Boss locations for ${mapName}: ${mapPageUrl(mapName)} — TarkovInfo 🤡`;
-    return `No boss records matched "${clean(query).slice(0, 40)}" in the ${mode.toUpperCase()} feed.`;
+    if (SITE_MAP_NAMES.includes(mapName)) return `🤡 BOSS INTEL | ${mapName}: ${mapPageUrl(mapName)}`;
+    return `🤡 BOSS INTEL | No boss records found for "${clean(query).slice(0, 40)}" in ${mode.toUpperCase()}.`;
   }
+
   const grouped = new Map();
   for (const row of rows) {
+    const mapName = canonicalMapName(row.map);
     if (!grouped.has(row.name)) grouped.set(row.name, new Map());
     const maps = grouped.get(row.name);
-    if (!maps.has(row.map)) maps.set(row.map, { map: row.map, zones: new Set(), chances: [] });
-    const entry = maps.get(row.map);
+    if (!maps.has(mapName)) maps.set(mapName, { zones: new Set(), chances: [] });
+    const entry = maps.get(mapName);
     row.zones.forEach(zone => entry.zones.add(zone));
     const chance = pct(row.chance);
     if (chance && !entry.chances.includes(chance)) entry.chances.push(chance);
   }
-  return [...grouped.entries()].slice(0, 3).map(([name, maps]) => {
-    const entries = [...maps.values()];
-    const locations = entries.map(entry => {
-      const mapName = canonicalMapName(entry.map);
+
+  return [...grouped.entries()].slice(0, 2).map(([name, maps]) => {
+    const entries = [...maps.entries()];
+    const location = entries.map(([mapName, entry]) => {
       const areas = [...entry.zones];
-      return `${mapName}${areas.length ? " (" + areas.join(", ") + ")" : ""}`;
-    });
-    const chances = [...new Set(entries.flatMap(entry => entry.chances))];
-    const links = entries.map(entry => `${canonicalMapName(entry.map)}: ${mapPageUrl(canonicalMapName(entry.map))}`);
-    return `${name} | Location: ${locations.join("; ")} | Spawn rate chance: ${chances.length ? chances.join(" / ") : "Not available"} | Maps: ${links.join(" ; ")}`;
-  }).join(" || ") + " — TarkovInfo";
+      return mapName + (areas.length ? " (" + areas.join(", ") + ")" : "");
+    }).join("; ");
+    const chances = [...new Set(entries.flatMap(([, entry]) => entry.chances))];
+    const links = entries.map(([mapName]) => mapPageUrl(mapName));
+    return `🤡 BOSS INTEL | ${name.toUpperCase()} | Location: ${location} | Spawn chance: ${chances.length ? chances.join(" / ") : "Not available"} | Maps: ${links.join(", ")}`;
+  }).join(" || ").slice(0, 480);
 }
 async function keyReply(query) {
   if (!query) return "Try !key dorms, !key marked or !key RB-PSP2.";
