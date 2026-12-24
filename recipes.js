@@ -76,14 +76,23 @@ const R = [
 const list=document.getElementById('recipes'),search=document.getElementById('search'),mode=document.getElementById('mode'),sort=document.getElementById('sort'),count=document.getElementById('count');
 const clean=s=>s.replace(/×\s*\d+/g,'').replace(/\s+/g,' ').trim();
 const norm=s=>clean(s).toLowerCase().normalize('NFKD').replace(/[’']/g,'').replace(/[^a-z0-9]/g,'');
-const aliases={'nut sack':'nut sack balaclava'};
-let imageMap=new Map();
+const aliases={
+ // Explicit, verified display-name aliases only. Never guess with substring matching.
+ 'nut sack':'nut sack balaclava'
+};
+let fullImageMap=new Map(),shortImageCandidates=new Map();
 function itemChip(name){
  const n=clean(name), wanted=norm(aliases[n.toLowerCase()]||n);
- let url=imageMap.get(wanted);
- if(!url){const hit=[...imageMap.entries()].find(([k])=>k===wanted||k.includes(wanted)||wanted.includes(k));if(hit)url=hit[1];}
+ let url=fullImageMap.get(wanted);
+ if(!url){
+  const candidates=shortImageCandidates.get(wanted);
+  if(candidates&&candidates.size===1)url=[...candidates][0];
+ }
  const safe=n.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
- return '<div class="item">'+(url?'<img loading="lazy" src="'+url+'" alt="'+safe+'" onerror="this.onerror=null;this.src=\'https://assets.tarkov.dev/unknown-512.webp\'">':'<img loading="lazy" src="https://assets.tarkov.dev/unknown-512.webp" alt="" onerror="this.style.display=\'none\'">')+'<span>'+safe+'</span></div>';
+ const thumb=url
+  ?'<img loading="lazy" src="'+url+'" alt="'+safe+'" onerror="this.onerror=null;this.closest(\\'.item\\').classList.add(\\'image-missing\\');this.remove()">'
+  :'<span class="image-placeholder" aria-label="Image not matched">?</span>';
+ return '<div class="item">'+thumb+'<span>'+safe+'</span></div>';
 }
 function splitRecipeItems(value){
  const text=String(value||'').trim();
@@ -107,45 +116,44 @@ search.addEventListener('input',render);mode.addEventListener('change',render);s
 async function loadImages(){
  const status=message=>{count.textContent=R.length+' recipes loaded · '+message;};
  try{
-  status('loading Items page catalogue…');
-  // Exact same endpoint and translation flow used by Items page.
+  status('checking exact item names…');
   const response=await fetch('https://json.tarkov.dev/pve/items',{cache:'no-cache',headers:{Accept:'application/json'}});
   if(!response.ok)throw new Error('pve/items returned HTTP '+response.status);
-  const json=await response.json();
-  const data=json&&json.data?json.data:json;
+  const json=await response.json(),data=json&&json.data?json.data:json;
   if(Array.isArray(json.translations)&&json.translations.length){
    const tr=await fetch('https://json.tarkov.dev/pve/items_en',{cache:'no-cache',headers:{Accept:'application/json'}});
    if(tr.ok){
-    const translated=await tr.json();
-    const dictionary=translated&&translated.data?translated.data:translated;
+    const translated=await tr.json(),dictionary=translated&&translated.data?translated.data:translated;
     const apply=value=>{
      if(Array.isArray(value)){for(let i=0;i<value.length;i++)value[i]=apply(value[i]);return value;}
      if(value&&typeof value==='object'){for(const key of Object.keys(value))value[key]=apply(value[key]);return value;}
-     if(typeof value==='string'&&Object.prototype.hasOwnProperty.call(dictionary,value))return dictionary[value];
-     return value;
+     return typeof value==='string'&&Object.prototype.hasOwnProperty.call(dictionary,value)?dictionary[value]:value;
     };
     apply(data);
-   }else console.warn('Recipes: item translations unavailable',tr.status);
+   }
   }
-  const payload=data.items||{};
-  const records=Array.isArray(payload)?payload:Object.values(payload);
-  let indexed=0,urls=0;
+  const payload=data.items||{},records=Array.isArray(payload)?payload:Object.values(payload);
+  const shortCounts=new Map();
+  let fullCount=0;
   for(const item of records){
    if(!item||typeof item!=='object')continue;
    const url=item.gridImageLink||item.iconLink||item.imageLink||'';
-   if(url)urls++;
    if(!url)continue;
-   for(const label of [item.name,item.shortName,item.normalizedName]){
-    if(label){
-     const key=norm(label);
-     if(key&&!imageMap.has(key))imageMap.set(key,url);
-    }
+   for(const label of [item.name,item.normalizedName]){
+    if(label){fullImageMap.set(norm(label),url);fullCount++;}
    }
-   indexed++;
+   if(item.shortName){
+    const key=norm(item.shortName);
+    if(!shortImageCandidates.has(key))shortImageCandidates.set(key,new Set());
+    shortImageCandidates.get(key).add(url);
+   }
   }
+  let uniqueShort=0;
+  for(const [key,urls] of shortImageCandidates)if(urls.size===1)uniqueShort++;
   render();
-  status(indexed+' items indexed · '+urls+' image URLs · '+imageMap.size+' names matched');
-  console.info('Recipes: exact Items page feed result',{records:records.length,indexed,urls,names:imageMap.size});
+  const total=fullImageMap.size+uniqueShort;
+  status(total+' exact image matches · '+fullImageMap.size+' full-name matches · '+uniqueShort+' unique short names');
+  console.info('Recipes exact image audit',{records:records.length,fullNameKeys:fullImageMap.size,uniqueShortNames:uniqueShort,ambiguousShortNames:[...shortImageCandidates].filter(([,v])=>v.size>1).length});
  }catch(e){
   console.error('Recipes image loading failed:',e);
   status('IMAGE LOAD ERROR: '+e.message);
