@@ -313,6 +313,7 @@ async function bossReply(query) {
   if (!query) return "Try !boss Reshala or !boss Customs. 🤡";
   const data = await loadMaps();
   const rows = bossRows(data).filter(row =>
+    canonicalMapName(row.map).toLowerCase() !== "terminal" &&
     (row.name + " " + row.map + " " + row.zones.join(" ")).toLowerCase().includes(query.toLowerCase())
   );
   if (!rows.length) {
