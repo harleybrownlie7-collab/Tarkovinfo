@@ -54,6 +54,24 @@ select,input,button{font:inherit}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
 .dot-kappa{background:var(--gold)}.dot-lightkeeper{background:var(--teal)}.dot-done{background:var(--green)}
 .results-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:17px 2px 9px}
+
+.main-story-hub{margin:16px 0 20px;padding:16px;border:1px solid #20391a;border-radius:7px;background:linear-gradient(145deg,#0b130a,#080d08)}
+.story-hub-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}
+.story-hub-kicker{color:var(--accent);font-size:9px;font-weight:900;letter-spacing:1.8px}
+.story-hub-heading h2{margin:4px 0 5px;color:#e9eee6;font-size:20px;letter-spacing:1px}
+.story-hub-heading p{margin:0;color:var(--muted);font-size:11px}
+.story-hub-heading>a{flex:none;padding:8px 10px;border:1px solid #29451f;border-radius:4px;color:var(--accent);text-decoration:none;font-size:9px;font-weight:900;letter-spacing:.5px}
+.story-hub-subheading{margin:16px 0 8px;color:var(--accent);font-size:9px;font-weight:900;letter-spacing:1.3px}
+.story-chapter-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.story-chapter-grid>a,.story-ending-grid>a{display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px;border:1px solid #172315;border-radius:4px;background:#0a1009;color:var(--text);text-decoration:none}
+.story-chapter-grid>a:hover,.story-ending-grid>a:hover{border-color:var(--accent);background:#101810}
+.story-chapter-grid span{color:var(--accent);font-size:9px;font-weight:900;letter-spacing:1px}
+.story-chapter-grid strong,.story-ending-grid strong{font-size:11px}
+.story-chapter-grid small,.story-ending-grid small{color:var(--muted);font-size:9px;line-height:1.35}
+.story-ending-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+@media(max-width:850px){.story-chapter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:580px){.main-story-hub{padding:12px}.story-hub-heading{flex-direction:column}.story-chapter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.story-ending-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 .results-head h2{font-size:14px;letter-spacing:1.4px;margin:0;color:var(--accent)}
 .results-head span{font-size:11px;color:var(--muted)}
 #questResults{display:grid;gap:12px}
@@ -154,6 +172,30 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   <span class="key-item"><i class="dot dot-lightkeeper"></i>Lightkeeper required</span>
   <span class="key-item"><i class="dot dot-done"></i>Completed by you</span>
  </div>
+
+ <section class="main-story-hub" aria-labelledby="mainStoryHeading">
+  <div class="story-hub-heading"><div><span class="story-hub-kicker">CAMPAIGN WALKTHROUGHS</span><h2 id="mainStoryHeading">MAIN STORY QUESTS</h2><p>Browse the dedicated written walkthroughs for the main story chapters and their four possible endings.</p></div><a href="main-story.html">MAIN STORY HUB ↗</a></div>
+  <div class="story-hub-subheading">CHAPTER WALKTHROUGHS</div>
+  <div class="story-chapter-grid">
+   <a href="story-chapter.html?chapter=tour"><span>01</span><strong>Tour</strong><small>Opening campaign</small></a>
+   <a href="story-chapter.html?chapter=falling-skies"><span>02</span><strong>Falling Skies</strong><small>Aircraft investigation</small></a>
+   <a href="story-chapter.html?chapter=batya"><span>03</span><strong>Batya</strong><small>Bogatyr squad investigation</small></a>
+   <a href="story-chapter.html?chapter=the-unheard"><span>04</span><strong>The Unheard</strong><small>Blue Ice and TerraGroup records</small></a>
+   <a href="story-chapter.html?chapter=blue-fire"><span>05</span><strong>Blue Fire</strong><small>Product 1156</small></a>
+   <a href="story-chapter.html?chapter=they-are-already-here"><span>06</span><strong>They Are Already Here</strong><small>Eye of the World / ARRS</small></a>
+   <a href="story-chapter.html?chapter=accidental-witness"><span>07</span><strong>Accidental Witness</strong><small>Kozlov investigation</small></a>
+   <a href="story-chapter.html?chapter=the-labyrinth"><span>08</span><strong>The Labyrinth</strong><small>Underground facility</small></a>
+   <a href="story-chapter.html?chapter=the-ticket"><span>09</span><strong>The Ticket</strong><small>Escape and ending branch</small></a>
+   <a href="story-chapter.html?chapter=boreas"><span>10</span><strong>Boreas</strong><small>Icebreaker archive recovery</small></a>
+  </div>
+  <div class="story-hub-subheading">THE TICKET — ENDING WALKTHROUGHS</div>
+  <div class="story-ending-grid">
+   <a href="main-story.html#survivor"><strong>Survivor</strong><small>And Survived</small></a>
+   <a href="main-story.html#savior"><strong>Savior</strong><small>For Humanity</small></a>
+   <a href="main-story.html#fallen"><strong>Fallen</strong><small>To Fall in the Darkness</small></a>
+   <a href="main-story.html#debtor"><strong>Debtor</strong><small>But You Didn't Escape From Yourself</small></a>
+  </div>
+ </section>
  <div class="results-head"><h2>QUESTS BY MAP</h2><span id="groupCount">Waiting for data</span></div>
  <section id="questResults" aria-live="polite"><div class="empty"><strong>LOADING QUESTS</strong>Connecting to the Tarkov game-data feed…</div></section>
 </main>
