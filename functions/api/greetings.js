@@ -1,9 +1,7 @@
 const KEY = "latest";
 const LIMIT = 20;
 
-// Normalise common number substitutions and punctuation so simple attempts to
-// disguise profanity are still caught. Keep matching whole words to reduce
-// accidental blocks of ordinary usernames.
+// Whole-word checks help avoid blocking harmless usernames accidentally.
 const BLOCKED_WORDS = [
   "fuck", "shit", "bitch", "bastard", "asshole", "arsehole", "dickhead",
   "motherfucker", "cunt", "twat", "wanker", "prick", "piss off",
@@ -13,16 +11,14 @@ const BLOCKED_WORDS = [
 function containsBlockedLanguage(value) {
   const normalised = value.toLowerCase()
     .normalize("NFKD")
-    .replace(/[0-9]/g, digit => ({ "0":"o", "1":"i", "3":"e", "4":"a", "5":"s", "7":"t", "@":"a", "$":"s" })[digit] || digit)
+    .replace(/[013457@$]/g, char => ({
+      "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s"
+    })[char])
     .replace(/[^a-z]+/g, " ")
-    .replace(/(.)\\1{2,}/g, "$1$1")
+    .replace(/([a-z])\\1{2,}/g, "$1$1")
     .trim();
-  return BLOCKED_WORDS.some(word => {
-    const target = word.replace(/[^a-z]+/g, " ");
-    const escaped = target.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\const LIMIT = 20;
-");
-    return new RegExp("(^| )" + escaped + "( |$)").test(normalised);
-  });
+  const padded = " " + normalised + " ";
+  return BLOCKED_WORDS.some(word => padded.includes(" " + word + " "));
 }
 
 function json(data, status = 200) {
@@ -59,20 +55,20 @@ export async function onRequestPost({ request, env }) {
   }
 
   const username = typeof body?.username === "string"
-    ? body.username.replace(/[\u0000-\u001f\u007f]/g, "").trim()
+    ? body.username.replace(/[\\u0000-\\u001f\\u007f]/g, "").trim()
     : "";
 
   if (!username || [...username].length > 24) {
     return json({ error: "Enter a username between 1 and 24 characters." }, 400);
   }
+  if (containsBlockedLanguage(username)) {
+    return json({ error: "Please choose a different username. Profanity and abusive language are not allowed." }, 400);
+  }
 
   try {
     const existing = await env.GREETINGS.get(KEY, "json");
     const greetings = Array.isArray(existing) ? existing : [];
-    greetings.unshift({
-      username,
-      createdAt: new Date().toISOString()
-    });
+    greetings.unshift({ username, createdAt: new Date().toISOString() });
     const latest = greetings.slice(0, LIMIT);
     await env.GREETINGS.put(KEY, JSON.stringify(latest));
     return json({ greetings: latest });
