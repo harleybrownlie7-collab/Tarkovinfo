@@ -83,7 +83,8 @@ const verifiedImageOverrides={
 };
 let fullImageCandidates=new Map(),shortImageCandidates=new Map();
 function itemChip(name){
- const n=clean(name), wanted=norm(aliases[n.toLowerCase()]||n);\n const verifiedOverride=verifiedImageOverrides[n.toLowerCase()];
+ const n=clean(name), wanted=norm(aliases[n.toLowerCase()]||n);
+ const verifiedOverride=verifiedImageOverrides[n.toLowerCase()];
  const full=fullImageCandidates.get(wanted);
  let url=verifiedOverride||(full&&full.size===1?[...full][0]:'');
  if(!url){const short=shortImageCandidates.get(wanted);if(short&&short.size===1)url=[...short][0];}
@@ -116,36 +117,37 @@ search.addEventListener('input',render);mode.addEventListener('change',render);s
 async function loadImages(){
  const status=message=>{count.textContent=R.length+' recipes loaded · '+message;};
  try{
-  status('verifying exact item names…');
-  const response=await fetch('https://json.tarkov.dev/pve/items',{cache:'no-cache',headers:{Accept:'application/json'}});
-  if(!response.ok)throw new Error('pve/items returned HTTP '+response.status);
-  const json=await response.json(),data=json&&json.data?json.data:json;
-  if(Array.isArray(json.translations)&&json.translations.length){
-   const tr=await fetch('https://json.tarkov.dev/pve/items_en',{cache:'no-cache',headers:{Accept:'application/json'}});
-   if(tr.ok){
-    const translated=await tr.json(),dictionary=translated&&translated.data?translated.data:translated;
-    const apply=value=>{
-     if(Array.isArray(value)){for(let i=0;i<value.length;i++)value[i]=apply(value[i]);return value;}
-     if(value&&typeof value==='object'){for(const key of Object.keys(value))value[key]=apply(value[key]);return value;}
-     return typeof value==='string'&&Object.prototype.hasOwnProperty.call(dictionary,value)?dictionary[value]:value;
-    };apply(data);
-   }
+  status('loading TarkovInfo item catalogue…');
+  const response=await fetch('/api/item-images',{cache:'no-store',headers:{Accept:'application/json'}});
+  if(!response.ok)throw new Error('TarkovInfo item catalogue HTTP '+response.status);
+  const payload=await response.json();
+  if(!Array.isArray(payload.items)||!payload.items.length)throw new Error(payload.error||'Item catalogue returned no records');
+  const full=new Map(),short=new Map();
+  const add=(map,label,url)=>{
+   if(!label||!url)return;
+   const key=norm(label);if(!key)return;
+   if(!map.has(key))map.set(key,new Set());
+   map.get(key).add(url);
+  };
+  for(const item of payload.items){
+   const url=item.image||(item.id?'https://assets.tarkov.dev/'+item.id+'-icon.webp':'');
+   add(full,item.name,url);add(full,item.normalizedName,url);add(short,item.shortName,url);
   }
-  const payload=data.items||{},records=Array.isArray(payload)?payload:Object.values(payload);
-  const add=(map,key,url)=>{if(!key||!url)return;const k=norm(key);if(!map.has(k))map.set(k,new Set());map.get(k).add(url);};
-  for(const item of records){
-   if(!item||typeof item!=='object')continue;
-   const url=item.gridImageLink||item.iconLink||item.imageLink||'';
-   if(!url)continue;
-   add(fullImageCandidates,item.name,url);add(fullImageCandidates,item.normalizedName,url);add(shortImageCandidates,item.shortName,url);
+  fullImageCandidates=full;shortImageCandidates=short;
+  const names=new Set();
+  for(const recipe of R)for(const side of [recipe[0],recipe[1]])for(const group of splitRecipeGroups(side))for(const label of group){
+   if(!/^(random|any)\s+(foods?|drinks?|items?)$/i.test(label))names.add(norm(aliases[label.toLowerCase()]||label));
   }
+  const exact=[...names].filter(key=>{const v=full.get(key);return v&&v.size===1;}).length;
+  const ambiguous=[...names].filter(key=>{const v=full.get(key);return v&&v.size>1;}).length;
+  const missing=[...names].filter(key=>{
+   const v=full.get(key);if(v&&v.size===1)return false;
+   const sv=short.get(key);return !(sv&&sv.size===1);
+  });
   render();
-  const uniqueFull=[...fullImageCandidates.values()].filter(x=>x.size===1).length;
-  const ambiguousFull=[...fullImageCandidates.values()].filter(x=>x.size>1).length;
-  const uniqueShort=[...shortImageCandidates.values()].filter(x=>x.size===1).length;
-  status(uniqueFull+' unique full-name matches · '+uniqueShort+' unique short-name matches · '+ambiguousFull+' ambiguous names');
-  console.info('Cultist recipe image verification',{records:records.length,uniqueFull,uniqueShort,ambiguousFull});
- }catch(e){console.error('Recipes image verification failed:',e);status('IMAGE VERIFICATION ERROR: '+e.message);}
+  status(exact+' exact images · '+missing.length+' names need matching');
+  console.info('Cultist recipe image audit',{catalogueItems:payload.count||payload.items.length,uniqueNames:names.size,exactMatches:exact,ambiguous,unmatched:missing});
+ }catch(e){console.error('Recipes image loading failed:',e);status('IMAGE LOAD ERROR: '+e.message);}
 }
 loadImages();
 })();
