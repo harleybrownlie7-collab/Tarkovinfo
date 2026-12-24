@@ -879,18 +879,24 @@ async function renderMap(index){
   }else if(floor.tilePath){
    floorLayer=L.tileLayer(floor.tilePath,{tileSize:cfg.tileSize||256,maxZoom:Math.max(7,cfg.maxZoom??6),maxNativeZoom:cfg.maxZoom??6,noWrap:true,opacity:1,keepBuffer:4});
   }
-  const markerLayer=markerFloorLayers.get(floor.name);
-  if(markerLayer){
-   floorLayer=floorLayer?L.layerGroup([floorLayer,markerLayer]):markerLayer;
-   handledMarkerFloors.add(floor.name);
-  }
+  // Floor artwork stays optional; its marker intelligence must not be
+  // hidden merely because a spawn belongs to a non-default floor.
   if(floorLayer){
    overlays[floor.name]=floorLayer;
    if(floor.show)floorLayer.addTo(map);
   }
+  const markerLayer=markerFloorLayers.get(floor.name);
+  if(markerLayer){
+   handledMarkerFloors.add(floor.name);
+   overlays["Markers · "+floor.name]=markerLayer;
+   markerLayer.addTo(map);
+  }
  }
  for(const [floorName,markerLayer] of markerFloorLayers){
-  if(!handledMarkerFloors.has(floorName))overlays["Markers · "+floorName]=markerLayer;
+  if(!handledMarkerFloors.has(floorName)){
+   overlays["Markers · "+floorName]=markerLayer;
+   markerLayer.addTo(map);
+  }
  }
  if(Object.keys(bases).length>1||Object.keys(overlays).length)L.control.layers(bases,overlays,{collapsed:true,position:"topright"}).addTo(map);
  L.control.scale({imperial:false,position:"bottomleft"}).addTo(map);
