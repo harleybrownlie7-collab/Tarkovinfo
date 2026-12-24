@@ -30,7 +30,7 @@ const R = [
 ["Mastichin figurine ×1","Voron's hideout key ×1 + Note with code word Voron ×1 + Raven ×1","66 min","All modes"],
 ["6-STEN-140-M military battery ×1","Old house toilet key ×1","66 min","All modes"],
 ["Domontovich ushanka hat ×1","Supply department director's office key ×1 + ZiD SP-81 signal pistol ×1 + Dan Jackiel whiskey ×1","66 min","All modes"],
-["Nut sack ×1","SSh-68 helmet + BOSS cap + Ushanka ×2 + Bomber beanie OR Kinda cowboy hat instead of one Ushanka","66 min","All modes"],
+["Nut Sack balaclava ×1","SSh-68 steel helmet ×1 + BOSS cap ×1 + Ushanka ear flap hat ×2 + Bomber beanie ×1 OR SSh-68 steel helmet ×1 + BOSS cap ×1 + Ushanka ear flap hat ×1 + Kinda cowboy hat ×1 + Bomber beanie ×1","66 min","All modes"],
 ["Christmas tree ornament (Red) ×1","Christmas tree ornament (Silver) ×1","66 min","All modes"],
 ["Christmas tree ornament (Silver) ×1","Christmas tree ornament (Violet) ×1","66 min","All modes"],
 ["Christmas tree ornament (Violet) ×1","Christmas tree ornament (Red) ×1","66 min","All modes"],
@@ -74,11 +74,30 @@ const R = [
 ["Secure container Gamma (Loui Peeton) ×1","Secure container Gamma (Loui Peeton) ×1","66 min","All modes","Repeatable"]
 ];
 const list=document.getElementById('recipes'),search=document.getElementById('search'),mode=document.getElementById('mode'),sort=document.getElementById('sort'),count=document.getElementById('count');
-const clean=s=>s.replace(/×\d+/g,'').replace(/\s+/g,' ').trim();
+const clean=s=>s.replace(/×\s*\d+/g,'').replace(/\s+/g,' ').trim();
+const norm=s=>clean(s).toLowerCase().normalize('NFKD').replace(/[’']/g,'').replace(/[^a-z0-9]/g,'');
+const aliases={'nut sack':'nut sack balaclava'};
 let imageMap=new Map();
-function itemChip(name){const n=clean(name);const id=[...imageMap.keys()].find(k=>k.toLowerCase()===n.toLowerCase())||[...imageMap.keys()].find(k=>k.toLowerCase().includes(n.toLowerCase())||n.toLowerCase().includes(k.toLowerCase()));const url=id?imageMap.get(id):'';return '<div class="item">'+(url?'<img loading="lazy" src="'+url+'" alt="" onerror="this.style.display=\'none\'">':'<img loading="lazy" src="https://assets.tarkov.dev/unknown-512.webp" alt="" onerror="this.style.display=\'none\'">')+'<span>'+n.replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</span></div>'}
+function itemChip(name){
+ const n=clean(name), wanted=norm(aliases[n.toLowerCase()]||n);
+ let url=imageMap.get(wanted);
+ if(!url){const hit=[...imageMap.entries()].find(([k])=>k===wanted||k.includes(wanted)||wanted.includes(k));if(hit)url=hit[1];}
+ const safe=n.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ return '<div class="item">'+(url?'<img loading="lazy" src="'+url+'" alt="'+safe+'" onerror="this.onerror=null;this.src=\'https://assets.tarkov.dev/unknown-512.webp\'">':'<img loading="lazy" src="https://assets.tarkov.dev/unknown-512.webp" alt="" onerror="this.style.display=\'none\'">')+'<span>'+safe+'</span></div>';
+}
 function render(){let rows=R.map((r,i)=>({r,i}));const q=search.value.trim().toLowerCase();if(q)rows=rows.filter(x=>x.r[0].toLowerCase().includes(q)||x.r[1].toLowerCase().includes(q));const m=mode.value;if(m==='pvp')rows=rows.filter(x=>x.r[3].toLowerCase().includes('pvp'));else if(m==='pve')rows=rows.filter(x=>x.r[3]==='All modes');else if(m==='repeatable')rows=rows.filter(x=>x.r[4]==='Repeatable');if(sort.value==='name')rows.sort((a,b)=>a.r[0].localeCompare(b.r[0]));if(sort.value==='timer')rows.sort((a,b)=>a.r[2].localeCompare(b.r[2]));count.textContent=rows.length+' recipes shown · '+R.length+' loaded';list.innerHTML=rows.length?rows.map(({r,i})=>'<article class="recipe"><div class="side"><span class="side-label">SACRIFICE</span><div class="items">'+r[0].split(' + ').map(itemChip).join('')+'</div><div class="meta">'+r[2]+' sacrifice time <span class="tag">'+r[3]+'</span>'+(r[4]?'<span class="tag">'+r[4]+'</span>':'')+'</div></div><div class="arrow">→</div><div class="side"><span class="side-label">REWARD / OUTCOME</span><div class="items">'+r[1].split(' + ').map(itemChip).join('')+'</div></div></article>').join(''):'<div class="empty">No recipes match this search.</div>'}
 search.addEventListener('input',render);mode.addEventListener('change',render);sort.addEventListener('change',render);render();
-async function loadImages(){try{const query='query { items(lang: en) { name iconLink } }';const response=await fetch('https://api.tarkov.dev/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query})});if(!response.ok)throw new Error('Item image API unavailable');const data=await response.json();for(const item of data.data?.items||[])if(item.name&&item.iconLink)imageMap.set(item.name,item.iconLink);render()}catch(e){console.warn('Tarkov.dev item images could not be loaded:',e);}}
+async function loadImages(){try{
+  // The old Tarkov.dev GraphQL endpoint was retired in July 2026. Use its maintained JSON feed.
+  const response=await fetch('https://json.tarkov.dev/regular/items',{cache:'force-cache'});
+  if(!response.ok)throw new Error('Tarkov.dev item JSON unavailable ('+response.status+')');
+  const data=await response.json();
+  for(const item of (Array.isArray(data)?data:[])){
+    const url=item.iconLink||(item.id?'https://assets.tarkov.dev/'+item.id+'-icon.webp':'');
+    if(item.name&&url)imageMap.set(norm(item.name),url);
+    if(item.shortName&&url&&!imageMap.has(norm(item.shortName)))imageMap.set(norm(item.shortName),url);
+  }
+  render();
+}catch(e){console.warn('Tarkov.dev item images could not be loaded:',e);}}
 loadImages();
 })();
