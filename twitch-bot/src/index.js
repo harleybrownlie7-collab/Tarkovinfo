@@ -151,9 +151,45 @@ client.on("message", async (_channel, tags, message, self) => {
     return;
   }
 
-  if (/^!eft\s*$/i.test(text) || /^!help\s*$/i.test(text)) {
+  const infoMatch = text.match(/^!item\\s+(.+)$/i);
+  const ammoMatch = text.match(/^!ammo\\s+(.+)$/i);
+  if (infoMatch || ammoMatch) {
+    if (!limitedReply(user, infoMatch ? "item" : "ammo")) return;
+    try {
+      const items = await loadItems();
+      const item = findItem(items, (infoMatch || ammoMatch)[1]);
+      if (!item) {
+        client.say(_channel, "Couldn't find that item in the TarkovInfo catalogue. Try a shorter name.");
+      } else if (ammoMatch) {
+        const p = item.properties || {};
+        const fields = [
+          p.caliber ? String(p.caliber) : null,
+          p.damage != null ? `${p.damage} damage` : null,
+          p.penetrationPower != null ? `${p.penetrationPower} pen` : null,
+          p.armorDamage != null ? `${p.armorDamage}% armour damage` : null
+        ].filter(Boolean);
+        client.say(_channel, fields.length
+          ? `${itemName(item)}: ${fields.join(" | ")} — TarkovInfo`
+          : `${itemName(item)}: ammo stats aren't available in this feed.`);
+      } else {
+        const details = [
+          item.category || item.types?.[0] || null,
+          item.weight != null ? `${item.weight} kg` : null,
+          item.basePrice ? `base ${rubles(item.basePrice)}` : null,
+          itemPrice(item) ? `flea ${rubles(itemPrice(item))}` : null
+        ].filter(Boolean);
+        client.say(_channel, `${itemName(item)}: ${details.join(" | ") || "catalogue entry found"} — TarkovInfo`);
+      }
+    } catch (error) {
+      console.error("Tarkov item lookup failed:", error);
+      client.say(_channel, "TarkovInfo's item terminal is unavailable just now. Try again shortly.");
+    }
+    return;
+  }
+
+  if (/^!eft\\s*$/i.test(text) || /^!help\\s*$/i.test(text)) {
     if (limitedReply(user, "help")) {
-      client.say(_channel, "Commands: !price <item> | !eft — Tarkov prices powered by TarkovInfo. Don't blame me for your hideout spending. 🤡");
+      client.say(_channel, "Commands: !price <item> | !item <item> | !ammo <round> | !eft — powered by TarkovInfo. Don't blame me for your hideout spending. 🤡");
     }
     return;
   }
