@@ -102,6 +102,26 @@ export async function onRequest({ request }) {
     }
   }
 
+  if (request.method === "GET" && path === "/api/flea/maps") {
+    const mode = url.searchParams.get("mode") || "";
+    if (!MODES.has(mode)) {
+      return json({ ok: false, error: "A valid game mode is required." }, 400, {
+        "Cache-Control": "no-store"
+      });
+    }
+    try {
+      const payload = await upstreamJson(mode + "/maps");
+      return json(payload, 200, {
+        "Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=600"
+      });
+    } catch (error) {
+      return json({
+        ok: false,
+        error: safeText(error?.message || error, 300)
+      }, 502, { "Cache-Control": "public, max-age=30, s-maxage=30" });
+    }
+  }
+
   if (request.method === "GET" && path === "/api/flea/history") {
     const mode = url.searchParams.get("mode") || "";
     const itemId = safeText(url.searchParams.get("itemId"), 100);
