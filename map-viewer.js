@@ -830,7 +830,20 @@ async function renderMap(index){
  const overlays={},record=liveMapDataForViewer(key);
  let markerCounts=null;
  const staticBossData=await loadStaticBossSpawnData();
- markerCounts=addLiveMarkers(record||{name:selected.name,normalizedName:key,spawns:[],bosses:[],extracts:[],transits:[],lootContainers:[],locks:[],quests:[],hazards:[],switches:[],btrStops:[],stationaryWeapons:[]},overlays,cfg,staticBossData.maps?.[staticBossMapKey(key)]||[]);
+ const staticBossMarkers=(staticBossData.maps?.[staticBossMapKey(key)]||[]).filter(marker=>{
+  const variant=mapDataToken(record?.name||record?.normalizedName||"");
+  const boss=mapDataToken(marker.bossName||"");
+  if(key==="factory"){
+   if(variant==="factory")return boss!=="cultistpriest";
+   if(variant==="nightfactory")return boss!=="";
+  }
+  if(key==="ground-zero"){
+   if(variant==="groundzero")return false;
+   if(variant==="groundzero21"||variant==="groundzero21plus")return boss.includes("cultist");
+  }
+  return true;
+ });
+ markerCounts=addLiveMarkers(record||{name:selected.name,normalizedName:key,spawns:[],bosses:[],extracts:[],transits:[],lootContainers:[],locks:[],quests:[],hazards:[],switches:[],btrStops:[],stationaryWeapons:[]},overlays,cfg,staticBossMarkers);
  const markerFloorLayers=overlays.__markerFloorLayers||new Map();
  if(markerCounts){
   const total=Object.values(markerCounts).reduce((sum,count)=>sum+count,0);
