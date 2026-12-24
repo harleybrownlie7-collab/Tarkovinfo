@@ -705,7 +705,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord,staticBossMarkers=[]){
   const extractName=readableMapLabel([extract.name,extract.shortName,extract.description,extract.label,extract.normalizedName],"Extract");
   const switchNames=switches.map(item=>readableMapLabel([item?.name,item?.shortName,item?.label,item?.id],"")).filter(Boolean);
   const locationName=readableMapLabel([extract.zoneName,extract.locationName,extract.area?.name,extract.zone?.name,extract.description],"");
-  const detail=[faction==="unknown"?"FACTION NOT PROVIDED":faction.toUpperCase(),locationName,switchNames.length?"Switch: "+switchNames.join(", "):"",extract.transferItem?"Required item":"",variantLabel(extract)?"MAP VARIANT: "+variantLabel(extract):""].filter(Boolean).join(" · ");
+  const transfer=extract.transferItem;const transferName=typeof transfer?.item==="string"?transfer.item:(transfer?.item?.name||transfer?.item?.shortName||"");const requirements=recordsOf(extract.requirements).map(item=>typeof item==="string"?item:(item?.description||item?.name||item?.type||"")).filter(Boolean);const detail=[faction==="unknown"?"FACTION NOT PROVIDED":faction.toUpperCase(),locationName,switchNames.length?"Switch: "+switchNames.join(", "):"",transfer?"Required item"+(transferName?": "+transferName:"")+(transfer.count>1?" ×"+transfer.count:""):"",extract.needsPower?"Power required":"",...requirements,variantLabel(extract)?"MAP VARIANT: "+variantLabel(extract):""].filter(Boolean).join(" · ");
   popupMarker(markerGroup("extract",extract.position),extract.position,color,extractName,detail,9);
  }
 
