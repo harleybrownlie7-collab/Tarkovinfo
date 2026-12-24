@@ -157,7 +157,7 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   <select class="control-select" id="questMap"><option value="">All maps</option></select>
   <select class="control-select" id="questTrader"><option value="">All traders</option></select>
   <select class="control-select" id="questFilter">
-   <option value="all">All quests</option><option value="kappa">Kappa required</option><option value="lightkeeper">Lightkeeper required</option><option value="outstanding">Outstanding</option><option value="completed">Completed</option>
+   <option value="all">All quests</option><optgroup label="Main story chapters"><option value="chapter:tour">Tour</option><option value="chapter:falling-skies">Falling Skies</option><option value="chapter:batya">Batya</option><option value="chapter:the-unheard">The Unheard</option><option value="chapter:blue-fire">Blue Fire</option><option value="chapter:they-are-already-here">They Are Already Here</option><option value="chapter:accidental-witness">Accidental Witness</option><option value="chapter:the-labyrinth">The Labyrinth</option><option value="chapter:the-ticket">The Ticket</option><option value="chapter:boreas">Boreas</option></optgroup><option value="kappa">Kappa required</option><option value="lightkeeper">Lightkeeper required</option><option value="outstanding">Outstanding</option><option value="completed">Completed</option>
   </select>
   <button class="action-button" id="refreshButton" type="button">REFRESH QUEST DATABASE</button>
  </section>
@@ -486,6 +486,7 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   const filter=el("questFilter").value;
   const tasks=state.tasks.filter(task=>{
    const maps=questMaps(task),key=taskKey(task),done=state.completed.has(key);
+   if(filter.startsWith("chapter:")&&task.id!=="story-"+filter.slice(8))return false;
    if(selectedMap&&!maps.includes(selectedMap))return false;
    if(selectedTrader&&traderId(task)!==selectedTrader&&traderName(task)!==selectedTrader)return false;
    if(filter==="kappa"&&!isKappa(task))return false;
