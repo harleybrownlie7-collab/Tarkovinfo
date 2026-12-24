@@ -127,10 +127,18 @@ function bossRows(mapData) {
       const rawId = typeof boss === "string"
         ? boss
         : boss?.normalizedName || boss?.id || spawn.BossName || spawn.bossName || spawn.id;
-      if (!rawId || /^pmc(BEAR|USEC)$/i.test(String(rawId))) continue;
-      const name = (typeof boss === "object" ? boss?.name : null) ||
+      const identityText = [
+        rawId, spawn.name, spawn.normalizedName,
+        typeof boss === "object" ? boss?.name : boss,
+        typeof boss === "object" ? boss?.normalizedName : ""
+      ].filter(Boolean).join(" ");
+      if (!rawId || /pmc(?:bear|usec)/i.test(identityText)) continue;
+      const candidateName = (typeof boss === "object" ? boss?.name : null) ||
         knownBossNames[rawId] || spawn.name || spawn.normalizedName ||
-        mapData.mobs?.[rawId]?.name || String(rawId).replace(/^boss/, "").replace(/([a-z])([A-Z])/g, "$1 $2");
+        mapData.mobs?.[rawId]?.name ||
+        String(rawId).replace(/^boss/, "").replace(/([a-z])([A-Z])/g, "$1 $2");
+      const name = String(candidateName).trim();
+      if (!name || /pmc(?:bear|usec)/i.test(name)) continue;
       const rawZones = spawn.spawnLocations || spawn.locations || spawn.BossZone || spawn.bossZone || [];
       const zones = (Array.isArray(rawZones) ? rawZones : String(rawZones).split(","))
         .map(x => typeof x === "string" ? x.trim() : x?.name || x?.spawnName || x?.spawnKey || x?.zoneName)
