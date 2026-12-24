@@ -85,6 +85,8 @@ const aliases={
  'tt-33 7.62x25 tt pistol (golden)':'tokarev tt-33 7.62x25 tt pistol (golden)'
 };
 const verifiedImageOverrides={
+ 'secure container gamma (the unheard edition)':'https://assets.tarkov.dev/5857a8bc2459772bad15db29-icon.webp',
+ 'secure container gamma (edge of darkness edition)':'https://assets.tarkov.dev/5857a8bc2459772bad15db29-icon.webp',
  'sacred amulet':'https://assets.tarkov.dev/64d0b40fbe2eed70e254e2d4-icon.webp',
  'pmc origins figurine':'https://assets.tarkov.dev/6841b6b674a3c16f5e03d653-icon.webp',
  'tt-33 7.62x25 tt pistol (golden)':'https://assets.tarkov.dev/5b3b713c5acfc4330140bd8d-icon.webp'
