@@ -68,41 +68,8 @@
     nav.appendChild(install);
   }
 
-  // Compact five-destination dock for thumb-friendly mobile navigation.
-  if (mobileViewport && !document.getElementById('ti-mobile-dock')) {
-    const dock = document.createElement('nav');
-    dock.id = 'ti-mobile-dock';
-    dock.setAttribute('aria-label', 'Quick navigation');
-    const destinations = [
-      ['index.html', 'HOME'],
-      ['maps.html', 'MAPS'],
-      ['quests.html', 'QUESTS'],
-      ['flea.html', 'FLEA'],
-      ['recipes.html', 'RECIPES']
-    ];
-    const current = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
-    destinations.forEach(([href, label]) => {
-      const link = document.createElement('a');
-      link.href = href;
-      link.textContent = label;
-      if (current === href) {
-        link.setAttribute('aria-current', 'page');
-        link.classList.add('active');
-      }
-      dock.appendChild(link);
-    });
-    const more = document.createElement('button');
-    more.type = 'button';
-    more.textContent = 'MORE';
-    more.setAttribute('aria-label', 'Open full site navigation');
-    more.addEventListener('click', () => {
-      apply(true);
-      apply(false);
-      nav.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-    dock.appendChild(more);
-    document.body.appendChild(dock);
-  }
+  // Mobile uses the collapsible header navigation only; no fixed bottom tab dock.
+  document.getElementById('ti-mobile-dock')?.remove();
 
   apply(collapsed);
 })();
