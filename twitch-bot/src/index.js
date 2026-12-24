@@ -162,7 +162,10 @@ function itemById(items, id) {
 }
 
 function mapNameMatches(map, query) {
-  return clean(map.name || map.id).toLowerCase().includes(query.toLowerCase());
+  const q = clean(query).toLowerCase().replace(/[^a-z0-9]/g, "");
+  return [map.name, map.normalizedName, map.id, map.nameId]
+    .filter(Boolean)
+    .some(value => clean(value).toLowerCase().replace(/[^a-z0-9]/g, "").includes(q));
 }
 
 function pct(value) {
@@ -235,7 +238,7 @@ async function mapReply(query) {
       return (typeof b === "object" ? b.name || b.normalizedName : b) || spawn.name || spawn.bossName;
     }).filter(Boolean);
   const extracts = listValues(map.extracts).map(extract => extract.name).filter(Boolean);
-  return `${map.name || map.id}: ${extracts.length} extracts${extracts.length ? " (" + extracts.slice(0, 4).join(", ") + ")" : ""}; ${bosses.length} boss entries${bosses.length ? " (" + [...new Set(bosses)].slice(0, 4).join(", ") + ")" : ""}. — TarkovInfo`;
+  return `${map.name || map.normalizedName || map.id}: ${extracts.length} extracts${extracts.length ? " (" + extracts.slice(0, 4).join(", ") + ")" : ""}; ${bosses.length} boss entries${bosses.length ? " (" + [...new Set(bosses)].slice(0, 4).join(", ") + ")" : ""}. — TarkovInfo`;
 }
 
 async function extractReply(query) {
