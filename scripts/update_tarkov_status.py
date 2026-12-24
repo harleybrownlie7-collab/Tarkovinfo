@@ -32,7 +32,7 @@ def main():
         candidates = []
         for item in news:
             title = item.get("title") or ""
-            match = re.search(r"\\bPatch\\s+(\\d+(?:\\.\\d+)+)\\b", title, re.I)
+            match = re.search(r"\bPatch\s+(\d+(?:\.\d+)+)\b", title, re.I)
             if match:
                 candidates.append((version_tuple(match.group(1)), match.group(1), int(item.get("date") or 0)))
         if candidates:
@@ -56,11 +56,11 @@ def main():
 
     for post in posts:
         text = post.get("text") or ""
-        normalized = re.sub(r"\\s+", " ", text).lower()
+        normalized = re.sub(r"\s+", " ", text).lower()
         # Only switch to active when an official account explicitly says the season is live/started.
         if ("untarcontrol" in normalized or "untar control" in normalized) and re.search(
-            r"\\b(season\\s*2|second season)\\b.{0,100}\\b(live|started|launched|underway)\\b|"
-            r"\\b(live|started|launched|underway)\\b.{0,100}\\b(season\\s*2|untarcontrol|untar control)\\b",
+            r"\b(season\s*2|second season)\b.{0,100}\b(live|started|launched|underway)\b|"
+            r"\b(live|started|launched|underway)\b.{0,100}\b(season\s*2|untarcontrol|untar control)\b",
             normalized,
         ):
             if status.get("season_state") != "active":
@@ -74,7 +74,7 @@ def main():
 
     if changed:
         status["updated_at"] = datetime.now(timezone.utc).isoformat()
-        STATUS.write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        STATUS.write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print("Homepage Tarkov status updated.")
     else:
         print("No new official build or season status; cached values retained.")
