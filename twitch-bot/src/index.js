@@ -377,7 +377,7 @@ client.on("message", async (_channel, tags, message, self) => {
     return;
   }
 
-  const knowledgeMatch = text.match(/^!(boss|key|map|extract|bestammo)\\s*(.*)$/i);
+  const knowledgeMatch = text.match(/^!(boss|key|map|extract|bestammo|weapon)\s*(.*)$/i);
   if (knowledgeMatch) {
     const command = knowledgeMatch[1].toLowerCase();
     const query = knowledgeMatch[2].trim();
