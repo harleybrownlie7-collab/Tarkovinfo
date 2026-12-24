@@ -90,7 +90,7 @@ function itemChip(name){
  }
  const safe=n.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
  const thumb=url
-  ?'<img loading="lazy" src="'+url+'" alt="'+safe+'" onerror="this.onerror=null;this.closest(\\'.item\\').classList.add(\\'image-missing\\');this.remove()">'
+  ?'<img loading="lazy" src="'+url+'" alt="'+safe+'" onerror="this.onerror=null;this.parentElement.classList.add('image-missing');this.remove()">'
   :'<span class="image-placeholder" aria-label="Image not matched">?</span>';
  return '<div class="item">'+thumb+'<span>'+safe+'</span></div>';
 }
