@@ -512,6 +512,7 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
    }
   }
   const mapOrder=state.maps.map(map=>map.name).filter(name=>groups.has(name));
+  if(groups.has("Main Story"))mapOrder.push("Main Story");
   if(groups.has("No map specified"))mapOrder.push("No map specified");
   const groupHtml=mapOrder.map(mapName=>{
    const rows=groups.get(mapName);
