@@ -51,9 +51,11 @@ def normalise(payload, source):
     return {str(k):v for k,v in obj.items()}
 
 TRADER_NAMES={"54cb50c76803fa8b248b4571":"Prapor","54cb57776803fa99248b456e":"Therapist","579dc571d53a0658a154fbec":"Fence","58330581ace78e27b8b10cee":"Skier","5935c25fb3acc3127c3d8cd9":"Peacekeeper","5a7c2eca46aef81a7ca2145d":"Mechanic","5ac3b934156ae10c4430e83c":"Ragman","5c0647fdd443bc2504c2d371":"Jaeger"}
+MAP_NAMES={"56f40101d2720b2a4d8b45d6":"Customs","5704e3c2d2720bac5b8b4567":"Woods","5704e4dad2720bb55b8b4567":"Lighthouse","5704e554d2720bac5b8b456e":"Shoreline","5704e5fad2720bc05b8b4567":"Reserve","5714dbc024597771384a510d":"Interchange","5714dc692459777137212e12":"Streets of Tarkov","5b0fc42d86f7744a585f9105":"The Lab","653e6760052c01c1c805532f":"Ground Zero","6733700029c367a3d40b02af":"The Labyrinth"}
 
 def display_name(source,key,obj,translations=None):
     if source=="traders" and str(key) in TRADER_NAMES: return TRADER_NAMES[str(key)]
+    if source=="maps" and str(key) in MAP_NAMES: return MAP_NAMES[str(key)]
     if isinstance(obj,dict):
         for field in ("name","shortName","nickname","mapName","title"):
             value=obj.get(field)
