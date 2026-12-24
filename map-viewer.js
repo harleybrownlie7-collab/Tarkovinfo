@@ -449,6 +449,10 @@ function addLiveMarkers(record,overlays,mapConfigRecord,staticBossMarkers=[]){
   return floorMarkerGroups.get(floorName);
  };
  const markerGroup=(type,position,entries=[])=>{
+  // Keep extraction points visible across every floor. Floor-specific map
+  // overlays are optional and hidden by default; grouping exits with those
+  // overlays made valid exits look missing until a user opened that floor.
+  if(type==="extract")return groups.extract;
   const floorName=mapMarkerFloorName(record,position,mapConfigRecord,entries,type);
   if(!floorName)return groups[type];
   return getFloorGroups(floorName)[type]||groups[type];
