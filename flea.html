@@ -51,7 +51,7 @@
 </section>
 <div class="market-layout">
 <section class="panel"><div class="panel-head"><h2>FLEA MARKET LISTINGS</h2><small id="resultCount">0 items</small></div>
-<div class="table-wrap"><table class="market-table"><thead><tr><th>ITEM</th><th>LOWEST PRICE</th><th>24H AVG</th><th>24H CHANGE</th><th>₽ / SLOT</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">Loading market data…</td></tr></tbody></table></div>
+<div class="table-wrap"><table class="market-table"><thead><tr><th>ITEM</th><th>LOWEST PRICE</th><th>24H AVG</th><th>48H CHANGE</th><th>₽ / SLOT</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">Loading market data…</td></tr></tbody></table></div>
 <div class="panel-head"><small>Showing up to 250 matching items · Select an item to inspect price history</small></div></section>
 <aside style="display:grid;gap:14px">
 <section class="panel"><div class="panel-head"><h2>ITEM INTELLIGENCE</h2><small id="detailMode">PvE</small></div><div id="detail" class="detail"><div class="detail-empty">Select an item from the market list to view its price history and item statistics.</div></div></section>
@@ -101,25 +101,6 @@ function translationDictionary(payload){const data=payload?.data??payload;return
 function translationValue(value,dictionary,fallback){if(typeof value!=="string"||!value)return fallback;const translated=dictionary[value];if(typeof translated==="string"&&translated.trim())return translated.trim();return fallback}
 function readableSlug(value){return String(value||"").replace(/[-_]+/g," ").replace(/(^| )([a-z])/g,(_,space,char)=>space+char.toUpperCase()).trim()}
 function normalizeItem(item,dictionary){const id=item.id||item.bsgId||"";const fallback=readableSlug(item.normalizedName)||"Unknown item";const name=translationValue(item.name,dictionary,fallback);const shortName=translationValue(item.shortName,dictionary,name);return {...item,id,name,shortName,displayName:name,displayShortName:shortName}}
-async function load24hAnalysis(){
- try{
-  const response=await fetch("/api/flea/analysis?mode="+encodeURIComponent(state.mode),{cache:"no-store"});
-  if(!response.ok)throw new Error("24-hour analysis API returned HTTP "+response.status);
-  const payload=await response.json();
-  if(!payload||payload.ok!==true||!Array.isArray(payload.items))throw new Error("24-hour analysis returned invalid data");
-  const byId=new Map(payload.items.map(item=>[String(item.id),item]));
-  state.items.forEach(item=>{const match=byId.get(String(item.id||item.bsgId||""));item.change24hPercent=match?Number(match.change24hPercent):null;item.previous24hPrice=match?Number(match.priorPrice):null;item.comparisonHours=match?Number(match.comparisonHours):0;});
-  state.analysisCompared=Number(payload.compared)||0;
-  state.analysisFullDay=payload.fullDayAvailable===true;
-  state.analysisWindowLabel=state.analysisFullDay?"24-hour change":"Live feed movement · 48h fallback";
-  document.querySelectorAll("[data-analysis-window]").forEach(el=>el.textContent=state.analysisWindowLabel);
- }catch(error){
-  console.warn("24-hour market analysis unavailable:",error);
-  state.items.forEach(item=>{item.change24hPercent=null;item.previous24hPrice=null;});
-  state.analysisCompared=0;state.analysisFullDay=false;state.analysisWindowLabel="Live feed movement · 48h fallback";
-  document.querySelectorAll("[data-analysis-window]").forEach(el=>el.textContent=state.analysisWindowLabel);
- }
-}
 async function loadMarket(){
  if(state.loading)return;state.loading=true;const request=++state.request;state.mode=$("mode").value;
  $("refresh").disabled=true;$("refresh").textContent="LOADING…";$("detailMode").textContent=labelMode(state.mode);
@@ -129,7 +110,9 @@ async function loadMarket(){
   if(request!==state.request)return;
   const raw=unwrapCollection(payload),dictionary=translationDictionary(englishPayload);
   state.items=values(raw).filter(item=>item&&typeof item==="object").map(item=>normalizeItem(item,dictionary)).filter(item=>item.displayName!=="Unknown item");
-  await load24hAnalysis();
+  state.analysisFullDay=false;
+  state.analysisWindowLabel="Tarkov.dev live feed · 48h movement";
+  document.querySelectorAll("[data-analysis-window]").forEach(el=>el.textContent=state.analysisWindowLabel);
   if(request!==state.request)return;
   state.lastUpdated=new Date();if(requestedItem&&!$("search").value)$("search").value=requestedItem;render();
   $("updated").textContent="Last feed refresh · "+state.lastUpdated.toLocaleTimeString();
@@ -163,10 +146,10 @@ function render(){
   return '<tr><td><button class="row-button" data-item="'+esc(item.id||item.normalizedName||item.name)+'"><span class="item-cell">'+(img?'<img loading="lazy" src="'+esc(img)+'" alt="">':'<span style="width:38px;height:38px;display:block"></span>')+'<span><span class="item-name">'+esc(item.displayName||item.displayShortName||readableSlug(item.normalizedName))+'</span></span></span></button></td><td class="price">'+(available?money(price):'<span class="unavailable-tag">NOT ON FLEA</span>')+'</td><td>'+money(avg)+'</td><td class="'+changeClass(change)+'">'+pct(change)+'</td><td>'+money(price?price/slots(item):null)+'</td></tr>';
  }).join("")||'<tr><td colspan="5" class="empty">No items match this search.</td></tr>';
  const fallerList=fallers.slice(0,5),slotLeaders=tradable.filter(item=>itemPrice(item)!==null).sort((a,b)=>(itemPrice(b)/slots(b))-(itemPrice(a)/slots(a))).slice(0,5);
- const analysisRows=(items,metric)=>items.length?items.map(item=>{const metricValue=metric==="change"?pct(itemChange(item)):money(itemPrice(item)/slots(item));const sub=metric==="change"?"Now "+money(itemPrice(item))+" · "+(state.analysisFullDay?"24h comparison":(Number(item.comparisonHours)||0).toFixed(1)+"h tracked"):"Item size · "+slots(item)+" slot"+(slots(item)===1?"":"s");return '<div class="analysis-row"><div class="analysis-item">'+(imageUrl(item)?'<img loading="lazy" src="'+esc(imageUrl(item))+'" alt="">':'')+'<div><strong>'+esc(item.displayName||item.displayShortName||"Unknown item")+'</strong><small>'+sub+'</small></div></div><span class="analysis-value '+(metric==="change"?changeClass(itemChange(item)):"")+'">'+metricValue+'</span></div>'}).join(""):'<div class="empty">Collecting 24-hour price history…</div>';
+ const analysisRows=(items,metric)=>items.length?items.map(item=>{const metricValue=metric==="change"?pct(itemChange(item)):money(itemPrice(item)/slots(item));const sub=metric==="change"?"Now "+money(itemPrice(item))+" · "+(state.analysisFullDay?"24h comparison":"Tarkov.dev 48h feed comparison"):"Item size · "+slots(item)+" slot"+(slots(item)===1?"":"s");return '<div class="analysis-row"><div class="analysis-item">'+(imageUrl(item)?'<img loading="lazy" src="'+esc(imageUrl(item))+'" alt="">':'')+'<div><strong>'+esc(item.displayName||item.displayShortName||"Unknown item")+'</strong><small>'+sub+'</small></div></div><span class="analysis-value '+(metric==="change"?changeClass(itemChange(item)):"")+'">'+metricValue+'</span></div>'}).join(""):'<div class="empty">Collecting 24-hour price history…</div>';
  $("analysisFallers").innerHTML=analysisRows(fallerList,"change");
  $("analysisSlots").innerHTML=analysisRows(slotLeaders,"slot");
- $("movers").innerHTML=risers.length?risers.slice(0,5).map(item=>'<div class="mover"><div class="mover-item">'+(imageUrl(item)?'<img loading="lazy" src="'+esc(imageUrl(item))+'" alt="'+esc(item.displayName||"")+'">':'<span style="width:42px;height:42px;flex:0 0 42px"></span>')+'<div class="mover-copy"><strong>'+esc(item.displayName||item.displayShortName||"Unknown item")+'</strong><small>From '+money(previousPrice(item))+' → Now '+money(itemPrice(item))+' · compared with the previous saved price</small></div></div><b class="'+changeClass(itemChange(item))+'">'+pct(itemChange(item))+'</b></div>').join(""):'<div class="empty">Building 24-hour price baseline…</div>';
+ $("movers").innerHTML=risers.length?risers.slice(0,5).map(item=>'<div class="mover"><div class="mover-item">'+(imageUrl(item)?'<img loading="lazy" src="'+esc(imageUrl(item))+'" alt="'+esc(item.displayName||"")+'">':'<span style="width:42px;height:42px;flex:0 0 42px"></span>')+'<div class="mover-copy"><strong>'+esc(item.displayName||item.displayShortName||"Unknown item")+'</strong><small>From '+money(previousPrice(item))+' → Now '+money(itemPrice(item))+' · compared with Tarkov.dev's 48-hour feed movement</small></div></div><b class="'+changeClass(itemChange(item))+'">'+pct(itemChange(item))+'</b></div>').join(""):'<div class="empty">Building 24-hour price baseline…</div>';
 }
 function historyKey(item){return "tarkovinfo-flea-history:"+state.mode+":"+(item.id||item.bsgId||item.normalizedName||item.name)}
 function readHistory(item){try{return JSON.parse(localStorage.getItem(historyKey(item))||"[]")}catch{return []}}
@@ -174,7 +157,7 @@ function recordHistory(item){const price=itemPrice(item);if(!price)return;const 
 async function selectItem(item,loadHistory=true){
  state.selected=item;state.selectedHistoryDay=null;state.dailyHistory=[];recordHistory(item);state.history=readHistory(item).filter(point=>point.time>=Date.now()-7*24*60*60*1000);$("detail").innerHTML='<div class="detail-empty">Loading item intelligence…</div>';
  const img=imageUrl(item),price=itemPrice(item),avg=avgPrice(item),change=itemChange(item);
- $("detail").innerHTML='<div class="detail-top">'+(img?'<img src="'+esc(img)+'" alt="">':'')+'<div class="detail-heading"><div><h3>'+esc(item.displayName||item.displayShortName)+'</h3><small>'+esc(item.displayShortName||"Escape from Tarkov item")+'</small></div><button type="button" class="detail-close" id="closeDetail" aria-label="Close item details">✕ CLOSE</button></div></div><div class="detail-price">'+(hasMarket(item)?money(price):'NOT ON FLEA')+'</div><div class="detail-meta">'+(hasMarket(item)?'Lowest known market price · ':'This item is not currently listed on the · ')+labelMode(state.mode)+'</div><div class="detail-grid"><div class="detail-stat"><small>24H AVERAGE</small><strong>'+money(avg)+'</strong></div><div class="detail-stat"><small>24H CHANGE</small><strong class="'+changeClass(change)+'">'+pct(change)+'</strong></div><div class="detail-stat"><small>BASE VALUE</small><strong>'+money(item.basePrice)+'</strong></div><div class="detail-stat"><small>INVENTORY SIZE</small><strong>'+slots(item)+' slot'+(slots(item)===1?"":"s")+'</strong></div></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px"><strong style="font-size:11px;letter-spacing:1px;color:var(--accent)">PRICE HISTORY</strong><div class="history-view-toggle"><button type="button" class="history-view active" data-chart-view="7d">7 DAYS</button><button type="button" class="history-view" data-chart-view="24h">HOURLY · 24H</button></div></div><div class="chart-wrap"><canvas id="historyChart" aria-label="Seven-day item price history chart"></canvas><div class="chart-tooltip" id="chartTooltip"></div></div><div class="history-days" id="historyDays" aria-label="Select a daily price reading"></div><div class="history-reading" id="historyReading">Select a day below to inspect its recorded price.</div><div class="chart-note" id="historyNote">Loading seven-day price history…</div>';
+ $("detail").innerHTML='<div class="detail-top">'+(img?'<img src="'+esc(img)+'" alt="">':'')+'<div class="detail-heading"><div><h3>'+esc(item.displayName||item.displayShortName)+'</h3><small>'+esc(item.displayShortName||"Escape from Tarkov item")+'</small></div><button type="button" class="detail-close" id="closeDetail" aria-label="Close item details">✕ CLOSE</button></div></div><div class="detail-price">'+(hasMarket(item)?money(price):'NOT ON FLEA')+'</div><div class="detail-meta">'+(hasMarket(item)?'Lowest known market price · ':'This item is not currently listed on the · ')+labelMode(state.mode)+'</div><div class="detail-grid"><div class="detail-stat"><small>24H AVERAGE</small><strong>'+money(avg)+'</strong></div><div class="detail-stat"><small>48H CHANGE</small><strong class="'+changeClass(change)+'">'+pct(change)+'</strong></div><div class="detail-stat"><small>BASE VALUE</small><strong>'+money(item.basePrice)+'</strong></div><div class="detail-stat"><small>INVENTORY SIZE</small><strong>'+slots(item)+' slot'+(slots(item)===1?"":"s")+'</strong></div></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px"><strong style="font-size:11px;letter-spacing:1px;color:var(--accent)">TARKOV.DEV PRICE HISTORY</strong><div class="history-view-toggle"><button type="button" class="history-view active" data-chart-view="7d">7 DAYS</button><button type="button" class="history-view" data-chart-view="24h">HOURLY · 24H</button></div></div><div class="chart-wrap"><canvas id="historyChart" aria-label="Seven-day item price history chart"></canvas><div class="chart-tooltip" id="chartTooltip"></div></div><div class="history-days" id="historyDays" aria-label="Select a daily price reading"></div><div class="history-reading" id="historyReading">Select a day below to inspect its recorded price.</div><div class="chart-note" id="historyNote">Loading seven-day price history…</div>';
  if(loadHistory)await loadHistoryFor(item);
  else drawHistory();
 }
@@ -187,22 +170,22 @@ async function loadHistoryFor(item){
  try{
   const params=new URLSearchParams({mode:state.mode,itemId:item.id||item.bsgId||""});
   const response=await fetch("/api/flea/history?"+params.toString(),{cache:"no-store",signal:controller.signal});
-  if(!response.ok)throw new Error("Shared history API returned HTTP "+response.status);
+  if(!response.ok)throw new Error("Tarkov.dev history proxy returned HTTP "+response.status);
   const payload=await response.json();
-  if(!payload||payload.ok!==true||!Array.isArray(payload.history))throw new Error("Shared history returned an invalid response");
+  if(!payload||payload.ok!==true||!Array.isArray(payload.history))throw new Error("Tarkov.dev history returned an invalid response");
   if(!state.selected||String(state.selected.id||state.selected.bsgId||state.selected.normalizedName||state.selected.name)!==String(selectedId))return;
   state.history=payload.history.length?payload.history:fallback;
   drawHistory();
-  if(payload.history.length)$("historyNote").textContent=payload.history.length+" shared database readings · "+new Date(payload.history[0].time).toLocaleString()+" to "+new Date(payload.history[payload.history.length-1].time).toLocaleString();
-  else if(fallback.length)$("historyNote").textContent=fallback.length+" readings stored in this browser · shared tracker has not recorded this item yet";
-  else $("historyNote").textContent="No shared price readings yet. The chart will populate after the collector successfully records prices.";
+  if(payload.history.length)$("historyNote").textContent=payload.history.length+" Tarkov.dev historical readings · "+new Date(payload.history[0].time).toLocaleString()+" to "+new Date(payload.history[payload.history.length-1].time).toLocaleString();
+  else if(fallback.length)$("historyNote").textContent=fallback.length+" readings stored in this browser · Tarkov.dev has no history for this item yet";
+  else $("historyNote").textContent="No historical price readings are available from Tarkov.dev for this item.";
  }catch(error){
   if(!state.selected||String(state.selected.id||state.selected.bsgId||state.selected.normalizedName||state.selected.name)!==String(selectedId))return;
   state.history=fallback;
   drawHistory();
   $("historyNote").textContent=fallback.length
    ?fallback.length+" readings stored in this browser · shared history unavailable"
-   :"Price history could not load. Shared history API is unavailable; check the collector and database connection.";
+   :"Price history could not load. Tarkov.dev history is temporarily unavailable. Please try again shortly.";
   console.warn("Flea price history load failed:",error);
  }finally{clearTimeout(timeout)}
 }
@@ -255,8 +238,8 @@ function drawHistory(){
  document.querySelectorAll("[data-chart-view]").forEach(button=>button.classList.toggle("active",button.dataset.chartView===state.chartView));
  $("historyDays").style.display=state.chartView==="7d"?"flex":"none";
  if(!history.length){
-  $("historyDays").innerHTML="";$("historyReading").textContent="No recorded price readings in this period.";
-  $("historyNote").textContent=state.chartView==="24h"?"Hourly view: waiting for recorded prices from the shared tracker.":"The seven-day chart will populate as the shared tracker records prices.";
+  $("historyDays").innerHTML="";$("historyReading").textContent="No Tarkov.dev price readings are available for this period.";
+  $("historyNote").textContent=state.chartView==="24h"?"Hourly view: waiting for historical readings supplied by Tarkov.dev.":"The seven-day chart displays historical readings supplied by Tarkov.dev.";
   return;
  }
  const coords=history.map((point,index)=>({x:xFor(point.time),y:yFor(point.price),point,index}));
