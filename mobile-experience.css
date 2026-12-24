@@ -249,3 +249,23 @@
 @media (prefers-reduced-motion:reduce) {
   #ti-mobile-dock * { scroll-behavior:auto!important; transition:none!important; }
 }
+
+
+/* Final mobile navigation correction (2026-12-24):
+   The top SHOW MENU control is the only mobile navigation.
+   Remove the legacy fixed bottom dock and its reserved viewport space. */
+@media (max-width:700px) {
+  #ti-mobile-dock,
+  nav#ti-mobile-dock,
+  .ti-mobile-dock {
+    display:none!important;
+    visibility:hidden!important;
+    pointer-events:none!important;
+  }
+  body {
+    padding-bottom:0!important;
+  }
+  main {
+    padding-bottom:42px!important;
+  }
+}
