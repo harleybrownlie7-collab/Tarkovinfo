@@ -33,5 +33,5 @@
   }
 
   refreshTarkovStatus();
-  window.setInterval(refreshTarkovStatus, 30 * 60 * 1000);
+  window.setInterval(refreshTarkovStatus, 12 * 60 * 60 * 1000);
 })();
