@@ -88,29 +88,51 @@ function itemChip(name){
 function render(){let rows=R.map((r,i)=>({r,i}));const q=search.value.trim().toLowerCase();if(q)rows=rows.filter(x=>x.r[0].toLowerCase().includes(q)||x.r[1].toLowerCase().includes(q));const m=mode.value;if(m==='pvp')rows=rows.filter(x=>x.r[3].toLowerCase().includes('pvp'));else if(m==='pve')rows=rows.filter(x=>x.r[3]==='All modes');else if(m==='repeatable')rows=rows.filter(x=>x.r[4]==='Repeatable');if(sort.value==='name')rows.sort((a,b)=>a.r[0].localeCompare(b.r[0]));if(sort.value==='timer')rows.sort((a,b)=>a.r[2].localeCompare(b.r[2]));count.textContent=rows.length+' recipes shown · '+R.length+' loaded';list.innerHTML=rows.length?rows.map(({r,i})=>'<article class="recipe"><div class="side"><span class="side-label">SACRIFICE</span><div class="items">'+r[0].split(' + ').map(itemChip).join('')+'</div><div class="meta">'+r[2]+' sacrifice time <span class="tag">'+r[3]+'</span>'+(r[4]?'<span class="tag">'+r[4]+'</span>':'')+'</div></div><div class="arrow">→</div><div class="side"><span class="side-label">REWARD / OUTCOME</span><div class="items">'+r[1].split(' + ').map(itemChip).join('')+'</div></div></article>').join(''):'<div class="empty">No recipes match this search.</div>'}
 search.addEventListener('input',render);mode.addEventListener('change',render);sort.addEventListener('change',render);render();
 async function loadImages(){
+ const status=message=>{count.textContent=R.length+' recipes loaded · '+message;};
  try{
-  // Reuse TarkovInfo's own item-image API, the same normalized catalogue used by the Items page.
-  const response=await fetch('/api/item-images',{cache:'no-store',headers:{'Accept':'application/json'}});
-  if(!response.ok)throw new Error('TarkovInfo item image API returned HTTP '+response.status);
-  const payload=await response.json();
-  if(!Array.isArray(payload.items)||!payload.items.length)throw new Error(payload.error||'No item image records returned');
-  let loaded=0;
-  for(const item of payload.items){
-   if(!item.image)continue;
+  status('loading shared item images…');
+  // Match the Items page exactly: mode/items plus mode/items_en, then apply translations.
+  const modeName='pve';
+  const [itemsResponse,translationsResponse]=await Promise.all([
+   fetch('https://json.tarkov.dev/'+modeName+'/items',{cache:'no-store',headers:{Accept:'application/json'}}),
+   fetch('https://json.tarkov.dev/'+modeName+'/items_en',{cache:'no-store',headers:{Accept:'application/json'}})
+  ]);
+  if(!itemsResponse.ok)throw new Error('Items feed HTTP '+itemsResponse.status);
+  const payload=await itemsResponse.json();
+  const raw=payload.data||payload;
+  let dictionary={};
+  if(translationsResponse.ok){
+   const t=await translationsResponse.json();
+   dictionary=t.data||t;
+  }
+  const translate=value=>{
+   if(Array.isArray(value))return value.map(translate);
+   if(value&&typeof value==='object'){
+    const out={};for(const key of Object.keys(value))out[key]=translate(value[key]);return out;
+   }
+   return typeof value==='string'&&Object.prototype.hasOwnProperty.call(dictionary,value)?dictionary[value]:value;
+  };
+  const translated=translate(raw);
+  const records=Array.isArray(translated)?translated:Object.values(translated||{});
+  let matched=0;
+  for(const item of records){
+   if(!item||typeof item!=='object')continue;
+   const url=item.gridImageLink||item.iconLink||item.imageLink||item.baseImageLink||'';
+   if(!url)continue;
    for(const label of [item.name,item.shortName,item.normalizedName]){
     if(label){
      const key=norm(label);
-     if(key&&!imageMap.has(key))imageMap.set(key,item.image);
+     if(key&&!imageMap.has(key))imageMap.set(key,url);
     }
    }
+   matched++;
   }
-  loaded=imageMap.size;
-  console.info('Recipes: reused TarkovInfo item catalogue; indexed '+loaded+' image names from '+payload.count+' items');
   render();
-  count.textContent=count.textContent+' · '+loaded+' image names ready';
+  status(matched+' item images indexed · '+imageMap.size+' names matched');
+  console.info('Recipes shared Items feed:',{records:records.length,images:matched,names:imageMap.size});
  }catch(e){
-  console.error('Recipes: shared item image catalogue failed:',e);
-  count.textContent=count.textContent+' · image error: '+e.message;
+  console.error('Recipes image loading failed:',e);
+  status('IMAGE LOAD ERROR: '+e.message);
  }
 }
 loadImages();
