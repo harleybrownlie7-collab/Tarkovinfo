@@ -10,16 +10,16 @@
   const links = nav?.querySelector('.navlinks');
   if (!nav || !links) return;
 
-  const KEY = 'tarkovinfo-navigation-collapsed';
-  let collapsed = false;
+  const mobileViewport = window.matchMedia('(max-width: 700px)').matches;
+  const KEY = mobileViewport
+    ? 'tarkovinfo-navigation-collapsed-mobile'
+    : 'tarkovinfo-navigation-collapsed-desktop';
+  let collapsed = mobileViewport;
   try {
     const saved = localStorage.getItem(KEY);
-    collapsed = saved === null
-      ? window.matchMedia('(max-width: 700px)').matches
-      : saved === '1';
-  } catch (_) {
-    collapsed = window.matchMedia('(max-width: 700px)').matches;
-  }
+    if (saved !== null) collapsed = saved === '1';
+    else if (!mobileViewport) collapsed = localStorage.getItem('tarkovinfo-navigation-collapsed') === '1';
+  } catch (_) {}
 
   const toggle = document.createElement('button');
   toggle.type = 'button';
