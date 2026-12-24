@@ -102,6 +102,9 @@ h1{width:100%;max-width:100%;font-size:clamp(30px,6.2vw,104px);letter-spacing:-.
 .tarkov-status-divider{width:1px;height:34px;background:linear-gradient(transparent,#39f00080,transparent)}
 @media(max-width:560px){.tarkov-status{gap:12px;padding:10px 12px;width:100%}.tarkov-status-label{font-size:7px;letter-spacing:.1em}.tarkov-status-value{font-size:12px}.tarkov-status-value small{font-size:9px}}
 
+.tarkov-status-value .tarkov-target-date{display:block;margin-top:5px;color:#d5e5ce;font-size:10px;font-weight:700;letter-spacing:.025em}
+@media(max-width:560px){.tarkov-status-value .tarkov-target-date{font-size:8px;line-height:1.35}}
+
 </style>
   <link rel="stylesheet" href="tarkov-background.css">
 <link rel="stylesheet" href="layout-consistency.css?v=green-20261223">
@@ -121,7 +124,7 @@ h1{width:100%;max-width:100%;font-size:clamp(30px,6.2vw,104px);letter-spacing:-.
 <div class="tarkov-status" aria-label="Current Escape from Tarkov version and season">
  <div class="tarkov-status-item"><span class="tarkov-status-label">CURRENT TARKOV GAME BUILD</span><strong class="tarkov-status-value">1.3.5.1</strong></div>
  <span class="tarkov-status-divider" aria-hidden="true"></span>
- <div class="tarkov-status-item"><span class="tarkov-status-label">CURRENT TARKOV SEASON</span><strong class="tarkov-status-value">Between seasons <small>Next: UNTAR Control</small></strong></div>
+ <div class="tarkov-status-item"><span class="tarkov-status-label">CURRENT TARKOV SEASON</span><strong class="tarkov-status-value">Between seasons <small>Next: UNTAR Control</small><small class="tarkov-target-date">Targeted start: 26 December 2026 · Tentative</small></strong></div>
 </div>
 <h1><span class="title-line">Escape from Tarkov</span><span class="subtitle">Information</span></h1>
 </div>
