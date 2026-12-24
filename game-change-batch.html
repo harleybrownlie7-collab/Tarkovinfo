@@ -22,7 +22,7 @@ async function load(){
   $("summary").textContent=changes.length+" detected change"+(changes.length===1?"":"s")+" in this scan.";
   $("detected").textContent="Detected "+stamp+" UK time · "+new Date(Number(scanTime)*1000).toISOString().replace("T"," ").replace(".000Z"," UTC");
   $("entries").innerHTML=changes.map(x=>{
-   const detail=x.details?'<p class="foot"><strong>WHAT CHANGED:</strong> '+esc(x.details)+'</p>':'';
+      const detail=x.details?'<p class="foot"><strong>EXACT DIFFERENCE:</strong> '+esc(x.details)+'</p>':'<p class="foot"><strong>DETAILS NOT RECORDED:</strong> This older scan stored only record counts. The original before-and-after data was not saved, so the exact difference cannot be reconstructed.</p>';
    const values=(x.before!==undefined||x.after!==undefined)?'<section class="values"><div><small>BEFORE</small><p>'+esc(x.before??"Not present")+'</p></div><div><small>AFTER</small><p>'+esc(x.after??"Removed")+'</p></div></section>':'';
    const release=Number(x.time||0)+43200,remaining=Math.max(0,release-Date.now()/1000);
    const access=remaining>0?'<div class="early">♛ PREMIUM · PUBLIC IN '+Math.floor(remaining/3600)+'h '+String(Math.floor(remaining%3600/60)).padStart(2,"0")+'m</div>':'<div class="early">✓ PUBLIC NOW</div>';
