@@ -353,9 +353,31 @@ client.on("message", async (_channel, tags, message, self) => {
     return;
   }
 
+  const knowledgeMatch = text.match(/^!(boss|key|map|extract|bestammo)\\s*(.*)$/i);
+  if (knowledgeMatch) {
+    const command = knowledgeMatch[1].toLowerCase();
+    const query = knowledgeMatch[2].trim();
+    if (!limitedReply(user, command)) return;
+    try {
+      const handlers = {
+        boss: bossReply,
+        key: keyReply,
+        map: mapReply,
+        extract: extractReply,
+        bestammo: bestAmmoReply
+      };
+      const reply = await handlers[command](query);
+      client.say(_channel, reply.slice(0, 480));
+    } catch (error) {
+      console.error(`Tarkov ${command} lookup failed:`, error);
+      client.say(_channel, "TarkovInfo intel is temporarily unavailable. Give it another go in a moment. 🤡");
+    }
+    return;
+  }
+
   if (/^!eft\s*$/i.test(text) || /^!help\s*$/i.test(text)) {
     if (limitedReply(user, "help")) {
-      client.say(_channel, "Commands: !price <item> | !item <item> | !ammo <round> | !eft — powered by TarkovInfo. Don't blame me for your hideout spending. 🤡");
+      client.say(_channel, "Commands: !price <item> | !item <item> | !ammo <round> | !bestammo <calibre> | !boss <name/map> | !key <name/map> | !map <name> | !extract <name/map> — TarkovInfo intel. 🤡");
     }
     return;
   }
