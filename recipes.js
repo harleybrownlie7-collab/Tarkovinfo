@@ -141,52 +141,27 @@ try{render();}catch(error){
 }
 async function loadImages(){
  const status=message=>{count.textContent=R.length+' recipes loaded · '+message;};
- const apiRoot='https://json.tarkov.dev/';
- const unwrap=value=>value&&value.data?value.data:value;
- const applyEnglishTranslations=(value,dictionary)=>{
-  if(Array.isArray(value)){for(let i=0;i<value.length;i++)value[i]=applyEnglishTranslations(value[i],dictionary);return value;}
-  if(value&&typeof value==='object'){for(const key of Object.keys(value))value[key]=applyEnglishTranslations(value[key],dictionary);return value;}
-  if(typeof value==='string'&&Object.prototype.hasOwnProperty.call(dictionary,value))return dictionary[value];
-  return value;
- };
- const fetchCatalogue=async mode=>{
-  const path=mode+'/items';
-  const response=await fetch(apiRoot+path,{cache:'no-cache',headers:{Accept:'application/json'}});
-  if(!response.ok)throw new Error(path+' returned HTTP '+response.status);
-  const json=await response.json();
-  const data=unwrap(json);
-  if(Array.isArray(json.translations)&&json.translations.length){
-   const tr=await fetch(apiRoot+path+'_en',{cache:'no-cache',headers:{Accept:'application/json'}});
-   if(tr.ok){const translated=await tr.json();applyEnglishTranslations(data,unwrap(translated));}
-  }
-  // Match Items page exactly: its item records live inside data.items.
-  const items=data.items||{};
-  const records=Array.isArray(items)?items:Object.values(items);
-  const mapped=[];
-  for(const item of records){
-   if(!item||typeof item!=='object')continue;
-   const url=item.gridImageLink||item.iconLink||item.imageLink||'';
-   if(!url)continue;
-   mapped.push({url,keys:[item.name,item.normalizedName,item.shortName].map(norm).filter(Boolean)});
-  }
-  if(!mapped.length)throw new Error(path+' returned '+records.length+' records but no image URLs');
-  return mapped;
- };
  try{
-  status('loading item catalogue…');
-  let records,source='PvE Items';
-  try{records=await fetchCatalogue('pve');}
-  catch(error){console.warn('PvE catalogue failed; trying regular items',error);records=await fetchCatalogue('regular');source='Regular Items';}
-  imageRecords=records;
+  status('loading the same catalogue as Items…');
+  const response=await fetch('/api/item-images?recipes=1',{cache:'no-store',headers:{Accept:'application/json'}});
+  if(!response.ok)throw new Error('TarkovInfo item catalogue HTTP '+response.status);
+  const payload=await response.json();
+  if(!Array.isArray(payload.items)||!payload.items.length)throw new Error(payload.error||payload.detail||'No item records returned');
+  imageRecords=payload.items.map(item=>{
+   const url=item.image||item.baseImageLink||item.gridImageLink||item.iconLink||item.iconLinkFallback||
+    (item.id?'https://assets.tarkov.dev/'+item.id+'-icon.webp':'');
+   return {url,keys:[item.name,item.normalizedName,item.shortName].map(norm).filter(Boolean)};
+  }).filter(item=>item.url&&item.keys.length);
+  // Index every label from the full recipe list, including ingredients inside alternatives and pools.
   const labels=new Set();
   for(const recipe of R)for(const side of [recipe[0],recipe[1]])for(const group of splitRecipeGroups(side))for(const label of group){
-   if(!/^(random|any)\s+(foods?|drinks?|items?)$/i.test(label))labels.add(label);
+   if(!/^(random|any)\s+(foods?|drinks?|items?)$/i.test(label)&&!/^a random item from the Arena Battlepass$/i.test(label))labels.add(label);
   }
   let matched=0,missing=[];
   for(const label of labels){if(itemChip(label).includes('<img loading="lazy"'))matched++;else missing.push(label);}
   render();
-  status(matched+'/'+labels.size+' item images matched · '+source);
-  console.info('Cultist Circle image audit',{source,catalogueItems:records.length,uniqueRecipeNames:labels.size,matched,unmatched:missing});
+  status(matched+'/'+labels.size+' item names matched · '+imageRecords.length+' catalogue items');
+  console.info('Cultist Circle image audit',{source:'TarkovInfo /api/item-images',catalogueItems:imageRecords.length,uniqueRecipeNames:labels.size,matched,unmatched:missing});
  }catch(error){
   console.error('Recipes image loading failed:',error);
   status('IMAGE LOAD ERROR: '+error.message);
