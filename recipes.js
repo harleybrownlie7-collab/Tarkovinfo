@@ -86,12 +86,23 @@ function itemChip(name){
  return '<div class="item">'+(url?'<img loading="lazy" src="'+url+'" alt="'+safe+'" onerror="this.onerror=null;this.src=\'https://assets.tarkov.dev/unknown-512.webp\'">':'<img loading="lazy" src="https://assets.tarkov.dev/unknown-512.webp" alt="" onerror="this.style.display=\'none\'">')+'<span>'+safe+'</span></div>';
 }
 function splitRecipeItems(value){
- const text=String(value||'');
- const pool=text.match(/^\s*\d+\s+items?\s+from\s+pool\s*:\s*(.+)$/i);
- if(pool)return pool[1].split(/\s*,\s*/).map(x=>x.trim()).filter(Boolean);
- return text.split(' + ').map(x=>x.trim()).filter(Boolean);
+ const text=String(value||'').trim();
+ const pool=text.match(/(\d+)\s+items?\s+from\s+pool\s*:\s*(.+)$/i);
+ if(pool){
+  return pool[2].split(',').map(x=>x.trim()).filter(Boolean).map(x=>({name:x,pool:true,quantity:1}));
+ }
+ return text.split(/\s+\+\s+/).map(x=>x.trim()).filter(Boolean).map(x=>({name:x,pool:false,quantity:1}));
 }
-function render(){let rows=R.map((r,i)=>({r,i}));const q=search.value.trim().toLowerCase();if(q)rows=rows.filter(x=>x.r[0].toLowerCase().includes(q)||x.r[1].toLowerCase().includes(q));const m=mode.value;if(m==='pvp')rows=rows.filter(x=>x.r[3].toLowerCase().includes('pvp'));else if(m==='pve')rows=rows.filter(x=>x.r[3]==='All modes');else if(m==='repeatable')rows=rows.filter(x=>x.r[4]==='Repeatable');if(sort.value==='name')rows.sort((a,b)=>a.r[0].localeCompare(b.r[0]));if(sort.value==='timer')rows.sort((a,b)=>a.r[2].localeCompare(b.r[2]));count.textContent=rows.length+' recipes shown · '+R.length+' loaded';list.innerHTML=rows.length?rows.map(({r,i})=>'<article class="recipe"><div class="side"><span class="side-label">SACRIFICE</span><div class="items">'+splitRecipeItems(r[0]).map(itemChip).join('')+'</div><div class="meta">'+r[2]+' sacrifice time <span class="tag">'+r[3]+'</span>'+(r[4]?'<span class="tag">'+r[4]+'</span>':'')+'</div></div><div class="arrow">→</div><div class="side"><span class="side-label">REWARD / OUTCOME</span><div class="items">'+splitRecipeItems(r[1]).map(itemChip).join('')+'</div></div></article>').join(''):'<div class="empty">No recipes match this search.</div>'}
+function renderRecipeItem(entry){
+ const name=typeof entry==='string'?entry:entry.name;
+ const pool=typeof entry==='object'&&entry.pool;
+ if(/^(random|any)\s+(foods?|drinks?|items?)$/i.test(name)){
+  const safe=name.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return '<div class="item item-random"><span class="random-mark">?</span><span>'+safe+'</span></div>';
+ }
+ return itemChip(name);
+}
+function render(){let rows=R.map((r,i)=>({r,i}));const q=search.value.trim().toLowerCase();if(q)rows=rows.filter(x=>x.r[0].toLowerCase().includes(q)||x.r[1].toLowerCase().includes(q));const m=mode.value;if(m==='pvp')rows=rows.filter(x=>x.r[3].toLowerCase().includes('pvp'));else if(m==='pve')rows=rows.filter(x=>x.r[3]==='All modes');else if(m==='repeatable')rows=rows.filter(x=>x.r[4]==='Repeatable');if(sort.value==='name')rows.sort((a,b)=>a.r[0].localeCompare(b.r[0]));if(sort.value==='timer')rows.sort((a,b)=>a.r[2].localeCompare(b.r[2]));count.textContent=rows.length+' recipes shown · '+R.length+' loaded';list.innerHTML=rows.length?rows.map(({r,i})=>'<article class="recipe"><div class="side"><span class="side-label">SACRIFICE</span><div class="items">'+splitRecipeItems(r[0]).map(renderRecipeItem).join('')+'</div><div class="meta">'+r[2]+' sacrifice time <span class="tag">'+r[3]+'</span>'+(r[4]?'<span class="tag">'+r[4]+'</span>':'')+'</div></div><div class="arrow">→</div><div class="side"><span class="side-label">REWARD / OUTCOME</span><div class="items">'+splitRecipeItems(r[1]).map(renderRecipeItem).join('')+'</div></div></article>').join(''):'<div class="empty">No recipes match this search.</div>'}
 search.addEventListener('input',render);mode.addEventListener('change',render);sort.addEventListener('change',render);render();
 async function loadImages(){
  const status=message=>{count.textContent=R.length+' recipes loaded · '+message;};
