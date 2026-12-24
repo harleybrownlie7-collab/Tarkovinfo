@@ -89,8 +89,30 @@ export async function onRequest({ request }) {
       });
     }
     try {
-      const endpoint = mode + "/items" + (language === "en" ? "_en" : "");
-      const payload = await upstreamJson(endpoint);
+      if (language === "en") {
+        // Tarkov.dev's *_en endpoint is a translation dictionary, not an item
+        // catalogue. Fetch both resources and resolve the item's display names.
+        const [basePayload, dictionaryPayload] = await Promise.all([
+          upstreamJson(mode + "/items"),
+          upstreamJson(mode + "/items_en")
+        ]);
+        const baseData = basePayload?.data ?? basePayload;
+        const dictionary = dictionaryPayload?.data ?? dictionaryPayload;
+        const records = Array.isArray(baseData)
+          ? baseData
+          : Object.values(baseData?.items ?? baseData ?? {});
+        const translations = dictionary && typeof dictionary === "object" ? dictionary : {};
+        const items = records.filter(item => item && typeof item === "object").map(item => {
+          const copy = { ...item };
+          for (const field of ["name", "shortName", "description"]) {
+            const value = copy[field];
+            if (typeof value === "string" && translations[value]) copy[field] = translations[value];
+          }
+          return copy;
+        });
+        return json({ items, source: "tarkov.dev", mode, language: "en" }, 200);
+      }
+      const payload = await upstreamJson(mode + "/items");
       return json(payload, 200, {
         "Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=600"
       });
