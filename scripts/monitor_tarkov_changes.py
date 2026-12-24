@@ -121,6 +121,28 @@ def create_change_page(change):
     return relative.as_posix()
 
 
+def create_batch_page(changes, detected_at):
+    """Create one permanent detail page containing every change from a single scan."""
+    relative=Path("game-changes")/f"batch-{detected_at}.html"
+    target=ROOT/relative
+    target.parent.mkdir(parents=True,exist_ok=True)
+    esc=html.escape
+    mode_names={"pve":"PvE","regular":"PvP","pvp-season":"PvP Season","local":"Local PC"}
+    source_names={"maps":"Maps & bosses","tasks":"Quests","items":"Items & equipment","traders":"Traders","local-files":"Local game files"}
+    cards=[]
+    for change in changes:
+        mode=mode_names.get(change.get("mode"),change.get("mode","Unknown"))
+        source=source_names.get(change.get("source"),change.get("source","Game data"))
+        values=""
+        if "before" in change or "after" in change:
+            values='<section class="values"><div><small>BEFORE</small><p>'+esc(str(change.get("before","Not present")) )+'</p></div><div><small>AFTER</small><p>'+esc(str(change.get("after","Removed")) )+'</p></div></section>'
+        cards.append('<article class="change"><div class="meta"><span class="tag">'+esc(mode)+'</span><span class="tag">'+esc(source)+'</span><span class="tag">'+esc(change.get("kind","CHANGED"))+'</span></div><h2>'+esc(change.get("name","Game data change"))+'</h2><p class="summary">'+esc(change.get("summary","A game data change was detected."))+'</p>'+(('<p class="foot">Changed field: '+esc(change.get("field","—"))+'</p>') if change.get("field") else '')+values+'</article>')
+    detected_local=datetime.fromtimestamp(detected_at,ZoneInfo("Europe/London")).strftime("%d %B %Y at %H:%M:%S %Z")
+    detected_utc=time.strftime("%d %B %Y at %H:%M:%S UTC",time.gmtime(detected_at))
+    document='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d08"><title>TARKOV INFO | Detected Game Changes</title><link rel="stylesheet" href="../layout-consistency.css?v=unified-nav-20261219"><style>*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#172315 0,#080d08 58%);color:#f5f7f3;font:15px/1.55 "Segoe UI",Arial,sans-serif}.detail-main{max-width:1100px;margin:auto;padding:36px 22px 70px}.back{display:inline-block;color:#d9ffd0;text-decoration:none;border:1px solid #28651c;padding:9px 13px;border-radius:4px;margin-bottom:24px}.eyebrow{color:#65ff35;font-size:11px;letter-spacing:2px;font-weight:850}.panel{margin-top:16px;padding:22px;background:linear-gradient(145deg,#151d14,#0b100b);border:1px solid #286b1d;border-radius:7px}.panel h1{font-size:clamp(27px,4vw,42px);line-height:1.15;margin:8px 0 8px}.summary{font-size:16px;color:#fff;font-weight:650}.meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tag{padding:5px 9px;border:1px solid #28651c;border-radius:4px;color:#d9ffd0;font-size:11px}.change{padding:18px 0;border-bottom:1px solid #243322}.change:last-child{border:0}.change h2{font-size:20px;margin:8px 0}.values{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.values>div{padding:14px;background:#080d08;border:1px solid #1c2b18;border-radius:5px;overflow-wrap:anywhere}.values small{color:#65ff35;font-weight:850;letter-spacing:1px}.values p{margin:8px 0 0;color:#f5f7f3}.foot{color:#aeb7aa;font-size:12px;margin-top:12px}.batch-meta{color:#aeb7aa;font-size:12px;margin-top:20px}@media(max-width:600px){.values{grid-template-columns:1fr}.detail-main{padding:25px 14px 50px}}</style></head><body><header><nav class="nav"><a class="brand" href="../index.html"><span class="brand-title">TARKOV INFO</span><span class="brand-credit">by ClownPrince ↗</span></a><div class="navlinks"><a href="../index.html">Home</a><a href="../changes.html" class="active">Game Changes</a></div><a class="discord-link" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">DISCORD ↗</a><a class="support-link" href="https://streamelements.com/clownprinceoftarkov/tip" target="_blank" rel="noopener noreferrer">SUPPORT ↗</a></nav></header><main class="detail-main"><a class="back" href="../changes.html">← Back to Game Changes</a><div class="eyebrow">AUTOMATICALLY DETECTED GAME CHANGE · FULL SCAN REPORT</div><section class="panel"><h1>Detected Data Changes</h1><div class="summary">'''+str(len(changes))+''' changes detected in this scan.</div><p class="batch-meta">Detected: '''+esc(detected_local)+''' (UK time) · '''+esc(detected_utc)+'''</p>'''+''.join(cards)+'''</section></main></body></html>'''
+    target.write_text(document,encoding="utf-8")
+    return relative.as_posix()
+
 def main():
     previous={}
     if STATE.exists():
@@ -173,9 +195,12 @@ def main():
         if key in seen:
             continue
         seen.add(key)
-        change["page"]=create_change_page(change)
         unique_detected.append(change)
     detected=unique_detected
+    if detected:
+        batch_page=create_batch_page(detected,now)
+        for change in detected:
+            change["page"]=batch_page
     if detected: history=detected+history
     history=history[:1500]
     with gzip.open(STATE,"wt",encoding="utf-8",compresslevel=9) as f: json.dump({"_format":2,"records":current},f,separators=(",",":"),ensure_ascii=False)
