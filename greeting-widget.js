@@ -3,7 +3,7 @@
 
   const style = document.createElement("style");
   style.textContent = `
-    #tarkov-greeting-widget{position:fixed;right:20px;bottom:20px;z-index:99999;font-family:Arial,Helvetica,sans-serif;color:#f3f6f1}
+    #tarkov-greeting-widget{position:fixed;right:clamp(28px,10vw,150px);bottom:24px;z-index:99999;font-family:Arial,Helvetica,sans-serif;color:#f3f6f1}
     #tgw-toggle{border:1px solid #45e51b;background:#101810;color:#eaffdf;padding:12px 16px;border-radius:7px;font-weight:800;letter-spacing:.3px;box-shadow:0 5px 24px #0009;cursor:pointer}
     #tgw-toggle:hover{background:#1a2b16}
     #tgw-panel{display:none;width:min(320px,calc(100vw - 32px));max-height:min(440px,calc(100vh - 100px));overflow:hidden;margin-bottom:10px;border:1px solid #3c9b2a;border-radius:8px;background:#0b100b;box-shadow:0 12px 38px #000b}
@@ -22,7 +22,7 @@
     .tgw-greeting:last-child{border-bottom:0}
     .tgw-greeting b{color:#a7ff8b}
     .tgw-empty{padding:16px 8px;color:#9ca99a;font-size:12px}
-    @media(max-width:480px){#tarkov-greeting-widget{right:12px;bottom:12px}#tgw-toggle{padding:11px 13px}}
+    @media(max-width:480px){#tarkov-greeting-widget{right:14px;bottom:14px}#tgw-toggle{padding:11px 13px}}
   `;
   document.head.appendChild(style);
 
