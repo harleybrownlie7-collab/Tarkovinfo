@@ -178,23 +178,27 @@
     }
   });
 
-  // Desktop: show the greeting panel automatically.
-  // Mobile: keep it collapsed so it never crowds the small screen.
-  const mobileGreetingLayout = window.matchMedia("(max-width: 700px)");
+  // Apply the layout from the actual viewport width. Clear any stale inline
+  // visibility left by older cached versions before applying the current state.
   function syncGreetingLayout() {
-    if (mobileGreetingLayout.matches) {
+    const isMobile = window.innerWidth <= 700;
+    if (isMobile) {
       panel.classList.remove("tgw-open");
+      panel.style.removeProperty("display");
       panel.style.setProperty("display", "none", "important");
+      toggle.style.removeProperty("display");
       toggle.style.setProperty("display", "inline-block", "important");
     } else {
+      panel.style.removeProperty("display");
       panel.classList.add("tgw-open");
       panel.style.setProperty("display", "flex", "important");
       panel.style.setProperty("flex-direction", "column");
+      toggle.style.removeProperty("display");
       toggle.style.setProperty("display", "none", "important");
       status.textContent = "";
       load();
     }
   }
   syncGreetingLayout();
-  mobileGreetingLayout.addEventListener("change", syncGreetingLayout);
+  window.addEventListener("resize", syncGreetingLayout);
 })();
