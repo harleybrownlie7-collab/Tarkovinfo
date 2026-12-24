@@ -25,7 +25,7 @@ Use the exact same value in both places:
 - **Cloudflare Pages → TarkovInfo → Settings → Variables and Secrets**: add `FLEA_CRON_TOKEN` as an encrypted secret and redeploy.
 - **GitHub → Tarkovinfo → Settings → Secrets and variables → Actions**: add repository secret `FLEA_CRON_TOKEN`.
 
-The GitHub Actions collector calls `POST /api/flea/collect` every five minutes. The endpoint rejects requests without the matching bearer token.
+The GitHub Actions collector calls `POST /api/flea/collect` hourly. The endpoint rejects requests without the matching bearer token. The market feed itself refreshes on page load and every five minutes; shared history is populated by the hourly server collector.
 
 ## 3. Verify it
 
@@ -35,4 +35,4 @@ After the migration and secrets are in place:
 - Run **Collect Tarkov flea market prices** once from the GitHub Actions tab using **Run workflow**.
 - Open an item on the Flea Market page. Its chart will use shared database readings when available.
 
-The collector stores a snapshot when an item's price changes, plus a six-hour heartbeat when it does not. It retains 30 days and collects PvE, regular PvP and PvP Season independently. The workflow runs every five minutes; GitHub's scheduled workflow timing is approximate, not a guaranteed exact clock.
+The collector stores a snapshot when an item's price changes, with a six-hour checkpoint when the price remains unchanged. It retains seven days and collects PvE, regular PvP and PvP Season independently. The public market page reads the shared D1 history, so new visitors see the same collected history rather than relying on their own browser storage. Public 24-hour market analysis is calculated from those saved snapshots and cached at the edge for five minutes. The workflow runs hourly; GitHub's scheduled workflow timing is approximate, not a guaranteed exact clock.
