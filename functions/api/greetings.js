@@ -1,6 +1,30 @@
 const KEY = "latest";
 const LIMIT = 20;
 
+// Normalise common number substitutions and punctuation so simple attempts to
+// disguise profanity are still caught. Keep matching whole words to reduce
+// accidental blocks of ordinary usernames.
+const BLOCKED_WORDS = [
+  "fuck", "shit", "bitch", "bastard", "asshole", "arsehole", "dickhead",
+  "motherfucker", "cunt", "twat", "wanker", "prick", "piss off",
+  "nigger", "nigga", "faggot", "retard", "whore", "slut"
+];
+
+function containsBlockedLanguage(value) {
+  const normalised = value.toLowerCase()
+    .normalize("NFKD")
+    .replace(/[0-9]/g, digit => ({ "0":"o", "1":"i", "3":"e", "4":"a", "5":"s", "7":"t", "@":"a", "$":"s" })[digit] || digit)
+    .replace(/[^a-z]+/g, " ")
+    .replace(/(.)\\1{2,}/g, "$1$1")
+    .trim();
+  return BLOCKED_WORDS.some(word => {
+    const target = word.replace(/[^a-z]+/g, " ");
+    const escaped = target.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\const LIMIT = 20;
+");
+    return new RegExp("(^| )" + escaped + "( |$)").test(normalised);
+  });
+}
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
