@@ -36,7 +36,7 @@ def detail_value(value):
         return ", ".join(str(k)+"="+str(v) for k,v in list(value.items())[:5] if not isinstance(v,(dict,list))) or "Structured record"
     return str(value)
 
-def exact_diff(before,after,path="",limit=100):
+def exact_diff(before,after,path="",limit=50000):
     out=[]
     def walk(old,new,p):
         if len(out)>=limit: return
