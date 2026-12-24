@@ -24,10 +24,29 @@ def digest(obj): return hashlib.sha256(canonical(obj).encode()).hexdigest()
 def nice(value):
     if value is None: return "None"
     if isinstance(value,bool): return "Yes" if value else "No"
-    if isinstance(value,(dict,list)): return f"{len(value)} entries"
+    if isinstance(value,(dict,list)): return str(len(value))+" entries"
     s=str(value)
     return s if len(s)<100 else s[:97]+"..."
 
+def detail_value(value):
+    if isinstance(value,dict):
+        for k in ("name","Name","shortName","nickname","boss","Boss","type","Type","id","Id","zone","Zone"):
+            v=value.get(k)
+            if v not in (None,"","Name") and not isinstance(v,(dict,list)): return str(v)
+        return ", ".join(str(k)+"="+str(v) for k,v in list(value.items())[:4] if not isinstance(v,(dict,list))) or "Structured record"
+    return str(value)
+
+def list_diff(before,after):
+    if not isinstance(before,list) or not isinstance(after,list): return ""
+    old={canonical(x):x for x in before}; new={canonical(x):x for x in after}
+    added=[new[k] for k in new.keys()-old.keys()]
+    removed=[old[k] for k in old.keys()-new.keys()]
+    if not added and not removed: return "Entries were rearranged or updated."
+    parts=[]
+    if added: parts.append("Added: "+"; ".join(detail_value(x) for x in added[:8]))
+    if removed: parts.append("Removed: "+"; ".join(detail_value(x) for x in removed[:8]))
+    if len(added)>8 or len(removed)>8: parts.append("Additional entries: "+str(max(0,len(added)-8)+max(0,len(removed)-8)))
+    return " | ".join(parts)
 def title(value):
     text=str(value).replace("_"," ").replace("-"," ")
     text=re.sub(r"([a-z0-9])([A-Z])",r"\1 \2",text)
@@ -176,7 +195,7 @@ def main():
                     if source=="items":
                         fields=[x for x in fields if x[0].split(".")[-1].replace("_","").replace("-","").lower() not in IGNORED_FIELDS]
                     for path,before,after,kind in fields:
-                        detected.append({"time":now,"mode":mode,"source":source,"kind":"MODIFIED" if kind=="modified" else kind.upper(),"name":name,"field":title(path),"summary":summarise_field(path,before,after,kind),"before":nice(before),"after":nice(after)})
+                        detected.append({"time":now,"mode":mode,"source":source,"kind":"MODIFIED" if kind=="modified" else kind.upper(),"name":name,"field":title(path),"summary":summarise_field(path,before,after,kind),"before":nice(before),"after":nice(after),"details":list_diff(before,after) if isinstance(before,list) and isinstance(after,list) else ""})
             for key,obj in old.items():
                 if key not in indexed:
                     detected.append({"time":now,"mode":mode,"source":source,"kind":"REMOVED","name":display_name(source,key,obj,translations if source=="items" else None),"field":"Record","summary":f"{display_name(source,key,obj)} no longer appears in the public feed."})
