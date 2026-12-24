@@ -113,7 +113,14 @@ function renderRecipeItem(name){
  return itemChip(name);
 }
 function render(){let rows=R.map((r,i)=>({r,i}));const q=search.value.trim().toLowerCase();if(q)rows=rows.filter(x=>x.r[0].toLowerCase().includes(q)||x.r[1].toLowerCase().includes(q));const m=mode.value;if(m==='pvp')rows=rows.filter(x=>x.r[3].toLowerCase().includes('pvp'));else if(m==='pve')rows=rows.filter(x=>x.r[3]==='All modes');else if(m==='repeatable')rows=rows.filter(x=>x.r[4]==='Repeatable');if(sort.value==='name')rows.sort((a,b)=>a.r[0].localeCompare(b.r[0]));if(sort.value==='timer')rows.sort((a,b)=>a.r[2].localeCompare(b.r[2]));count.textContent=rows.length+' recipes shown · '+R.length+' loaded';list.innerHTML=rows.length?rows.map(({r,i})=>'<article class="recipe"><div class="side"><span class="side-label">SACRIFICE</span><div class="items">'+renderRecipeItems(r[0])+'</div><div class="meta">'+r[2]+' sacrifice time <span class="tag">'+r[3]+'</span>'+(r[4]?'<span class="tag">'+r[4]+'</span>':'')+'</div></div><div class="arrow">→</div><div class="side"><span class="side-label">REWARD / OUTCOME</span><div class="items">'+renderRecipeItems(r[1])+'</div></div></article>').join(''):'<div class="empty">No recipes match this search.</div>'}
-search.addEventListener('input',render);mode.addEventListener('change',render);sort.addEventListener('change',render);render();
+search.addEventListener('input',()=>{try{render();}catch(error){console.error('Recipe filter render failed:',error);}});
+mode.addEventListener('change',()=>{try{render();}catch(error){console.error('Recipe mode render failed:',error);}});
+sort.addEventListener('change',()=>{try{render();}catch(error){console.error('Recipe sort render failed:',error);}});
+try{render();}catch(error){
+ console.error('Recipe initial render failed:',error);
+ list.innerHTML=R.map(r=>'<article class="recipe"><div class="side"><span class="side-label">SACRIFICE</span><div class="items">'+itemChip(clean(r[0]))+'</div><div class="meta">'+r[2]+' sacrifice time</div></div><div class="arrow">→</div><div class="side"><span class="side-label">REWARD / OUTCOME</span><div class="items">'+itemChip(clean(r[1]))+'</div></div></article>').join('');
+ count.textContent=R.length+' recipes loaded · basic display mode';
+}
 async function loadImages(){
  const status=message=>{count.textContent=R.length+' recipes loaded · '+message;};
  try{
