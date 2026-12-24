@@ -148,5 +148,10 @@
       send.disabled = false;
     }
   });
+
+  // Open the greeting panel automatically on every homepage visit.
+  panel.classList.add("tgw-open");
+  toggle.style.display = "none";
+  if (refreshTimer === null) refreshTimer = setInterval(load, 5000);
   load();
 })();
