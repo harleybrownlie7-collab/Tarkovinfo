@@ -17,7 +17,7 @@
     #tgw-send{border:1px solid #45e51b;border-radius:4px;background:#193014;color:#eaffdf;padding:0 11px;font-size:11px;font-weight:800;cursor:pointer}
     #tgw-send:disabled{opacity:.55;cursor:wait}
     #tgw-status{min-height:16px;padding:0 12px;color:#ffbd8e;font-size:11px}
-    #tgw-list{overflow:auto;padding:4px 12px 12px}
+    #tgw-list{flex:0 1 190px;max-height:190px;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3c9b2a #0b100b;padding:4px 12px 12px}
     .tgw-greeting{padding:9px 8px;border-bottom:1px solid #1c291a;font-size:13px;overflow-wrap:anywhere}
     .tgw-greeting:last-child{border-bottom:0}
     .tgw-greeting b{color:#a7ff8b}
