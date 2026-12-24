@@ -279,38 +279,44 @@ function extractDisplayName(extract) {
   return candidate ? humanizeId(candidate) : "Unnamed extract";
 }
 
+function canonicalMapName(query, map) {
+  const names = ["Customs", "Woods", "Factory", "Interchange", "Shoreline", "Reserve", "Lighthouse", "Streets of Tarkov", "Ground Zero", "The Lab"];
+  const q = clean(query).toLowerCase().replace(/[^a-z0-9]/g, "");
+  return names.find(name => name.toLowerCase().replace(/[^a-z0-9]/g, "") === q) ||
+    names.find(name => name.toLowerCase().replace(/[^a-z0-9]/g, "").includes(q)) ||
+    map?.name || map?.normalizedName || clean(query);
+}
+
+function mapPageUrl(mapName) {
+  return "https://tarkovinfo.pages.dev/maps.html?map=" + encodeURIComponent(mapName);
+}
+
 async function mapReply(query) {
   if (!query) return "Try !map Customs, !map Woods or another map name.";
   const data = await loadMaps();
   const map = data.maps.find(candidate => mapNameMatches(candidate, query));
-  if (!map) return `Couldn't find map "${clean(query).slice(0, 40)}" in the ${mode.toUpperCase()} feed.`;
-  const mapLabel = map.name && !/^\\d+$/.test(String(map.name))
-    ? map.name
-    : humanizeId(map.normalizedName || map.nameId || map.id);
-  const bosses = listValues(map.bosses ?? map.bossSpawns ?? map.BossLocationSpawn)
-    .map(spawn => bossDisplayName(spawn, data.mobs))
-    .filter(name => name && !/pmc(?:bear|usec)/i.test(name));
-  const extracts = listValues(map.extracts).map(extractDisplayName).filter(Boolean);
-  const uniqueBosses = [...new Set(bosses)];
-  const uniqueExtracts = [...new Set(extracts)];
-  return `${mapLabel}: ${uniqueExtracts.length} extracts${uniqueExtracts.length ? " (" + uniqueExtracts.slice(0, 4).join(", ") + ")" : ""}; ${uniqueBosses.length} boss entries${uniqueBosses.length ? " (" + uniqueBosses.slice(0, 4).join(", ") : ""}. — TarkovInfo`;
+  const mapName = canonicalMapName(query, map);
+  return `${mapName} map and raid information: ${mapPageUrl(mapName)} — TarkovInfo 🤡`;
 }
 
 async function extractReply(query) {
-  if (!query) return "Try !extract Customs, !extract ZB-1011 or !extract RUAF.";
+  if (!query) return "Try !extract Customs, !extract Woods or a named extract.";
   const data = await loadMaps();
+  const q = clean(query).toLowerCase();
   const rows = [];
   for (const map of data.maps) {
+    const mapName = canonicalMapName(query, map);
+    const mapMatches = mapNameMatches(map, query);
     for (const extract of listValues(map.extracts || [])) {
-      const name = clean(extract.name || "Unnamed extract");
-      const faction = clean(extract.faction || "Shared");
-      if ((name + " " + (map.name || "") + " " + faction).toLowerCase().includes(query.toLowerCase())) {
-        rows.push({ map: map.name || map.id, name, faction });
+      const name = clean(extract.name || extract.Name || extract.normalizedName || extract.id || "");
+      if ((name + " " + (map.name || "") + " " + (map.normalizedName || "")).toLowerCase().includes(q) || mapMatches) {
+        rows.push({ mapName: canonicalMapName(map.name || map.normalizedName || map.id, map), name });
       }
     }
   }
-  if (!rows.length) return `No extracts matched "${clean(query).slice(0, 40)}".`;
-  return rows.slice(0, 4).map(row => `${row.name} — ${row.map} [${row.faction}]`).join(" || ") + " — TarkovInfo";
+  const selected = rows.find(row => row.name.toLowerCase().includes(q)) || rows[0];
+  if (!selected) return `No map or extract matched "${clean(query).slice(0, 40)}". Try !map Customs.`;
+  return `${selected.name ? selected.name + " — " : ""}${selected.mapName} map: ${mapPageUrl(selected.mapName)} — TarkovInfo 🤡`;
 }
 
 async function bestAmmoReply(query) {
