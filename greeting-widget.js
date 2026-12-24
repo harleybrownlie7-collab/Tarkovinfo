@@ -121,6 +121,18 @@
     toggle.style.display = "";
     if (refreshTimer !== null) { clearInterval(refreshTimer); refreshTimer = null; }
   });
+  const visitorStorageKey = "tarkovinfo_greeting_visitor_id";
+  let visitorId = "";
+  try {
+    visitorId = localStorage.getItem(visitorStorageKey) || "";
+    if (!/^[a-f0-9-]{36}$/i.test(visitorId)) {
+      visitorId = crypto.randomUUID();
+      localStorage.setItem(visitorStorageKey, visitorId);
+    }
+  } catch {
+    visitorId = crypto.randomUUID();
+  }
+
   form.addEventListener("submit", async event => {
     event.preventDefault();
     const username = input.value.trim();
@@ -134,14 +146,14 @@
     try {
       const response = await fetch("/api/greetings", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Greeting-Visitor": visitorId },
         body: JSON.stringify({ username })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not send greeting.");
       render(Array.isArray(data.greetings) ? data.greetings : []);
       input.value = "";
-      status.textContent = "Hello sent! 👋";
+      status.textContent = "Hello sent! 👋 You can say hello again in 12 hours.";
     } catch (error) {
       status.textContent = error.message || "Could not send greeting.";
     } finally {
