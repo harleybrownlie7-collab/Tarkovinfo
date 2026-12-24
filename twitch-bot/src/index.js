@@ -18,6 +18,7 @@ const autoChatCooldownMs = Number(process.env.AUTO_CHAT_COOLDOWN_MS || 90000);
 const autoChatEnabled = process.env.AUTO_CHAT_ENABLED !== "false";
 
 let itemsCache = { at: 0, items: [] };
+let mapsCache = { at: 0, maps: [], mobs: {} };
 const lastCommandAt = new Map();
 let lastAutoChatAt = 0;
 let lastAutoChatKey = "";
@@ -77,6 +78,171 @@ function findItem(items, query) {
   return usable.find((item) =>
     [item.name, item.shortName].some((value) => clean(value).toLowerCase().includes(q))
   ) || null;
+}
+
+function listValues(value) {
+  if (Array.isArray(value)) return value;
+  if (value && typeof value === "object") return Object.values(value);
+  return [];
+}
+
+async function loadMaps(force = false) {
+  if (!force && mapsCache.maps.length && Date.now() - mapsCache.at < priceCacheMs) return mapsCache;
+  const response = await fetch(`${apiBase}/api/flea/maps?mode=${encodeURIComponent(mode)}`, {
+    headers: { accept: "application/json" },
+    signal: AbortSignal.timeout(12000)
+  });
+  if (!response.ok) throw new Error(`TarkovInfo maps feed returned HTTP ${response.status}`);
+  const payload = await response.json();
+  const data = payload.data ?? payload;
+  const maps = listValues(Array.isArray(data) ? data : (data.maps ?? data.locations ?? []))
+    .filter(map => map && typeof map === "object" && (map.id || map.name));
+  if (!maps.length) throw new Error("No map records were returned by TarkovInfo.");
+  mapsCache = { at: Date.now(), maps, mobs: data.mobs || data.MobInfo || data.mobInfo || data.mobInfos || {} };
+  return mapsCache;
+}
+
+function bossRows(mapData) {
+  const rows = [];
+  for (const map of mapData.maps) {
+    for (const spawn of listValues(map.bosses ?? map.bossSpawns ?? map.BossLocationSpawn)) {
+      const boss = spawn.boss || spawn.mobInfo || spawn.mob || spawn;
+      const id = typeof boss === "string" ? boss : (boss.id || boss.normalizedName || spawn.mob || spawn.id);
+      const name = (typeof boss === "object" ? boss.name : null) || spawn.name ||
+        mapData.mobs?.[id]?.name || (typeof boss === "object" ? boss.normalizedName : null) ||
+        spawn.normalizedName || spawn.BossName || spawn.bossName || id || "Unknown";
+      const places = listValues(spawn.spawnLocations || spawn.locations || []);
+      const zones = places.map(x => x.name || x.spawnName || x.spawnKey || x.zoneName).filter(Boolean);
+      rows.push({
+        map: map.name || map.id,
+        name,
+        chance: spawn.spawnChance ?? spawn.BossChance ?? spawn.chance,
+        zones: [...new Set(zones)],
+        trigger: spawn.spawnTrigger || spawn.TriggerName || ""
+      });
+    }
+  }
+  return rows;
+}
+
+function itemById(items, id) {
+  return items.find(item => item && String(item.id) === String(id)) || null;
+}
+
+function mapNameMatches(map, query) {
+  return clean(map.name || map.id).toLowerCase().includes(query.toLowerCase());
+}
+
+function pct(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return null;
+  return (n <= 1 ? n * 100 : n).toFixed(n % 1 ? 1 : 0) + "%";
+}
+
+function ammoStats(item) {
+  const p = item.properties || item.ammo || {};
+  const read = (...keys) => {
+    for (const key of keys) {
+      const value = p[key] ?? item[key];
+      if (value !== undefined && value !== null && value !== "") return value;
+    }
+    return null;
+  };
+  return {
+    calibre: read("ammoCaliber", "caliber"),
+    damage: Number(read("damage")),
+    penetration: Number(read("penetrationPower", "penetration")),
+    armour: read("armorDamage", "armourDamage")
+  };
+}
+
+async function bossReply(query) {
+  if (!query) return "Try !boss Reshala or !boss Customs. I can't track a boss down with interpretive dance. 🤡";
+  const data = await loadMaps();
+  const rows = bossRows(data).filter(row =>
+    (row.name + " " + row.map + " " + row.zones.join(" ")).toLowerCase().includes(query.toLowerCase())
+  );
+  if (!rows.length) return `No boss records matched "${clean(query).slice(0, 40)}" in the ${mode.toUpperCase()} feed.`;
+  return rows.slice(0, 3).map(row =>
+    `${row.name} — ${row.map}: ${pct(row.chance) || "chance n/a"}` +
+    (row.zones.length ? ` | areas: ${row.zones.slice(0, 3).join(", ")}` : "")
+  ).join(" || ") + " — TarkovInfo";
+}
+
+async function keyReply(query) {
+  if (!query) return "Try !key dorms, !key marked or !key RB-PSP2.";
+  const [data, items] = await Promise.all([loadMaps(), loadItems()]);
+  const q = query.toLowerCase();
+  const rows = [];
+  for (const map of data.maps) {
+    for (const lock of listValues(map.locks || [])) {
+      const keyId = typeof lock.key === "string" ? lock.key : lock.key?.id;
+      const item = itemById(items, keyId);
+      const keyName = itemName(item || (typeof lock.key === "object" ? lock.key : { id: keyId }));
+      const lockName = clean(lock.name || lock.description || lock.id || "");
+      if ((keyName + " " + (map.name || "") + " " + lockName).toLowerCase().includes(q)) {
+        rows.push({ keyName, map: map.name || map.id, lockName });
+      }
+    }
+  }
+  if (!rows.length) return `No mapped key locks matched "${clean(query).slice(0, 40)}". Try a map name or part of the key name.`;
+  const unique = [...new Map(rows.map(row => [row.keyName + "|" + row.map + "|" + row.lockName, row])).values()];
+  return unique.slice(0, 3).map(row =>
+    `${row.keyName} — ${row.map}${row.lockName ? " (" + row.lockName + ")" : ""}`
+  ).join(" || ") + " — TarkovInfo map locks";
+}
+
+async function mapReply(query) {
+  if (!query) return "Try !map Customs, !map Woods or another map name.";
+  const data = await loadMaps();
+  const map = data.maps.find(candidate => mapNameMatches(candidate, query));
+  if (!map) return `Couldn't find map "${clean(query).slice(0, 40)}" in the ${mode.toUpperCase()} feed.`;
+  const bosses = listValues(map.bosses ?? map.bossSpawns ?? map.BossLocationSpawn)
+    .map(spawn => {
+      const b = spawn.boss || spawn.mobInfo || spawn.mob || spawn;
+      return (typeof b === "object" ? b.name || b.normalizedName : b) || spawn.name || spawn.bossName;
+    }).filter(Boolean);
+  const extracts = listValues(map.extracts).map(extract => extract.name).filter(Boolean);
+  return `${map.name || map.id}: ${extracts.length} extracts${extracts.length ? " (" + extracts.slice(0, 4).join(", ") + ")" : ""}; ${bosses.length} boss entries${bosses.length ? " (" + [...new Set(bosses)].slice(0, 4).join(", ") + ")" : ""}. — TarkovInfo`;
+}
+
+async function extractReply(query) {
+  if (!query) return "Try !extract Customs, !extract ZB-1011 or !extract RUAF.";
+  const data = await loadMaps();
+  const rows = [];
+  for (const map of data.maps) {
+    for (const extract of listValues(map.extracts || [])) {
+      const name = clean(extract.name || "Unnamed extract");
+      const faction = clean(extract.faction || "Shared");
+      if ((name + " " + (map.name || "") + " " + faction).toLowerCase().includes(query.toLowerCase())) {
+        rows.push({ map: map.name || map.id, name, faction });
+      }
+    }
+  }
+  if (!rows.length) return `No extracts matched "${clean(query).slice(0, 40)}".`;
+  return rows.slice(0, 4).map(row => `${row.name} — ${row.map} [${row.faction}]`).join(" || ") + " — TarkovInfo";
+}
+
+async function bestAmmoReply(query) {
+  if (!query) return "Try !bestammo 5.56x45 or !bestammo 7.62x39. I'll sort by penetration, not vibes.";
+  const items = await loadItems();
+  const q = query.toLowerCase();
+  const candidates = items.filter(item => {
+    const stats = ammoStats(item);
+    const types = (item.types || []).join(" ").toLowerCase();
+    return (stats.calibre && String(stats.calibre).toLowerCase().includes(q) ||
+      itemName(item).toLowerCase().includes(q)) &&
+      (types.includes("ammo") || types.includes("ammunition") || stats.calibre) &&
+      Number.isFinite(stats.penetration) && Number.isFinite(stats.damage);
+  }).sort((a, b) => {
+    const aa = ammoStats(a), bb = ammoStats(b);
+    return bb.penetration - aa.penetration || bb.damage - aa.damage;
+  });
+  if (!candidates.length) return `No ammunition stats matched "${clean(query).slice(0, 40)}" in the current feed.`;
+  return candidates.slice(0, 3).map(item => {
+    const s = ammoStats(item);
+    return `${itemName(item)}: ${s.penetration} pen / ${s.damage} dmg`;
+  }).join(" || ") + " — highest penetration entries in TarkovInfo, not a universal best-in-slot claim.";
 }
 
 function limitedReply(user, key) {
