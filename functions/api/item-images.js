@@ -1,4 +1,6 @@
-export async function onRequestGet() {
+export async function onRequestGet({ request }) {
+  const requestUrl = new URL(request.url);
+  const mode = requestUrl.searchParams.get('mode') === 'regular' ? 'regular' : 'pve';
   const headers = {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "public, max-age=1800, s-maxage=3600",
@@ -6,11 +8,11 @@ export async function onRequestGet() {
   };
   try {
     const [itemsResponse, translationsResponse] = await Promise.all([
-      fetch("https://json.tarkov.dev/regular/items", {
+      fetch("https://json.tarkov.dev/"+mode+"/items", {
         headers: { "Accept": "application/json" },
         cf: { cacheTtl: 1800, cacheEverything: true }
       }),
-      fetch("https://json.tarkov.dev/regular/items_en", {
+      fetch("https://json.tarkov.dev/"+mode+"/items_en", {
         headers: { "Accept": "application/json" },
         cf: { cacheTtl: 1800, cacheEverything: true }
       })
