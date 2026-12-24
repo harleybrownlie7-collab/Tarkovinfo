@@ -158,10 +158,11 @@ function bossRows(mapData) {
       if (!name || /pmc(?:bear|usec)/i.test(name)) continue;
       const rawZones = spawn.spawnLocations || spawn.locations || spawn.BossZone || spawn.bossZone || [];
       const zones = (Array.isArray(rawZones) ? rawZones : String(rawZones).split(","))
-        .map(x => typeof x === "string" ? x.trim() : x?.name || x?.spawnName || x?.spawnKey || x?.zoneName)
-        .filter(Boolean);
+        .map(x => typeof x === "string" ? x.trim() : x?.name || x?.Name || x?.spawnName || x?.spawnKey || x?.zoneName)
+        .filter(Boolean)
+        .map(value => clean(value).replace(/^Zone/i, "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").trim());
       rows.push({
-        map: map.name || map.id,
+        map: map.name || map.Name || map.normalizedName || map.id,
         name,
         chance: spawn.spawnChance ?? spawn.BossChance ?? spawn.chance,
         zones: [...new Set(zones)],
@@ -298,25 +299,38 @@ async function extractReply(query) {
 }
 
 async function bossReply(query) {
-  if (!query) return "Try !boss Reshala or !boss Customs. I can't track a boss down with interpretive dance. 🤡";
+  if (!query) return "Try !boss Reshala or !boss Customs. 🤡";
   const data = await loadMaps();
   const rows = bossRows(data).filter(row =>
     (row.name + " " + row.map + " " + row.zones.join(" ")).toLowerCase().includes(query.toLowerCase())
   );
   if (!rows.length) {
     const mapName = canonicalMapName(query);
-    if (SITE_MAP_NAMES.includes(mapName)) {
-      return `Boss locations for ${mapName}: ${mapPageUrl(mapName)} — TarkovInfo 🤡`;
-    }
+    if (SITE_MAP_NAMES.includes(mapName)) return `Boss locations for ${mapName}: ${mapPageUrl(mapName)} — TarkovInfo 🤡`;
     return `No boss records matched "${clean(query).slice(0, 40)}" in the ${mode.toUpperCase()} feed.`;
   }
-  return rows.slice(0, 3).map(row =>
-    `${row.name} — ${row.map}: ${pct(row.chance) || "chance n/a"}` +
-    (row.zones.length ? ` | areas: ${row.zones.slice(0, 3).join(", ")}` : "") +
-    ` | map: ${mapPageUrl(canonicalMapName(row.map))}`
-  ).join(" || ") + " — TarkovInfo";
+  const grouped = new Map();
+  for (const row of rows) {
+    if (!grouped.has(row.name)) grouped.set(row.name, new Map());
+    const maps = grouped.get(row.name);
+    if (!maps.has(row.map)) maps.set(row.map, { map: row.map, zones: new Set(), chances: [] });
+    const entry = maps.get(row.map);
+    row.zones.forEach(zone => entry.zones.add(zone));
+    const chance = pct(row.chance);
+    if (chance && !entry.chances.includes(chance)) entry.chances.push(chance);
+  }
+  return [...grouped.entries()].slice(0, 3).map(([name, maps]) => {
+    const entries = [...maps.values()];
+    const locations = entries.map(entry => {
+      const mapName = canonicalMapName(entry.map);
+      const areas = [...entry.zones];
+      return `${mapName}${areas.length ? " (" + areas.join(", ") + ")" : ""}`;
+    });
+    const chances = [...new Set(entries.flatMap(entry => entry.chances))];
+    const links = entries.map(entry => `${canonicalMapName(entry.map)}: ${mapPageUrl(canonicalMapName(entry.map))}`);
+    return `${name} | Location: ${locations.join("; ")} | Spawn rate chance: ${chances.length ? chances.join(" / ") : "Not available"} | Maps: ${links.join(" ; ")}`;
+  }).join(" || ") + " — TarkovInfo";
 }
-
 async function keyReply(query) {
   if (!query) return "Try !key dorms, !key marked or !key RB-PSP2.";
   const [data, items] = await Promise.all([loadMaps(), loadItems()]);
