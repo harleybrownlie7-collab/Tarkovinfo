@@ -23,7 +23,10 @@ export async function onRequestGet({ request }) {
     const payload = await itemsResponse.json();
     const translationPayload = translationsResponse.ok ? await translationsResponse.json() : {};
     const translations = translationPayload?.data || translationPayload?.translations || translationPayload || {};
-    const collection = payload?.data || payload?.items || payload;
+    // Tarkov.dev wraps the catalogue as { data: { items: {...}, itemCategories: {...} } }.
+    // Select the actual items collection; iterating over data itself creates one bogus "items" record.
+    const data = payload?.data || payload;
+    const collection = data?.items || payload?.items || data;
     const entries = Array.isArray(collection)
       ? collection.map((item, index) => [String(index), item])
       : Object.entries(collection || {});
