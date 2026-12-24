@@ -16,7 +16,7 @@ function renderExactDiff(x){
  return '<section class="exact-diff"><div class="diff-heading">EXACT DATA DIFFERENCES · '+rows.length+' FIELD'+(rows.length===1?'':'S')+'</div>'+rows.map(d=>{
   const parts=String(d.path||'Record').replace(/\\[(.*?)\\]/g,'.$1').split('.').filter(Boolean);
   const depth=Math.min(Math.max(parts.length-1,0),8);
-  const label=parts[parts.length-1]||'Record';
+  const label=parts.join('  ›  ')||'Record';
   const old=d.before===null||d.before===undefined?null:String(d.before),neu=d.after===null||d.after===undefined?null:String(d.after);
   return '<div class="diff-entry"><div class="diff-path" style="padding-left:'+Math.min(depth*15,120)+'px">└ '+esc(label)+' <span style="color:#7f8b7b;font-weight:400">('+esc(d.kind||'modified')+')</span></div>'+(old!==null?'<div class="diff-old">'+esc(old)+'</div>':'')+(neu!==null?'<div class="diff-new">'+esc(neu)+'</div>':'')+'</div>';
  }).join('')+'</section>';
