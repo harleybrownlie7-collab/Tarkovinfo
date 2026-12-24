@@ -17,6 +17,12 @@
     recipesLink.textContent = 'Recipes';
     links.appendChild(recipesLink);
   }
+  const currentPage = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  const recipesNavLink = links.querySelector('a[href="recipes.html"]');
+  if (recipesNavLink && currentPage === 'recipes.html') {
+    recipesNavLink.classList.add('active');
+    recipesNavLink.setAttribute('aria-current', 'page');
+  }
 
   const mobileViewport = window.matchMedia('(max-width: 700px)').matches;
   const KEY = mobileViewport
