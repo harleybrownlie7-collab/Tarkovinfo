@@ -279,12 +279,24 @@ function extractDisplayName(extract) {
   return candidate ? humanizeId(candidate) : "Unnamed extract";
 }
 
-function canonicalMapName(query, map) {
-  const names = ["Customs", "Woods", "Factory", "Interchange", "Shoreline", "Reserve", "Lighthouse", "Streets of Tarkov", "Ground Zero", "The Lab"];
+const SITE_MAP_NAMES = [
+  "Customs", "Woods", "Factory", "Interchange", "Shoreline", "Reserve",
+  "Lighthouse", "Streets of Tarkov", "Ground Zero", "The Lab",
+  "Terminal", "Icebreaker", "The Labyrinth"
+];
+
+function canonicalMapName(query, fallback = null) {
   const q = clean(query).toLowerCase().replace(/[^a-z0-9]/g, "");
-  return names.find(name => name.toLowerCase().replace(/[^a-z0-9]/g, "") === q) ||
-    names.find(name => name.toLowerCase().replace(/[^a-z0-9]/g, "").includes(q)) ||
-    map?.name || map?.normalizedName || clean(query);
+  const aliases = {
+    labs: "The Lab", lab: "The Lab", streets: "Streets of Tarkov",
+    streetsoftarkov: "Streets of Tarkov", labyrinth: "The Labyrinth"
+  };
+  if (aliases[q]) return aliases[q];
+  return SITE_MAP_NAMES.find(name =>
+    name.toLowerCase().replace(/[^a-z0-9]/g, "") === q
+  ) || SITE_MAP_NAMES.find(name =>
+    name.toLowerCase().replace(/[^a-z0-9]/g, "").includes(q)
+  ) || fallback?.name || fallback?.normalizedName || clean(query);
 }
 
 function mapPageUrl(mapName) {
@@ -292,31 +304,80 @@ function mapPageUrl(mapName) {
 }
 
 async function mapReply(query) {
-  if (!query) return "Try !map Customs, !map Woods or another map name.";
-  const data = await loadMaps();
-  const map = data.maps.find(candidate => mapNameMatches(candidate, query));
-  const mapName = canonicalMapName(query, map);
-  return `${mapName} map and raid information: ${mapPageUrl(mapName)} — TarkovInfo 🤡`;
+  if (!query) return "Try !map Customs, Woods, Factory, Streets, Labs, Terminal, Icebreaker or Labyrinth.";
+  const mapName = canonicalMapName(query);
+  if (!SITE_MAP_NAMES.includes(mapName)) {
+    return `I couldn't match "${clean(query).slice(0, 40)}" to a TarkovInfo map. Try !map Customs or !map Woods.`;
+  }
+  return `${mapName} interactive map: ${mapPageUrl(mapName)} — TarkovInfo 🤡`;
 }
 
 async function extractReply(query) {
-  if (!query) return "Try !extract Customs, !extract Woods or a named extract.";
+  if (!query) return "Try !extract Customs, Woods, Factory, Streets, Labs, Terminal, Icebreaker or Labyrinth.";
+  const mapName = canonicalMapName(query);
+  if (SITE_MAP_NAMES.includes(mapName)) {
+    return `${mapName} extracts and map locations: ${mapPageUrl(mapName)} — TarkovInfo 🤡`;
+  }
   const data = await loadMaps();
   const q = clean(query).toLowerCase();
+  for (const map of data.maps) {
+    const found = listValues(map.extracts || []).find(extract => {
+      const name = clean(extract.name || extract.Name || extract.normalizedName || extract.id || "");
+      return name.toLowerCase().includes(q);
+    });
+    if (found) {
+      const foundMap = canonicalMapName(map.name || map.normalizedName || map.id, map);
+      return `${clean(found.name || found.Name || found.normalizedName || found.id)} — ${foundMap} map: ${mapPageUrl(foundMap)} — TarkovInfo 🤡`;
+    }
+  }
+  return `No map or extract matched "${clean(query).slice(0, 40)}". Try !extract Customs.`;
+}
+
+async function bossReply(query) {
+  if (!query) return "Try !boss Reshala or !boss Customs. I can't track a boss down with interpretive dance. 🤡";
+  const data = await loadMaps();
+  const rows = bossRows(data).filter(row =>
+    (row.name + " " + row.map + " " + row.zones.join(" ")).toLowerCase().includes(query.toLowerCase())
+  );
+  if (!rows.length) {
+    const mapName = canonicalMapName(query);
+    if (SITE_MAP_NAMES.includes(mapName)) {
+      return `Boss locations for ${mapName}: ${mapPageUrl(mapName)} — TarkovInfo 🤡`;
+    }
+    return `No boss records matched "${clean(query).slice(0, 40)}" in the ${mode.toUpperCase()} feed.`;
+  }
+  return rows.slice(0, 3).map(row =>
+    `${row.name} — ${row.map}: ${pct(row.chance) || "chance n/a"}` +
+    (row.zones.length ? ` | areas: ${row.zones.slice(0, 3).join(", ")}` : "") +
+    ` | map: ${mapPageUrl(canonicalMapName(row.map))}`
+  ).join(" || ") + " — TarkovInfo";
+}
+
+async function keyReply(query) {
+  if (!query) return "Try !key dorms, !key marked or !key RB-PSP2.";
+  const [data, items] = await Promise.all([loadMaps(), loadItems()]);
+  const q = query.toLowerCase();
   const rows = [];
   for (const map of data.maps) {
-    const mapName = canonicalMapName(query, map);
-    const mapMatches = mapNameMatches(map, query);
-    for (const extract of listValues(map.extracts || [])) {
-      const name = clean(extract.name || extract.Name || extract.normalizedName || extract.id || "");
-      if ((name + " " + (map.name || "") + " " + (map.normalizedName || "")).toLowerCase().includes(q) || mapMatches) {
-        rows.push({ mapName: canonicalMapName(map.name || map.normalizedName || map.id, map), name });
+    for (const lock of listValues(map.locks || [])) {
+      const keyId = typeof lock.key === "string" ? lock.key : lock.key?.id;
+      const item = itemById(items, keyId);
+      const keyName = itemName(item || (typeof lock.key === "object" ? lock.key : { id: keyId }));
+      const lockName = clean(lock.name || lock.description || lock.id || "");
+      if ((keyName + " " + (map.name || "") + " " + lockName).toLowerCase().includes(q)) {
+        rows.push({ keyName, map: map.name || map.id, lockName });
       }
     }
   }
-  const selected = rows.find(row => row.name.toLowerCase().includes(q)) || rows[0];
-  if (!selected) return `No map or extract matched "${clean(query).slice(0, 40)}". Try !map Customs.`;
-  return `${selected.name ? selected.name + " — " : ""}${selected.mapName} map: ${mapPageUrl(selected.mapName)} — TarkovInfo 🤡`;
+  if (!rows.length) {
+    const mapName = canonicalMapName(query);
+    if (SITE_MAP_NAMES.includes(mapName)) return `Keys and locked doors on ${mapName}: ${mapPageUrl(mapName)} — TarkovInfo 🤡`;
+    return `No mapped key locks matched "${clean(query).slice(0, 40)}". Try a map name or part of the key name.`;
+  }
+  const unique = [...new Map(rows.map(row => [row.keyName + "|" + row.map + "|" + row.lockName, row])).values()];
+  return unique.slice(0, 3).map(row =>
+    `${row.keyName} — ${row.map}${row.lockName ? " (" + row.lockName + ")" : ""} | map: ${mapPageUrl(canonicalMapName(row.map))}`
+  ).join(" || ") + " — TarkovInfo";
 }
 
 async function bestAmmoReply(query) {
