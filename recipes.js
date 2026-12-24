@@ -76,20 +76,37 @@ const R = [
 const list=document.getElementById('recipes'),search=document.getElementById('search'),mode=document.getElementById('mode'),sort=document.getElementById('sort'),count=document.getElementById('count');
 const clean=s=>s.replace(/×\s*\d+/g,'').replace(/\s+/g,' ').trim();
 const norm=s=>clean(s).toLowerCase().normalize('NFKD').replace(/[’']/g,'').replace(/[^a-z0-9]/g,'');
-// Exact item-name matching only. Ambiguous catalogue names deliberately remain unmatched.
-const aliases={};
+// Prefer exact names; use a unique strongest catalogue-name match only as fallback.
+const aliases={'nut sack':'nut sack balaclava'};
 const verifiedImageOverrides={
  'sacred amulet':'https://assets.tarkov.dev/64d0b40fbe2eed70e254e2d4-icon.webp'
 };
-let fullImageCandidates=new Map(),shortImageCandidates=new Map();
+let imageRecords=[];
 function itemChip(name){
  const n=clean(name), wanted=norm(aliases[n.toLowerCase()]||n);
- const verifiedOverride=verifiedImageOverrides[n.toLowerCase()];
- const full=fullImageCandidates.get(wanted);
- let url=verifiedOverride||(full&&full.size===1?[...full][0]:'');
- if(!url){const short=shortImageCandidates.get(wanted);if(short&&short.size===1)url=[...short][0];}
+ let url=verifiedImageOverrides[n.toLowerCase()]||'';
+ if(!url){
+  const exact=imageRecords.filter(x=>x.keys.includes(wanted));
+  const exactUrls=[...new Set(exact.map(x=>x.url))];
+  if(exactUrls.length===1)url=exactUrls[0];
+ }
+ if(!url){
+  const scored=imageRecords.map(x=>{
+   let score=0;
+   for(const key of x.keys){
+    if(!key)continue;
+    if(key===wanted)score=Math.max(score,100);
+    else if(key.includes(wanted)&&wanted.length>=5)score=Math.max(score,80);
+    else if(wanted.includes(key)&&key.length>=5)score=Math.max(score,70);
+   }
+   return {url:x.url,score};
+  }).filter(x=>x.score>0);
+  const best=scored.length?Math.max(...scored.map(x=>x.score)):0;
+  const urls=[...new Set(scored.filter(x=>x.score===best).map(x=>x.url))];
+  if(best>=70&&urls.length===1)url=urls[0];
+ }
  const safe=n.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
- const thumb=url?'<img loading="lazy" src="'+url+'" alt="'+safe+'" onerror="this.onerror=null;this.parentElement.classList.add(\'image-missing\');this.remove()">':'<span class="image-placeholder" aria-label="Image not verified">?</span>';
+ const thumb=url?'<img loading="lazy" src="'+url+'" alt="'+safe+'" onerror="this.onerror=null;this.parentElement.classList.add(\'image-missing\');this.remove()">':'<span class="image-placeholder" aria-label="Image not matched">?</span>';
  return '<div class="item">'+thumb+'<span>'+safe+'</span></div>';
 }
 function splitRecipeGroups(value){
@@ -124,36 +141,28 @@ try{render();}catch(error){
 async function loadImages(){
  const status=message=>{count.textContent=R.length+' recipes loaded · '+message;};
  try{
-  status('loading TarkovInfo item catalogue…');
+  status('loading item catalogue…');
   const response=await fetch('/api/item-images',{cache:'no-store',headers:{Accept:'application/json'}});
-  if(!response.ok)throw new Error('TarkovInfo item catalogue HTTP '+response.status);
+  if(!response.ok)throw new Error('Item catalogue HTTP '+response.status);
   const payload=await response.json();
-  if(!Array.isArray(payload.items)||!payload.items.length)throw new Error(payload.error||'Item catalogue returned no records');
-  const full=new Map(),short=new Map();
-  const add=(map,label,url)=>{
-   if(!label||!url)return;
-   const key=norm(label);if(!key)return;
-   if(!map.has(key))map.set(key,new Set());
-   map.get(key).add(url);
-  };
-  for(const item of payload.items){
-   const url=item.image||(item.id?'https://assets.tarkov.dev/'+item.id+'-icon.webp':'');
-   add(full,item.name,url);add(full,item.normalizedName,url);add(short,item.shortName,url);
-  }
-  fullImageCandidates=full;shortImageCandidates=short;
-  const names=new Set();
+  if(!Array.isArray(payload.items)||!payload.items.length)throw new Error(payload.error||'No item records');
+  imageRecords=payload.items.map(item=>({
+   url:item.image||(item.id?'https://assets.tarkov.dev/'+item.id+'-icon.webp':''),
+   keys:[item.name,item.normalizedName,item.shortName].map(norm)
+  })).filter(x=>x.url&&x.keys.some(Boolean));
+  const labels=new Set();
   for(const recipe of R)for(const side of [recipe[0],recipe[1]])for(const group of splitRecipeGroups(side))for(const label of group){
-   if(!/^(random|any)\s+(foods?|drinks?|items?)$/i.test(label))names.add(norm(aliases[label.toLowerCase()]||label));
+   if(!/^(random|any)\s+(foods?|drinks?|items?)$/i.test(label))labels.add(label);
   }
-  const exact=[...names].filter(key=>{const v=full.get(key);return v&&v.size===1;}).length;
-  const ambiguous=[...names].filter(key=>{const v=full.get(key);return v&&v.size>1;}).length;
-  const missing=[...names].filter(key=>{
-   const v=full.get(key);if(v&&v.size===1)return false;
-   const sv=short.get(key);return !(sv&&sv.size===1);
-  });
+  let matched=0,missing=[];
+  for(const label of labels){
+   const before=imageRecords.length;
+   const html=itemChip(label);
+   if(html.includes('<img loading="lazy"'))matched++;else missing.push(label);
+  }
   render();
-  status(exact+' exact images · '+missing.length+' names need matching');
-  console.info('Cultist recipe image audit',{catalogueItems:payload.count||payload.items.length,uniqueNames:names.size,exactMatches:exact,ambiguous,unmatched:missing});
+  status(matched+'/'+labels.size+' item images matched');
+  console.info('Cultist Circle image audit',{catalogueItems:payload.count||payload.items.length,uniqueRecipeNames:labels.size,matched,unmatched:missing});
  }catch(e){console.error('Recipes image loading failed:',e);status('IMAGE LOAD ERROR: '+e.message);}
 }
 loadImages();
