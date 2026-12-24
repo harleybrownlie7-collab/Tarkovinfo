@@ -89,44 +89,28 @@ function render(){let rows=R.map((r,i)=>({r,i}));const q=search.value.trim().toL
 search.addEventListener('input',render);mode.addEventListener('change',render);sort.addEventListener('change',render);render();
 async function loadImages(){
  try{
-  const [itemsRes,namesRes]=await Promise.all([
-   fetch('https://json.tarkov.dev/regular/items',{cache:'no-store'}),
-   fetch('https://json.tarkov.dev/regular/items_en',{cache:'no-store'})
-  ]);
-  if(!itemsRes.ok)throw new Error('items feed HTTP '+itemsRes.status);
-  if(!namesRes.ok)throw new Error('English dictionary HTTP '+namesRes.status);
-  const [rawItems,rawNames]=await Promise.all([itemsRes.json(),namesRes.json()]);
-  const items=rawItems.data||rawItems;
-  const dict=rawNames.data||rawNames.translations||rawNames;
-  const getText=k=>{
-   if(!k)return '';
-   if(typeof dict[k]==='string')return dict[k];
-   if(typeof dict[k.toLowerCase()]==='string')return dict[k.toLowerCase()];
-   return '';
-  };
-  let total=0,withImages=0;
-  for(const [id,item] of Object.entries(items)){
-   if(!item||typeof item!=='object')continue;
-   total++;
-   const url=item.baseImageLink||item.imageLink||item.image512pxLink||item.iconLink||item.gridImageLink||
-    'https://assets.tarkov.dev/'+id+'-icon.webp';
-   const translatedName=getText(item.name)||item.name||'';
-   const translatedShort=getText(item.shortName)||item.shortName||'';
-   const normalized=item.normalizedName||'';
-   const keys=[translatedName,translatedShort,normalized];
-   for(const key of keys){
-    if(!key)continue;
-    const value=norm(key);
-    if(value&&!/^[0-9a-f]{24}(name|shortname)$/.test(value))imageMap.set(value,url);
+  // Reuse TarkovInfo's own item-image API, the same normalized catalogue used by the Items page.
+  const response=await fetch('/api/item-images',{cache:'no-store',headers:{'Accept':'application/json'}});
+  if(!response.ok)throw new Error('TarkovInfo item image API returned HTTP '+response.status);
+  const payload=await response.json();
+  if(!Array.isArray(payload.items)||!payload.items.length)throw new Error(payload.error||'No item image records returned');
+  let loaded=0;
+  for(const item of payload.items){
+   if(!item.image)continue;
+   for(const label of [item.name,item.shortName,item.normalizedName]){
+    if(label){
+     const key=norm(label);
+     if(key&&!imageMap.has(key))imageMap.set(key,item.image);
+    }
    }
-   imageMap.set('id:'+id,url);
-   if(item.baseImageLink||item.imageLink||item.image512pxLink||item.iconLink||item.gridImageLink)withImages++;
   }
-  console.info('Recipes image index:',{items:total,itemsWithSourceImage:withImages,lookupKeys:imageMap.size});
+  loaded=imageMap.size;
+  console.info('Recipes: reused TarkovInfo item catalogue; indexed '+loaded+' image names from '+payload.count+' items');
   render();
+  count.textContent=count.textContent+' · '+loaded+' image names ready';
  }catch(e){
-  console.error('Recipes image feed failed:',e);
-  count.textContent=count.textContent+' · image feed error';
+  console.error('Recipes: shared item image catalogue failed:',e);
+  count.textContent=count.textContent+' · image error: '+e.message;
  }
 }
 loadImages();
