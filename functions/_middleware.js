@@ -9,7 +9,7 @@ export async function onRequest(context) {
     .on("head", {
       element(element) {
         const pwa = '<link rel="manifest" href="/manifest.webmanifest"><script src="/pwa.js?v=20261222-update-check-v3" defer></script>';
-        const greeting = isHomePage ? '<script src="/greeting-widget.js?v=20261224-collapsed-v10" defer></script>' : '';
+        const greeting = isHomePage ? '<script src="/greeting-widget.js?v=deterministic-layout-20261224" defer></script>' : '';
         element.append(pwa + greeting, { html: true });
       }
     })
