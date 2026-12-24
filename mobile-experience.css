@@ -237,7 +237,6 @@
   main :where(.map-stage,#mapStage,#map,#mapContainer) { touch-action:pan-x pan-y; }
   main :where(.leaflet-container) { max-width:100%; }
   main :where(.modal,.dialog,.popup,.lightbox) { max-width:calc(100vw - 20px); }
-  img[loading="lazy"] { content-visibility:auto; }
 }
 @media (max-width:420px) {
   #ti-mobile-dock { gap:3px; padding-inline:5px; }
