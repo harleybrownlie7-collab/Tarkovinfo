@@ -1,6 +1,7 @@
 const KEY = "latest";
 const LIMIT = 20;
 const ALLOWED_EMOJIS = new Set(["😊","🫡","🎯","💀","🔥","🪖","🔫","🛡️","☢️","🚁","💚","😂"]);
+const ALLOWED_PHRASES = new Set(["Say hello!","Salute!","Cheeki Breeki!","Hold your fire!","Friendly PMC here!","Another day, another raid!","Loot goblin reporting in!","Where is my Salewa?","Scav run time!","Kappa secured!","Rat attack!","Still alive!","Welcome to Tarkov!"]);
 
 // Whole-word checks help avoid blocking harmless usernames accidentally.
 const BLOCKED_WORDS = [
@@ -67,6 +68,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const emoji = ALLOWED_EMOJIS.has(body?.emoji) ? body.emoji : "😊";
+  const phrase = ALLOWED_PHRASES.has(body?.phrase) ? body.phrase : "Say hello!";
 
   const visitorId = request.headers.get("X-Greeting-Visitor") || "";
   if (!/^[a-f0-9-]{36}$/i.test(visitorId)) {
@@ -86,7 +88,7 @@ export async function onRequestPost({ request, env }) {
 
     const existing = await env.GREETINGS.get(KEY, "json");
     const greetings = Array.isArray(existing) ? existing : [];
-    greetings.unshift({ username, emoji, createdAt: new Date().toISOString() });
+    greetings.unshift({ username, emoji, phrase, createdAt: new Date().toISOString() });
     const latest = greetings.slice(0, LIMIT);
     await env.GREETINGS.put(KEY, JSON.stringify(latest));
     await env.GREETINGS.put(cooldownKey, String(Date.now()), { expirationTtl: 43200 });
