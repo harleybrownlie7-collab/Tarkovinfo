@@ -103,9 +103,18 @@ def fetch_posts(account):
             for status in payload["results"]:
                 if not isinstance(status, dict) or status.get("type", "status") != "status":
                     continue
+                # FxTwitter may still return replies even when with_replies=0.
+                # Exclude explicit reply metadata and common leading-mention replies.
+                if any(status.get(key) for key in (
+                    "in_reply_to_status_id", "in_reply_to_user_id",
+                    "in_reply_to_screen_name", "reply_to"
+                )) or status.get("is_reply") is True:
+                    continue
                 post_id = str(status.get("id") or "").strip()
                 text = (status.get("text") or "").strip()
                 if not post_id.isdigit() or not text:
+                    continue
+                if re.match(r"^@[A-Za-z0-9_]+(?:\s+@[A-Za-z0-9_]+)*\s", text):
                     continue
                 author = status.get("author") or {}
                 handle = (author.get("screen_name") or "").lower()
