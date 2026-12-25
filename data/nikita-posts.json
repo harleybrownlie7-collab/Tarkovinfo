@@ -1,8 +1,15 @@
 {
   "account": "nikgeneburn",
   "source": "https://api.fxtwitter.com/2/profile/nikgeneburn/statuses?count=20&with_replies=1",
-  "updated_at": "2026-12-25T17:05:17.799444+00:00",
+  "updated_at": "2026-12-25T19:35:04.164008+00:00",
   "posts": [
+    {
+      "text": "Oh yess I missed you guys so much!",
+      "url": "https://x.com/nikgeneburn/status/2136510800294486101",
+      "published": "Fri Dec 25 17:14:03 +0000 2026",
+      "image": "",
+      "video": ""
+    },
     {
       "text": "this is it!",
       "url": "https://x.com/nikgeneburn/status/2136502220673687783",
@@ -29,13 +36,6 @@
       "url": "https://x.com/nikgeneburn/status/2136409606834319655",
       "published": "Fri Dec 25 10:31:57 +0000 2026",
       "image": "https://pbs.twimg.com/media/HaYNM7qXEAAzo8C.jpg?name=orig",
-      "video": ""
-    },
-    {
-      "text": "12/26",
-      "url": "https://x.com/nikgeneburn/status/2136165345996231056",
-      "published": "Thu Dec 24 18:21:21 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HaUvBCGXQAAY9NL.jpg?name=orig",
       "video": ""
     }
   ]
