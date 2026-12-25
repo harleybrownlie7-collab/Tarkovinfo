@@ -36,17 +36,18 @@ function installClownPrinceTwitchDock(){
  }catch{}
  const wasClosed=()=>{try{return sessionStorage.getItem(CLOSED_KEY)==="1";}catch{return false;}};
  const setOpen=open=>{
-  panel.hidden=!open;
-  launch.setAttribute("aria-expanded",String(open));
-  launch.querySelector(".ti-twitch-chevron").textContent=open?"▼":"▲";
-  try{if(open)sessionStorage.removeItem(CLOSED_KEY);else sessionStorage.setItem(CLOSED_KEY,"1");}catch{}
+  const isOpen=Boolean(open);
+  panel.hidden=!isOpen;
+  panel.style.setProperty("display",isOpen?"block":"none","important");
+  launch.setAttribute("aria-expanded",String(isOpen));
+  launch.querySelector(".ti-twitch-chevron").textContent=isOpen?"▼":"▲";
+  try{if(isOpen)sessionStorage.removeItem(CLOSED_KEY);else sessionStorage.setItem(CLOSED_KEY,"1");}catch{}
  };
  launch.addEventListener("click",()=>setOpen(panel.hidden));
  dock.querySelector(".ti-twitch-close").addEventListener("click",()=>setOpen(false));
  chatToggle.addEventListener("click",()=>{const show=chatWrap.hidden;chatWrap.hidden=!show;chatToggle.setAttribute("aria-pressed",String(show));chatToggle.textContent=show?"HIDE CHAT":"CHAT";});
- // Open by default on every page; remember a dismissal for this browser tab
- // so navigation does not reopen it until the tab is closed and reopened.
- setOpen(!wasClosed());
+ // Always start minimised, including installed PWA launches and fresh sessions.
+ setOpen(false);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installClownPrinceTwitchDock,{once:true});else installClownPrinceTwitchDock();
 
