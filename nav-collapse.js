@@ -50,9 +50,16 @@
     const parent = encodeURIComponent(location.hostname);
     video.src = 'https://player.twitch.tv/?channel=clownprince&parent=' + parent + '&autoplay=false&muted=true';
     chatFrame.src = 'https://www.twitch.tv/embed/clownprince/chat?parent=' + parent + '&darkpopout';
-    const setOpen = open => { panel.hidden = !open; launch.setAttribute('aria-expanded', String(open)); launch.querySelector('.ti-twitch-chevron').textContent = open ? '▼' : '▲'; };
-    // Always start minimised on phones/tablets; users can open it with the launch button.
-    if (window.matchMedia('(max-width: 700px)').matches) setOpen(false);
+    const setOpen = open => {
+      const isOpen = Boolean(open);
+      panel.hidden = !isOpen;
+      panel.style.setProperty('display', isOpen ? 'block' : 'none', 'important');
+      launch.setAttribute('aria-expanded', String(isOpen));
+      launch.querySelector('.ti-twitch-chevron').textContent = isOpen ? '▼' : '▲';
+    };
+    // Start minimised on every device. The user can open it manually.
+    // Explicit inline display prevents any page stylesheet or app viewport from overriding this.
+    setOpen(false);
     launch.addEventListener('click', () => setOpen(panel.hidden));
     dock.querySelector('.ti-twitch-close').addEventListener('click', () => setOpen(false));
     chatToggle.addEventListener('click', () => { const show = chatWrap.hidden; chatWrap.hidden = !show; chatToggle.setAttribute('aria-pressed', String(show)); chatToggle.textContent = show ? 'HIDE CHAT' : 'CHAT'; });
