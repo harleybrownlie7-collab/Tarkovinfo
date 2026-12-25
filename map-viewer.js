@@ -54,7 +54,7 @@ function popupText(value,fallback){
  return text||fallback;
 }
 // Verified quest reference media. Entries are exact task/objective/map matches only.
-function questObjectiveMedia(task,objective,record.normalizedName||record.name||mapId){
+function questObjectiveMedia(task,objective,mapId){
  const taskName=String(task?.name||"").trim().toLowerCase();
  const objectiveText=String(objective?.description||"").trim().toLowerCase();
  const map=String(mapId||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"");
