@@ -11,6 +11,7 @@ from pathlib import Path
 ACCOUNTS = {
     "tarkov": Path("data/tarkov-posts.json"),
     "nikgeneburn": Path("data/nikita-posts.json"),
+    "clownprincetark": Path("data/clownprince-posts.json"),
 }
 API_TEMPLATE = "https://api.fxtwitter.com/2/profile/{}/statuses?count=20&with_replies=1"
 RSS_TEMPLATE = "https://fxtwitter.com/{}/feed.xml"
