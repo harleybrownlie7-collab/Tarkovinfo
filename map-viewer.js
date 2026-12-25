@@ -53,12 +53,6 @@ function popupText(value,fallback){
  text=text.replace(/\s*[·|,]\s*/g," · ").replace(/^(?:\s*[·|,]\s*)+|(?:\s*[·|,]\s*)+$/g,"").trim();
  return text||fallback;
 }
-// Verified quest reference media. Entries are exact task/objective/map matches only.
-function questObjectiveMedia(task,objective,mapId){
- // Do not attach a quest-wide screenshot to multiple possible locations.
- // Add media only after the individual map position has been verified.
- return null;
-}
 function popupMarker(layer,p,color,title,detail,radius,options={}){
  const ll=pointFor(p);
  if(!ll)return null;
@@ -67,10 +61,7 @@ function popupMarker(layer,p,color,title,detail,radius,options={}){
  const heading=popupText(title,"Map marker");
  const detailLines=Array.isArray(detail)?detail.map(value=>popupText(value,"")).filter(Boolean):[popupText(detail,"Location details are not supplied by the game data.")];
  const description=detailLines.map(value=>'<div class="intel-popup-detail">'+esc(value)+'</div>').join("");
- const media=options.media&&options.media.src
-  ? '<div class="intel-popup-media"><a class="intel-popup-screenshot-link" href="'+esc(options.media.src)+'" target="_blank" rel="noopener noreferrer">VIEW SCREENSHOT ↗</a><div class="intel-popup-media-caption">'+esc(options.media.caption||"Quest location reference")+(options.media.credit?"<br>"+esc(options.media.credit):"")+(options.media.source?' · <a href="'+esc(options.media.source)+'" target="_blank" rel="noopener noreferrer">Source</a>':"")+'</div></div>'
-  : "";
- const html='<div class="intel-popup"><strong>'+esc(heading)+'</strong>'+description+media+coords+'</div>';
+ const html='<div class="intel-popup"><strong>'+esc(heading)+'</strong>'+description+coords+'</div>';
  const marker=L.circleMarker(ll,{pane:"intelMarkerPane",radius:radius||7,color:color,weight:2,fillColor:color,fillOpacity:.95});
  if(options.hover){
   // Boss spawn-rate markers show their details on hover only.
@@ -733,10 +724,10 @@ function addLiveMarkers(record,overlays,mapConfigRecord,staticBossMarkers=[]){
  for(const task of recordsOf(live.tasks))for(const objective of recordsOf(task.objectives)){
   for(const location of recordsOf(objective.possibleLocations)){
    if(String(location.map?.id||location.map||"")!==mapId)continue;
-   for(const position of recordsOf(location.positions))popupMarker(groups.quest,position,taskIsComplete(task)?"#94a3b8":"#65ff35",task.name||"Quest objective",(taskIsComplete(task)?"COMPLETED · ":"")+(objective.description||""),7,{media:questObjectiveMedia(task,objective,record.normalizedName||record.name||mapId)});
+   for(const position of recordsOf(location.positions))popupMarker(groups.quest,position,taskIsComplete(task)?"#94a3b8":"#65ff35",task.name||"Quest objective",(taskIsComplete(task)?"COMPLETED · ":"")+(objective.description||""),7);
   }
   for(const zone of recordsOf(objective.zones)){
-   if(String(zone.map?.id||zone.map||"")===mapId)popupMarker(groups.quest,zone.position,taskIsComplete(task)?"#7e8b79":"#f0e66a",task.name||"Quest objective",(taskIsComplete(task)?"COMPLETED · ":"")+(objective.description||zone.name||""),8,{media:questObjectiveMedia(task,objective,record.normalizedName||record.name||mapId)});
+   if(String(zone.map?.id||zone.map||"")===mapId)popupMarker(groups.quest,zone.position,taskIsComplete(task)?"#7e8b79":"#f0e66a",task.name||"Quest objective",(taskIsComplete(task)?"COMPLETED · ":"")+(objective.description||zone.name||""),8);
   }
  }
  const addOutline=(group,item,color,title,detail)=>{
@@ -1550,26 +1541,16 @@ $("craftSearch").addEventListener("input",renderCraftLinks);
  $("plus").onclick=()=>tacticalMap&&tacticalMap.zoomIn();$("minus").onclick=()=>tacticalMap&&tacticalMap.zoomOut();$("reset").onclick=()=>{if(tacticalMap)renderMap(active)};
  document.body.addEventListener("click",e=>{const b=e.target.closest("[data-jump='1']");if(b)jumpToMap(b.dataset.map,b.hasAttribute("data-x")?{x:Number(b.dataset.x),z:Number(b.dataset.z)}:null,b.dataset.label||"Selected location")});
 }
-function questMediaForJump(mapName,label,position,shot){
- const map=String(mapName||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"");
- if(map!=="customs"&&map!=="customsmap")return null;
- const images={
-  "chemical-folder-1":{src:"https://cdn.tarkov.help/production/img/articles/papka-0013-na-tamozhne-v-vagone-za-derevyannym-yashhikom.jpg",caption:"Chemical - Part 1 · Secure Folder 0013 spawn reference 1",credit:"Tarkov.help · Chemical - Part 1 guide",source:"https://tarkov.help/en/quest/chemical-part-1"},
-  "chemical-folder-2":{src:"https://cdn.tarkov.help/production/img/articles/phpLJ9oC9.webp",caption:"Chemical - Part 1 · Secure Folder 0013 spawn reference 2",credit:"Tarkov.help · Chemical - Part 1 guide",source:"https://tarkov.help/en/quest/chemical-part-1"},
-  "chemical-folder-3":{src:"https://cdn.tarkov.help/production/img/articles/phpMUHA1T.webp",caption:"Chemical - Part 1 · Secure Folder 0013 spawn reference 3",credit:"Tarkov.help · Chemical - Part 1 guide",source:"https://tarkov.help/en/quest/chemical-part-1"}
- };
- return images[String(shot||"")]||null;
-}
-async function jumpToMap(key,p,label,shot){
+async function jumpToMap(key,p,label){
  const index=maps.findIndex(m=>mapNameToKey[m.name]===key||m.name===key||m.normalizedName===key);if(index<0){alert("Map data is not available for this entry yet.");return}
  if(document.body.dataset.page!=="maps"){
   const target=new URL("maps.html",window.location.href);target.searchParams.set("map",mapNameToKey[maps[index].name]||key);
   if(p&&Number.isFinite(Number(p.x))&&Number.isFinite(Number(p.z))){target.searchParams.set("x",String(p.x));target.searchParams.set("z",String(p.z))}
-  if(label)target.searchParams.set("label",label);\n  if(shot)target.searchParams.set("shot",shot);
+  if(label)target.searchParams.set("label",label);
   window.location.href=target.href;return;
  }
  await renderMap(index);if(!tacticalMap)return;if(currentFocusMarker)currentFocusMarker.remove();
- const ll=pointFor(p);if(ll){tacticalMap.flyTo(ll,Math.min((maps[index].config.maxZoom||6)+1,8),{duration:.8});currentFocusMarker=L.circleMarker(ll,{radius:16,color:"#fff",weight:3,fillColor:"#b8e36c",fillOpacity:.24}).addTo(tacticalMap);const focusMedia=questMediaForJump(maps[index].name,label,p,shot);const focusImage=focusMedia&&focusMedia.src?'<div class="intel-popup-media"><a class="intel-popup-screenshot-link" href="'+esc(focusMedia.src)+'" target="_blank" rel="noopener noreferrer">VIEW SCREENSHOT ↗</a><div class="intel-popup-media-caption">'+esc(focusMedia.caption||"Quest location reference")+(focusMedia.credit?"<br>"+esc(focusMedia.credit):"")+(focusMedia.source?' · <a href="'+esc(focusMedia.source)+'" target="_blank" rel="noopener noreferrer">Source</a>':"")+'</div></div>':"";const focusHtml='<div class="intel-popup"><strong>'+esc(label||"Selected location")+'</strong><div class="intel-popup-detail">Selected database location</div>'+focusImage+'</div>';currentFocusMarker.bindPopup(focusHtml,{maxWidth:320,minWidth:220,closeButton:true,autoPan:true}).openPopup()}else tacticalMap.fitBounds(boundsFor(maps[index].config.bounds));
+ const ll=pointFor(p);if(ll){tacticalMap.flyTo(ll,Math.min((maps[index].config.maxZoom||6)+1,8),{duration:.8});currentFocusMarker=L.circleMarker(ll,{radius:16,color:"#fff",weight:3,fillColor:"#b8e36c",fillOpacity:.24}).addTo(tacticalMap);currentFocusMarker.bindPopup("<strong>"+esc(label||"Selected location")+"</strong><div>Selected database location</div>").openPopup()}else tacticalMap.fitBounds(boundsFor(maps[index].config.bounds));
  $("maps").scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function init(){
@@ -1588,12 +1569,12 @@ async function init(){
    const params=new URLSearchParams(window.location.search);
    if(params.has("x")&&params.has("z")){
     const requested=params.get("map")||mapNameToKey[maps[active]?.name];
-    return jumpToMap(requested,{x:Number(params.get("x")),z:Number(params.get("z"))},params.get("label")||"Selected database location",params.get("shot")||"");
+    return jumpToMap(requested,{x:Number(params.get("x")),z:Number(params.get("z"))},params.get("label")||"Selected database location");
    }
    return renderMap(active);
   },getActiveMap:()=>maps[active]?.name,loadBarters:loadBarterData};
   if(live.maps?.length){renderAll();await renderMap(active);}
-  if(params.has("x")&&params.has("z"))await jumpToMap(mapNameToKey[maps[active].name],{x:Number(params.get("x")),z:Number(params.get("z"))},params.get("label")||"Selected database location",params.get("shot")||"");
+  if(params.has("x")&&params.has("z"))await jumpToMap(mapNameToKey[maps[active].name],{x:Number(params.get("x")),z:Number(params.get("z"))},params.get("label")||"Selected database location");
  }catch(error){console.error(error);message("MAP VIEWER ERROR",error.message||"Could not initialise interactive maps")}
 }
 init();
