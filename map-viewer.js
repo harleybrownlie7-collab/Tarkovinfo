@@ -804,6 +804,7 @@ function svgForFloor(svgText, layerId) {
  return outer;
 }
 async function renderMap(index){
+ const markerLegend=$("mapLegend");if(markerLegend){markerLegend.style.display="block";markerLegend.style.visibility="visible";markerLegend.style.zIndex="2000";}
  const selected=maps[index];if(!selected)return;active=index;list($("filter").value);
  $("mapTitle").textContent=selected.name.toUpperCase();
  $("mapSub").textContent="BOSS LOCATIONS · EXTRACTS · PMC / SCAV SPAWNS";
