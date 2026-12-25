@@ -20,8 +20,20 @@ function installClownPrinceTwitchDock(){
  const CLOSED_KEY="ti-twitch-dock-closed";
  // A full refresh counts as reopening the website: clear the dismissal.
  // Ordinary page-to-page navigation keeps the player minimised for this tab.
- const wasReload=()=>{try{return performance.getEntriesByType("navigation")[0]?.type==="reload";}catch{return false;}};
+ const wasReload=()=>{
+  try{
+   const entry=performance.getEntriesByType("navigation")[0];
+   return entry ? entry.type==="reload" : performance.navigation?.type===1;
+  }catch{return false;}
+ };
  if(wasReload()){try{sessionStorage.removeItem(CLOSED_KEY);}catch{}}
+ // Also clear a stale dismissal when this tab has no active site-session marker.
+ try{
+  if(sessionStorage.getItem("ti-twitch-tab-session")!=="active"){
+   sessionStorage.removeItem(CLOSED_KEY);
+   sessionStorage.setItem("ti-twitch-tab-session","active");
+  }
+ }catch{}
  const wasClosed=()=>{try{return sessionStorage.getItem(CLOSED_KEY)==="1";}catch{return false;}};
  const setOpen=open=>{
   panel.hidden=!open;
