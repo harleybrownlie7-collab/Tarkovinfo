@@ -38,8 +38,8 @@
     .tgw-greeting b{color:#a7ff8b}
     .tgw-empty{padding:16px 8px;color:#9ca99a;font-size:12px}
     @media(max-width:600px){
-      /* Keep the greeting control in the homepage flow, never over the entry button. */
-      #tarkov-greeting-widget{position:relative;right:auto;bottom:auto;align-self:flex-end;margin:6px 0 0;z-index:2}
+      /* Mobile placement is controlled by the homepage action row below. */
+      #tarkov-greeting-widget{position:static;right:auto;bottom:auto;align-self:auto;margin:0;z-index:6;transform:none;transform-origin:center}
       #tgw-toggle{padding:10px 12px}
       #tgw-panel{width:min(320px,calc(100vw - 48px));max-height:min(38svh,320px)}
       #tgw-list{flex-basis:120px;max-height:120px}
@@ -201,16 +201,32 @@
     }
   });
 
-  // Apply the layout from the actual viewport width. Clear any stale inline
-  // visibility left by older cached versions before applying the current state.
+  // On phones, place all five homepage actions in one shared action row.
+  // Return the greeting control to its original floating position on desktop.
+  const homeActions = document.querySelector(".home-top-actions");
   function syncGreetingLayout() {
-    const isMobile = window.innerWidth <= 700;
+    const isMobile = window.matchMedia("(max-width: 700px)").matches;
     if (isMobile) {
       closeGreetingPanel();
+      if (homeActions && root.parentElement !== homeActions) homeActions.appendChild(root);
     } else {
+      if (homeFrame && root.parentElement !== homeFrame) homeFrame.appendChild(root);
       openGreetingPanel();
     }
   }
   syncGreetingLayout();
   window.addEventListener("resize", syncGreetingLayout);
 })();
+
+/* Keep the five homepage actions in one tidy row on phones only. */
+@media(max-width:700px){
+  .home>.home-top-actions{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:4px;left:10px;right:10px;top:20px;width:auto;}
+  .home>.home-top-actions>.twitch-link-home,
+  .home>.home-top-actions>.donation-credit-home,
+  .home>.home-top-actions>.install-app-home,
+  .home>.home-top-actions>.discord-link-home,
+  .home>.home-top-actions>#tarkov-greeting-widget{flex:1 1 0;min-width:0;width:auto;max-width:none;}
+  .home>.home-top-actions>*:not(#tarkov-greeting-widget){min-height:34px;padding:5px 2px;font-size:clamp(6px,1.8vw,8px);letter-spacing:0;text-align:center;white-space:nowrap;}
+  .home>.home-top-actions>#tarkov-greeting-widget{display:flex;justify-content:center;}
+  .home>.home-top-actions>#tarkov-greeting-widget #tgw-toggle{width:100%;min-height:34px;padding:5px 2px;font-size:clamp(6px,1.8vw,8px);letter-spacing:0;white-space:nowrap;}
+}
