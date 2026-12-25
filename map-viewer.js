@@ -1550,25 +1550,26 @@ $("craftSearch").addEventListener("input",renderCraftLinks);
  $("plus").onclick=()=>tacticalMap&&tacticalMap.zoomIn();$("minus").onclick=()=>tacticalMap&&tacticalMap.zoomOut();$("reset").onclick=()=>{if(tacticalMap)renderMap(active)};
  document.body.addEventListener("click",e=>{const b=e.target.closest("[data-jump='1']");if(b)jumpToMap(b.dataset.map,b.hasAttribute("data-x")?{x:Number(b.dataset.x),z:Number(b.dataset.z)}:null,b.dataset.label||"Selected location")});
 }
-function questMediaForJump(mapName,label,position){
- const wanted=String(label||"").trim().toLowerCase().replace(/[’‘]/g,"'");
+function questMediaForJump(mapName,label,position,shot){
  const map=String(mapName||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"");
- // This exact objective is the Chemical - Part 1 Customs intelligence objective.
- if((map==="customs"||map==="customsmap")&&wanted.includes("deputy chief")&&wanted.includes("past life")){
-  return {src:"https://www.tarkovhead.com/api/wiki/image?url=https%3A%2F%2Fstatic.wikia.nocookie.net%2Fescapefromtarkov_gamepedia%2Fimages%2Ff%2Ffc%2FChemical1Traincar.png%2Frevision%2Flatest%2Fscale-to-width-down%2F450%3Fcb%3D20230330233012",caption:"Customs freight train car — Secure Folder 0013 has several possible spawns inside this carriage.",credit:"Escape from Tarkov Wiki contributors · CC BY-SA",source:"https://www.tarkovhead.com/en/quest/pve/chemical-part-1"};
- }
- return null;
+ if(map!=="customs"&&map!=="customsmap")return null;
+ const images={
+  "chemical-folder-1":{src:"https://cdn.tarkov.help/production/img/articles/papka-0013-na-tamozhne-v-vagone-za-derevyannym-yashhikom.jpg",caption:"Chemical - Part 1 · Secure Folder 0013 spawn reference 1",credit:"Tarkov.help · Chemical - Part 1 guide",source:"https://tarkov.help/en/quest/chemical-part-1"},
+  "chemical-folder-2":{src:"https://cdn.tarkov.help/production/img/articles/phpLJ9oC9.webp",caption:"Chemical - Part 1 · Secure Folder 0013 spawn reference 2",credit:"Tarkov.help · Chemical - Part 1 guide",source:"https://tarkov.help/en/quest/chemical-part-1"},
+  "chemical-folder-3":{src:"https://cdn.tarkov.help/production/img/articles/phpMUHA1T.webp",caption:"Chemical - Part 1 · Secure Folder 0013 spawn reference 3",credit:"Tarkov.help · Chemical - Part 1 guide",source:"https://tarkov.help/en/quest/chemical-part-1"}
+ };
+ return images[String(shot||"")]||null;
 }
-async function jumpToMap(key,p,label){
+async function jumpToMap(key,p,label,shot){
  const index=maps.findIndex(m=>mapNameToKey[m.name]===key||m.name===key||m.normalizedName===key);if(index<0){alert("Map data is not available for this entry yet.");return}
  if(document.body.dataset.page!=="maps"){
   const target=new URL("maps.html",window.location.href);target.searchParams.set("map",mapNameToKey[maps[index].name]||key);
   if(p&&Number.isFinite(Number(p.x))&&Number.isFinite(Number(p.z))){target.searchParams.set("x",String(p.x));target.searchParams.set("z",String(p.z))}
-  if(label)target.searchParams.set("label",label);
+  if(label)target.searchParams.set("label",label);\n  if(shot)target.searchParams.set("shot",shot);
   window.location.href=target.href;return;
  }
  await renderMap(index);if(!tacticalMap)return;if(currentFocusMarker)currentFocusMarker.remove();
- const ll=pointFor(p);if(ll){tacticalMap.flyTo(ll,Math.min((maps[index].config.maxZoom||6)+1,8),{duration:.8});currentFocusMarker=L.circleMarker(ll,{radius:16,color:"#fff",weight:3,fillColor:"#b8e36c",fillOpacity:.24}).addTo(tacticalMap);const focusMedia=questMediaForJump(maps[index].name,label,p);const focusImage=focusMedia&&focusMedia.src?'<div class="intel-popup-media"><a class="intel-popup-screenshot-link" href="'+esc(focusMedia.src)+'" target="_blank" rel="noopener noreferrer">VIEW SCREENSHOT ↗</a><div class="intel-popup-media-caption">'+esc(focusMedia.caption||"Quest location reference")+(focusMedia.credit?"<br>"+esc(focusMedia.credit):"")+(focusMedia.source?' · <a href="'+esc(focusMedia.source)+'" target="_blank" rel="noopener noreferrer">Source</a>':"")+'</div></div>':"";const focusHtml='<div class="intel-popup"><strong>'+esc(label||"Selected location")+'</strong><div class="intel-popup-detail">Selected database location</div>'+focusImage+'</div>';currentFocusMarker.bindPopup(focusHtml,{maxWidth:320,minWidth:220,closeButton:true,autoPan:true}).openPopup()}else tacticalMap.fitBounds(boundsFor(maps[index].config.bounds));
+ const ll=pointFor(p);if(ll){tacticalMap.flyTo(ll,Math.min((maps[index].config.maxZoom||6)+1,8),{duration:.8});currentFocusMarker=L.circleMarker(ll,{radius:16,color:"#fff",weight:3,fillColor:"#b8e36c",fillOpacity:.24}).addTo(tacticalMap);const focusMedia=questMediaForJump(maps[index].name,label,p,shot);const focusImage=focusMedia&&focusMedia.src?'<div class="intel-popup-media"><a class="intel-popup-screenshot-link" href="'+esc(focusMedia.src)+'" target="_blank" rel="noopener noreferrer">VIEW SCREENSHOT ↗</a><div class="intel-popup-media-caption">'+esc(focusMedia.caption||"Quest location reference")+(focusMedia.credit?"<br>"+esc(focusMedia.credit):"")+(focusMedia.source?' · <a href="'+esc(focusMedia.source)+'" target="_blank" rel="noopener noreferrer">Source</a>':"")+'</div></div>':"";const focusHtml='<div class="intel-popup"><strong>'+esc(label||"Selected location")+'</strong><div class="intel-popup-detail">Selected database location</div>'+focusImage+'</div>';currentFocusMarker.bindPopup(focusHtml,{maxWidth:320,minWidth:220,closeButton:true,autoPan:true}).openPopup()}else tacticalMap.fitBounds(boundsFor(maps[index].config.bounds));
  $("maps").scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function init(){
@@ -1587,7 +1588,7 @@ async function init(){
    const params=new URLSearchParams(window.location.search);
    if(params.has("x")&&params.has("z")){
     const requested=params.get("map")||mapNameToKey[maps[active]?.name];
-    return jumpToMap(requested,{x:Number(params.get("x")),z:Number(params.get("z"))},params.get("label")||"Selected database location");
+    return jumpToMap(requested,{x:Number(params.get("x")),z:Number(params.get("z"))},params.get("label")||"Selected database location",params.get("shot")||"");
    }
    return renderMap(active);
   },getActiveMap:()=>maps[active]?.name,loadBarters:loadBarterData};
