@@ -53,6 +53,16 @@ function popupText(value,fallback){
  text=text.replace(/\s*[·|,]\s*/g," · ").replace(/^(?:\s*[·|,]\s*)+|(?:\s*[·|,]\s*)+$/g,"").trim();
  return text||fallback;
 }
+// Verified quest reference media. Entries are exact task/objective/map matches only.
+function questObjectiveMedia(task,objective,mapId){
+ const taskName=String(task?.name||"").trim().toLowerCase();
+ const objectiveText=String(objective?.description||"").trim().toLowerCase();
+ const map=String(mapId||"").trim().toLowerCase();
+ if(map==="customs"&&taskName==="chemical - part 1"&&objectiveText.includes("deputy chief")&&objectiveText.includes("past life")){
+  return {src:"https://www.tarkovhead.com/api/wiki/image?url=https%3A%2F%2Fstatic.wikia.nocookie.net%2Fescapefromtarkov_gamepedia%2Fimages%2Ff%2Ffc%2FChemical1Traincar.png%2Frevision%2Flatest%2Fscale-to-width-down%2F450%3Fcb%3D20230330233012",caption:"Customs freight train car — Secure Folder 0013 has several possible spawns inside this carriage.",credit:"Escape from Tarkov Wiki contributors · CC BY-SA",source:"https://www.tarkovhead.com/en/quest/pve/chemical-part-1"};
+ }
+ return null;
+}
 function popupMarker(layer,p,color,title,detail,radius,options={}){
  const ll=pointFor(p);
  if(!ll)return null;
@@ -61,7 +71,10 @@ function popupMarker(layer,p,color,title,detail,radius,options={}){
  const heading=popupText(title,"Map marker");
  const detailLines=Array.isArray(detail)?detail.map(value=>popupText(value,"")).filter(Boolean):[popupText(detail,"Location details are not supplied by the game data.")];
  const description=detailLines.map(value=>'<div class="intel-popup-detail">'+esc(value)+'</div>').join("");
- const html='<div class="intel-popup"><strong>'+esc(heading)+'</strong>'+description+coords+'</div>';
+ const media=options.media&&options.media.src
+  ? '<figure class="intel-popup-media"><img src="'+esc(options.media.src)+'" alt="'+esc(options.media.caption||heading)+'" loading="lazy"><figcaption>'+esc(options.media.caption||"Quest location reference")+(options.media.credit?"<br>"+esc(options.media.credit):"")+(options.media.source?' · <a href="'+esc(options.media.source)+'" target="_blank" rel="noopener noreferrer">Source</a>':"")+'</figcaption></figure>'
+  : "";
+ const html='<div class="intel-popup"><strong>'+esc(heading)+'</strong>'+description+media+coords+'</div>';
  const marker=L.circleMarker(ll,{pane:"intelMarkerPane",radius:radius||7,color:color,weight:2,fillColor:color,fillOpacity:.95});
  if(options.hover){
   // Boss spawn-rate markers show their details on hover only.
@@ -724,10 +737,10 @@ function addLiveMarkers(record,overlays,mapConfigRecord,staticBossMarkers=[]){
  for(const task of recordsOf(live.tasks))for(const objective of recordsOf(task.objectives)){
   for(const location of recordsOf(objective.possibleLocations)){
    if(String(location.map?.id||location.map||"")!==mapId)continue;
-   for(const position of recordsOf(location.positions))popupMarker(groups.quest,position,taskIsComplete(task)?"#94a3b8":"#65ff35",task.name||"Quest objective",(taskIsComplete(task)?"COMPLETED · ":"")+(objective.description||""),7);
+   for(const position of recordsOf(location.positions))popupMarker(groups.quest,position,taskIsComplete(task)?"#94a3b8":"#65ff35",task.name||"Quest objective",(taskIsComplete(task)?"COMPLETED · ":"")+(objective.description||""),7,{media:questObjectiveMedia(task,objective,mapId)});
   }
   for(const zone of recordsOf(objective.zones)){
-   if(String(zone.map?.id||zone.map||"")===mapId)popupMarker(groups.quest,zone.position,taskIsComplete(task)?"#7e8b79":"#f0e66a",task.name||"Quest objective",(taskIsComplete(task)?"COMPLETED · ":"")+(objective.description||zone.name||""),8);
+   if(String(zone.map?.id||zone.map||"")===mapId)popupMarker(groups.quest,zone.position,taskIsComplete(task)?"#7e8b79":"#f0e66a",task.name||"Quest objective",(taskIsComplete(task)?"COMPLETED · ":"")+(objective.description||zone.name||""),8,{media:questObjectiveMedia(task,objective,mapId)});
   }
  }
  const addOutline=(group,item,color,title,detail)=>{
