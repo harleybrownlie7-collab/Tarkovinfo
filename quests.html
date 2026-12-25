@@ -284,12 +284,19 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
  }
  function questMapLinks(task){
   const targets=taskLocationTargets(task);
-  if(!targets.length)return "";
-  return '<div class="quest-map-links">'+targets.map((target,index)=>{
+  const links=targets.map((target,index)=>{
    const label=target.label+" · "+target.mapName;
    const href="maps.html?map="+encodeURIComponent(target.mapKey)+"&x="+encodeURIComponent(target.x)+"&z="+encodeURIComponent(target.z)+"&label="+encodeURIComponent(label);
    return '<a class="quest-map-link" href="'+safe(href)+'" title="Open '+safe(label)+' at the exact objective coordinates">⌖ VIEW OBJECTIVE ON MAP'+(targets.length>1?" "+(index+1):"")+'</a>';
-  }).join("")+'</div>';
+  });
+  const questName=String(task.name||"Escape from Tarkov quest");
+  const wikiSearch="https://escapefromtarkov.fandom.com/wiki/Special:Search?query="+encodeURIComponent(questName);
+  const tarkovHeadSearch="https://www.google.com/search?q="+encodeURIComponent('site:tarkovhead.com "'+questName+'" quest guide screenshots');
+  const guideSearch="https://www.google.com/search?q="+encodeURIComponent('"'+questName+'" Escape from Tarkov quest map screenshot');
+  links.push('<a class="quest-map-link quest-reference-link" href="'+safe(wikiSearch)+'" target="_blank" rel="noopener noreferrer">WIKI / OBJECTIVE REFERENCE ↗</a>');
+  links.push('<a class="quest-map-link quest-reference-link" href="'+safe(tarkovHeadSearch)+'" target="_blank" rel="noopener noreferrer">TARKOVHEAD SCREENSHOT GUIDES ↗</a>');
+  links.push('<a class="quest-map-link quest-reference-link" href="'+safe(guideSearch)+'" target="_blank" rel="noopener noreferrer">MORE SCREENSHOT SOURCES ↗</a>');
+  return '<div class="quest-map-links">'+links.join("")+'</div>';
  }
  function traderReference(task){
   return task?.trader??task?.trader_id??task?.traderId??task?.traderName??"";
@@ -471,13 +478,15 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   const wiki=task.wikiLink||task.wiki||"";
   const wikiUrl=typeof wiki==="string"&&/^https:\/\//i.test(wiki)?wiki:"https://escapefromtarkov.fandom.com/wiki/Special:Search?query="+encodeURIComponent(task.name||"Escape from Tarkov quest");
   const sourceLink='<a class="quest-source-link" href="'+safe(wikiUrl)+'" target="_blank" rel="noopener noreferrer">'+(wiki?"OPEN QUEST WIKI WALKTHROUGH ↗":"SEARCH QUEST ON THE EFT WIKI ↗")+'</a>';
+  const sourceComparison='<a class="quest-source-link" href="https://szepiz.github.io/tarkov-quest-data/view/index.html" target="_blank" rel="noopener noreferrer">COMPARE QUEST DATA SOURCES & PATCH DATES ↗</a>';
+
   const failures=asList(task.failConditions).map(condition=>condition?.description||condition?.type||"").filter(Boolean);
   const start=renderRewardGroup(task.startRewards),finish=renderRewardGroup(task.finishRewards);
   const other=[];
   if(task.experience!==undefined)other.push("Experience: "+Number(task.experience).toLocaleString());
   if(task.factionName&&task.factionName!=="Any")other.push("Faction: "+task.factionName);
   if(task.restartable===true)other.push("Restartable quest");
-  return '<div class="quest-detail-panel"><div class="quest-detail-grid"><section class="quest-detail-section wide"><h4>Step-by-step objectives · '+objectives.length+' steps</h4>'+objectiveHtml+'</section><section class="quest-detail-section"><h4>Unlock requirements</h4>'+(requirements.length?'<ul>'+requirements.map(line=>'<li>'+safe(line)+'</li>').join("")+'</ul>':'<p>No prerequisite details supplied by the live feed.</p>')+'</section><section class="quest-detail-section"><h4>Quest information & walkthrough source</h4><p>Trader: '+safe(traderName(task))+'</p><p>Minimum level: '+safe(task.minPlayerLevel??"Not specified")+'</p>'+(other.length?'<p>'+other.map(safe).join(" · ")+'</p>':"")+sourceLink+'</section><section class="quest-detail-section"><h4>Starting rewards</h4>'+start+'</section><section class="quest-detail-section"><h4>Completion rewards</h4>'+finish+'</section></div></div>';
+  return '<div class="quest-detail-panel"><div class="quest-detail-grid"><section class="quest-detail-section wide"><h4>Step-by-step objectives · '+objectives.length+' steps</h4>'+objectiveHtml+'</section><section class="quest-detail-section"><h4>Unlock requirements</h4>'+(requirements.length?'<ul>'+requirements.map(line=>'<li>'+safe(line)+'</li>').join("")+'</ul>':'<p>No prerequisite details supplied by the live feed.</p>')+'</section><section class="quest-detail-section"><h4>Quest information & walkthrough source</h4><p>Trader: '+safe(traderName(task))+'</p><p>Minimum level: '+safe(task.minPlayerLevel??"Not specified")+'</p>'+(other.length?'<p>'+other.map(safe).join(" · ")+'</p>':"")+sourceLink+sourceComparison+'</section><section class="quest-detail-section"><h4>Starting rewards</h4>'+start+'</section><section class="quest-detail-section"><h4>Completion rewards</h4>'+finish+'</section></div></div>';
  }
  function render(){
   const query=el("questSearch").value.trim().toLowerCase();
