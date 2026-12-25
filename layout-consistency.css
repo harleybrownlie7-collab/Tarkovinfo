@@ -439,3 +439,21 @@ main.home>.home-snowfall::after{
     backdrop-filter: none;
   }
 }
+
+/* Floating ClownPrince Twitch player — stays discreet in the bottom-left on every page. */
+.ti-twitch-dock{position:fixed;left:16px;bottom:16px;z-index:999;display:flex;flex-direction:column;align-items:flex-start;gap:8px;font-family:Arial,Helvetica,sans-serif;pointer-events:none}
+.ti-twitch-launch{pointer-events:auto;display:flex;align-items:center;gap:9px;padding:10px 13px;border:1px solid #347d24;border-radius:6px;background:rgba(8,13,8,.96);box-shadow:0 5px 22px #0009;color:#d9ffd0;font-size:10px;font-weight:900;letter-spacing:.7px;cursor:pointer;backdrop-filter:blur(10px)}
+.ti-twitch-launch:hover{border-color:#65ff35;background:#14220f;color:#fff}
+.ti-twitch-live-dot{display:inline-block;width:8px;height:8px;flex:0 0 auto;border-radius:50%;background:#ef3434;box-shadow:0 0 9px #ef3434}
+.ti-twitch-chevron{font-size:9px;color:#8cff65}
+.ti-twitch-panel{pointer-events:auto;width:min(360px,calc(100vw - 28px));overflow:hidden;border:1px solid #347d24;border-radius:7px;background:#080d08;box-shadow:0 12px 38px #000b}
+.ti-twitch-panel[hidden],.ti-twitch-chat[hidden]{display:none!important}
+.ti-twitch-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-bottom:1px solid #1c3516;color:#d9ffd0;font-size:10px;letter-spacing:.7px}
+.ti-twitch-panel-head>strong{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.ti-twitch-panel-head>div{display:flex;align-items:center;gap:6px}
+.ti-twitch-panel-head button,.ti-twitch-panel-head a{padding:5px 7px;border:1px solid #28651c;border-radius:3px;background:#101810;color:#d9ffd0;text-decoration:none;font-size:9px;font-weight:800;cursor:pointer}
+.ti-twitch-panel-head button:hover,.ti-twitch-panel-head a:hover{border-color:#65ff35;color:#fff}
+.ti-twitch-video{width:100%;aspect-ratio:16/9;background:#000}
+.ti-twitch-video iframe,.ti-twitch-chat iframe{display:block;width:100%;height:100%;border:0}
+.ti-twitch-chat{height:300px;background:#0e0e0e}
+@media(max-width:600px){.ti-twitch-dock{left:10px;bottom:10px}.ti-twitch-panel{width:min(340px,calc(100vw - 20px))}.ti-twitch-chat{height:240px}.ti-twitch-launch{padding:9px 11px;font-size:9px}}
