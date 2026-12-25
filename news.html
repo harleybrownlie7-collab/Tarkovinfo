@@ -170,21 +170,6 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
 @media(max-width:900px){.nav{padding:14px 12px 8px;column-gap:9px}.navlinks{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.navlinks a{font-size:11px;min-height:34px}.brand{font-size:19px}}
 @media(max-width:520px){.nav{grid-template-columns:minmax(0,1fr) auto auto;padding:12px 8px 7px;row-gap:9px}.brand{font-size:16px}.brand-credit{font-size:9px}.discord-link,.support-link{font-size:8px;padding:7px 6px}.navlinks{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.navlinks a{font-size:10px;min-height:32px;padding:6px 3px}}
 
-/* ClownPrince live Twitch embed */
-.clown-live-panel{margin:0 0 24px;padding:18px;border:1px solid #20351c;border-radius:8px;background:linear-gradient(145deg,#0a1009,#070a07);box-shadow:0 10px 30px #0005}
-.clown-live-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px;flex-wrap:wrap}
-.clown-live-title{display:flex;align-items:center;gap:10px;min-width:0}
-.clown-live-dot{width:9px;height:9px;flex:0 0 auto;border-radius:50%;background:#e33;box-shadow:0 0 12px #e33}
-.clown-live-head h2{margin:0;color:#e9eee6;font-size:17px;letter-spacing:1.2px}
-.clown-live-subtitle{margin:3px 0 0;color:#9da99a;font-size:12px}
-.clown-live-link{display:inline-flex;align-items:center;padding:8px 12px;border:1px solid #347d24;border-radius:4px;background:#10200d;color:#d9ffd0;text-decoration:none;font-size:10px;font-weight:850;letter-spacing:.5px;white-space:nowrap}
-.clown-live-link:hover{border-color:#65ff35;color:#fff;background:#1c3a13}
-.clown-live-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,.9fr);gap:12px;align-items:stretch}
-.clown-live-video{position:relative;min-width:0;aspect-ratio:16/9;overflow:hidden;border:1px solid #1c3516;border-radius:5px;background:#000}
-.clown-live-video iframe,.clown-live-chat iframe{display:block;width:100%;height:100%;border:0}
-.clown-live-chat{min-width:0;height:100%;min-height:300px;overflow:hidden;border:1px solid #1c3516;border-radius:5px;background:#0e0e0e}
-.clown-live-foot{margin:10px 0 0;color:#879184;font-size:11px}
-@media(max-width:760px){.clown-live-panel{padding:12px}.clown-live-layout{grid-template-columns:1fr}.clown-live-chat{height:300px;min-height:300px}.clown-live-head h2{font-size:14px}}
 </style>  <link rel="stylesheet" href="tarkov-background.css">
 <link rel="stylesheet" href="header-parity.css?v=20261224-final"></head>
 <title>Tarkov Intel — Nikita News</title>
@@ -201,17 +186,7 @@ main{max-width:1100px;margin:0 auto;padding:42px 22px 80px}.hero{margin-bottom:2
 </head><body data-page="news"><header><nav class="nav"><a class="brand" href="index.html"><span class="brand-title">TARKOV INFO</span><span class="brand-credit">by ClownPrince ↗</span></a><div class="navlinks" id="site-navlinks"><a href="index.html">Home</a><a href="news.html" class="active" aria-current="page">News</a><a href="patch-notes.html">Patch Notes</a><a href="changes.html">Game Changes</a><a href="maps.html">Maps</a><a href="bosses.html">Bosses</a><a href="extracts.html">Extracts</a><a href="keys.html">Keys</a><a href="quests.html">Quests</a><a href="loot.html">Loot</a><a href="items.html">Items</a><a href="ammo.html">Ammo</a><a href="hideout.html">Hideout</a><a href="crafts.html">Crafts</a><a href="barters.html">Barters</a><a href="flea.html">Flea Market</a><a href="figurines.html">Figurine Spawns</a><a href="season-documents.html">Season Documents</a><a href="main-story.html">Main Story</a></div><a class="discord-link" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">DISCORD ↗</a><button class="install-app-nav" id="install-app-link" type="button">INSTALL APP ↗</button><a class="support-link" href="https://streamelements.com/clownprinceoftarkov/tip" target="_blank" rel="noopener noreferrer">SUPPORT ↗</a><button class="nav-toggle" type="button" aria-expanded="true" aria-controls="site-navlinks">HIDE MENU −</button></nav></header><div class="refresh-hint" role="note">If something doesn’t load or work, please press the white Refresh tab.</div>
 <main>
 <section class="hero"><h1>News</h1></section>
-<section class="clown-live-panel" id="clownprince-live-panel" aria-labelledby="clown-live-heading">
-  <div class="clown-live-head">
-    <div class="clown-live-title"><span class="clown-live-dot" aria-hidden="true"></span><div><h2 id="clown-live-heading">WATCH CLOWNPRINCE LIVE</h2><p class="clown-live-subtitle">Escape from Tarkov streams — video and live chat</p></div></div>
-    <a class="clown-live-link" href="https://www.twitch.tv/clownprince" target="_blank" rel="noopener noreferrer">OPEN ON TWITCH ↗</a>
-  </div>
-  <div class="clown-live-layout">
-    <div class="clown-live-video"><iframe src="https://player.twitch.tv/?channel=clownprince&amp;parent=tarkovinfo.pages.dev&amp;autoplay=false&amp;muted=true" title="ClownPrince Twitch livestream" allowfullscreen="true" scrolling="no" allow="autoplay; fullscreen"></iframe></div>
-    <div class="clown-live-chat"><iframe src="https://www.twitch.tv/embed/clownprince/chat?parent=tarkovinfo.pages.dev&amp;darkpopout" title="ClownPrince Twitch live chat" scrolling="no"></iframe></div>
-  </div>
-  <p class="clown-live-foot">When ClownPrince is offline, the Twitch player will show the channel's offline state. Sign in to Twitch to participate in chat.</p>
-</section>
+
 
 <section class="official-x-feed" aria-labelledby="official-x-heading">
   <div class="official-x-head">
