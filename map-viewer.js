@@ -898,7 +898,7 @@ async function renderMap(index){
    markerLayer.addTo(map);
   }
  }
- if(Object.keys(bases).length>1||Object.keys(overlays).length)L.control.layers(bases,overlays,{collapsed:true,position:"topright"}).addTo(map);
+ if(Object.keys(bases).length||Object.keys(overlays).length)L.control.layers(bases,overlays,{collapsed:true,position:"topright"}).addTo(map);
  L.control.scale({imperial:false,position:"bottomleft"}).addTo(map);
  // Keep the artwork's true bounds intact, but include valid edge markers in
  // the initial view so exits just beyond the SVG/tile edge are not clipped.
