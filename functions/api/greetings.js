@@ -1,5 +1,6 @@
 const KEY = "latest";
 const LIMIT = 20;
+const ALLOWED_EMOJIS = new Set(["😊","🫡","🎯","💀","🔥","🪖","🔫","🛡️","☢️","🚁","💚","😂"]);
 
 // Whole-word checks help avoid blocking harmless usernames accidentally.
 const BLOCKED_WORDS = [
@@ -65,6 +66,8 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "Please choose a different username. Profanity and abusive language are not allowed." }, 400);
   }
 
+  const emoji = ALLOWED_EMOJIS.has(body?.emoji) ? body.emoji : "😊";
+
   const visitorId = request.headers.get("X-Greeting-Visitor") || "";
   if (!/^[a-f0-9-]{36}$/i.test(visitorId)) {
     return json({ error: "Please refresh the page and try again." }, 400);
@@ -83,7 +86,7 @@ export async function onRequestPost({ request, env }) {
 
     const existing = await env.GREETINGS.get(KEY, "json");
     const greetings = Array.isArray(existing) ? existing : [];
-    greetings.unshift({ username, createdAt: new Date().toISOString() });
+    greetings.unshift({ username, emoji, createdAt: new Date().toISOString() });
     const latest = greetings.slice(0, LIMIT);
     await env.GREETINGS.put(KEY, JSON.stringify(latest));
     await env.GREETINGS.put(cooldownKey, String(Date.now()), { expirationTtl: 43200 });
