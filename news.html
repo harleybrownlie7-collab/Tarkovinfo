@@ -185,10 +185,10 @@ main{max-width:1100px;margin:0 auto;padding:42px 22px 80px}.hero{margin-bottom:2
 </style><link rel="stylesheet" href="tarkov-background.css">
 </head><body data-page="news"><header><nav class="nav"><a class="brand" href="index.html"><span class="brand-title">TARKOV INFO</span><span class="brand-credit">by ClownPrince ↗</span></a><div class="navlinks" id="site-navlinks"><a href="index.html">Home</a><a href="news.html" class="active" aria-current="page">News</a><a href="patch-notes.html">Patch Notes</a><a href="changes.html">Game Changes</a><a href="maps.html">Maps</a><a href="bosses.html">Bosses</a><a href="extracts.html">Extracts</a><a href="keys.html">Keys</a><a href="quests.html">Quests</a><a href="loot.html">Loot</a><a href="items.html">Items</a><a href="ammo.html">Ammo</a><a href="hideout.html">Hideout</a><a href="crafts.html">Crafts</a><a href="barters.html">Barters</a><a href="flea.html">Flea Market</a><a href="figurines.html">Figurine Spawns</a><a href="season-documents.html">Season Documents</a><a href="main-story.html">Main Story</a></div><a class="discord-link" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">DISCORD ↗</a><button class="install-app-nav" id="install-app-link" type="button">INSTALL APP ↗</button><a class="support-link" href="https://streamelements.com/clownprinceoftarkov/tip" target="_blank" rel="noopener noreferrer">SUPPORT ↗</a><button class="nav-toggle" type="button" aria-expanded="true" aria-controls="site-navlinks">HIDE MENU −</button></nav></header><div class="refresh-hint" role="note">If something doesn’t load or work, please press the white Refresh tab.</div>
 <main>
-<section class="hero"><h1>News</h1></section>
+<section class="hero news-hero"><h1>News</h1><label class="news-feed-picker-label" for="news-feed-picker">VIEW FEED<select id="news-feed-picker" class="news-feed-picker"><option value="tarkov">Escape from Tarkov</option><option value="nikita">Nikita Buyanov</option></select></label></section>
 
 
-<section class="official-x-feed" aria-labelledby="official-x-heading">
+<section id="tarkov-feed" class="official-x-feed" aria-labelledby="official-x-heading">
   <div class="official-x-head">
     <div><span class="eyebrow">OFFICIAL UPDATES</span><h2 id="official-x-heading">LATEST FROM ESCAPE FROM TARKOV</h2><p>Latest available posts from the official @tarkov X account.</p></div>
     <div class="official-x-actions"><button class="official-x-refresh" type="button" onclick="window.location.reload()">RELOAD POSTS ↻</button> <a class="official-x-follow" href="https://x.com/tarkov" target="_blank" rel="noopener noreferrer">FOLLOW @TARKOV ↗</a></div>
@@ -197,7 +197,7 @@ main{max-width:1100px;margin:0 auto;padding:42px 22px 80px}.hero{margin-bottom:2
   <p class="official-x-note">The feed cache is refreshed automatically every 30 minutes. Use RELOAD POSTS to reload the latest published cache; the last successful refresh time appears below the posts. Feed availability depends on the external provider.</p>
 </section>
 
-<section class="official-x-feed nikita-x-feed" aria-labelledby="nikita-x-heading">
+<section id="nikita-feed" class="official-x-feed nikita-x-feed" aria-labelledby="nikita-x-heading" hidden>
   <div class="official-x-head">
     <div><span class="eyebrow">DEVELOPER UPDATES</span><h2 id="nikita-x-heading">LATEST FROM NIKITA BUYANOV</h2><p>Five latest available posts from Nikita's personal @nikgeneburn X account.</p></div>
     <div class="official-x-actions"><button class="official-x-refresh" type="button" onclick="window.location.reload()">RELOAD POSTS ↻</button> <a class="official-x-follow" href="https://x.com/nikgeneburn" target="_blank" rel="noopener noreferrer">FOLLOW @NIKGENEBURN ↗</a></div>
@@ -207,7 +207,7 @@ main{max-width:1100px;margin:0 auto;padding:42px 22px 80px}.hero{margin-bottom:2
 </section>
 </main>
 <style>
-.official-x-feed{margin:10px 0 38px;padding:20px;background:rgba(5,8,5,.98);border:1px solid #172315;border-radius:10px;box-shadow:0 18px 50px #0006}
+.news-hero{align-items:center}.news-feed-picker-label{display:flex;align-items:center;gap:10px;color:#65ff35;font-size:10px;font-weight:800;letter-spacing:1.5px}.news-feed-picker{min-width:190px;padding:10px 12px;border:1px solid #28651c;border-radius:4px;background:#080d08;color:#e9eee6;font:700 12px Arial,Helvetica,sans-serif;cursor:pointer}.news-feed-picker:focus-visible{outline:2px solid #65ff35;outline-offset:3px}#tarkov-feed[hidden],#nikita-feed[hidden]{display:none!important}@media(max-width:540px){.news-hero{align-items:flex-start;flex-direction:column;gap:14px}.news-feed-picker{width:100%}.news-feed-picker-label{width:100%;justify-content:space-between}}\n.official-x-feed{margin:10px 0 38px;padding:20px;background:rgba(5,8,5,.98);border:1px solid #172315;border-radius:10px;box-shadow:0 18px 50px #0006}
 .official-x-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:0 2px 16px;border-bottom:1px solid #101810}
 .official-x-head .eyebrow{color:#65ff35;font-size:10px;letter-spacing:1.8px;font-weight:800}
 .official-x-head h2{margin:6px 0;font-size:17px;letter-spacing:1px;color:#f5f7f4}
@@ -325,4 +325,4 @@ main{max-width:1100px;margin:0 auto;padding:42px 22px 80px}.hero{margin-bottom:2
 })();
 </script><script src="visitor-counter.js?v=20261220-v1" defer></script>
 <script src="nav-collapse.js?v=20261224-recipes-fix1" defer></script>
-</body></html>
+\n<script>\n(()=>{const picker=document.getElementById("news-feed-picker");const tarkov=document.getElementById("tarkov-feed");const nikita=document.getElementById("nikita-feed");if(!picker||!tarkov||!nikita)return;picker.addEventListener("change",()=>{const showNikita=picker.value==="nikita";tarkov.hidden=showNikita;nikita.hidden=!showNikita;});})();\n</script>\n</body></html>
