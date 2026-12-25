@@ -1,5 +1,24 @@
 /* TarkovInfo navigation collapse control — shared across all pages. */
 (() => {
+  // Enforce the single TarkovInfo green-T favicon across every section.
+  const applyTarkovInfoFavicon = () => {
+    const iconUrl = new URL('/favicon.svg?v=green-t-20261225', location.origin).href;
+    document.querySelectorAll('link[rel~="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]').forEach(link => {
+      link.href = iconUrl;
+      if (link.rel.toLowerCase().includes('icon')) link.type = 'image/svg+xml';
+    });
+    if (!document.querySelector('link[rel~="icon"]')) {
+      const icon = document.createElement('link');
+      icon.rel = 'icon'; icon.type = 'image/svg+xml'; icon.href = iconUrl;
+      document.head.appendChild(icon);
+    }
+    if (!document.querySelector('link[rel="apple-touch-icon"]')) {
+      const icon = document.createElement('link');
+      icon.rel = 'apple-touch-icon'; icon.href = iconUrl;
+      document.head.appendChild(icon);
+    }
+  };
+  applyTarkovInfoFavicon();
   // One-time cleanup of retired Behind Enemy Lines local save data on next site visit.
   try {
     localStorage.removeItem('tarkovInfoBehindEnemyLines_v1');
