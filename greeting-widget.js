@@ -28,6 +28,7 @@
     #tgw-name:focus{outline:1px solid #54ed2c;border-color:#54ed2c}
     #tgw-send{border:1px solid #45e51b;border-radius:4px;background:#193014;color:#eaffdf;padding:0 11px;font-size:11px;font-weight:800;cursor:pointer}
     #tgw-send:disabled{opacity:.55;cursor:wait}
+    #tgw-emoji{width:43px;flex:0 0 43px;border:1px solid #354a31;border-radius:4px;background:#101810;color:#fff;font-size:19px;cursor:pointer}#tgw-emoji:focus{outline:1px solid #54ed2c}#tgw-emoji option{background:#0b100b;color:#fff}
     #tgw-status{min-height:16px;padding:0 12px;color:#ffbd8e;font-size:11px}
     #tgw-list{flex:0 1 190px;max-height:190px;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3c9b2a #0b100b;padding:4px 12px 12px}
     .tgw-greeting{padding:9px 8px;border-bottom:1px solid #1c291a;font-size:13px;overflow-wrap:anywhere}
@@ -73,11 +74,15 @@
   input.placeholder = "Enter username";
   input.autocomplete = "nickname";
   input.required = true;
+  const emoji = document.createElement("select");
+  emoji.id = "tgw-emoji";
+  emoji.setAttribute("aria-label", "Choose a Tarkov greeting emoji");
+  [["😊","Smile"],["🫡","Salute"],["🎯","Bullseye"],["💀","Skull"],["🔥","Fire"],["🪖","Helmet"],["🔫","Weapon"],["🛡️","Shield"],["☢️","Radiation"],["🚁","Helicopter"],["💚","Green heart"],["😂","Laugh"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=value+" "+label;emoji.appendChild(option);});
   const send = document.createElement("button");
   send.id = "tgw-send";
   send.type = "submit";
   send.textContent = "Say hello";
-  form.append(input, send);
+  form.append(input, emoji, send);
   const status = document.createElement("div");
   status.id = "tgw-status";
   status.setAttribute("role", "status");
@@ -102,7 +107,7 @@
       line.className = "tgw-greeting";
       const name = document.createElement("b");
       name.textContent = item.username;
-      line.append(name, document.createTextNode(" says hello 😊"));
+      line.append(name, document.createTextNode(" says hello " + (item.emoji || "😊")));
       list.appendChild(line);
     });
   }
@@ -176,7 +181,7 @@
       const response = await fetch("/api/greetings", {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Greeting-Visitor": visitorId },
-        body: JSON.stringify({ username })
+        body: JSON.stringify({ username, emoji: emoji.value })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not send greeting.");
