@@ -54,11 +54,11 @@ function popupText(value,fallback){
  return text||fallback;
 }
 // Verified quest reference media. Entries are exact task/objective/map matches only.
-function questObjectiveMedia(task,objective,mapId){
+function questObjectiveMedia(task,objective,record.normalizedName||record.name||mapId){
  const taskName=String(task?.name||"").trim().toLowerCase();
  const objectiveText=String(objective?.description||"").trim().toLowerCase();
- const map=String(mapId||"").trim().toLowerCase();
- if(map==="customs"&&taskName==="chemical - part 1"&&objectiveText.includes("deputy chief")&&objectiveText.includes("past life")){
+ const map=String(mapId||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"");
+ if((map==="customs"||map==="customsmap")&&taskName==="chemical - part 1"&&objectiveText.includes("deputy chief")&&objectiveText.includes("past life")){
   return {src:"https://www.tarkovhead.com/api/wiki/image?url=https%3A%2F%2Fstatic.wikia.nocookie.net%2Fescapefromtarkov_gamepedia%2Fimages%2Ff%2Ffc%2FChemical1Traincar.png%2Frevision%2Flatest%2Fscale-to-width-down%2F450%3Fcb%3D20230330233012",caption:"Customs freight train car — Secure Folder 0013 has several possible spawns inside this carriage.",credit:"Escape from Tarkov Wiki contributors · CC BY-SA",source:"https://www.tarkovhead.com/en/quest/pve/chemical-part-1"};
  }
  return null;
@@ -1554,6 +1554,22 @@ $("craftSearch").addEventListener("input",renderCraftLinks);
  $("plus").onclick=()=>tacticalMap&&tacticalMap.zoomIn();$("minus").onclick=()=>tacticalMap&&tacticalMap.zoomOut();$("reset").onclick=()=>{if(tacticalMap)renderMap(active)};
  document.body.addEventListener("click",e=>{const b=e.target.closest("[data-jump='1']");if(b)jumpToMap(b.dataset.map,b.hasAttribute("data-x")?{x:Number(b.dataset.x),z:Number(b.dataset.z)}:null,b.dataset.label||"Selected location")});
 }
+function questMediaForJump(mapName,label){
+ const wanted=String(label||"").trim().toLowerCase();
+ const map=String(mapName||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"");
+ if(!wanted)return null;
+ for(const task of recordsOf(live.tasks))for(const objective of recordsOf(task.objectives)){
+  const description=String(objective.description||"").trim().toLowerCase();
+  if(!description||description!==wanted)continue;
+  const locations=recordsOf(objective.possibleLocations);
+  const onMap=locations.some(location=>{
+   const name=String(location.map?.name||location.map?.normalizedName||location.map||"").toLowerCase().replace(/[^a-z0-9]+/g,"");
+   return name===map;
+  });
+  if(onMap)return questObjectiveMedia(task,objective,mapName);
+ }
+ return null;
+}
 async function jumpToMap(key,p,label){
  const index=maps.findIndex(m=>mapNameToKey[m.name]===key||m.name===key||m.normalizedName===key);if(index<0){alert("Map data is not available for this entry yet.");return}
  if(document.body.dataset.page!=="maps"){
@@ -1563,7 +1579,7 @@ async function jumpToMap(key,p,label){
   window.location.href=target.href;return;
  }
  await renderMap(index);if(!tacticalMap)return;if(currentFocusMarker)currentFocusMarker.remove();
- const ll=pointFor(p);if(ll){tacticalMap.flyTo(ll,Math.min((maps[index].config.maxZoom||6)+1,8),{duration:.8});currentFocusMarker=L.circleMarker(ll,{radius:16,color:"#fff",weight:3,fillColor:"#b8e36c",fillOpacity:.24}).addTo(tacticalMap);currentFocusMarker.bindPopup("<strong>"+esc(label||"Selected location")+"</strong><div>Selected database location</div>").openPopup()}else tacticalMap.fitBounds(boundsFor(maps[index].config.bounds));
+ const ll=pointFor(p);if(ll){tacticalMap.flyTo(ll,Math.min((maps[index].config.maxZoom||6)+1,8),{duration:.8});currentFocusMarker=L.circleMarker(ll,{radius:16,color:"#fff",weight:3,fillColor:"#b8e36c",fillOpacity:.24}).addTo(tacticalMap);const focusMedia=questMediaForJump(maps[index].name,label);const focusImage=focusMedia&&focusMedia.src?'<figure class="intel-popup-media"><img src="'+esc(focusMedia.src)+'" alt="'+esc(focusMedia.caption||label||"Quest reference")+'" loading="lazy"><figcaption>'+esc(focusMedia.caption||"Quest location reference")+(focusMedia.credit?"<br>"+esc(focusMedia.credit):"")+(focusMedia.source?' · <a href="'+esc(focusMedia.source)+'" target="_blank" rel="noopener noreferrer">Source</a>':"")+'</figcaption></figure>':"";const focusHtml='<div class="intel-popup"><strong>'+esc(label||"Selected location")+'</strong><div class="intel-popup-detail">Selected database location</div>'+focusImage+'</div>';currentFocusMarker.bindPopup(focusHtml,{maxWidth:320,minWidth:220,closeButton:true,autoPan:true}).openPopup()}else tacticalMap.fitBounds(boundsFor(maps[index].config.bounds));
  $("maps").scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function init(){
