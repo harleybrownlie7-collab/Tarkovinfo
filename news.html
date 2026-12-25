@@ -185,7 +185,7 @@ main{max-width:1100px;margin:0 auto;padding:42px 22px 80px}.hero{margin-bottom:2
 </style><link rel="stylesheet" href="tarkov-background.css">
 </head><body data-page="news"><header><nav class="nav"><a class="brand" href="index.html"><span class="brand-title">TARKOV INFO</span><span class="brand-credit">by ClownPrince ↗</span></a><div class="navlinks" id="site-navlinks"><a href="index.html">Home</a><a href="news.html" class="active" aria-current="page">News</a><a href="patch-notes.html">Patch Notes</a><a href="changes.html">Game Changes</a><a href="maps.html">Maps</a><a href="bosses.html">Bosses</a><a href="extracts.html">Extracts</a><a href="keys.html">Keys</a><a href="quests.html">Quests</a><a href="loot.html">Loot</a><a href="items.html">Items</a><a href="ammo.html">Ammo</a><a href="hideout.html">Hideout</a><a href="crafts.html">Crafts</a><a href="barters.html">Barters</a><a href="flea.html">Flea Market</a><a href="figurines.html">Figurine Spawns</a><a href="season-documents.html">Season Documents</a><a href="main-story.html">Main Story</a></div><a class="discord-link" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">DISCORD ↗</a><button class="install-app-nav" id="install-app-link" type="button">INSTALL APP ↗</button><a class="support-link" href="https://streamelements.com/clownprinceoftarkov/tip" target="_blank" rel="noopener noreferrer">SUPPORT ↗</a><button class="nav-toggle" type="button" aria-expanded="true" aria-controls="site-navlinks">HIDE MENU −</button></nav></header><div class="refresh-hint" role="note">If something doesn’t load or work, please press the white Refresh tab.</div>
 <main>
-<section class="hero news-hero"><h1>News</h1><label class="news-feed-picker-label" for="news-feed-picker">VIEW FEED<select id="news-feed-picker" class="news-feed-picker"><option value="tarkov">Escape from Tarkov</option><option value="nikita">Nikita Buyanov</option></select></label></section>
+<section class="hero news-hero"><h1>News</h1><label class="news-feed-picker-label" for="news-feed-picker">VIEW FEED<select id="news-feed-picker" class="news-feed-picker"><option value="tarkov">Escape from Tarkov</option><option value="nikita">Nikita Buyanov</option><option value="clownprince">ClownPrinceTark</option></select></label></section>
 
 
 <section id="tarkov-feed" class="official-x-feed" aria-labelledby="official-x-heading">
@@ -203,6 +203,15 @@ main{max-width:1100px;margin:0 auto;padding:42px 22px 80px}.hero{margin-bottom:2
     <div class="official-x-actions"><button class="official-x-refresh" type="button" onclick="window.location.reload()">RELOAD POSTS ↻</button> <a class="official-x-follow" href="https://x.com/nikgeneburn" target="_blank" rel="noopener noreferrer">FOLLOW @NIKGENEBURN ↗</a></div>
   </div>
   <div id="nikita-posts" class="official-x-posts" aria-live="polite"><p class="feed-status">Loading Nikita's latest posts…</p></div>
+  <p class="official-x-note">The feed cache is refreshed automatically every 30 minutes. Use RELOAD POSTS to reload the latest published cache; the last successful refresh time appears below the posts. Feed availability depends on the external provider.</p>
+</section>
+
+<section id="clownprince-feed" class="official-x-feed nikita-x-feed" aria-labelledby="clownprince-x-heading" hidden>
+  <div class="official-x-head">
+    <div><span class="eyebrow">DEVELOPER UPDATES</span><h2 id="clownprince-x-heading">LATEST FROM NIKITA BUYANOV</h2><p>Five latest available posts from Nikita's personal @clownprincetark X account.</p></div>
+    <div class="official-x-actions"><button class="official-x-refresh" type="button" onclick="window.location.reload()">RELOAD POSTS ↻</button> <a class="official-x-follow" href="https://x.com/nikgeneburn" target="_blank" rel="noopener noreferrer">FOLLOW @CLOWNPRINCETARK ↗</a></div>
+  </div>
+  <div id="clownprince-posts" class="official-x-posts" aria-live="polite"><p class="feed-status">Loading Nikita's latest posts…</p></div>
   <p class="official-x-note">The feed cache is refreshed automatically every 30 minutes. Use RELOAD POSTS to reload the latest published cache; the last successful refresh time appears below the posts. Feed availability depends on the external provider.</p>
 </section>
 </main>
@@ -325,4 +334,24 @@ main{max-width:1100px;margin:0 auto;padding:42px 22px 80px}.hero{margin-bottom:2
 })();
 </script><script src="visitor-counter.js?v=20261220-v1" defer></script>
 <script src="nav-collapse.js?v=20261224-recipes-fix1" defer></script>
-\n<script>\n(()=>{const picker=document.getElementById("news-feed-picker");const tarkov=document.getElementById("tarkov-feed");const nikita=document.getElementById("nikita-feed");if(!picker||!tarkov||!nikita)return;picker.addEventListener("change",()=>{const showNikita=picker.value==="nikita";tarkov.hidden=showNikita;nikita.hidden=!showNikita;});})();\n</script>\n</body></html>
+\n<script>
+(()=> {
+  const picker=document.getElementById("news-feed-picker");
+  const feeds={
+    tarkov:document.getElementById("tarkov-feed"),
+    nikita:document.getElementById("nikita-feed"),
+    clownprince:document.getElementById("clownprince-feed")
+  };
+  if(!picker||Object.values(feeds).some(feed=>!feed)) return;
+  const showSelected=()=>{
+    Object.entries(feeds).forEach(([key,section])=>{
+      const active=key===picker.value;
+      section.hidden=!active;
+      section.setAttribute("aria-hidden",String(!active));
+    });
+  };
+  picker.addEventListener("change",showSelected);
+  showSelected();
+})();
+</script>
+</body></html>
