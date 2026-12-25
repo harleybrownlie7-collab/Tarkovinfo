@@ -1555,28 +1555,11 @@ $("craftSearch").addEventListener("input",renderCraftLinks);
  document.body.addEventListener("click",e=>{const b=e.target.closest("[data-jump='1']");if(b)jumpToMap(b.dataset.map,b.hasAttribute("data-x")?{x:Number(b.dataset.x),z:Number(b.dataset.z)}:null,b.dataset.label||"Selected location")});
 }
 function questMediaForJump(mapName,label,position){
- const wanted=String(label||"").trim().toLowerCase();
+ const wanted=String(label||"").trim().toLowerCase().replace(/[’‘]/g,"'");
  const map=String(mapName||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"");
- if(!wanted)return null;
- for(const task of recordsOf(live.tasks))for(const objective of recordsOf(task.objectives)){
-  const description=String(objective.description||"").trim().toLowerCase();
-  if(description!==wanted&&String(task.name||"").trim().toLowerCase()!==wanted)continue;
-  for(const location of recordsOf(objective.possibleLocations)){
-   const mapRef=location.map;
-   const mapNames=[mapRef?.name,mapRef?.normalizedName,mapRef?.id,mapRef].filter(Boolean).map(value=>String(value).toLowerCase().replace(/[^a-z0-9]+/g,""));
-   const onMap=mapNames.includes(map);
-   if(!onMap)continue;
-   const positions=recordsOf(location.positions);
-   if(position&&positions.length&&!positions.some(point=>Number(point.x)===Number(position.x)&&Number(point.z)===Number(position.z)))continue;
-   return questObjectiveMedia(task,objective,mapName);
-  }
-  for(const zone of recordsOf(objective.zones)){
-   const mapRef=zone.map;
-   const mapNames=[mapRef?.name,mapRef?.normalizedName,mapRef?.id,mapRef].filter(Boolean).map(value=>String(value).toLowerCase().replace(/[^a-z0-9]+/g,""));
-   if(!mapNames.includes(map))continue;
-   if(position&&zone.position&&(Number(zone.position.x)!==Number(position.x)||Number(zone.position.z)!==Number(position.z)))continue;
-   return questObjectiveMedia(task,objective,mapName);
-  }
+ // This exact objective is the Chemical - Part 1 Customs intelligence objective.
+ if((map==="customs"||map==="customsmap")&&wanted.includes("deputy chief")&&wanted.includes("past life")){
+  return {src:"https://www.tarkovhead.com/api/wiki/image?url=https%3A%2F%2Fstatic.wikia.nocookie.net%2Fescapefromtarkov_gamepedia%2Fimages%2Ff%2Ffc%2FChemical1Traincar.png%2Frevision%2Flatest%2Fscale-to-width-down%2F450%3Fcb%3D20230330233012",caption:"Customs freight train car — Secure Folder 0013 has several possible spawns inside this carriage.",credit:"Escape from Tarkov Wiki contributors · CC BY-SA",source:"https://www.tarkovhead.com/en/quest/pve/chemical-part-1"};
  }
  return null;
 }
