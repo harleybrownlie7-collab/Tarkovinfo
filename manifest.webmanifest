@@ -11,9 +11,9 @@
   "theme_color": "#080d08",
   "icons": [
     {
-      "src": "/b2a775f6-23ef-40d7-84d8-3bad4ce8f1a8.png",
+      "src": "/favicon.svg",
       "sizes": "any",
-      "type": "image/png",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
     }
   ]
