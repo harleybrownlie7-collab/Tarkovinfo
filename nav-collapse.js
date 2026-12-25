@@ -6,6 +6,28 @@
     localStorage.removeItem('tarkovInfoBehindEnemyLines_v1::guest');
   } catch (_) {}
 
+  // Site-wide floating ClownPrince Twitch player (available on every section).
+  if (!document.getElementById('ti-twitch-dock')) {
+    const dock = document.createElement('aside');
+    dock.id = 'ti-twitch-dock';
+    dock.className = 'ti-twitch-dock';
+    dock.innerHTML = '<button class="ti-twitch-launch" type="button" aria-expanded="false" aria-controls="ti-twitch-panel"><span class="ti-twitch-live-dot"></span><span>WATCH CLOWNPRINCE LIVE</span><span class="ti-twitch-chevron">▲</span></button><section class="ti-twitch-panel" id="ti-twitch-panel" hidden aria-label="ClownPrince Twitch stream"><div class="ti-twitch-panel-head"><strong><span class="ti-twitch-live-dot"></span> CLOWNPRINCE</strong><div><button class="ti-twitch-chat-toggle" type="button" aria-pressed="false">CHAT</button><a href="https://www.twitch.tv/clownprince" target="_blank" rel="noopener noreferrer">OPEN ↗</a><button class="ti-twitch-close" type="button" aria-label="Minimise Twitch player">−</button></div></div><div class="ti-twitch-video"><iframe title="ClownPrince Twitch livestream" allowfullscreen="true" scrolling="no" allow="autoplay; fullscreen"></iframe></div><div class="ti-twitch-chat" hidden><iframe title="ClownPrince Twitch chat" scrolling="no"></iframe></div></section>';
+    document.body.appendChild(dock);
+    const launch = dock.querySelector('.ti-twitch-launch');
+    const panel = dock.querySelector('.ti-twitch-panel');
+    const video = dock.querySelector('.ti-twitch-video iframe');
+    const chatWrap = dock.querySelector('.ti-twitch-chat');
+    const chatFrame = chatWrap.querySelector('iframe');
+    const chatToggle = dock.querySelector('.ti-twitch-chat-toggle');
+    const parent = encodeURIComponent(location.hostname);
+    video.src = 'https://player.twitch.tv/?channel=clownprince&parent=' + parent + '&autoplay=false&muted=true';
+    chatFrame.src = 'https://www.twitch.tv/embed/clownprince/chat?parent=' + parent + '&darkpopout';
+    const setOpen = open => { panel.hidden = !open; launch.setAttribute('aria-expanded', String(open)); launch.querySelector('.ti-twitch-chevron').textContent = open ? '▼' : '▲'; };
+    launch.addEventListener('click', () => setOpen(panel.hidden));
+    dock.querySelector('.ti-twitch-close').addEventListener('click', () => setOpen(false));
+    chatToggle.addEventListener('click', () => { const show = chatWrap.hidden; chatWrap.hidden = !show; chatToggle.setAttribute('aria-pressed', String(show)); chatToggle.textContent = show ? 'HIDE CHAT' : 'CHAT'; });
+  }
+
   const nav = document.querySelector('header nav.nav');
   const links = nav?.querySelector('.navlinks');
   if (!nav || !links) return;
