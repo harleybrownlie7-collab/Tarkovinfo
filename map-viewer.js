@@ -737,10 +737,10 @@ function addLiveMarkers(record,overlays,mapConfigRecord,staticBossMarkers=[]){
  for(const task of recordsOf(live.tasks))for(const objective of recordsOf(task.objectives)){
   for(const location of recordsOf(objective.possibleLocations)){
    if(String(location.map?.id||location.map||"")!==mapId)continue;
-   for(const position of recordsOf(location.positions))popupMarker(groups.quest,position,taskIsComplete(task)?"#94a3b8":"#65ff35",task.name||"Quest objective",(taskIsComplete(task)?"COMPLETED · ":"")+(objective.description||""),7,{media:questObjectiveMedia(task,objective,mapId)});
+   for(const position of recordsOf(location.positions))popupMarker(groups.quest,position,taskIsComplete(task)?"#94a3b8":"#65ff35",task.name||"Quest objective",(taskIsComplete(task)?"COMPLETED · ":"")+(objective.description||""),7,{media:questObjectiveMedia(task,objective,record.normalizedName||record.name||mapId)});
   }
   for(const zone of recordsOf(objective.zones)){
-   if(String(zone.map?.id||zone.map||"")===mapId)popupMarker(groups.quest,zone.position,taskIsComplete(task)?"#7e8b79":"#f0e66a",task.name||"Quest objective",(taskIsComplete(task)?"COMPLETED · ":"")+(objective.description||zone.name||""),8,{media:questObjectiveMedia(task,objective,mapId)});
+   if(String(zone.map?.id||zone.map||"")===mapId)popupMarker(groups.quest,zone.position,taskIsComplete(task)?"#7e8b79":"#f0e66a",task.name||"Quest objective",(taskIsComplete(task)?"COMPLETED · ":"")+(objective.description||zone.name||""),8,{media:questObjectiveMedia(task,objective,record.normalizedName||record.name||mapId)});
   }
  }
  const addOutline=(group,item,color,title,detail)=>{
@@ -1554,19 +1554,29 @@ $("craftSearch").addEventListener("input",renderCraftLinks);
  $("plus").onclick=()=>tacticalMap&&tacticalMap.zoomIn();$("minus").onclick=()=>tacticalMap&&tacticalMap.zoomOut();$("reset").onclick=()=>{if(tacticalMap)renderMap(active)};
  document.body.addEventListener("click",e=>{const b=e.target.closest("[data-jump='1']");if(b)jumpToMap(b.dataset.map,b.hasAttribute("data-x")?{x:Number(b.dataset.x),z:Number(b.dataset.z)}:null,b.dataset.label||"Selected location")});
 }
-function questMediaForJump(mapName,label){
+function questMediaForJump(mapName,label,position){
  const wanted=String(label||"").trim().toLowerCase();
  const map=String(mapName||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"");
  if(!wanted)return null;
  for(const task of recordsOf(live.tasks))for(const objective of recordsOf(task.objectives)){
   const description=String(objective.description||"").trim().toLowerCase();
-  if(!description||description!==wanted)continue;
-  const locations=recordsOf(objective.possibleLocations);
-  const onMap=locations.some(location=>{
-   const name=String(location.map?.name||location.map?.normalizedName||location.map||"").toLowerCase().replace(/[^a-z0-9]+/g,"");
-   return name===map;
-  });
-  if(onMap)return questObjectiveMedia(task,objective,mapName);
+  if(description!==wanted&&String(task.name||"").trim().toLowerCase()!==wanted)continue;
+  for(const location of recordsOf(objective.possibleLocations)){
+   const mapRef=location.map;
+   const mapNames=[mapRef?.name,mapRef?.normalizedName,mapRef?.id,mapRef].filter(Boolean).map(value=>String(value).toLowerCase().replace(/[^a-z0-9]+/g,""));
+   const onMap=mapNames.includes(map);
+   if(!onMap)continue;
+   const positions=recordsOf(location.positions);
+   if(position&&positions.length&&!positions.some(point=>Number(point.x)===Number(position.x)&&Number(point.z)===Number(position.z)))continue;
+   return questObjectiveMedia(task,objective,mapName);
+  }
+  for(const zone of recordsOf(objective.zones)){
+   const mapRef=zone.map;
+   const mapNames=[mapRef?.name,mapRef?.normalizedName,mapRef?.id,mapRef].filter(Boolean).map(value=>String(value).toLowerCase().replace(/[^a-z0-9]+/g,""));
+   if(!mapNames.includes(map))continue;
+   if(position&&zone.position&&(Number(zone.position.x)!==Number(position.x)||Number(zone.position.z)!==Number(position.z)))continue;
+   return questObjectiveMedia(task,objective,mapName);
+  }
  }
  return null;
 }
@@ -1579,7 +1589,7 @@ async function jumpToMap(key,p,label){
   window.location.href=target.href;return;
  }
  await renderMap(index);if(!tacticalMap)return;if(currentFocusMarker)currentFocusMarker.remove();
- const ll=pointFor(p);if(ll){tacticalMap.flyTo(ll,Math.min((maps[index].config.maxZoom||6)+1,8),{duration:.8});currentFocusMarker=L.circleMarker(ll,{radius:16,color:"#fff",weight:3,fillColor:"#b8e36c",fillOpacity:.24}).addTo(tacticalMap);const focusMedia=questMediaForJump(maps[index].name,label);const focusImage=focusMedia&&focusMedia.src?'<div class="intel-popup-media"><a class="intel-popup-screenshot-link" href="'+esc(focusMedia.src)+'" target="_blank" rel="noopener noreferrer">VIEW SCREENSHOT ↗</a><div class="intel-popup-media-caption">'+esc(focusMedia.caption||"Quest location reference")+(focusMedia.credit?"<br>"+esc(focusMedia.credit):"")+(focusMedia.source?' · <a href="'+esc(focusMedia.source)+'" target="_blank" rel="noopener noreferrer">Source</a>':"")+'</div></div>':"";const focusHtml='<div class="intel-popup"><strong>'+esc(label||"Selected location")+'</strong><div class="intel-popup-detail">Selected database location</div>'+focusImage+'</div>';currentFocusMarker.bindPopup(focusHtml,{maxWidth:320,minWidth:220,closeButton:true,autoPan:true}).openPopup()}else tacticalMap.fitBounds(boundsFor(maps[index].config.bounds));
+ const ll=pointFor(p);if(ll){tacticalMap.flyTo(ll,Math.min((maps[index].config.maxZoom||6)+1,8),{duration:.8});currentFocusMarker=L.circleMarker(ll,{radius:16,color:"#fff",weight:3,fillColor:"#b8e36c",fillOpacity:.24}).addTo(tacticalMap);const focusMedia=questMediaForJump(maps[index].name,label,p);const focusImage=focusMedia&&focusMedia.src?'<div class="intel-popup-media"><a class="intel-popup-screenshot-link" href="'+esc(focusMedia.src)+'" target="_blank" rel="noopener noreferrer">VIEW SCREENSHOT ↗</a><div class="intel-popup-media-caption">'+esc(focusMedia.caption||"Quest location reference")+(focusMedia.credit?"<br>"+esc(focusMedia.credit):"")+(focusMedia.source?' · <a href="'+esc(focusMedia.source)+'" target="_blank" rel="noopener noreferrer">Source</a>':"")+'</div></div>':"";const focusHtml='<div class="intel-popup"><strong>'+esc(label||"Selected location")+'</strong><div class="intel-popup-detail">Selected database location</div>'+focusImage+'</div>';currentFocusMarker.bindPopup(focusHtml,{maxWidth:320,minWidth:220,closeButton:true,autoPan:true}).openPopup()}else tacticalMap.fitBounds(boundsFor(maps[index].config.bounds));
  $("maps").scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function init(){
