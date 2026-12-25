@@ -25,6 +25,15 @@
     localStorage.removeItem('tarkovInfoBehindEnemyLines_v1::guest');
   } catch (_) {}
 
+  // Keep the floating Twitch panel genuinely closed on mobile, even if site CSS
+  // overrides the browser's default [hidden] display behaviour.
+  if (!document.getElementById('ti-twitch-hidden-style')) {
+    const style = document.createElement('style');
+    style.id = 'ti-twitch-hidden-style';
+    style.textContent = '#ti-twitch-panel[hidden],#ti-twitch-dock .ti-twitch-chat[hidden]{display:none!important}';
+    document.head.appendChild(style);
+  }
+
   // Site-wide floating ClownPrince Twitch player (available on every section).
   if (!document.getElementById('ti-twitch-dock')) {
     const dock = document.createElement('aside');
@@ -42,6 +51,8 @@
     video.src = 'https://player.twitch.tv/?channel=clownprince&parent=' + parent + '&autoplay=false&muted=true';
     chatFrame.src = 'https://www.twitch.tv/embed/clownprince/chat?parent=' + parent + '&darkpopout';
     const setOpen = open => { panel.hidden = !open; launch.setAttribute('aria-expanded', String(open)); launch.querySelector('.ti-twitch-chevron').textContent = open ? '▼' : '▲'; };
+    // Always start minimised on phones/tablets; users can open it with the launch button.
+    if (window.matchMedia('(max-width: 700px)').matches) setOpen(false);
     launch.addEventListener('click', () => setOpen(panel.hidden));
     dock.querySelector('.ti-twitch-close').addEventListener('click', () => setOpen(false));
     chatToggle.addEventListener('click', () => { const show = chatWrap.hidden; chatWrap.hidden = !show; chatToggle.setAttribute('aria-pressed', String(show)); chatToggle.textContent = show ? 'HIDE CHAT' : 'CHAT'; });
