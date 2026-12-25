@@ -1,5 +1,7 @@
 (()=>{"use strict";
 const VERSION_KEY="tarkovinfo-installed-version";
+function setTarkovInfoIcons(){const icon="/favicon.svg";document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(link=>{link.href=icon;});if(!document.querySelector('link[rel="icon"]')){const link=document.createElement("link");link.rel="icon";link.type="image/svg+xml";link.href=icon;document.head.appendChild(link);}if(!document.querySelector('link[rel="apple-touch-icon"]')){const link=document.createElement("link");link.rel="apple-touch-icon";link.href=icon;document.head.appendChild(link);}}
+setTarkovInfoIcons();
 let updateVersion=null;
 let checking=false;
 let noticeShown=false;
