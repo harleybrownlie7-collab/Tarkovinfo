@@ -1,3 +1,4 @@
+# Manual refresh trigger: this workflow file change starts an immediate feed refresh.
 name: Refresh official Tarkov social posts
 
 on:
