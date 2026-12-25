@@ -2,6 +2,28 @@
 const VERSION_KEY="tarkovinfo-installed-version";
 function setTarkovInfoIcons(){const icon="/favicon.svg";document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(link=>{link.href=icon;});if(!document.querySelector('link[rel="icon"]')){const link=document.createElement("link");link.rel="icon";link.type="image/svg+xml";link.href=icon;document.head.appendChild(link);}if(!document.querySelector('link[rel="apple-touch-icon"]')){const link=document.createElement("link");link.rel="apple-touch-icon";link.href=icon;document.head.appendChild(link);}}
 setTarkovInfoIcons();
+
+// Site-wide floating Twitch player. Injected here so it loads on every page
+// without relying on each page's separately cached navigation script.
+function installClownPrinceTwitchDock(){
+ if(document.getElementById("ti-twitch-dock"))return;
+ const style=document.createElement("style");
+ style.textContent=`.ti-twitch-dock{position:fixed;left:16px;bottom:16px;z-index:2147483000;display:flex;flex-direction:column;align-items:flex-start;gap:8px;font-family:Arial,Helvetica,sans-serif;pointer-events:none}.ti-twitch-launch{pointer-events:auto;display:flex;align-items:center;gap:9px;padding:10px 13px;border:1px solid #347d24;border-radius:6px;background:rgba(8,13,8,.97);box-shadow:0 5px 22px #0009;color:#d9ffd0;font-size:10px;font-weight:900;letter-spacing:.7px;cursor:pointer;backdrop-filter:blur(10px)}.ti-twitch-launch:hover{border-color:#65ff35;background:#14220f;color:#fff}.ti-twitch-live-dot{display:inline-block;width:8px;height:8px;flex:0 0 auto;border-radius:50%;background:#ef3434;box-shadow:0 0 9px #ef3434}.ti-twitch-chevron{font-size:9px;color:#8cff65}.ti-twitch-panel{pointer-events:auto;width:min(360px,calc(100vw - 28px));overflow:hidden;border:1px solid #347d24;border-radius:7px;background:#080d08;box-shadow:0 12px 38px #000b}.ti-twitch-panel[hidden],.ti-twitch-chat[hidden]{display:none!important}.ti-twitch-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-bottom:1px solid #1c3516;color:#d9ffd0;font-size:10px;letter-spacing:.7px}.ti-twitch-panel-head>strong{display:flex;align-items:center;gap:7px;white-space:nowrap}.ti-twitch-panel-head>div{display:flex;align-items:center;gap:6px}.ti-twitch-panel-head button,.ti-twitch-panel-head a{padding:5px 7px;border:1px solid #28651c;border-radius:3px;background:#101810;color:#d9ffd0;text-decoration:none;font-size:9px;font-weight:800;cursor:pointer}.ti-twitch-panel-head button:hover,.ti-twitch-panel-head a:hover{border-color:#65ff35;color:#fff}.ti-twitch-video{width:100%;aspect-ratio:16/9;background:#000}.ti-twitch-video iframe,.ti-twitch-chat iframe{display:block;width:100%;height:100%;border:0}.ti-twitch-chat{height:300px;background:#0e0e0e}@media(max-width:600px){.ti-twitch-dock{left:10px;bottom:10px}.ti-twitch-panel{width:min(340px,calc(100vw - 20px))}.ti-twitch-chat{height:240px}.ti-twitch-launch{padding:9px 11px;font-size:9px}}`;
+ document.head.appendChild(style);
+ const dock=document.createElement("aside");dock.id="ti-twitch-dock";dock.className="ti-twitch-dock";
+ dock.innerHTML='<button class="ti-twitch-launch" type="button" aria-expanded="false" aria-controls="ti-twitch-panel"><span class="ti-twitch-live-dot"></span><span>WATCH CLOWNPRINCE LIVE</span><span class="ti-twitch-chevron">▲</span></button><section class="ti-twitch-panel" id="ti-twitch-panel" hidden aria-label="ClownPrince Twitch stream"><div class="ti-twitch-panel-head"><strong><span class="ti-twitch-live-dot"></span> CLOWNPRINCE</strong><div><button class="ti-twitch-chat-toggle" type="button" aria-pressed="false">CHAT</button><a href="https://www.twitch.tv/clownprince" target="_blank" rel="noopener noreferrer">OPEN ↗</a><button class="ti-twitch-close" type="button" aria-label="Minimise Twitch player">−</button></div></div><div class="ti-twitch-video"><iframe title="ClownPrince Twitch livestream" allowfullscreen="true" scrolling="no" allow="autoplay; fullscreen"></iframe></div><div class="ti-twitch-chat" hidden><iframe title="ClownPrince Twitch chat" scrolling="no"></iframe></div></section>';
+ document.body.appendChild(dock);
+ const launch=dock.querySelector(".ti-twitch-launch"),panel=dock.querySelector(".ti-twitch-panel"),video=dock.querySelector(".ti-twitch-video iframe"),chatWrap=dock.querySelector(".ti-twitch-chat"),chatFrame=chatWrap.querySelector("iframe"),chatToggle=dock.querySelector(".ti-twitch-chat-toggle");
+ const parent=encodeURIComponent(location.hostname);
+ video.src="https://player.twitch.tv/?channel=clownprince&parent="+parent+"&autoplay=false&muted=true";
+ chatFrame.src="https://www.twitch.tv/embed/clownprince/chat?parent="+parent+"&darkpopout";
+ const setOpen=open=>{panel.hidden=!open;launch.setAttribute("aria-expanded",String(open));launch.querySelector(".ti-twitch-chevron").textContent=open?"▼":"▲";};
+ launch.addEventListener("click",()=>setOpen(panel.hidden));
+ dock.querySelector(".ti-twitch-close").addEventListener("click",()=>setOpen(false));
+ chatToggle.addEventListener("click",()=>{const show=chatWrap.hidden;chatWrap.hidden=!show;chatToggle.setAttribute("aria-pressed",String(show));chatToggle.textContent=show?"HIDE CHAT":"CHAT";});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installClownPrinceTwitchDock,{once:true});else installClownPrinceTwitchDock();
+
 let updateVersion=null;
 let checking=false;
 let noticeShown=false;
