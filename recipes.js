@@ -95,7 +95,7 @@ let imageRecords=[];
 function itemChip(name){
  const n=clean(name), wanted=norm(aliases[n.toLowerCase()]||n);
  let url=verifiedImageOverrides[n.toLowerCase()]||'';
- // CultistCircle edition labels vary slightly; both are the same Gamma container item.
+ // Trelvic edition labels vary slightly; both are the same Gamma container item.
  if(!url && /^secure container gamma\\s*\\((?:the unheard edition|edge of darkness edition)\\)$/i.test(n)){
   url='https://assets.tarkov.dev/5857a8bc2459772bad15db29-icon.webp';
  }
@@ -173,11 +173,11 @@ function formatSourceTime(value){
 }
 async function loadLiveRecipes(){
  try{
-  count.textContent='Loading recipes from CultistCircle…';
-  const response=await fetch('https://cultistcircle.com/api/recipes',{cache:'no-store',headers:{Accept:'application/json'}});
-  if(!response.ok)throw new Error('CultistCircle API returned HTTP '+response.status);
+  count.textContent='Loading recipes from Trelvic…';
+  const response=await fetch('/api/recipes?check='+Date.now(),{cache:'no-store',headers:{Accept:'application/json'}});
+  if(!response.ok)throw new Error('Trelvic API returned HTTP '+response.status);
   const payload=await response.json();
-  if(!payload.success||!Array.isArray(payload.recipes))throw new Error('CultistCircle returned an unexpected recipe response');
+  if(!payload.success||!Array.isArray(payload.recipes))throw new Error('Trelvic returned an unexpected recipe response');
   const active=payload.recipes.map(recipe=>{
    const sacrifice=(recipe.requiredItems||[]).map(formatSourceItem).join(' + ');
    const reward=formatSourceOutcome(recipe);
@@ -194,16 +194,16 @@ async function loadLiveRecipes(){
    const mode=recipe.modeRestriction==='season-only'?'Season only':recipe.modeRestriction==='pvp-only'?'PvP only':'All modes';
    return [sacrifice,reward,formatSourceTime(recipe.craftingTime),mode,'Expired'];
   });
-  if(!active.length&&!expired.length)throw new Error('CultistCircle returned an empty recipe list');
+  if(!active.length&&!expired.length)throw new Error('Trelvic returned an empty recipe list');
   R=active.concat(expired);
   render();
-  count.textContent=R.length+' recipes loaded · Live from CultistCircle · '+new Date().toLocaleTimeString();
-  console.info('Recipes synced from CultistCircle',{active:active.length,expired:expired.length,total:payload.total});
+  count.textContent=R.length+' recipes loaded · Live from Trelvic · '+new Date().toLocaleTimeString();
+  console.info('Recipes synced from Trelvic',{active:active.length,expired:expired.length,total:payload.total});
  }catch(error){
-  console.error('CultistCircle recipe sync failed; using saved list',error);
+  console.error('Trelvic recipe sync failed; using saved list',error);
   R=FALLBACK_R.slice();
   render();
-  count.textContent=R.length+' saved recipes · CultistCircle sync unavailable';
+  count.textContent=R.length+' saved recipes · Trelvic sync unavailable';
  }
 }
 function render(){let rows=R.map((r,i)=>({r,i}));const q=search.value.trim().toLowerCase();if(q)rows=rows.filter(x=>x.r[0].toLowerCase().includes(q)||x.r[1].toLowerCase().includes(q));const m=mode.value;if(m==='pvp')rows=rows.filter(x=>x.r[3]==='All modes'||x.r[3].toLowerCase().includes('pvp'));else if(m==='pve')rows=rows.filter(x=>x.r[3]==='All modes'||x.r[3].toLowerCase().includes('pve'));else if(m==='repeatable')rows=rows.filter(x=>x.r[4]==='Repeatable');if(sort.value==='name')rows.sort((a,b)=>a.r[0].localeCompare(b.r[0]));if(sort.value==='timer')rows.sort((a,b)=>a.r[2].localeCompare(b.r[2]));count.textContent=rows.length+' recipes shown · '+R.length+' loaded';list.innerHTML=rows.length?rows.map(({r,i})=>'<article class="recipe"><div class="side"><span class="side-label">SACRIFICE</span><div class="items">'+renderRecipeItems(r[0])+'</div><div class="meta">'+r[2]+' sacrifice time <span class="tag">'+r[3]+'</span>'+(r[4]?'<span class="tag">'+r[4]+'</span>':'')+'</div></div><div class="arrow">→</div><div class="side"><span class="side-label">REWARD / OUTCOME</span><div class="items">'+renderRecipeItems(r[1])+'</div></div></article>').join(''):'<div class="empty">No recipes match this search.</div>'}
