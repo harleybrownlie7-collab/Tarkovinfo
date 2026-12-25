@@ -64,7 +64,12 @@ async function checkVersion(){
   let previous=null;
   try{previous=localStorage.getItem(VERSION_KEY);}catch{}
   if(!previous){try{localStorage.setItem(VERSION_KEY,current);}catch{}return;}
-  if(previous!==current){\n   updateVersion=current;\n   // Mark this release as seen immediately so the same deployment never nags again.\n   try{localStorage.setItem(VERSION_KEY,current);}catch{}\n   if(!noticeShown){noticeShown=true;addNotice();}\n  }
+  if(previous!==current){
+   updateVersion=current;
+   // Mark this release as seen immediately so the same deployment never nags again.
+   try{localStorage.setItem(VERSION_KEY,current);}catch{}
+   if(!noticeShown){noticeShown=true;addNotice();}
+  }
  }catch(error){console.debug("TarkovInfo update check unavailable",error);}
  finally{checking=false;}
 }
