@@ -267,7 +267,7 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
    if(seen.has(key))return;
    seen.add(key);
    const mapKey=map.normalizedName||String(map.name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-   targets.push({mapKey,mapName:map.name||map.normalizedName,x,z,label:label||task.name||"Quest objective"});
+   targets.push({mapKey,mapName:map.name||map.normalizedName,x,z,label:label||task.name||"Quest objective",targetIndex:targets.length});
   };
   for(const objective of asList(task.objectives)){
    if(!objective||typeof objective!=="object")continue;
@@ -287,7 +287,7 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   if(!targets.length)return "";
   return '<div class="quest-map-links">'+targets.map((target,index)=>{
    const label=target.label+" · "+target.mapName;
-   const href="maps.html?map="+encodeURIComponent(target.mapKey)+"&x="+encodeURIComponent(target.x)+"&z="+encodeURIComponent(target.z)+"&label="+encodeURIComponent(label);
+   const isChemical=String(task.normalizedName||task.name||"").toLowerCase().replace(/[^a-z0-9]+/g,"")==="chemicalpart1";const shot=isChemical&&target.mapName.toLowerCase()==="customs"&&target.targetIndex<3?"chemical-folder-"+(target.targetIndex+1):"";const href="maps.html?map="+encodeURIComponent(target.mapKey)+"&x="+encodeURIComponent(target.x)+"&z="+encodeURIComponent(target.z)+"&label="+encodeURIComponent(label)+(shot?"&shot="+encodeURIComponent(shot):"");
    return '<a class="quest-map-link" href="'+safe(href)+'" title="Open '+safe(label)+' at the exact objective coordinates">⌖ VIEW OBJECTIVE ON MAP'+(targets.length>1?" "+(index+1):"")+'</a>';
   }).join("")+'</div>';
  }
