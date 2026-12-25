@@ -1593,7 +1593,7 @@ async function init(){
    return renderMap(active);
   },getActiveMap:()=>maps[active]?.name,loadBarters:loadBarterData};
   if(live.maps?.length){renderAll();await renderMap(active);}
-  if(params.has("x")&&params.has("z"))await jumpToMap(mapNameToKey[maps[active].name],{x:Number(params.get("x")),z:Number(params.get("z"))},params.get("label")||"Selected database location");
+  if(params.has("x")&&params.has("z"))await jumpToMap(mapNameToKey[maps[active].name],{x:Number(params.get("x")),z:Number(params.get("z"))},params.get("label")||"Selected database location",params.get("shot")||"");
  }catch(error){console.error(error);message("MAP VIEWER ERROR",error.message||"Could not initialise interactive maps")}
 }
 init();
