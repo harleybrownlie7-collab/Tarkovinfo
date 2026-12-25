@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refresh cached public X timelines for Tarkov and Nikita Buyanov."""
+"""Refresh cached public X timelines, excluding replies."""
 import json
 import re
 import xml.etree.ElementTree as ET
@@ -13,7 +13,7 @@ ACCOUNTS = {
     "nikgeneburn": Path("data/nikita-posts.json"),
     "clownprincetark": Path("data/clownprince-posts.json"),
 }
-API_TEMPLATE = "https://api.fxtwitter.com/2/profile/{}/statuses?count=20&with_replies=1"
+API_TEMPLATE = "https://api.fxtwitter.com/2/profile/{}/statuses?count=20&with_replies=0"
 RSS_TEMPLATE = "https://fxtwitter.com/{}/feed.xml"
 HEADERS = {
     "User-Agent": "TarkovInfo/1.0 (+https://tarkovinfo.pages.dev)",
