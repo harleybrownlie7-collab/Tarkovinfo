@@ -12,7 +12,7 @@ function addNotice(){
  notice.className="tarkovinfo-app-update";
  notice.setAttribute("role","alert");
  notice.setAttribute("aria-live","assertive");
- notice.innerHTML='<span class="tarkovinfo-app-update-copy"><strong>TARKOVINFO UPDATED</strong><small>A new version is ready.</small></span><button type="button" class="tarkovinfo-app-update-button">REFRESH APP ↻</button>';
+ notice.innerHTML='<span class="tarkovinfo-app-update-copy"><strong>TARKOVINFO UPDATED</strong><small>A new release is ready.</small></span><button type="button" class="tarkovinfo-app-update-button">REFRESH ↻</button><button type="button" class="tarkovinfo-app-update-dismiss" aria-label="Dismiss update notice">×</button>';
  const style=document.createElement("style");
  style.textContent=`
  .tarkovinfo-app-update{position:fixed;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;max-width:calc(100vw - 24px);padding:11px 14px;border:1px solid #39f000;border-radius:7px;background:linear-gradient(135deg,#172315,#080d08);box-shadow:0 10px 38px #000b,0 0 22px #39f00033;color:#f5f7f4;font:800 11px/1.25 Arial,sans-serif;letter-spacing:.65px;z-index:2147483647;white-space:nowrap;animation:tarkovinfo-update-in .22s ease-out}
@@ -42,12 +42,12 @@ async function checkVersion(){
   let previous=null;
   try{previous=localStorage.getItem(VERSION_KEY);}catch{}
   if(!previous){try{localStorage.setItem(VERSION_KEY,current);}catch{}return;}
-  if(previous!==current){updateVersion=current;if(!noticeShown){noticeShown=true;addNotice();}}
+  if(previous!==current){\n   updateVersion=current;\n   // Mark this release as seen immediately so the same deployment never nags again.\n   try{localStorage.setItem(VERSION_KEY,current);}catch{}\n   if(!noticeShown){noticeShown=true;addNotice();}\n  }
  }catch(error){console.debug("TarkovInfo update check unavailable",error);}
  finally{checking=false;}
 }
-function startUpdateChecks(){checkVersion();window.setInterval(checkVersion,60000);window.addEventListener("focus",checkVersion);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkVersion();});}
-if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("/service-worker.js",{scope:"/",updateViaCache:"none"}).then(registration=>{registration.update().catch(()=>{});window.setInterval(()=>registration.update().catch(()=>{}),300000);}).catch(error=>console.warn("TarkovInfo app setup unavailable:",error));});}
+function startUpdateChecks(){checkVersion();window.setInterval(checkVersion,600000);window.addEventListener("focus",checkVersion);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkVersion();});}
+if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("/service-worker.js",{scope:"/",updateViaCache:"none"}).then(registration=>{registration.update().catch(()=>{});window.setInterval(()=>registration.update().catch(()=>{}),900000);}).catch(error=>console.warn("TarkovInfo app setup unavailable:",error));});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",startUpdateChecks,{once:true});else startUpdateChecks();
 
 let deferredInstallPrompt=null;
