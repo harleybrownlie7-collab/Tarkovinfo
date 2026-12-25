@@ -17,10 +17,20 @@ function installClownPrinceTwitchDock(){
  const parent=encodeURIComponent(location.hostname);
  video.src="https://player.twitch.tv/?channel=clownprince&parent="+parent+"&autoplay=false&muted=true";
  chatFrame.src="https://www.twitch.tv/embed/clownprince/chat?parent="+parent+"&darkpopout";
- const setOpen=open=>{panel.hidden=!open;launch.setAttribute("aria-expanded",String(open));launch.querySelector(".ti-twitch-chevron").textContent=open?"▼":"▲";};
+ const CLOSED_KEY="ti-twitch-dock-closed";
+ const wasClosed=()=>{try{return sessionStorage.getItem(CLOSED_KEY)==="1";}catch{return false;}};
+ const setOpen=open=>{
+  panel.hidden=!open;
+  launch.setAttribute("aria-expanded",String(open));
+  launch.querySelector(".ti-twitch-chevron").textContent=open?"▼":"▲";
+  try{if(open)sessionStorage.removeItem(CLOSED_KEY);else sessionStorage.setItem(CLOSED_KEY,"1");}catch{}
+ };
  launch.addEventListener("click",()=>setOpen(panel.hidden));
  dock.querySelector(".ti-twitch-close").addEventListener("click",()=>setOpen(false));
  chatToggle.addEventListener("click",()=>{const show=chatWrap.hidden;chatWrap.hidden=!show;chatToggle.setAttribute("aria-pressed",String(show));chatToggle.textContent=show?"HIDE CHAT":"CHAT";});
+ // Open by default on every page; remember a dismissal for this browser tab
+ // so navigation does not reopen it until the tab is closed and reopened.
+ setOpen(!wasClosed());
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installClownPrinceTwitchDock,{once:true});else installClownPrinceTwitchDock();
 
