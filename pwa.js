@@ -73,9 +73,14 @@ function addNotice(){
  `;
  document.head.appendChild(style);
  document.body.appendChild(notice);
- notice.querySelector("button").addEventListener("click",()=>{
+ notice.querySelector(".tarkovinfo-app-update-button").addEventListener("click",()=>{
   try{if(updateVersion)localStorage.setItem(VERSION_KEY,updateVersion);}catch{}
   window.location.reload();
+ });
+ notice.querySelector(".tarkovinfo-app-update-dismiss").addEventListener("click",()=>{
+  // Dismissing the banner must not mark the release as installed.
+  // It can appear again on the next check until the user refreshes.
+  notice.remove();
  });
 }
 async function checkVersion(){
@@ -92,8 +97,7 @@ async function checkVersion(){
   if(!previous){try{localStorage.setItem(VERSION_KEY,current);}catch{}return;}
   if(previous!==current){
    updateVersion=current;
-   // Mark this release as seen immediately so the same deployment never nags again.
-   try{localStorage.setItem(VERSION_KEY,current);}catch{}
+   // Keep the old installed version until the user actually refreshes.
    if(!noticeShown){noticeShown=true;addNotice();}
   }
  }catch(error){console.debug("TarkovInfo update check unavailable",error);}
