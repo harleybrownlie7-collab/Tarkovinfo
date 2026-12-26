@@ -1,6 +1,6 @@
 {
   "_source": "Tarkov.dev map spawn data, packaged by TarkovTracker (sayser/TarkovTracker Config/tarkov_boss_spawn_markers.json)",
-  "_note": "Coordinates are exact MapSpawn positions. Bosses with no coordinate in source are intentionally not assigned guessed pins.",
+  "_note": "Static boss coordinate fallbacks only. Boss availability is taken from the live mode-specific Tarkov.dev maps feed. Temporary event-only Lighthouse Glukhar marker removed after the Shifting Balance event ended; do not re-add without current game-data confirmation. Lighthouse WTP landmines were removed in patch 1.1.5.0; peninsula hazards remain separate.",
   "maps": {
     "customs": [
       {
@@ -228,15 +228,6 @@
         "x": -62.0599976,
         "y": 19.84999,
         "z": -134.26001
-      },
-      {
-        "bossName": "Glukhar",
-        "normalizedName": "glukhar",
-        "locationName": "Water Treatment",
-        "zoneName": "Zone_Hellicopter",
-        "x": 14.1499939,
-        "y": 4.627964,
-        "z": -452.15
       },
       {
         "bossName": "exUsecFree",
