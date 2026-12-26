@@ -211,7 +211,7 @@
       if (homeActions && root.parentElement !== homeActions) homeActions.appendChild(root);
     } else {
       if (homeFrame && root.parentElement !== homeFrame) homeFrame.appendChild(root);
-      openGreetingPanel();
+      closeGreetingPanel();
     }
   }
   syncGreetingLayout();
