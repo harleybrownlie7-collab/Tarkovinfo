@@ -820,14 +820,20 @@ function svgForFloor(svgText, layerId, suppressRedHazards=false) {
   group.style.display=visible?"":"none";
  }
  if(suppressRedHazards){
-  const red=value=>/^(#f00|#ff0000|red|rgb\\(\\s*255\\s*,\\s*0\\s*,\\s*0\\s*\\)|rgba\\(\\s*255\\s*,\\s*0\\s*,\\s*0\\s*,)/i.test(String(value||"").trim());
+  const red=value=>{
+   const color=String(value||"").replace(/\\s/g,"").toLowerCase();
+   return ["#f00","#ff0000","red","rgb(255,0,0)"].includes(color)||color.startsWith("rgba(255,0,0,");
+  };
   const dashed=value=>!!value&&!/^(none|0|0px)$/i.test(String(value).trim());
+  const styleValue=(style,name)=>{
+   const declaration=String(style||"").split(";").map(part=>part.trim()).find(part=>part.toLowerCase().startsWith(name+":"));
+   return declaration?declaration.slice(declaration.indexOf(":")+1).trim():"";
+  };
   const walk=(node,inheritedStroke,inheritedDash)=>{
    for(const child of [...node.children]){
     const style=child.getAttribute("style")||"";
-    const styleValue=name=>((style.match(new RegExp("(?:^|;)\\\\s*"+name+"\\\\s*:\\\\s*([^;]+)","i"))||[])[1]||"").trim();
-    const stroke=child.getAttribute("stroke")||styleValue("stroke")||inheritedStroke;
-    const dash=child.getAttribute("stroke-dasharray")||styleValue("stroke-dasharray")||inheritedDash;
+    const stroke=child.getAttribute("stroke")||styleValue(style,"stroke")||inheritedStroke;
+    const dash=child.getAttribute("stroke-dasharray")||styleValue(style,"stroke-dasharray")||inheritedDash;
     const shape=/^(path|polygon|polyline|line|rect|ellipse)$/i.test(child.localName||"");
     if(shape&&red(stroke)&&dashed(dash)){child.remove();continue;}
     walk(child,stroke,dash);
