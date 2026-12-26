@@ -459,8 +459,5 @@
       <path d="M439.507 671.756c-3.732.403.181 5.133 1.803 5.827 2.098-1.329-.615-4.836-1.803-5.827Z"/>
     </g>
     <!-- Removed outdated Lighthouse minefield overlay; hazard markers are managed separately in TarkovInfo. -->
-    <g id="mines" class="danger">
-      <path d="m452.025 41.8048 207.146-1.9762-.842-29.262-204.974 1.0958Z"/>
-    </g>
   </g>
 </svg>
