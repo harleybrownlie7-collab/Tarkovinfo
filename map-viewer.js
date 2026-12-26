@@ -737,16 +737,26 @@ function addLiveMarkers(record,overlays,mapConfigRecord,staticBossMarkers=[]){
  for(const hazard of recordsOf(record.hazards)){
   const name=hazard.name||hazard.hazardType||"Hazard";
   const hazardKind=String(hazard.name||hazard.hazardType||"").toLowerCase();
-  // Lighthouse mine markers are stale for the current island crossing.
-  // Hide mine/landmine overlays on Lighthouse, including the Lightkeeper bridge.
-  // Keep non-mine hazards and all hazard overlays on other maps.
-  if(mapDataToken(record.normalizedName||record.name)==="lighthouse"&&/(mine|landmine)/i.test(hazardKind))continue;
+  // Keep the upstream hazard feed intact; the bridge mine zone is added below as a site-owned marker.
   addOutline(groups.hazard,hazard,"#f97316",name,hazard.hazardType||"Danger zone");
   popupMarker(groups.hazard,hazard.position,"#f97316",name,hazard.hazardType||"Hazard zone",8);
  }
  for(const hazard of recordsOf(record.artillery?.zones)){
   addOutline(groups.hazard,hazard,"#ea580c","Mortar / artillery zone","Artillery danger area");
   popupMarker(groups.hazard,hazard.position,"#ea580c","Mortar / artillery zone","Danger area",8);
+ }
+ // Site-owned Lighthouse bridge mine zone. Coordinates follow the bridge section
+ // in the Lighthouse SVG (the short crossing to Lightkeeper Island).
+ if(mapDataToken(record.normalizedName||record.name)==="lighthouse"){
+  const bridgeMineOutline=[
+   {x:62,z:-988},{x:-144,z:-986},{x:-144,z:-956},{x:62,z:-958}
+  ].map(pointFor).filter(Boolean);
+  if(bridgeMineOutline.length===4){
+   L.polygon(bridgeMineOutline,{pane:"intelMarkerPane",color:"#f97316",weight:2,fillColor:"#f97316",fillOpacity:.22,dashArray:"6 4"})
+    .bindPopup("<strong>Mines</strong><div>Mine hazard on the bridge to Lightkeeper Island.</div>")
+    .addTo(groups.hazard);
+   popupMarker(groups.hazard,{x:-41,z:-972},"#f97316","Mines","Mine hazard on the bridge to Lightkeeper Island.",9);
+  }
  }
  for(const sw of recordsOf(record.switches))popupMarker(groups.switch,sw.position,"#06b6d4",sw.name||"Switch",sw.switchType||"Usable switch",8);
  for(const transit of recordsOf(record.transits)){
