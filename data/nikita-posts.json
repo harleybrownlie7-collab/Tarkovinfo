@@ -1,8 +1,29 @@
 {
   "account": "nikgeneburn",
   "source": "https://api.fxtwitter.com/2/profile/nikgeneburn/statuses?count=20&with_replies=0",
-  "updated_at": "2026-12-26T03:32:04.339768+00:00",
+  "updated_at": "2026-12-26T11:01:31.893739+00:00",
   "posts": [
+    {
+      "text": "i already told that we will test it first on ETS - its a game changer feature and we need to see how it will be played before it will go live",
+      "url": "https://x.com/nikgeneburn/status/2136776202304065895",
+      "published": "Sat Dec 26 10:48:40 +0000 2026",
+      "image": "",
+      "video": ""
+    },
+    {
+      "text": "massive!\nhttps://www.escapefromtarkov.com/news/id/428",
+      "url": "https://x.com/nikgeneburn/status/2136740629317300601",
+      "published": "Sat Dec 26 08:27:19 +0000 2026",
+      "image": "",
+      "video": ""
+    },
+    {
+      "text": "#UNTARControl",
+      "url": "https://x.com/nikgeneburn/status/2136728395706929594",
+      "published": "Sat Dec 26 07:38:42 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HacvIElWMAApGDN.jpg?name=orig",
+      "video": ""
+    },
     {
       "text": "Oh yess I missed you guys so much!",
       "url": "https://x.com/nikgeneburn/status/2136510800294486101",
@@ -15,27 +36,6 @@
       "url": "https://x.com/nikgeneburn/status/2136502220673687783",
       "published": "Fri Dec 25 16:39:58 +0000 2026",
       "image": "",
-      "video": ""
-    },
-    {
-      "text": "say \"davai mochi\" if you want TarkovTV tomorrow",
-      "url": "https://x.com/nikgeneburn/status/2136501366830846343",
-      "published": "Fri Dec 25 16:36:34 +0000 2026",
-      "image": "",
-      "video": ""
-    },
-    {
-      "text": "better readability",
-      "url": "https://x.com/nikgeneburn/status/2136418974850035845",
-      "published": "Fri Dec 25 11:09:11 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HaYVt43WYAEdoG5.jpg?name=orig",
-      "video": ""
-    },
-    {
-      "text": "#UNTARControl modifiers reminder",
-      "url": "https://x.com/nikgeneburn/status/2136409606834319655",
-      "published": "Fri Dec 25 10:31:57 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HaYNM7qXEAAzo8C.jpg?name=orig",
       "video": ""
     }
   ]
