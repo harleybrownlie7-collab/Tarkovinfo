@@ -845,9 +845,18 @@ async function renderMap(index){
  const overlays={},record=liveMapDataForViewer(key);
  let markerCounts=null;
  const staticBossData=await loadStaticBossSpawnData();
+ const liveBossTokens=new Set(recordsOf(record?.bosses||record?.bossSpawns||record?.BossLocationSpawn).map(boss=>{
+  const id=mapDataToken(bossIdFor(boss));
+  const name=mapDataToken(bossDisplayName(boss));
+  return [id,name].filter(Boolean);
+ }).flat());
  const staticBossMarkers=(staticBossData.maps?.[staticBossMapKey(key)]||[]).filter(marker=>{
   const variant=mapDataToken(record?.name||record?.normalizedName||"");
-  const boss=mapDataToken(marker.bossName||"");
+  const boss=mapDataToken(marker.normalizedName||marker.bossName||"");
+  // Static coordinates are only a fallback for a boss the live selected-mode
+  // feed still lists on this map. This prevents expired event spawns from
+  // surviving in the marker layer after the event has ended.
+  if(!liveBossTokens.has(boss)&&!liveBossTokens.has(mapDataToken(marker.bossName||"")))return false;
   if(key==="factory"){
    if(variant==="factory")return boss!=="cultistpriest";
    if(variant==="nightfactory")return boss!=="";
