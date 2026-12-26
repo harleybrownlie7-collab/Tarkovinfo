@@ -1,7 +1,7 @@
 (() => {
 "use strict";
 const mapNameToKey={"Customs":"customs","Woods":"woods","Factory":"factory","Interchange":"interchange","Shoreline":"shoreline","Reserve":"reserve","Lighthouse":"lighthouse","Streets of Tarkov":"streets-of-tarkov","Ground Zero":"ground-zero","The Lab":"the-lab","Terminal":"terminal","Icebreaker":"icebreaker","The Labyrinth":"the-labyrinth"};
-let mapConfig=null,tacticalMap=null,currentFocusMarker=null;
+let mapConfig=null,tacticalMap=null,currentFocusMarker=null,currentFloorOverlayLayers={};
 const TASK_PROGRESS_KEY="tarkovIntelQuestProgress.v1";
 let completedTasks={pve:new Set(),regular:new Set(),"pvp-season":new Set()};
 function loadQuestProgress(){
@@ -853,7 +853,7 @@ async function renderMap(index){
   // an empty background.
   if(!Object.keys(bases).some(name=>name.startsWith("Vector map ·"))) bases["Detailed map"].addTo(map);
  }
- const overlays={},record=liveMapDataForViewer(key);
+ const overlays={},record=liveMapDataForViewer(key);currentFloorOverlayLayers={};
  let markerCounts=null;
  const staticBossData=await loadStaticBossSpawnData();
  const liveBossTokens=new Set(recordsOf(record?.bosses||record?.bossSpawns||record?.BossLocationSpawn).map(boss=>{
@@ -904,6 +904,7 @@ async function renderMap(index){
   // hidden merely because a spawn belongs to a non-default floor.
   if(floorLayer){
    overlays[floor.name]=floorLayer;
+   currentFloorOverlayLayers[floor.name]=floorLayer;
    if(floor.show)floorLayer.addTo(map);
   }
   const markerLayer=markerFloorLayers.get(floor.name);
@@ -1587,8 +1588,24 @@ async function init(){
   const selectedIndex=maps.findIndex(m=>mapNameToKey[m.name]===wanted||m.name===wanted||m.normalizedName===wanted);
   await renderMap(selectedIndex<0?0:selectedIndex);
   const focus=params.get("focus");
-  if(focus&&selectedIndex>=0){
-   const mapKey=mapNameToKey[maps[selectedIndex].name];
+  const mapKey=selectedIndex>=0?mapNameToKey[maps[selectedIndex].name]:"";
+  const requestedLayer=params.get("layer");
+  if(requestedLayer&&currentFloorOverlayLayers[requestedLayer]){
+   currentFloorOverlayLayers[requestedLayer].addTo(tacticalMap);
+  }
+  const rawArea=params.get("area");
+  if(rawArea&&tacticalMap){
+   const points=rawArea.split(";").map(pair=>pair.split(",").map(Number)).filter(pair=>pair.length===2&&pair.every(Number.isFinite));
+   if(points.length>=3){
+    if(currentFocusMarker)currentFocusMarker.remove();
+    const polygon=L.polygon(points.map(pair=>[pair[1],pair[0]]),{color:"#b8e36c",weight:3,fillColor:"#b8e36c",fillOpacity:.22,dashArray:"7 5"}).addTo(tacticalMap);
+    polygon.bindPopup("<strong>"+esc(params.get("label")||"Evidence search area")+"</strong><div>Verified story objective area — search within the highlighted boundary.</div>").openPopup();
+    currentFocusMarker=polygon;
+    tacticalMap.fitBounds(polygon.getBounds().pad(.45),{maxZoom:8});
+   }
+  }else if(params.has("x")&&params.has("z")&&mapKey){
+   await jumpToMap(mapKey,{x:Number(params.get("x")),z:Number(params.get("z"))},params.get("label")||"Evidence location");
+  }else if(focus&&mapKey){
    const labels=recordsOf(mapConfig?.maps?.[mapKey]?.labels);
    const normalized=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
    const target=normalized(focus);
