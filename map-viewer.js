@@ -805,7 +805,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord,staticBossMarkers=[]){
  return counts;
 }
 function clearMap(){if(tacticalMap){tacticalMap.remove();tacticalMap=null}img=null;window.currentLeaflet=null;$("mapWrap").innerHTML="";currentFocusMarker=null}
-function svgForFloor(svgText, layerId) {
+function svgForFloor(svgText, layerId, suppressRedHazards=false) {
  const ns="http://www.w3.org/2000/svg";
  const outer=document.createElementNS(ns,"svg");
  outer.setAttribute("xmlns",ns);
@@ -818,6 +818,22 @@ function svgForFloor(svgText, layerId) {
  for(const group of groups){
   const visible=group.id===layerId||group.dataset.keepWithGroup===layerId;
   group.style.display=visible?"":"none";
+ }
+ if(suppressRedHazards){
+  const red=value=>/^(#f00|#ff0000|red|rgb\\(\\s*255\\s*,\\s*0\\s*,\\s*0\\s*\\)|rgba\\(\\s*255\\s*,\\s*0\\s*,\\s*0\\s*,)/i.test(String(value||"").trim());
+  const dashed=value=>!!value&&!/^(none|0|0px)$/i.test(String(value).trim());
+  const walk=(node,inheritedStroke,inheritedDash)=>{
+   for(const child of [...node.children]){
+    const style=child.getAttribute("style")||"";
+    const styleValue=name=>((style.match(new RegExp("(?:^|;)\\\\s*"+name+"\\\\s*:\\\\s*([^;]+)","i"))||[])[1]||"").trim();
+    const stroke=child.getAttribute("stroke")||styleValue("stroke")||inheritedStroke;
+    const dash=child.getAttribute("stroke-dasharray")||styleValue("stroke-dasharray")||inheritedDash;
+    const shape=/^(path|polygon|polyline|line|rect|ellipse)$/i.test(child.localName||"");
+    if(shape&&red(stroke)&&dashed(dash)){child.remove();continue;}
+    walk(child,stroke,dash);
+   }
+  };
+  walk(inner,"","");
  }
  return outer;
 }
@@ -849,7 +865,7 @@ async function renderMap(index){
   catch(error){svgError=error;console.warn("Vector map unavailable",error)}
  }
  if(cfg.svgPath&&svgText){
-  try{bases["Vector map · "+(cfg.svgLayer||"Ground level")]=L.svgOverlay(svgForFloor(svgText,cfg.svgLayer),boundsFor(cfg.svgBounds||cfg.bounds),{opacity:1,interactive:false}).addTo(map)}
+  try{bases["Vector map · "+(cfg.svgLayer||"Ground level")]=L.svgOverlay(svgForFloor(svgText,cfg.svgLayer,key==="streets-of-tarkov"),boundsFor(cfg.svgBounds||cfg.bounds),{opacity:1,interactive:false}).addTo(map)}
   catch(error){console.warn("Vector floor could not be prepared",error)}
  }
  if(cfg.tilePath){
