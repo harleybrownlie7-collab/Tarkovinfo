@@ -106,7 +106,11 @@ def remote_feed():
 
 def publish(events):
     feed, sha = remote_feed()
-    history = [event for event in events + feed.get("changes", []) if not is_ignored_file(event.get("name", ""))]
+    # Publish only changes with an actual readable comparison. Opaque binary
+    # replacements are still fingerprinted in the local baseline, but are not
+    # presented as meaningful game changes when we cannot explain their contents.
+    history = [event for event in events + feed.get("changes", [])
+               if not is_ignored_file(event.get("name", "")) and event.get("diff")]
     feed = {"updated_at": int(time.time()), "source": "Windows Tarkov installation monitor", "metadata_only": False, "changes": history[:MAX_EVENTS]}
     content = base64.b64encode(json.dumps(feed, ensure_ascii=False, separators=(",", ":")).encode()).decode()
     payload = {"message": "Update local Tarkov game-file change report", "content": content, "branch": BRANCH}
@@ -142,7 +146,7 @@ def scan():
                 if snapshot is not None: meta["text_snapshot"] = snapshot
             except OSError:
                 pass
-            events.append({"time": now, "kind": "ADDED", "name": name, "summary": "New file detected in the Tarkov installation.", "size": meta["size"]})
+            # New files without a readable content explanation are not shown.
         elif old.get("size") != meta["size"] or old.get("mtime_ns") != meta["mtime_ns"]:
             try: digest = sha256_file(path)
             except OSError: continue
@@ -156,7 +160,8 @@ def scan():
                         event["diff"] = diff
                         event["diff_format"] = "unified"
                         event["summary"] = "Text file contents changed; showing the actual line-by-line difference."
-                events.append(event)
+                if event.get("diff"):
+                    events.append(event)
                 meta["sha256"] = digest
                 if new_snapshot is not None: meta["text_snapshot"] = new_snapshot
             else:
@@ -175,13 +180,15 @@ def scan():
         if name not in current:
             if is_ignored_file(name):
                 continue
-            events.append({"time": now, "kind": "REMOVED", "name": name, "summary": "File no longer exists in the Tarkov installation.", "before_size": old.get("size")})
+            # Removed files without a readable comparison are not shown.
 
     save_state(current)
     if events:
         publish(events)
-        with_diff = sum(1 for event in events if event.get("diff"))
-        print(f"Published {len(events)} file change(s); {with_diff} include actual text diffs.")
+        useful = [event for event in events if event.get("diff")]
+        if useful:
+            publish(useful)
+        print(f"Detected {len(events)} reportable change(s) with readable diffs.")
     else:
         print("No file changes detected.")
 
