@@ -32,7 +32,8 @@ class NotesParser(HTMLParser):
             return
         if tag in ("p", "h3", "ul", "ol", "li", "strong", "b", "em", "i"):
             self.flush()
-            self.out.append(f"<{{'b':'strong','i':'em'}.get(tag, tag)}>")
+            mapped = {"b": "strong", "i": "em"}.get(tag, tag)
+            self.out.append(f"<{mapped}>")
         elif tag == "br":
             self.flush()
             self.out.append("<br>")
@@ -45,7 +46,8 @@ class NotesParser(HTMLParser):
             return
         if tag in ("p", "h3", "ul", "ol", "li", "strong", "b", "em", "i"):
             self.flush()
-            self.out.append(f"</{{'b':'strong','i':'em'}.get(tag, tag)}>")
+            mapped = {"b": "strong", "i": "em"}.get(tag, tag)
+            self.out.append(f"</{mapped}>")
 
     def handle_data(self, data):
         if not self.skip_depth:
