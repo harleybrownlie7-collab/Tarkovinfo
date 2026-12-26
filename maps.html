@@ -692,7 +692,7 @@ if(document.body.dataset.page==="guides")setStatus("Raid planner ready · saved 
 else {
  const viewer=document.createElement("script");
  viewer.id="mapViewerScript";
- viewer.src="map-viewer.js?v=20261226-verified-story-coordinates-v36";
+ viewer.src="map-viewer.js?v=20261226-streets-hazards-removed-v37";
  viewer.addEventListener("load",()=>{loadLiveData();setInterval(()=>{if(!document.hidden)loadLiveData()},30*60*1000);},{once:true});
  document.body.appendChild(viewer);
 }
