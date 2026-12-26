@@ -821,25 +821,31 @@ function svgForFloor(svgText, layerId, suppressRedHazards=false) {
  }
  if(suppressRedHazards){
   const red=value=>{
-   const color=String(value||"").replace(/\\s/g,"").toLowerCase();
-   return ["#f00","#ff0000","red","rgb(255,0,0)"].includes(color)||color.startsWith("rgba(255,0,0,");
+   const color=String(value||"").replace(/\s/g,"").toLowerCase();
+   if(["red","#f00","#ff0000","#e60000"].includes(color))return true;
+   const hex=color.match(/^#([0-9a-f]{6})$/i);
+   if(hex){const n=parseInt(hex[1],16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;return r>=180&&r>g*1.45&&r>b*1.35&&g<110&&b<110;}
+   const rgb=color.match(/^rgba?\((\d+),(\d+),(\d+)/);
+   if(rgb){const r=+rgb[1],g=+rgb[2],b=+rgb[3];return r>=180&&r>g*1.45&&r>b*1.35&&g<110&&b<110;}
+   return false;
   };
   const dashed=value=>!!value&&!/^(none|0|0px)$/i.test(String(value).trim());
   const styleValue=(style,name)=>{
    const declaration=String(style||"").split(";").map(part=>part.trim()).find(part=>part.toLowerCase().startsWith(name+":"));
    return declaration?declaration.slice(declaration.indexOf(":")+1).trim():"";
   };
-  const walk=(node,inheritedStroke,inheritedDash)=>{
+  const walk=(node,inheritedStroke,inheritedFill,inheritedDash)=>{
    for(const child of [...node.children]){
     const style=child.getAttribute("style")||"";
     const stroke=child.getAttribute("stroke")||styleValue(style,"stroke")||inheritedStroke;
+    const fill=child.getAttribute("fill")||styleValue(style,"fill")||inheritedFill;
     const dash=child.getAttribute("stroke-dasharray")||styleValue(style,"stroke-dasharray")||inheritedDash;
     const shape=/^(path|polygon|polyline|line|rect|ellipse)$/i.test(child.localName||"");
-    if(shape&&red(stroke)&&dashed(dash)){child.remove();continue;}
-    walk(child,stroke,dash);
+    if(shape&&dashed(dash)&&(red(stroke)||red(fill))){child.remove();continue;}
+    walk(child,stroke,fill,dash);
    }
   };
-  walk(inner,"","");
+  walk(inner,"","","");
  }
  return outer;
 }
