@@ -18,6 +18,14 @@ MAX_DIFF_CHARS = 18000
 TEXT_SUFFIXES = {".json", ".txt", ".ini", ".xml", ".yaml", ".yml", ".cfg"}
 SKIP_DIRS = {"logs", "crashdumps", "screenshots", "cache", "temp", ".git"}
 SKIP_SUFFIXES = {".log", ".tmp", ".dmp"}
+# Browser/CEF diagnostics are runtime noise, not Tarkov content changes.
+SKIP_NAMES = {"log-chromium.txt"}
+
+def is_ignored_file(name):
+    parts = Path(str(name)).parts
+    return (Path(str(name)).name.lower() in SKIP_NAMES or
+            any(part.lower() in SKIP_DIRS for part in parts[:-1]) or
+            Path(str(name)).suffix.lower() in SKIP_SUFFIXES)
 
 def request(url, method="GET", payload=None):
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "TarkovInfo-Windows-Monitor"}
@@ -32,7 +40,7 @@ def file_index():
     result = {}
     for path in GAME_DIR.rglob("*"):
         try:
-            if not path.is_file() or any(part.lower() in SKIP_DIRS for part in path.relative_to(GAME_DIR).parts[:-1]) or path.suffix.lower() in SKIP_SUFFIXES:
+            if not path.is_file() or is_ignored_file(path.relative_to(GAME_DIR).as_posix()):
                 continue
             stat = path.stat()
             rel = path.relative_to(GAME_DIR).as_posix()
@@ -98,7 +106,7 @@ def remote_feed():
 
 def publish(events):
     feed, sha = remote_feed()
-    history = events + feed.get("changes", [])
+    history = [event for event in events + feed.get("changes", []) if not is_ignored_file(event.get("name", ""))]
     feed = {"updated_at": int(time.time()), "source": "Windows Tarkov installation monitor", "metadata_only": False, "changes": history[:MAX_EVENTS]}
     content = base64.b64encode(json.dumps(feed, ensure_ascii=False, separators=(",", ":")).encode()).decode()
     payload = {"message": "Update local Tarkov game-file change report", "content": content, "branch": BRANCH}
@@ -165,6 +173,8 @@ def scan():
 
     for name, old in previous.items():
         if name not in current:
+            if is_ignored_file(name):
+                continue
             events.append({"time": now, "kind": "REMOVED", "name": name, "summary": "File no longer exists in the Tarkov installation.", "before_size": old.get("size")})
 
     save_state(current)
