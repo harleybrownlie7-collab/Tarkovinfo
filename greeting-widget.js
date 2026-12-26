@@ -37,12 +37,17 @@
     .tgw-greeting:last-child{border-bottom:0}
     .tgw-greeting b{color:#a7ff8b}
     .tgw-empty{padding:16px 8px;color:#9ca99a;font-size:12px}
-    @media(max-width:600px){
-      /* Mobile placement is controlled by the homepage action row below. */
-      #tarkov-greeting-widget{position:static;right:auto;bottom:auto;align-self:auto;margin:0;z-index:6;transform:none;transform-origin:center}
+    @media(max-width:700px){
+      /* Keep the launcher in the homepage row, but open the greeting panel as a
+         viewport-anchored sheet so it never gets clipped below the action row. */
+      #tarkov-greeting-widget{position:static;right:auto;bottom:auto;align-self:auto;margin:0;z-index:100000;transform:none;transform-origin:center}
       #tgw-toggle{padding:10px 12px}
-      #tgw-panel{width:min(320px,calc(100vw - 48px));max-height:min(38svh,320px)}
-      #tgw-list{flex-basis:120px;max-height:120px}
+      #tgw-panel{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));width:auto;max-width:440px;margin:0 auto;max-height:min(72dvh,calc(100dvh - 24px));overflow:hidden}
+      #tgw-panel.tgw-open{display:flex!important;flex-direction:column!important}
+      #tgw-head{flex:0 0 auto}
+      #tgw-form{flex:0 0 auto}
+      #tgw-status{flex:0 0 auto}
+      #tgw-list{flex:1 1 auto;min-height:64px;max-height:none}
     }
     /* Mobile-only shared row for the four links plus Say Hello. */
     @media(max-width:700px){
