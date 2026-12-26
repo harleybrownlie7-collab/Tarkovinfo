@@ -46,7 +46,7 @@
     }
     /* Mobile-only shared row for the four links plus Say Hello. */
     @media(max-width:700px){
-      .home>.home-top-actions{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:4px;left:10px;right:10px;top:20px;width:auto;}
+      .home>.home-top-actions{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:4px;left:10px;right:10px;top:68svh;width:auto;}
       .home>.home-top-actions>.twitch-link-home,.home>.home-top-actions>.donation-credit-home,.home>.home-top-actions>.install-app-home,.home>.home-top-actions>.discord-link-home,.home>.home-top-actions>#tarkov-greeting-widget{flex:1 1 0;min-width:0;width:auto;max-width:none;}
       .home>.home-top-actions>*:not(#tarkov-greeting-widget){min-height:34px;padding:5px 2px;font-size:clamp(6px,1.8vw,8px);letter-spacing:0;text-align:center;white-space:nowrap;}
       .home>.home-top-actions>#tarkov-greeting-widget{display:flex;justify-content:center;}
