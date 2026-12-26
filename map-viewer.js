@@ -1586,6 +1586,17 @@ async function init(){
   const params=new URLSearchParams(window.location.search),wanted=params.get("map");
   const selectedIndex=maps.findIndex(m=>mapNameToKey[m.name]===wanted||m.name===wanted||m.normalizedName===wanted);
   await renderMap(selectedIndex<0?0:selectedIndex);
+  const focus=params.get("focus");
+  if(focus&&selectedIndex>=0){
+   const mapKey=mapNameToKey[maps[selectedIndex].name];
+   const labels=recordsOf(mapConfig?.maps?.[mapKey]?.labels);
+   const normalized=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+   const target=normalized(focus);
+   const match=labels.find(item=>normalized(item.text)===target)||labels.find(item=>normalized(item.text).includes(target)||target.includes(normalized(item.text)));
+   if(match&&Array.isArray(match.position)&&match.position.length>=2){
+    await jumpToMap(mapKey,{x:Number(match.position[0]),z:Number(match.position[1])},focus);
+   }
+  }
   window.TarkovIntel={jumpToMap:jumpToMap,refreshMap:()=>{
    const params=new URLSearchParams(window.location.search);
    if(params.has("x")&&params.has("z")){
