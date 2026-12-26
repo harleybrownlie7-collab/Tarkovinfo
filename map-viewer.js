@@ -736,7 +736,7 @@ function addLiveMarkers(record,overlays,mapConfigRecord,staticBossMarkers=[]){
  };
  // Streets already has dedicated site-owned mine markers. Suppress the upstream
  // red/orange hazard overlays there so they do not duplicate or obscure our markers.
- const isStreetsMap=mapDataToken(record.normalizedName||record.name)==="streetsoftarkov";
+ const isStreetsMap=[record.normalizedName,record.name,mapConfigRecord?.key,mapConfigRecord?.name].some(value=>["streetsoftarkov","streets","streetsmap"].includes(mapDataToken(value)));
  if(!isStreetsMap){
   for(const hazard of recordsOf(record.hazards)){
    const name=hazard.name||hazard.hazardType||"Hazard";
