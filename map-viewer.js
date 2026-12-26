@@ -736,6 +736,17 @@ function addLiveMarkers(record,overlays,mapConfigRecord,staticBossMarkers=[]){
  };
  for(const hazard of recordsOf(record.hazards)){
   const name=hazard.name||hazard.hazardType||"Hazard";
+  const hazardKind=String(hazard.name||hazard.hazardType||"").toLowerCase();
+  // Lighthouse 1.1.5.0 removed the Water Treatment Plant landmines.
+  // Keep the remaining boundary and Lightkeeper-peninsula hazards.
+  if(mapDataToken(record.normalizedName||record.name)==="lighthouse"&&/(mine|landmine)/i.test(hazardKind)){
+   const points=[hazard.position,...recordsOf(hazard.outline)].filter(Boolean);
+   const valid=points.map(point=>({x:Number(point.x),z:Number(point.z)})).filter(point=>Number.isFinite(point.x)&&Number.isFinite(point.z));
+   const center=valid.length?{x:valid.reduce((sum,p)=>sum+p.x,0)/valid.length,z:valid.reduce((sum,p)=>sum+p.z,0)/valid.length}:null;
+   // Water Treatment Plant sits around x=-65, z=-600. Exclude only
+   // this local area; do not hide boundary or peninsula minefields.
+   if(center&&center.x>=-250&&center.x<=65&&center.z>=-820&&center.z<=-420)continue;
+  }
   addOutline(groups.hazard,hazard,"#f97316",name,hazard.hazardType||"Danger zone");
   popupMarker(groups.hazard,hazard.position,"#f97316",name,hazard.hazardType||"Hazard zone",8);
  }
