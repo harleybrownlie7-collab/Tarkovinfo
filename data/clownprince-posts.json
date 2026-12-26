@@ -1,8 +1,22 @@
 {
   "account": "clownprincetark",
   "source": "https://api.fxtwitter.com/2/profile/clownprincetark/statuses?count=20&with_replies=0",
-  "updated_at": "2026-12-26T01:46:09.068344+00:00",
+  "updated_at": "2026-12-26T03:32:05.645020+00:00",
   "posts": [
+    {
+      "text": "if the bear marathon upper had a proper matching lower it would be my fav outfit @nikgeneburn if we make tracksuits can we make them in full 🥲",
+      "url": "https://x.com/clownprincetark/status/2136655690299031582",
+      "published": "Sat Dec 26 02:49:48 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HabsmxKXEAE0m1U.jpg?name=orig",
+      "video": ""
+    },
+    {
+      "text": "See you tomorrow folks !\n\nalso back to streaming after a week off",
+      "url": "https://x.com/clownprincetark/status/2136651733187297573",
+      "published": "Sat Dec 26 02:34:04 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HabpT61WsAE7bd8.jpg?name=orig",
+      "video": ""
+    },
     {
       "text": "I think some PvE folks have gotten confused and think nothing is being added to PvE tomorrow so I will clarify \n\nLike season 1 there will be a new battle pass \nThere is also a new map called end of the line \nMinor cosmetic changes to maps \nAnd some QOL additions",
       "url": "https://x.com/clownprincetark/status/2136512226374602909",
@@ -22,20 +36,6 @@
       "url": "https://x.com/clownprincetark/status/2136504504623235076",
       "published": "Fri Dec 25 16:49:02 +0000 2026",
       "image": "",
-      "video": ""
-    },
-    {
-      "text": "Tomorrow, December 26 at 7:00 AM GMT / 2:00 AM EST,  update 1.4.0.0 for #EscapefromTarkov.\n\nThe installation will take between 7 and 9 hours, but may be extended if required. The game will be unavailable during this time.",
-      "url": "https://x.com/clownprincetark/status/2136494298887815512",
-      "published": "Fri Dec 25 16:08:29 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HaZaIg8XAAAY-s1.jpg?name=orig",
-      "video": ""
-    },
-    {
-      "text": "Now S1 is over and S2 is near it's time to bring these boys to the main modes @nikgeneburn @domontovich \n\nEither night time roaming on select maps or through the labs power switch , would be a great addition to PvP main and PvE \n\n#escapefromtarkov",
-      "url": "https://x.com/clownprincetark/status/2136280558866940205",
-      "published": "Fri Dec 25 01:59:10 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HaWX2I_WEAAoy96.jpg?name=orig",
       "video": ""
     }
   ]
