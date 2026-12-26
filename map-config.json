@@ -3343,7 +3343,7 @@
       "tileSize": 256,
       "minZoom": 1,
       "maxZoom": 6,
-      "svgPath": "https://assets.tarkov.dev/maps/svg/Lighthouse.svg",
+      "svgPath": "./lighthouse-map-clean.svg",
       "svgLayer": "Ground_Level",
       "svgBounds": null,
       "tilePath": null,
