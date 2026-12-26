@@ -96,7 +96,48 @@ for item in payload.get("appnews", {}).get("newsitems", []):
             "url": item.get("url") or ""
         }
 
-patches = sorted(found.values(), key=lambda p: p["date"], reverse=True)[:5]
+# Keep the current cards as a fallback. Steam's feed can temporarily omit an
+# announcement (as happened with Patch 1.4.0.0); an existing numbered patch
+# must remain until five newer numbered releases have pushed it out.
+page = PAGE.read_text(encoding="utf-8")
+start, end = "<!-- AUTO-PATCHES-START -->", "<!-- AUTO-PATCHES-END -->"
+if start not in page or end not in page:
+    raise SystemExit("Automatic update markers missing; refusing to overwrite page.")
+left, rest = page.split(start, 1)
+current_block, right = rest.split(end, 1)
+
+def version_key(version):
+    return tuple(int(part) for part in version.split("."))
+
+merged = {}
+for card in re.findall(r'<article class="patch">.*?</article>', current_block, flags=re.S):
+    heading = re.search(r"<h2>.*?Patch\\s+(\\d+(?:\\.\\d+)+).*?</h2>", card, flags=re.I | re.S)
+    if heading:
+        version = heading.group(1)
+        merged[version] = {"version": version, "card": card}
+
+for version, patch in found.items():
+    card = (
+        '<article class="patch"><div class="patch-head"><h2>' + esc(patch["title"]) +
+        '</h2><span class="date">' + esc(patch["date"]) +
+        '</span></div><div class="patch-scroll" tabindex="0" aria-label="Scrollable full patch notes">' +
+        '<div class="patch-body">' + patch["body"] +
+        '</div></div><div class="patch-foot"><a class="source" href="' + esc(patch["url"]) +
+        '" target="_blank" rel="noopener noreferrer">Read official announcement ↗</a></div></article>'
+    )
+    merged[version] = {"version": version, "card": card}
+
+latest = sorted(merged.values(), key=lambda p: version_key(p["version"]), reverse=True)[:5]
+if len(latest) < 5:
+    raise SystemExit(f"Only have {len(latest)} numbered patch cards after merging Steam and existing page; leaving page unchanged.")
+
+cards = [p["card"] for p in latest]
+updated = left + start + "\\n" + "\\n".join(cards) + "\\n" + end + right
+if updated != page:
+    PAGE.write_text(updated, encoding="utf-8")
+    print("Updated latest five numbered patches; retained existing releases missing from Steam until displaced by newer versions.")
+else:
+    print("Patch notes already current.")
 if len(patches) < 5:
     raise SystemExit(f"Only found {len(patches)} numbered patch notes; leaving page unchanged.")
 
