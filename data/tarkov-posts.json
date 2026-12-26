@@ -1,41 +1,41 @@
 {
   "account": "tarkov",
   "source": "https://api.fxtwitter.com/2/profile/tarkov/statuses?count=20&with_replies=0",
-  "updated_at": "2026-12-26T11:01:31.060559+00:00",
+  "updated_at": "2026-12-26T17:00:30.324915+00:00",
   "posts": [
     {
-      "text": "New #UNTARControl Battle Pass is available in #EscapefromTarkov.\n\nTo progress through the Battle Pass and unlock rewards, you must find and submit TerraGroup documentation (Season 2).\n\nIt will be available across all game modes - Seasonal, PvP, and PvE. Its progression and rewards will also be shared between them.\n\nhttps://youtu.be/bTePhoAEuYg",
-      "url": "https://x.com/tarkov/status/2136763962733596963",
-      "published": "Sat Dec 26 10:00:02 +0000 2026",
-      "image": "https://pbs.twimg.com/amplify_video_thumb/2136732642443710464/img/NLjkiIT4sGbMv1eI.jpg",
-      "video": "https://video.twimg.com/amplify_video/2136732642443710464/vid/avc1/3840x2160/acYG6o8YG7CAgr7u.mp4?tag=29"
-    },
-    {
-      "text": "#UNTARControl Key visual in 4K, 2K and FullHD\n\nhttps://drive.google.com/drive/u/3/folders/1oIKLa4suEuKy1dblggwDTtMIshIgHYyo",
-      "url": "https://x.com/tarkov/status/2136749395005849682",
-      "published": "Sat Dec 26 09:02:09 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HadAJxGXIAAEjDp.jpg?name=orig",
+      "text": "The installation of patch 1.4.0.0 in #EscapefromTarkov is complete. Please download the update via the launcher.",
+      "url": "https://x.com/tarkov/status/2136859804874207532",
+      "published": "Sat Dec 26 16:20:53 +0000 2026",
+      "image": "",
       "video": ""
     },
     {
-      "text": "We have started the installation of update 1.4.0.0 for #EscapefromTarkov.\n\nThe installation will take between 7 and 9 hours, but may be extended if required. The game will be unavailable during this time.\n\nPatchnotes: https://www.escapefromtarkov.com/news/id/428",
-      "url": "https://x.com/tarkov/status/2136719389437165976",
-      "published": "Sat Dec 26 07:02:55 +0000 2026",
-      "image": "https://pbs.twimg.com/media/Hacjj9gWAAAPPyK.jpg?name=orig",
+      "text": "PKP #EscapefromTarkov",
+      "url": "https://x.com/tarkov/status/2136841977542885594",
+      "published": "Sat Dec 26 15:10:02 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HaeWcr1WIAATDXi.jpg?name=orig",
       "video": ""
     },
     {
-      "text": "Watch the next episode of TarkovTV LIVE on December 26 at 2:00 PM GMT / 09:00 AM EST.\n\nThe podcast will be focused on the UNTAR Control season and future plans.\n\nSee you on: https://www.twitch.tv/battlestategames\n\n#EscapefromTarkov #TarkovArena",
-      "url": "https://x.com/tarkov/status/2136508440428109847",
-      "published": "Fri Dec 25 17:04:41 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HaZmJu3WMAA5dsI.jpg?name=orig",
+      "text": "New PMC apparel sets #EscapefromTarkov",
+      "url": "https://x.com/tarkov/status/2136841652769866117",
+      "published": "Sat Dec 26 15:08:45 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HaeWJGeXYAAZlpS.jpg?name=orig",
       "video": ""
     },
     {
-      "text": "Tomorrow, December 26 at 7:00 AM GMT / 2:00 AM EST, we are planning to install update 1.4.0.0 for #EscapefromTarkov.\n\nThe installation will take between 7 and 9 hours, but may be extended if required. The game will be unavailable during this time.",
-      "url": "https://x.com/tarkov/status/2136492341540372481",
-      "published": "Fri Dec 25 16:00:42 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HaZYb2lWEAAbhzg.jpg?name=orig",
+      "text": "New weapon mods #EscapefromTarkov",
+      "url": "https://x.com/tarkov/status/2136841366495965253",
+      "published": "Sat Dec 26 15:07:37 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HaeVz4lWQAEOALe.jpg?name=orig",
+      "video": ""
+    },
+    {
+      "text": "New streamer items #EscapefromTarkov",
+      "url": "https://x.com/tarkov/status/2136840821572034692",
+      "published": "Sat Dec 26 15:05:27 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HaeVZZXXQAAXzvW.jpg?name=orig",
       "video": ""
     }
   ]

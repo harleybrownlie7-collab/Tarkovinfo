@@ -1,8 +1,15 @@
 {
   "account": "nikgeneburn",
   "source": "https://api.fxtwitter.com/2/profile/nikgeneburn/statuses?count=20&with_replies=0",
-  "updated_at": "2026-12-26T11:01:31.893739+00:00",
+  "updated_at": "2026-12-26T17:00:30.990852+00:00",
   "posts": [
+    {
+      "text": "it was great tarkovtv. thank you, guys!",
+      "url": "https://x.com/nikgeneburn/status/2136869169819713573",
+      "published": "Sat Dec 26 16:58:05 +0000 2026",
+      "image": "",
+      "video": ""
+    },
     {
       "text": "i already told that we will test it first on ETS - its a game changer feature and we need to see how it will be played before it will go live",
       "url": "https://x.com/nikgeneburn/status/2136776202304065895",
@@ -28,13 +35,6 @@
       "text": "Oh yess I missed you guys so much!",
       "url": "https://x.com/nikgeneburn/status/2136510800294486101",
       "published": "Fri Dec 25 17:14:03 +0000 2026",
-      "image": "",
-      "video": ""
-    },
-    {
-      "text": "this is it!",
-      "url": "https://x.com/nikgeneburn/status/2136502220673687783",
-      "published": "Fri Dec 25 16:39:58 +0000 2026",
       "image": "",
       "video": ""
     }
