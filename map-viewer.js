@@ -734,16 +734,19 @@ function addLiveMarkers(record,overlays,mapConfigRecord,staticBossMarkers=[]){
   const points=recordsOf(item.outline).map(pointFor).filter(Boolean);
   if(points.length>=3)L.polygon(points,{pane:"intelMarkerPane",color,weight:2,fillColor:color,fillOpacity:.14,dashArray:"5 4"}).bindPopup("<strong>"+esc(title)+"</strong><div>"+esc(detail||"")+"</div>").addTo(group);
  };
- for(const hazard of recordsOf(record.hazards)){
-  const name=hazard.name||hazard.hazardType||"Hazard";
-  const hazardKind=String(hazard.name||hazard.hazardType||"").toLowerCase();
-  // Keep the upstream hazard feed intact; the bridge mine zone is added below as a site-owned marker.
-  addOutline(groups.hazard,hazard,"#f97316",name,hazard.hazardType||"Danger zone");
-  popupMarker(groups.hazard,hazard.position,"#f97316",name,hazard.hazardType||"Hazard zone",8);
- }
- for(const hazard of recordsOf(record.artillery?.zones)){
-  addOutline(groups.hazard,hazard,"#ea580c","Mortar / artillery zone","Artillery danger area");
-  popupMarker(groups.hazard,hazard.position,"#ea580c","Mortar / artillery zone","Danger area",8);
+ // Streets already has dedicated site-owned mine markers. Suppress the upstream
+ // red/orange hazard overlays there so they do not duplicate or obscure our markers.
+ const isStreetsMap=mapDataToken(record.normalizedName||record.name)==="streetsoftarkov";
+ if(!isStreetsMap){
+  for(const hazard of recordsOf(record.hazards)){
+   const name=hazard.name||hazard.hazardType||"Hazard";
+   addOutline(groups.hazard,hazard,"#f97316",name,hazard.hazardType||"Danger zone");
+   popupMarker(groups.hazard,hazard.position,"#f97316",name,hazard.hazardType||"Hazard zone",8);
+  }
+  for(const hazard of recordsOf(record.artillery?.zones)){
+   addOutline(groups.hazard,hazard,"#ea580c","Mortar / artillery zone","Artillery danger area");
+   popupMarker(groups.hazard,hazard.position,"#ea580c","Mortar / artillery zone","Danger area",8);
+  }
  }
  // Site-owned Lighthouse bridge mine zone. Coordinates follow the bridge section
  // in the Lighthouse SVG (the short crossing to Lightkeeper Island).
