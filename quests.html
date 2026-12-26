@@ -334,35 +334,8 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   selector.innerHTML='<option value="">All traders</option>'+sorted.map(([id,name])=>'<option value="'+safe(id)+'">'+safe(name)+'</option>').join("");
   if(options.has(previous))selector.value=previous;
  }
- function taskKey(task){return String(task.id||task.normalizedName||task.name||"")}
  function isKappa(task){return task.kappaRequired===true||task.kappaRequired===1||String(task.kappaRequired).toLowerCase()==="true"}
  function isLightkeeper(task){return task.lightkeeperRequired===true||task.lightkeeperRequired===1||String(task.lightkeeperRequired).toLowerCase()==="true"}
- function loadCompletion(){
-  try{
-   const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");
-   state.completed=new Set(Array.isArray(saved[state.mode])?saved[state.mode]:[]);
-  }catch(error){state.completed=new Set()}
- }
- function saveCompletion(){
-  try{
-   const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");
-   saved[state.mode]=[...state.completed];
-   localStorage.setItem(STORAGE_KEY,JSON.stringify(saved));
-  }catch(error){console.warn("Could not save quest completion state",error)}
- }
- function updateProgress(){
-  const groups=[
-   ["all",state.tasks.filter(task=>!task.storyGuide)],
-   ["kappa",state.tasks.filter(task=>!task.storyGuide&&isKappa(task))],
-   ["lightkeeper",state.tasks.filter(task=>!task.storyGuide&&isLightkeeper(task))]
-  ];
-  for(const [key,tasks] of groups){
-   const total=tasks.length,done=tasks.filter(task=>state.completed.has(taskKey(task))).length;
-   const percentage=total?Math.round(done/total*100):0;
-   el(key+"ProgressText").textContent=done+" / "+total+" · "+percentage+"%";
-   el(key+"ProgressBar").style.width=percentage+"%";
-  }
- }
  function taskSearchText(task){
   const maps=questMaps(task),trader=traderName(task);
   const objectives=asList(task.objectives).map(objective=>objective?.description||objective?.type||"").join(" ");
@@ -486,19 +459,16 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   const selectedTrader=el("questTrader").value;
   const filter=el("questFilter").value;
   const tasks=state.tasks.filter(task=>{
-   const maps=questMaps(task),key=taskKey(task),done=state.completed.has(key);
+   const maps=questMaps(task);
    if(filter.startsWith("chapter:")&&task.id!=="story-"+filter.slice(8))return false;
    if(selectedMap&&!maps.includes(selectedMap))return false;
    if(selectedTrader&&traderId(task)!==selectedTrader&&traderName(task)!==selectedTrader)return false;
    if(filter==="kappa"&&!isKappa(task))return false;
    if(filter==="lightkeeper"&&!isLightkeeper(task))return false;
-   if(filter==="outstanding"&&done)return false;
-   if(filter==="completed"&&!done)return false;
    return !query||taskSearchText(task).includes(query);
   });
   tasks.sort((a,b)=>(Number(a.minPlayerLevel)||0)-(Number(b.minPlayerLevel)||0)||String(a.name||"").localeCompare(String(b.name||"")));
   el("resultCount").textContent=tasks.length+" matching quests";
-  updateProgress();
   if(!tasks.length){
    el("questResults").innerHTML='<div class="empty"><strong>NO QUESTS FOUND</strong>'+(state.loaded?"No quests match these filters. Try clearing the search or choosing All quests.":"The task feed is not loaded.")+'</div>';
    el("groupCount").textContent="0 map groups";
@@ -519,7 +489,6 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
    const rows=groups.get(mapName);
    rows.sort((a,b)=>(Number(a.minPlayerLevel)||0)-(Number(b.minPlayerLevel)||0)||String(a.name||"").localeCompare(String(b.name||"")));
    const cards=rows.map(task=>{
-    const key=taskKey(task),done=state.completed.has(key);
     const trader=traderName(task);
     const objectives=asList(task.objectives).map(objective=>objective?.description).filter(Boolean);
     const objectiveText=objectives.slice(0,2).join(" · ")||"Objective information unavailable";
@@ -527,7 +496,7 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
     const badges=(task.storyGuide?'<span class="badge" style="background:#173018;border:1px solid #397b2c;color:#9cff83">MAIN STORY</span>':"")+(isKappa(task)?'<span class="badge badge-kappa">KAPPA REQUIRED</span>':"")+(isLightkeeper(task)?'<span class="badge badge-lightkeeper">LIGHTKEEPER REQUIRED</span>':"");
     const allMaps=questMaps(task),otherMaps=allMaps.filter(name=>name!==mapName);
     const otherMapText=otherMaps.length?'<div class="quest-other-maps">Also appears on: '+safe(otherMaps.join(", "))+'</div>':"";
-    return '<article class="quest-card'+(done?" is-done":"")+'"><div class="quest-main"><div class="quest-title"><strong>'+safe(task.name||"Unnamed quest")+'</strong>'+badges+'</div><div class="quest-meta">'+safe(trader)+' · '+safe(objectiveText)+'</div>'+otherMapText+questMapLinks(task)+'<button class="quest-detail-toggle" type="button" aria-expanded="false">＋ FULL QUEST DETAILS</button></div><div class="quest-level">LEVEL '+safe(task.minPlayerLevel??"—")+'</div><label class="quest-check"><input type="checkbox" data-quest-id="'+safe(key)+'"'+(done?" checked":"")+'><span>Done</span></label><div class="quest-detail-host" hidden>'+details+'</div></article>';
+    return <article class="quest-card"><div class="quest-main"><div class="quest-title"><strong>'+safe(task.name||"Unnamed quest")+'</strong>'+badges+'</div><div class="quest-meta">'+safe(trader)+' · '+safe(objectiveText)+'</div>'+otherMapText+questMapLinks(task)+'<button class="quest-detail-toggle" type="button" aria-expanded="false">＋ FULL QUEST DETAILS</button></div><div class="quest-level">LEVEL '+safe(task.minPlayerLevel??"—")+'</div><div class="quest-detail-host" hidden>'+details+'</div></article>';
    }).join("");
    return '<section class="map-section"><header class="map-heading"><h3>'+safe(mapName)+'</h3><small>'+rows.length+' QUEST'+(rows.length===1?"":"S")+'</small></header><div class="quest-list">'+cards+'</div></section>';
   }).join("");
@@ -537,14 +506,12 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
  async function load(){
   const mode=el("modeSelect").value;
   state.mode=mode;state.loaded=false;state.tasks=[];state.maps=[];state.traders={};
-  loadCompletion();
   el("refreshButton").disabled=true;el("refreshButton").textContent="LOADING…";
   el("loadStatus").innerHTML="<strong>CONNECTING</strong> · Loading quest and map data…";
   el("resultCount").textContent="Loading…";
   el("questResults").innerHTML='<div class="empty"><strong>LOADING QUESTS</strong>Fetching the selected game-mode task feed…</div>';
   el("questMap").innerHTML='<option value="">All maps</option>';
   el("questTrader").innerHTML='<option value="">All traders</option>';
-  updateProgress();
   const endpoints=[mode+"/tasks",mode+"/maps",mode+"/traders"];
   const responses=await Promise.allSettled(endpoints.map(fetchFeed));
   if(el("modeSelect").value!==mode)return;
@@ -590,8 +557,7 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
    el("loadStatus").innerHTML='<strong>QUEST DATA UNAVAILABLE</strong> · '+safe(errors.join(" · "));
    el("questResults").innerHTML='<div class="empty"><strong>COULD NOT LOAD QUESTS</strong>Check the connection and try refreshing the database.<div class="error-detail">'+safe(responses[0].reason?.message||"Task feed request failed")+'</div></div>';
    el("refreshButton").disabled=false;el("refreshButton").textContent="RETRY QUEST DATABASE";
-   updateProgress();
-   return;
+    return;
   }
   // Item lookup is optional and must never delay the main quest database.
   state.items=[];state.itemIndex={};
@@ -625,17 +591,6 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   panel.hidden=!open;
   button.setAttribute("aria-expanded",String(open));
   button.textContent=open?"− HIDE QUEST DETAILS":"＋ FULL QUEST DETAILS";
- });
- el("questResults").addEventListener("change",event=>{
-  const checkbox=event.target.closest("[data-quest-id]");
-  if(!checkbox)return;
-  const id=checkbox.getAttribute("data-quest-id");
-  if(!id)return;
-  if(checkbox.checked)state.completed.add(id);else state.completed.delete(id);
-  saveCompletion();
-  const card=checkbox.closest(".quest-card");
-  if(card)card.classList.toggle("is-done",checkbox.checked);
-  updateProgress();
  });
  el("modeSelect").addEventListener("change",load);
  el("refreshButton").addEventListener("click",load);
