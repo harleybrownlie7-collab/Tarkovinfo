@@ -157,16 +157,12 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   <select class="control-select" id="questMap"><option value="">All maps</option></select>
   <select class="control-select" id="questTrader"><option value="">All traders</option></select>
   <select class="control-select" id="questFilter">
-   <option value="all">All quests</option><optgroup label="Main story chapters"><option value="chapter:tour">Tour</option><option value="chapter:falling-skies">Falling Skies</option><option value="chapter:batya">Batya</option><option value="chapter:the-unheard">The Unheard</option><option value="chapter:blue-fire">Blue Fire</option><option value="chapter:they-are-already-here">They Are Already Here</option><option value="chapter:accidental-witness">Accidental Witness</option><option value="chapter:the-labyrinth">The Labyrinth</option><option value="chapter:the-ticket">The Ticket</option><option value="chapter:boreas">Boreas</option></optgroup><option value="kappa">Kappa required</option><option value="lightkeeper">Lightkeeper required</option><option value="outstanding">Outstanding</option><option value="completed">Completed</option>
+   <option value="all">All quests</option><optgroup label="Main story chapters"><option value="chapter:tour">Tour</option><option value="chapter:falling-skies">Falling Skies</option><option value="chapter:batya">Batya</option><option value="chapter:the-unheard">The Unheard</option><option value="chapter:blue-fire">Blue Fire</option><option value="chapter:they-are-already-here">They Are Already Here</option><option value="chapter:accidental-witness">Accidental Witness</option><option value="chapter:the-labyrinth">The Labyrinth</option><option value="chapter:the-ticket">The Ticket</option><option value="chapter:boreas">Boreas</option></optgroup><option value="kappa">Kappa required</option><option value="lightkeeper">Lightkeeper required</option>
   </select>
   <button class="action-button" id="refreshButton" type="button">REFRESH QUEST DATABASE</button>
  </section>
  <div class="status-line"><span id="loadStatus"><strong>CONNECTING</strong> · Loading live Tarkov task data…</span><span id="resultCount">—</span></div>
- <section class="progress-grid" id="progressGrid" aria-label="Quest completion progress">
-  <div class="progress-card"><div class="progress-top"><span>ALL QUESTS</span><strong id="allProgressText">0 / 0 · 0%</strong></div><div class="progress-track"><span class="progress-fill" id="allProgressBar"></span></div></div>
-  <div class="progress-card"><div class="progress-top"><span>KAPPA REQUIRED</span><strong id="kappaProgressText">0 / 0 · 0%</strong></div><div class="progress-track"><span class="progress-fill" id="kappaProgressBar"></span></div></div>
-  <div class="progress-card"><div class="progress-top"><span>LIGHTKEEPER REQUIRED</span><strong id="lightkeeperProgressText">0 / 0 · 0%</strong></div><div class="progress-track"><span class="progress-fill" id="lightkeeperProgressBar"></span></div></div>
- </section>
+
  <div class="key" aria-label="Quest labels">
   <span class="key-item"><i class="dot dot-kappa"></i>Kappa required</span>
   <span class="key-item"><i class="dot dot-lightkeeper"></i>Lightkeeper required</span>
