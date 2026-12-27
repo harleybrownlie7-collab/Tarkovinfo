@@ -185,9 +185,6 @@ def scan():
     save_state(current)
     if events:
         publish(events)
-        useful = [event for event in events if event.get("diff")]
-        if useful:
-            publish(useful)
         print(f"Detected {len(events)} reportable change(s) with readable diffs.")
     else:
         print("No file changes detected.")
