@@ -189,16 +189,30 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   if(typeof value==="string"&&dictionary&&Object.prototype.hasOwnProperty.call(dictionary,value))return dictionary[value];
   return value;
  }
+ async function requestJson(url,timeoutMs){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),timeoutMs);
+  try{
+   const response=await fetch(url,{cache:"no-store",headers:{Accept:"application/json"},signal:controller.signal});
+   if(!response.ok)throw new Error(url.replace(API_ROOT,"")+" returned HTTP "+response.status);
+   return await response.json();
+  }catch(error){
+   if(error?.name==="AbortError")throw new Error(url.replace(API_ROOT,"")+" timed out after "+Math.round(timeoutMs/1000)+" seconds");
+   throw error;
+  }finally{clearTimeout(timeout)}
+ }
  async function fetchFeed(path){
-  const response=await fetch(API_ROOT+path,{cache:"no-store",headers:{Accept:"application/json"}});
-  if(!response.ok)throw new Error(path+" returned HTTP "+response.status);
-  const payload=await response.json();
-  let data=unwrap(payload);
-  if(Array.isArray(payload.translations)&&payload.translations.length){
+  // Bound both requests so a stalled API or translation file can never leave the page CONNECTING forever.
+  const payload=await requestJson(API_ROOT+path,15000);
+  const data=unwrap(payload);
+  if(Array.isArray(payload?.translations)&&payload.translations.length){
    try{
-    const translationResponse=await fetch(API_ROOT+path+"_en",{cache:"no-store",headers:{Accept:"application/json"}});
-    if(translationResponse.ok)applyTranslations(data,unwrap(await translationResponse.json()));
-   }catch(error){console.warn("English translation lookup unavailable for "+path,error)}
+    const translationPayload=await requestJson(API_ROOT+path+"_en",5000);
+    applyTranslations(data,unwrap(translationPayload));
+   }catch(error){
+    // The base dataset is still usable; translation failure must not block quest rendering.
+    console.warn("English translation lookup skipped for "+path,error);
+   }
   }
   return data;
  }
