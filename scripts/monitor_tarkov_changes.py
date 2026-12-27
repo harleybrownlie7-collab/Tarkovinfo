@@ -211,7 +211,14 @@ def main():
             for key,obj in indexed.items():
                 name=display_name(source,key,obj,translations if source=="items" else None)
                 if key not in old:
-                    detected.append({"time":now,"mode":mode,"source":source,"kind":"ADDED","name":name,"summary":f"New {source[:-1] if source.endswith('s') else source} record added.","field":"New record"})
+                    event={"time":now,"mode":mode,"source":source,"kind":"ADDED","name":name,"summary":f"New {source[:-1] if source.endswith('s') else source} record added.","field":"New record"}
+                    if source=="items" and isinstance(obj,dict):
+                        # Keep useful display metadata with the event so the site can show real item cards.
+                        for field in ("id","shortName","baseName","iconLink","imageLink","image512pxLink","gridImageLink","types","weight","width","height","wikiLink"):
+                            value=obj.get(field)
+                            if value not in (None,"",[],{}):
+                                event[field]=value
+                    detected.append(event)
                 else:
                     fields=changed_fields(old[key],obj)
                     if source=="items":
