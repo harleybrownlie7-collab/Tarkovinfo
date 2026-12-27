@@ -51,7 +51,7 @@ def exact_diff(before,after,path="",limit=50000):
         elif isinstance(old,list) and isinstance(new,list):
             def ident(item,index):
                 if isinstance(item,dict):
-                    for key in ("id","uid","name","shortName","boss","type","zone","position"):
+                    for key in ("id","uid","name","shortName","bossName","boss_name","bossTypeName","bossType","bossTypeId","bossId","boss","type","zone","position"):
                         if item.get(key) not in (None,""): return key+":"+canonical(item[key])
                 return "index:"+str(index)
             oi={ident(v,i):v for i,v in enumerate(old)}; ni={ident(v,i):v for i,v in enumerate(new)}
@@ -108,6 +108,8 @@ def display_name(source,key,obj,translations=None):
                 if translated: return str(translated)
     prefix={"maps":"Map data","tasks":"Quest","items":"Item","traders":"Trader data"}.get(source,"Game data")
     if source=="traders": return prefix
+    if source=="maps":
+        return "Map data (map name unavailable)"
     short=str(key)
     return f"{prefix} · {short[:8]}…" if len(short)>12 else f"{prefix} · {short}"
 
