@@ -77,10 +77,10 @@ async function load(){
   const r=await fetch(FEED+"?v="+Date.now(),{cache:"no-store"});if(!r.ok)throw Error("Could not load public change feed");const d=await r.json();let all=d.changes||[];
   try{const lr=await fetch(LOCAL+"?v="+Date.now(),{cache:"no-store"});if(lr.ok){const l=await lr.json();all=all.concat((l.changes||[]).map(x=>({...x,source:"local-files",mode:"local"})))}}catch(e){}
   const seen=new Set();all=all.filter(x=>{const k=fingerprint(x);if(seen.has(k))return false;seen.add(k);return true});
-  const rawChanges=all.filter(x=>String(x.time||0)===String(scanTime)&&(scanMode==="all"||x.mode===scanMode)).sort((a,b)=>String(a.source).localeCompare(String(b.source))||String(a.name).localeCompare(String(b.name)));
+  const requestedTime=Number(scanTime);const rawChanges=all.filter(x=>Number(x.time)===requestedTime).sort((a,b)=>String(a.mode).localeCompare(String(b.mode))||String(a.source).localeCompare(String(b.source))||String(a.name).localeCompare(String(b.name)));
   const grouped=new Map();rawChanges.forEach(x=>{const key=[x.mode,x.source,x.kind,x.name].join("|");if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push(x)});
   const changes=[...grouped.values()];
-  if(!changes.length){$("summary").textContent="This scan batch could not be found. It may have expired or the report link may be incomplete.";return}
+  if(!changes.length){$("summary").textContent=Number.isFinite(requestedTime)&&requestedTime>0?"This scan is no longer present in the retained change feed. The batch link is older than the available report history.":"This report link is missing its scan timestamp. Return to Game Changes and open the batch again."; $("detected").textContent="Requested scan: "+(scanTime||"missing")+" · Available scans: "+[...new Set(all.map(x=>Number(x.time)).filter(Number.isFinite))].sort((a,b)=>b-a).slice(0,5).map(t=>new Date(t*1000).toLocaleString("en-GB",{timeZone:"Europe/London"})).join(" · ");return}
   const stamp=new Date(Number(scanTime)*1000).toLocaleString("en-GB",{timeZone:"Europe/London",day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
   $("summary").textContent=rawChanges.length+" detected field change"+(rawChanges.length===1?"":"s")+" across "+changes.length+" item record"+(changes.length===1?"":"s")+" in this scan.";
   $("detected").textContent="Detected "+stamp+" UK time · "+new Date(Number(scanTime)*1000).toISOString().replace("T"," ").replace(".000Z"," UTC");
