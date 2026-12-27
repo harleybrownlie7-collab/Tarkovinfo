@@ -18,6 +18,7 @@ function humanDataLabel(value){
 }
 function safeDiffValue(value){
  const s=String(value??"");
+ if(/^https?:\/\//i.test(s))return "Image reference";
  if(/^[a-f0-9]{20,}$/i.test(s))return "Internal ID hidden";
  if(/^[a-z0-9]+(?:[_-][a-z0-9]+)+$/i.test(s))return humanDataLabel(s);
  return s;
@@ -60,7 +61,7 @@ function drawBatchPage(){
   }).join("");
   const release=Number(x.time||0)+43200,remaining=Math.max(0,release-Date.now()/1000);
   const access=remaining>0?'<div class="early">♛ PREMIUM · PUBLIC IN '+Math.floor(remaining/3600)+'h '+String(Math.floor(remaining%3600/60)).padStart(2,"0")+'m</div>':'<div class="early">✓ PUBLIC NOW</div>';
-  return '<article class="change"><div class="meta"><span class="tag">'+esc(labelMode(x.mode))+'</span><span class="tag">'+esc(labelSource(x.source))+'</span><span class="tag">'+esc(x.kind||"CHANGED")+'</span></div><h2>'+esc(cleanName(x))+'</h2><div class="summary">'+esc(group.map(v=>v.summary).filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(" · ")||"A game data change was detected.")+'</div>'+(group.length>1?'<p class="foot">'+group.length+' fields changed in this item</p>':'')+fields+detail+access+'</article>';
+  return '<article class="change"><div class="meta"><span class="tag">'+esc(labelMode(x.mode))+'</span><span class="tag">'+esc(labelSource(x.source))+'</span><span class="tag">'+esc(x.kind||"CHANGED")+'</span></div><h2>'+esc(cleanName(x))+'</h2><div class="summary">'+esc((group.map(v=>v.summary).filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(" · ")||"A game data change was detected.").replace(/https?:\/\/[^\s]+/gi,"image reference"))+'</div>'+(group.length>1?'<p class="foot">'+group.length+' fields changed in this item</p>':'')+fields+detail+access+'</article>';
  }).join("");
 }
 ["pager-top","pager-bottom"].forEach(id=>$(id).addEventListener("click",e=>{const b=e.target.closest("[data-page-step]");if(!b)return;batchPage=Math.max(0,Math.min(Math.ceil(batchChanges.length/PAGE_SIZE)-1,batchPage+Number(b.dataset.pageStep)));drawBatchPage();$("entries").scrollIntoView({behavior:"smooth",block:"start"})}));
