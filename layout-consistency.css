@@ -457,3 +457,40 @@ main.home>.home-snowfall::after{
 .ti-twitch-video iframe,.ti-twitch-chat iframe{display:block;width:100%;height:100%;border:0}
 .ti-twitch-chat{height:300px;background:#0e0e0e}
 @media(max-width:600px){.ti-twitch-dock{left:10px;bottom:10px}.ti-twitch-panel{width:min(340px,calc(100vw - 20px))}.ti-twitch-chat{height:240px}.ti-twitch-launch{padding:9px 11px;font-size:9px}}
+
+
+/* Final mobile navigation layout override.
+   Keep the menu button on its own row above the collapsible links.
+   Earlier max-width rules assigned the button and links to conflicting rows. */
+@media (max-width: 900px), (pointer: coarse) {
+  header nav.nav {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto auto auto !important;
+    grid-auto-flow: row !important;
+  }
+  header nav.nav > .nav-toggle {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    position: relative !important;
+    z-index: 100 !important;
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    justify-self: stretch !important;
+    width: 100% !important;
+    min-height: 48px !important;
+    margin: 4px 0 0 !important;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: rgba(140,255,101,.2) !important;
+  }
+  header nav.nav > .navlinks:not([hidden]) {
+    grid-column: 1 / -1 !important;
+    grid-row: 3 !important;
+    position: relative !important;
+    z-index: 2 !important;
+  }
+  header nav.nav > .navlinks[hidden] {
+    display: none !important;
+  }
+}
