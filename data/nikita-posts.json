@@ -1,8 +1,15 @@
 {
   "account": "nikgeneburn",
   "source": "https://api.fxtwitter.com/2/profile/nikgeneburn/statuses?count=20&with_replies=0",
-  "updated_at": "2026-12-27T11:31:47.166558+00:00",
+  "updated_at": "2026-12-27T18:25:44.342620+00:00",
   "posts": [
+    {
+      "text": "Tarkov forever!",
+      "url": "https://x.com/nikgeneburn/status/2137196970699563146",
+      "published": "Sun Dec 27 14:40:39 +0000 2026",
+      "image": "",
+      "video": ""
+    },
     {
       "text": "this is how UNTAR Secured doors look",
       "url": "https://x.com/nikgeneburn/status/2137098121100624264",
@@ -28,13 +35,6 @@
       "text": "i already told that we will test it first on ETS - its a game changer feature and we need to see how it will be played before it will go live",
       "url": "https://x.com/nikgeneburn/status/2136776202304065895",
       "published": "Sat Dec 26 10:48:40 +0000 2026",
-      "image": "",
-      "video": ""
-    },
-    {
-      "text": "massive!\nhttps://www.escapefromtarkov.com/news/id/428",
-      "url": "https://x.com/nikgeneburn/status/2136740629317300601",
-      "published": "Sat Dec 26 08:27:19 +0000 2026",
       "image": "",
       "video": ""
     }
