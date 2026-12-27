@@ -1,8 +1,15 @@
 {
   "account": "clownprincetark",
   "source": "https://api.fxtwitter.com/2/profile/clownprincetark/statuses?count=20&with_replies=0",
-  "updated_at": "2026-12-27T05:32:37.346089+00:00",
+  "updated_at": "2026-12-27T06:32:35.083564+00:00",
   "posts": [
+    {
+      "text": "make sure to loot those peacekeeper figurines now ! \n\n#escapefromtarkov",
+      "url": "https://x.com/clownprincetark/status/2137061814575693937",
+      "published": "Sun Dec 27 05:43:35 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HaheUSTWgAAIVgO.jpg?name=orig",
+      "video": ""
+    },
     {
       "text": "PROMO CODE: GAMEMECA \n\nenter the code on the launcher or website for some free loot \n\n#escapefromtarkov",
       "url": "https://x.com/clownprincetark/status/2137057646515736828",
@@ -28,13 +35,6 @@
       "text": "Seems a little like false advertisement no ? Just curious they worded it like that is all",
       "url": "https://x.com/clownprincetark/status/2137041949311844701",
       "published": "Sun Dec 27 04:24:39 +0000 2026",
-      "image": "",
-      "video": ""
-    },
-    {
-      "text": "Thanks for the support on stream today guys ! was a long one , alot uncovered , hope some folks got some help with my tips ( giggity )",
-      "url": "https://x.com/clownprincetark/status/2137017686752100733",
-      "published": "Sun Dec 27 02:48:15 +0000 2026",
       "image": "",
       "video": ""
     }
