@@ -67,7 +67,7 @@ function updateCountdowns(){
 function render(data){
  feedData=data;
  const readable=uniqueChanges(data.changes||[]);
- const latestTime=readable.reduce((max,x)=>Math.max(max,Number(x.time||0)),0);
+ const latestTime=Number(data.checked_at||readable.reduce((max,x)=>Math.max(max,Number(x.time||0)),0));
  data.latest_scan_time=latestTime;
  const checked=data.checked_at?"Last successful check: "+new Date(data.checked_at*1000).toLocaleString():"Waiting for first check";
  $("snapshot").textContent=checked;
