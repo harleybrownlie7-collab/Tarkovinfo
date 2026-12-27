@@ -9,15 +9,31 @@ const $=id=>document.getElementById(id);
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function labelMode(m){return ({pve:"PvE",regular:"PvP","pvp-season":"PvP Season",local:"Local PC"})[m]||m||"Unknown"}
 function labelSource(s){return ({maps:"Maps & bosses",tasks:"Quests",items:"Items & equipment",traders:"Traders","local-files":"Local game files"})[s]||s||"Game data"}
-function cleanName(x){let n=String(x.name||"").trim();if(x.source==="maps"){n=n.replace(/\s+Name$/i,"").trim();const maps={"56f40101d2720b2a4d8b45d6":"Customs","5704e3c2d2720bac5b8b4567":"Woods","5704e4dad2720bb55b8b4567":"Lighthouse","5704e554d2720bac5b8b456e":"Shoreline","5704e5fad2720bc05b8b4567":"Reserve","5714dbc024597771384a510d":"Interchange","5714dc692459777137212e12":"Streets of Tarkov","5b0fc42d86f7744a585f9105":"The Lab","653e6760052c01c1c805532f":"Ground Zero","6733700029c367a3d40b02af":"The Labyrinth"};if(maps[n])return maps[n];if(/^[a-f0-9]{20,}$/i.test(n))n="Map data · "+n.slice(0,8).toUpperCase()}return n||"Game data record"}
+function cleanName(x){let n=String(x.name||"").trim();if(x.source==="maps"){n=n.replace(/\s+Name$/i,"").trim();const maps={"56f40101d2720b2a4d8b45d6":"Customs","5704e3c2d2720bac5b8b4567":"Woods","5704e4dad2720bb55b8b4567":"Lighthouse","5704e554d2720bac5b8b456e":"Shoreline","5704e5fad2720bc05b8b4567":"Reserve","5714dbc024597771384a510d":"Interchange","5714dc692459777137212e12":"Streets of Tarkov","5b0fc42d86f7744a585f9105":"The Lab","653e6760052c01c1c805532f":"Ground Zero","6733700029c367a3d40b02af":"The Labyrinth"};if(maps[n])return maps[n];if(/^[a-f0-9]{20,}$/i.test(n))n="Unidentified map data"}return n||"Game data record"}
+function humanDataLabel(value){
+ let s=String(value??"").trim();
+ if(/^[a-f0-9]{20,}$/i.test(s))return "Internal ID hidden";
+ s=s.replace(/[_-]+/g," ").replace(/\\s+/g," ").trim();
+ return s.replace(/\\b[a-z]/g,c=>c.toUpperCase())||"Data entry";
+}
+function safeDiffValue(value){
+ const s=String(value??"");
+ if(/^[a-f0-9]{20,}$/i.test(s))return "Internal ID hidden";
+ if(/^[a-z0-9]+(?:[_-][a-z0-9]+)+$/i.test(s))return humanDataLabel(s);
+ return s;
+}
 function renderExactDiff(x){
  const rows=Array.isArray(x.details)?x.details:[];
  if(!rows.length)return '<section class="exact-diff"><div class="diff-heading">EXACT DATA DIFFERENCES</div><div class="diff-empty">This record has no saved field-level comparison. A new scan is needed to capture its contents.</div></section>';
- return '<section class="exact-diff"><div class="diff-heading">EXACT DATA DIFFERENCES · '+rows.length+' FIELD'+(rows.length===1?'':'S')+'</div>'+rows.map(d=>{
-  const parts=String(d.path||'Record').replace(/\\[(.*?)\\]/g,'.$1').split('.').filter(Boolean);
+ return '<section class="exact-diff"><div class="diff-heading">READABLE DATA DIFFERENCES · '+rows.length+' FIELD'+(rows.length===1?'':'S')+'</div>'+rows.map(d=>{
+  const raw=String(d.path||'Record');
+  const parts=raw.replace(/\\[(.*?)\\]/g,'.$1').split('.').filter(Boolean).map(part=>{
+   const m=part.match(/^id:["']?([a-f0-9]{20,})["']?$/i);
+   return m?"Entry (internal ID hidden)":humanDataLabel(part);
+  });
   const depth=Math.min(Math.max(parts.length-1,0),8);
   const label=parts.join('  ›  ')||'Record';
-  const old=d.before===null||d.before===undefined?null:String(d.before),neu=d.after===null||d.after===undefined?null:String(d.after);
+  const old=d.before===null||d.before===undefined?null:safeDiffValue(d.before),neu=d.after===null||d.after===undefined?null:safeDiffValue(d.after);
   return '<div class="diff-entry"><div class="diff-path" style="padding-left:'+Math.min(depth*15,120)+'px">└ '+esc(label)+' <span style="color:#7f8b7b;font-weight:400">('+esc(d.kind||'modified')+')</span></div>'+(old!==null?'<div class="diff-old">'+esc(old)+'</div>':'')+(neu!==null?'<div class="diff-new">'+esc(neu)+'</div>':'')+'</div>';
  }).join('')+'</section>';
 }
