@@ -127,12 +127,23 @@
     try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch (_) {}
   };
 
-  // Read the actual rendered state on every tap so the control cannot drift
-  // out of sync with the menu after responsive layout or browser restoration.
-  toggle.addEventListener('click', (event) => {
+  // Capture the tap at document level. Some mobile webviews and page-level
+  // scripts interfere with button bubbling; capture ensures the menu control
+  // always receives the interaction before those handlers can cancel it.
+  // Use the current hidden attribute as the source of truth on every tap.
+  document.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target.closest('header nav.nav .nav-toggle') : null;
+    if (target !== toggle) return;
     event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
     apply(!links.hasAttribute('hidden'));
-  });
+  }, true);
+
+  // Keep the menu state coherent when the device rotates or the browser
+  // restores the page from its back-forward cache.
+  window.addEventListener('pageshow', () => apply(links.hasAttribute('hidden')));
+
 
   // Reuse the install control already present in the shared header.
   let install = nav.querySelector('.install-app-nav');
