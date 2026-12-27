@@ -124,14 +124,7 @@
     try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch (_) {}
   };
 
-  // Bind directly to the actual button. A delegated capture listener on the
-  // whole header can be intercepted by page-level navigation handlers and can
-  // leave the visible label out of sync with the hidden state.
-  toggle.addEventListener('click', (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    applyMenuState(!collapsed);
-  });
+  // Static navigation buttons use their own inline toggle handler.
 
   // Restore the tracked state, not links.hidden (CSS can force display:none
   // independently of the native hidden attribute).
