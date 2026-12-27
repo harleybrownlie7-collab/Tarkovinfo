@@ -70,17 +70,18 @@
   if (!nav || !links) return;
 
   // Add the Recipes destination to every shared navigation without editing every page.
-  if (!links.querySelector('a[href="recipes.html"]')) {
+  const recipesNavLink = [...links.querySelectorAll('a')].find(a => (a.getAttribute('href') || '').split('?')[0].replace(/^\\//, '').endsWith('recipes.html')) || null;
+  if (!recipesNavLink) {
     const recipesLink = document.createElement('a');
-    recipesLink.href = 'recipes.html';
+    recipesLink.href = '/recipes.html';
     recipesLink.textContent = 'Recipes';
     links.appendChild(recipesLink);
   }
   const currentPage = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
-  const recipesNavLink = links.querySelector('a[href="recipes.html"]');
-  if (recipesNavLink && currentPage === 'recipes.html') {
-    recipesNavLink.classList.add('active');
-    recipesNavLink.setAttribute('aria-current', 'page');
+  const activeRecipesLink = [...links.querySelectorAll('a')].find(a => (a.getAttribute('href') || '').split('?')[0].replace(/^\\//, '').endsWith('recipes.html'));
+  if (activeRecipesLink && currentPage === 'recipes.html') {
+    activeRecipesLink.classList.add('active');
+    activeRecipesLink.setAttribute('aria-current', 'page');
   }
 
   const mobileViewport = window.matchMedia('(max-width: 700px)').matches;
