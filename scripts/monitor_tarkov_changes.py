@@ -93,8 +93,20 @@ TRADER_NAMES={"54cb50c76803fa8b248b4571":"Prapor","54cb57776803fa99248b456e":"Th
 MAP_NAMES={"56f40101d2720b2a4d8b45d6":"Customs","55f2d3fd4bdc2d5f408b4567":"Factory","5704e3c2d2720bac5b8b4567":"Woods","5704e4dad2720bb55b8b4567":"Lighthouse","5704e554d2720bac5b8b456e":"Shoreline","5704e5fad2720bc05b8b4567":"Reserve","5714dbc024597771384a510d":"Interchange","5714dc692459777137212e12":"Streets of Tarkov","5b0fc42d86f7744a585f9105":"The Lab","653e6760052c01c1c805532f":"Ground Zero","6733700029c367a3d40b02af":"The Labyrinth"}
 
 def display_name(source,key,obj,translations=None):
-    if source=="traders" and str(key) in TRADER_NAMES: return TRADER_NAMES[str(key)]
-    if source=="maps" and str(key) in MAP_NAMES: return MAP_NAMES[str(key)]
+    key_text=str(key).strip()
+    # Map and quest feeds are translation dictionaries keyed by "<id> Name".
+    map_id_match=re.match(r"^([a-f0-9]{24})\s+name$",key_text,re.I)
+    if source=="maps":
+        map_id=map_id_match.group(1).lower() if map_id_match else key_text.lower()
+        if map_id in MAP_NAMES: return MAP_NAMES[map_id]
+        translated=(translations or {}).get(key_text)
+        if translated and str(translated).strip().lower() not in {"name","unknown","null","none"}:
+            return str(translated)
+    if source=="traders" and key_text in TRADER_NAMES: return TRADER_NAMES[key_text]
+    if source=="tasks":
+        translated=(translations or {}).get(key_text)
+        if translated and str(translated).strip().lower() not in {"name","unknown","null","none"}:
+            return str(translated)
     if isinstance(obj,dict):
         for field in ("name","Name","shortName","ShortName","nickname","mapName","title"):
             value=obj.get(field)
@@ -102,13 +114,7 @@ def display_name(source,key,obj,translations=None):
                 if translations and isinstance(value,str) and value in translations:
                     return str(translations[value])
                 return str(value)
-        if translations:
-            for suffix in ("Name","ShortName"):
-                translated=translations.get(str(key)+" "+suffix)
-                if translated: return str(translated)
-    prefix={"maps":"Map data","tasks":"Quest data","items":"Item data","traders":"Trader data"}.get(source,"Game data")
-    # Never expose database keys or hashes as public-facing names.
-    return prefix
+    return {"maps":"Map data change","tasks":"Quest data change","items":"Item data change","traders":"Trader data change"}.get(source,"Game data change")
 
 def changed_fields(before,after,prefix=""):
     if isinstance(before,dict) and isinstance(after,dict):
@@ -192,11 +198,14 @@ def main():
         except Exception: previous={}
     current={}; detected=[]; now=int(time.time())
     translations={}
-    try:
-        raw_translations=get_json(API+"regular/items_en")
-        if isinstance(raw_translations,dict): translations=raw_translations.get("data",raw_translations)
-    except Exception as exc:
-        print(f"Could not load English item names: {exc}")
+    for translation_source in ("maps","tasks","items","traders"):
+        try:
+            raw_translations=get_json(API+"regular/"+translation_source+"_en")
+            if isinstance(raw_translations,dict):
+                payload=raw_translations.get("data",raw_translations)
+                if isinstance(payload,dict): translations.update(payload)
+        except Exception as exc:
+            print(f"Could not load English {translation_source} names: {exc}")
     for mode in MODES:
         current[mode]={}
         for source in SOURCES:
