@@ -156,5 +156,4 @@
   // Mobile uses the collapsible header navigation only; no fixed bottom tab dock.
   document.getElementById('ti-mobile-dock')?.remove();
 
-  apply(collapsed);
 })();
