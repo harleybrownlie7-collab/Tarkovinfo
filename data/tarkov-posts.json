@@ -1,8 +1,22 @@
 {
   "account": "tarkov",
   "source": "https://api.fxtwitter.com/2/profile/tarkov/statuses?count=20&with_replies=0",
-  "updated_at": "2026-12-26T17:00:30.324915+00:00",
+  "updated_at": "2026-12-27T05:32:35.394671+00:00",
   "posts": [
+    {
+      "text": "The #UNTARControl season has started - prepare for new challenges and intense raids!\n\nWinter has also arrived in the Norvinsk Region. To help you blend into the environment, we’ve prepared an in-game holiday gift, which you can claim in the account center!\nhttps://profile.tarkov.com/profile/gifts",
+      "url": "https://x.com/tarkov/status/2136930057973362906",
+      "published": "Sat Dec 26 21:00:02 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HafXL1wW4AE0TZU.jpg?name=orig",
+      "video": ""
+    },
+    {
+      "text": "The winter Twitch Drops campaign returns to Tarkov! From December 27, at 3:00 PM GMT / 10:00 AM EST to January 5, at 2:59 PM GMT / 9:59 AM EST , watch streams in the #EscapefromTarkov category and earn in-game rewards. And starting January 5 at 3:00 PM GMT / 10:00 AM EST, the New Year marathon continues in the #TarkovArena category until January 10. \n\nStreams from your favorite creators are ahead, along with festive broadcasts on the official BSG channel featuring giveaways and activities. Don't forget to link your Twitch account to your game profile in the BSG account center in advance: https://www.escapefromtarkov.com/support/knowledge/516 \n\nWatch streams to earn containers with valuable loot for all game modes, including the new #UNTARCONTROL season, and unlock access to the special WINTER DROPS 2027 task chain. \n\nYou can also unlock an exclusive reward through the paid campaign: the unique “End of Line” main menu background, granted for 5 paid or gifted subscriptions to streamers in the game's category. \n\nLearn more about Winter Twitch Drops:\nhttps://www.escapefromtarkov.com/news/id/429",
+      "url": "https://x.com/tarkov/status/2136898515226009778",
+      "published": "Sat Dec 26 18:54:42 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HafAarFWMAA1lu7.jpg?name=orig",
+      "video": ""
+    },
     {
       "text": "The installation of patch 1.4.0.0 in #EscapefromTarkov is complete. Please download the update via the launcher.",
       "url": "https://x.com/tarkov/status/2136859804874207532",
@@ -22,20 +36,6 @@
       "url": "https://x.com/tarkov/status/2136841652769866117",
       "published": "Sat Dec 26 15:08:45 +0000 2026",
       "image": "https://pbs.twimg.com/media/HaeWJGeXYAAZlpS.jpg?name=orig",
-      "video": ""
-    },
-    {
-      "text": "New weapon mods #EscapefromTarkov",
-      "url": "https://x.com/tarkov/status/2136841366495965253",
-      "published": "Sat Dec 26 15:07:37 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HaeVz4lWQAEOALe.jpg?name=orig",
-      "video": ""
-    },
-    {
-      "text": "New streamer items #EscapefromTarkov",
-      "url": "https://x.com/tarkov/status/2136840821572034692",
-      "published": "Sat Dec 26 15:05:27 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HaeVZZXXQAAXzvW.jpg?name=orig",
       "video": ""
     }
   ]
