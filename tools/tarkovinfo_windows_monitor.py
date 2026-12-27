@@ -144,13 +144,19 @@ def scan():
                 snapshot = read_text_snapshot(path)
                 if snapshot is not None: meta["text_snapshot"] = snapshot
             except OSError:
-                pass
-            # New files without a readable content explanation are not shown.
+                snapshot = None
+            event = {"time": now, "kind": "ADDED", "name": name, "summary": "New game file detected.", "before_size": 0, "after_size": meta["size"]}
+            if snapshot is not None:
+                diff = make_diff("", snapshot, name)
+                if diff:
+                    event["diff"] = diff
+                    event["diff_format"] = "unified"
+            events.append(event)
         elif old.get("size") != meta["size"] or old.get("mtime_ns") != meta["mtime_ns"]:
             try: digest = sha256_file(path)
             except OSError: continue
             if old.get("sha256") != digest:
-                event = {"time": now, "kind": "MODIFIED", "name": name, "summary": "Game file contents changed.", "before_size": old.get("size"), "after_size": meta["size"], "sha256": digest}
+                event = {"time": now, "kind": "MODIFIED", "name": name, "summary": "Game file contents changed; file metadata is shown when a text diff is unavailable.", "before_size": old.get("size"), "after_size": meta["size"], "sha256": digest}
                 new_snapshot = read_text_snapshot(path)
                 old_snapshot = old.get("text_snapshot")
                 if old_snapshot is not None and new_snapshot is not None:
@@ -159,8 +165,7 @@ def scan():
                         event["diff"] = diff
                         event["diff_format"] = "unified"
                         event["summary"] = "Text file contents changed; showing the actual line-by-line difference."
-                if event.get("diff"):
-                    events.append(event)
+                events.append(event)
                 meta["sha256"] = digest
                 if new_snapshot is not None: meta["text_snapshot"] = new_snapshot
             else:
@@ -171,20 +176,25 @@ def scan():
             if old.get("text_snapshot") is not None:
                 meta["text_snapshot"] = old["text_snapshot"]
             else:
-                # Upgrade older metadata-only baselines so the next modification has a before snapshot.
                 snapshot = read_text_snapshot(path)
                 if snapshot is not None: meta["text_snapshot"] = snapshot
 
     for name, old in previous.items():
-        if name not in current:
-            if is_ignored_file(name):
-                continue
-            # Removed files without a readable comparison are not shown.
+        if name not in current and not is_ignored_file(name):
+            event = {"time": now, "kind": "REMOVED", "name": name, "summary": "Game file removed.", "before_size": old.get("size"), "after_size": 0}
+            old_snapshot = old.get("text_snapshot")
+            if old_snapshot is not None:
+                diff = make_diff(old_snapshot, "", name)
+                if diff:
+                    event["diff"] = diff
+                    event["diff_format"] = "unified"
+            events.append(event)
 
     save_state(current)
     if events:
         publish(events)
-        print(f"Detected {len(events)} reportable change(s) with readable diffs.")
+        readable = sum(bool(event.get("diff")) for event in events)
+        print(f"Detected {len(events)} reportable game-file change(s) ({readable} with readable text diffs).")
     else:
         print("No file changes detected.")
 
