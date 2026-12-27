@@ -118,7 +118,7 @@ function drawList(){
     const localType=localResponse.headers.get("content-type")||"";
     if(localType.includes("application/json")){
      const local=await localResponse.json();
-     const localChanges=uniqueChanges((local.changes||[]).map(x=>({...x,source:"local-files",mode:"local",name:x.name||"Tarkov game file",page:x.page||("local-change.html?time="+encodeURIComponent(x.time)+"&file="+encodeURIComponent(x.name||"Tarkov game file"))})));
+     const localChanges=uniqueChanges((local.changes||[]).filter(x=>x && x.diff && !String(x.name||"").replace(/\\\\/g,"/").toLowerCase().endsWith("/log-chromium.txt") && String(x.name||"").toLowerCase()!=="log-chromium.txt").map(x=>({...x,source:"local-files",mode:"local",name:x.name||"Tarkov game file",page:x.page||("local-change.html?time="+encodeURIComponent(x.time)+"&file="+encodeURIComponent(x.name||"Tarkov game file"))})));
      data.changes=uniqueChanges([...localChanges,...data.changes]);
      render(data);
     }
