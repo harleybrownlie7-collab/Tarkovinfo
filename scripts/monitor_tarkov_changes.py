@@ -227,7 +227,7 @@ def main():
             old=previous.get(mode,{}).get(source)
             if old is None: continue
             for key,obj in indexed.items():
-                name=display_name(source,key,obj,translations if source=="items" else None)
+                name=display_name(source,key,obj,translations)
                 if key not in old:
                     event={"time":now,"mode":mode,"source":source,"kind":"ADDED","name":name,"summary":f"New {source[:-1] if source.endswith('s') else source} record added.","field":"New record"}
                     if source=="items" and isinstance(obj,dict):
@@ -250,7 +250,7 @@ def main():
                         detected.append(event)
             for key,obj in old.items():
                 if key not in indexed:
-                    detected.append({"time":now,"mode":mode,"source":source,"kind":"REMOVED","name":display_name(source,key,obj,translations if source=="items" else None),"field":"Record","summary":f"{display_name(source,key,obj)} no longer appears in the public feed."})
+                    detected.append({"time":now,"mode":mode,"source":source,"kind":"REMOVED","name":display_name(source,key,obj,translations),"field":"Record","summary":f"{display_name(source,key,obj)} no longer appears in the public feed."})
             print(f"{mode}/{source}: {len(indexed)} records; compared")
     history=[]
     if FEED.exists():
