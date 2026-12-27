@@ -575,6 +575,8 @@ client.on("message", async (_channel, tags, message, self) => {
   if (knowledgeMatch) {
     const command = knowledgeMatch[1].toLowerCase();
     const query = knowledgeMatch[2].trim();
+    // Keep !key silent: ClownPrinceBot must not answer key lookups in chat.
+    if (command === "key") return;
     if (!limitedReply(user, command)) return;
     try {
       const handlers = {
@@ -596,7 +598,7 @@ client.on("message", async (_channel, tags, message, self) => {
 
   if (/^!eft\s*$/i.test(text) || /^!help\s*$/i.test(text)) {
     if (limitedReply(user, "help")) {
-      client.say(_channel, "Commands: !price <item> | !item <item> | !ammo <round> | !bestammo <calibre> | !weapon <name> | !boss <name/map> | !key <name/map> | !map <name> | !extract <name/map> — TarkovInfo intel. 🤡");
+      client.say(_channel, "Commands: !price <item> | !item <item> | !ammo <round> | !bestammo <calibre> | !weapon <name> | !boss <name/map> | !map <name> | !extract <name/map> — TarkovInfo intel. 🤡");
     }
     return;
   }
