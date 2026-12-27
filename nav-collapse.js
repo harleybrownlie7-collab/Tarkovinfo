@@ -84,7 +84,7 @@
     activeRecipesLink.setAttribute('aria-current', 'page');
   }
 
-  const mobileViewport = window.matchMedia('(max-width: 700px)').matches;
+  const mobileViewport = window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
   const KEY = mobileViewport
     ? 'tarkovinfo-navigation-collapsed-mobile'
     : 'tarkovinfo-navigation-collapsed-desktop';
