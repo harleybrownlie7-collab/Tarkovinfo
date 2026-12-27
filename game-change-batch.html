@@ -44,7 +44,7 @@ function renderExactDiff(x){
   return '<div class="diff-entry"><div class="diff-path" style="padding-left:'+Math.min(depth*15,120)+'px">└ '+esc(label)+' <span style="color:#7f8b7b;font-weight:400">('+esc(d.kind||'modified')+')</span></div>'+(old!==null?'<div class="diff-old">'+esc(old)+'</div>':'')+(neu!==null?'<div class="diff-new">'+esc(neu)+'</div>':'')+'</div>';
  }).join('')+'</section>';
 }
-function fingerprint(x){return JSON.stringify({mode:x.mode,source:x.source,kind:x.kind,name:x.name,field:x.field,before:x.before,after:x.after,summary:x.summary})}
+function fingerprint(x){return JSON.stringify({mode:x.mode,source:x.source,kind:x.kind,name:x.name,field:x.field,before:x.before,after:x.after,summary:x.summary,time:x.time,before_size:x.before_size,after_size:x.after_size,sha256:x.sha256})}
 let batchChanges=[],batchPage=0;const PAGE_SIZE=50;
 function drawBatchPage(){
  const total=batchChanges.length,pages=Math.max(1,Math.ceil(total/PAGE_SIZE)),start=batchPage*PAGE_SIZE,shown=batchChanges.slice(start,start+PAGE_SIZE);
