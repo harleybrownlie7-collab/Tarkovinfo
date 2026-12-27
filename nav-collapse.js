@@ -107,14 +107,32 @@
 
   const apply = (value) => {
     collapsed = Boolean(value);
-    links.hidden = collapsed;
+    // Set both the native hidden state and an important inline display value.
+    // This prevents mobile grid rules or cached page styles from forcing the
+    // navigation links to remain visible after HIDE MENU is tapped.
+    if (collapsed) {
+      links.setAttribute('hidden', '');
+      links.style.setProperty('display', 'none', 'important');
+      links.setAttribute('aria-hidden', 'true');
+      links.setAttribute('inert', '');
+    } else {
+      links.removeAttribute('hidden');
+      links.style.setProperty('display', 'grid', 'important');
+      links.setAttribute('aria-hidden', 'false');
+      links.removeAttribute('inert');
+    }
     toggle.setAttribute('aria-expanded', String(!collapsed));
     toggle.textContent = collapsed ? 'SHOW MENU +' : 'HIDE MENU −';
-    toggle.setAttribute('aria-label', collapsed ? 'Show site navigation' : 'Collapse site navigation');
+    toggle.setAttribute('aria-label', collapsed ? 'Show site navigation' : 'Hide site navigation');
     try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch (_) {}
   };
 
-  toggle.addEventListener('click', () => apply(!collapsed));
+  // Read the actual rendered state on every tap so the control cannot drift
+  // out of sync with the menu after responsive layout or browser restoration.
+  toggle.addEventListener('click', (event) => {
+    event.preventDefault();
+    apply(!links.hasAttribute('hidden'));
+  });
 
   // Reuse the install control already present in the shared header.
   let install = nav.querySelector('.install-app-nav');
