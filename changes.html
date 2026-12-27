@@ -44,7 +44,7 @@ const LOCAL_FEED="data/local-game-file-changes.json";
 let feedData={changes:[]};
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function changeFingerprint(x){
- const stable={mode:x.mode,source:x.source,kind:x.kind,name:x.name,field:x.field,before:x.before,after:x.after,summary:x.summary};
+ const stable={mode:x.mode,source:x.source,kind:x.kind,name:x.name,field:x.field,before:x.before,after:x.after,summary:x.summary,time:x.time,before_size:x.before_size,after_size:x.after_size,sha256:x.sha256};
  return JSON.stringify(stable,Object.keys(stable).sort());
 }
 function uniqueChanges(list){
