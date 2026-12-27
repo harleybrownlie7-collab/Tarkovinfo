@@ -30,6 +30,10 @@ def main():
     sent = set(ledger.get("sent", []))
     fresh, ids = [], []
     for change in feed.get("changes", []):
+        # Ignore embedded Chromium/CEF diagnostic logs; they are not EFT updates.
+        name = str(change.get("name", "")).replace("\\", "/").lower()
+        if name.endswith("/log-chromium.txt") or name == "log-chromium.txt":
+            continue
         event_id = fingerprint(change)
         if event_id not in sent and event_id not in ids:
             fresh.append(change)
