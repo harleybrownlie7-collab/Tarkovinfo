@@ -463,6 +463,10 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   if(task.restartable===true)other.push("Restartable quest");
   return '<div class="quest-detail-panel"><div class="quest-detail-grid"><section class="quest-detail-section wide"><h4>Step-by-step objectives · '+objectives.length+' steps</h4>'+objectiveHtml+'</section><section class="quest-detail-section"><h4>Unlock requirements</h4>'+(requirements.length?'<ul>'+requirements.map(line=>'<li>'+safe(line)+'</li>').join("")+'</ul>':'<p>No prerequisite details supplied by the live feed.</p>')+'</section><section class="quest-detail-section"><h4>Quest information & walkthrough source</h4><p>Trader: '+safe(traderName(task))+'</p><p>Minimum level: '+safe(task.minPlayerLevel??"Not specified")+'</p>'+(other.length?'<p>'+other.map(safe).join(" · ")+'</p>':"")+sourceLink+'</section><section class="quest-detail-section"><h4>Starting rewards</h4>'+start+'</section><section class="quest-detail-section"><h4>Completion rewards</h4>'+finish+'</section></div></div>';
  }
+ function taskKey(task){
+  // Stable identity used to avoid duplicate quest cards when a quest has multiple map locations.
+  return String(task?.id||task?.name||"unnamed")+"|"+traderId(task);
+ }
  function render(){
   const query=el("questSearch").value.trim().toLowerCase();
   const selectedMap=el("questMap").value;
