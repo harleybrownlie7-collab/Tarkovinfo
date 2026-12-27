@@ -76,7 +76,7 @@ function render(data){
 }
 function cleanDetectedName(x){
  let name=String(x.name||"").trim();
- if(x.source==="maps"){name=name.replace(/\\s+Name$/i,"").trim();if(/^[a-f0-9]{20,}$/i.test(name))name="Map data · "+name.slice(0,8).toUpperCase();}
+ if(x.source==="maps"){name=name.replace(/\\s+Name$/i,"").trim();if(/^[a-f0-9]{20,}$/i.test(name))name="Unidentified map data";}
  return name||({maps:"Map data",tasks:"Quest data",items:"Item data",traders:"Trader data"}[x.source]||"Game data");
 }
 function drawList(){
