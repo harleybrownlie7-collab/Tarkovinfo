@@ -106,11 +106,10 @@ def remote_feed():
 
 def publish(events):
     feed, sha = remote_feed()
-    # Publish only changes with an actual readable comparison. Opaque binary
-    # replacements are still fingerprinted in the local baseline, but are not
-    # presented as meaningful game changes when we cannot explain their contents.
+    # Publish every detected add/modify/remove event. Text diffs are attached
+    # when safe and readable; binary/unsupported files remain metadata-only.
     history = [event for event in events + feed.get("changes", [])
-               if not is_ignored_file(event.get("name", "")) and event.get("diff")]
+               if not is_ignored_file(event.get("name", "")) and event.get("summary")]
     feed = {"updated_at": int(time.time()), "source": "Windows Tarkov installation monitor", "metadata_only": False, "changes": history[:MAX_EVENTS]}
     content = base64.b64encode(json.dumps(feed, ensure_ascii=False, separators=(",", ":")).encode()).decode()
     payload = {"message": "Update local Tarkov game-file change report", "content": content, "branch": BRANCH}
