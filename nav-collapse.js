@@ -127,21 +127,22 @@
     try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch (_) {}
   };
 
-  // Capture the tap at document level. Some mobile webviews and page-level
-  // scripts interfere with button bubbling; capture ensures the menu control
-  // always receives the interaction before those handlers can cancel it.
-  // Use the current hidden attribute as the source of truth on every tap.
-  document.addEventListener('click', (event) => {
-    const target = event.target instanceof Element ? event.target.closest('header nav.nav .nav-toggle') : null;
-    if (target !== toggle) return;
+  // Attach directly to the actual button element. This avoids relying on
+  // delegated event matching in mobile webviews and keeps the menu independent
+  // of other document-level click handlers.
+  const toggleMenu = (event) => {
     event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation();
-    apply(!links.hasAttribute('hidden'));
-  }, true);
+    const nextCollapsed = !links.hasAttribute('hidden');
+    apply(nextCollapsed);
+  };
+  toggle.addEventListener('click', toggleMenu, { passive: false });
+  toggle.addEventListener('touchend', (event) => {
+    // Some embedded Android browsers do not reliably synthesize click after
+    // touchend when sticky headers are involved. Only handle a real touch.
+    if (event.cancelable) event.preventDefault();
+    toggleMenu(event);
+  }, { passive: false });
 
-  // Keep the menu state coherent when the device rotates or the browser
-  // restores the page from its back-forward cache.
   window.addEventListener('pageshow', () => apply(links.hasAttribute('hidden')));
 
 
