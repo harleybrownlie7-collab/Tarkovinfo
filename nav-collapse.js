@@ -124,7 +124,14 @@
     try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch (_) {}
   };
 
-  // Static navigation buttons use their own inline toggle handler.
+  // Pages with older header markup get the same direct click handler.
+  if (!toggle.hasAttribute('onclick')) {
+    toggle.onclick = (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      applyMenuState(!collapsed);
+    };
+  }
 
   // Restore the tracked state, not links.hidden (CSS can force display:none
   // independently of the native hidden attribute).
