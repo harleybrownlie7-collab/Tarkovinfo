@@ -124,19 +124,20 @@
     try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch (_) {}
   };
 
-  // Capture taps at the nav level so child styling/overlays cannot swallow the control.
-  nav.addEventListener('click', (event) => {
-    const button = event.target.closest && event.target.closest('.nav-toggle');
-    if (!button || button !== toggle) return;
+  // Bind directly to the actual button. A delegated capture listener on the
+  // whole header can be intercepted by page-level navigation handlers and can
+  // leave the visible label out of sync with the hidden state.
+  toggle.addEventListener('click', (event) => {
     event.preventDefault();
     event.stopPropagation();
     applyMenuState(!collapsed);
-  }, true);
+  });
 
-  // Avoid restoring a stale open state after Android WebView page-cache navigation.
+  // Restore the tracked state, not links.hidden (CSS can force display:none
+  // independently of the native hidden attribute).
   window.addEventListener('pageshow', () => {
     if (mobileViewport) applyMenuState(true);
-    else applyMenuState(links.hidden);
+    else applyMenuState(collapsed);
   });
 
   applyMenuState(mobileViewport ? true : collapsed);
