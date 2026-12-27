@@ -9,10 +9,16 @@ const $=id=>document.getElementById(id);
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function labelMode(m){return ({pve:"PvE",regular:"PvP","pvp-season":"PvP Season",local:"Local PC"})[m]||m||"Unknown"}
 function labelSource(s){return ({maps:"Maps & bosses",tasks:"Quests",items:"Items & equipment",traders:"Traders","local-files":"Local game files"})[s]||s||"Game data"}
-function cleanName(x){let n=String(x.name||"").trim();if(x.source==="maps"){n=n.replace(/\s+Name$/i,"").trim();const maps={"56f40101d2720b2a4d8b45d6":"Customs","55f2d3fd4bdc2d5f408b4567":"Factory","5704e3c2d2720bac5b8b4567":"Woods","5704e4dad2720bb55b8b4567":"Lighthouse","5704e554d2720bac5b8b456e":"Shoreline","5704e5fad2720bc05b8b4567":"Reserve","5714dbc024597771384a510d":"Interchange","5714dc692459777137212e12":"Streets of Tarkov","5b0fc42d86f7744a585f9105":"The Lab","653e6760052c01c1c805532f":"Ground Zero","6733700029c367a3d40b02af":"The Labyrinth"};if(maps[n])return maps[n];if(/^[a-f0-9]{20,}$/i.test(n))n="Unidentified map data"}return n||"Game data record"}
+function cleanName(x){
+ let n=String(x.name||"").trim().replace(/\s+Name$/i,"").trim();
+ const maps={"56f40101d2720b2a4d8b45d6":"Customs","55f2d3fd4bdc2d5f408b4567":"Factory","5704e3c2d2720bac5b8b4567":"Woods","5704e4dad2720bb55b8b4567":"Lighthouse","5704e554d2720bac5b8b456e":"Shoreline","5704e5fad2720bc05b8b4567":"Reserve","5714dbc024597771384a510d":"Interchange","5714dc692459777137212e12":"Streets of Tarkov","5b0fc42d86f7744a585f9105":"The Lab","653e6760052c01c1c805532f":"Ground Zero","6733700029c367a3d40b02af":"The Labyrinth"};
+ if(maps[n])return maps[n];
+ if(/^[a-f0-9]{20,}$/i.test(n)||!n||/^(name|unknown|null|undefined)$/i.test(n))return ({maps:"Map data change",tasks:"Quest data change",items:"Item data change",traders:"Trader data change"}[x.source]||"Game data change");
+ return n;
+}
 function humanDataLabel(value){
  let s=String(value??"").trim();
- if(/^[a-f0-9]{20,}$/i.test(s))return "Internal ID hidden";
+ if(/^[a-f0-9]{20,}$/i.test(s))return "A game data reference changed";
  s=s.replace(/[_-]+/g," ").replace(/\\s+/g," ").trim();
  return s.replace(/\\b[a-z]/g,c=>c.toUpperCase())||"Data entry";
 }
@@ -30,7 +36,7 @@ function renderExactDiff(x){
   const raw=String(d.path||'Record');
   const parts=raw.replace(/\\[(.*?)\\]/g,'.$1').split('.').filter(Boolean).map(part=>{
    const m=part.match(/^id:["']?([a-f0-9]{20,})["']?$/i);
-   return m?"Entry (internal ID hidden)":humanDataLabel(part);
+   return m?"Changed entry (name unavailable)":(/^[a-f0-9]{20,}$/i.test(part)?"Entry details":humanDataLabel(part));
   });
   const depth=Math.min(Math.max(parts.length-1,0),8);
   const label=parts.join('  ›  ')||'Record';
@@ -61,7 +67,8 @@ function drawBatchPage(){
   }).join("");
   const release=Number(x.time||0)+43200,remaining=Math.max(0,release-Date.now()/1000);
   const access=remaining>0?'<div class="early">♛ PREMIUM · PUBLIC IN '+Math.floor(remaining/3600)+'h '+String(Math.floor(remaining%3600/60)).padStart(2,"0")+'m</div>':'<div class="early">✓ PUBLIC NOW</div>';
-  return '<article class="change"><div class="meta"><span class="tag">'+esc(labelMode(x.mode))+'</span><span class="tag">'+esc(labelSource(x.source))+'</span><span class="tag">'+esc(x.kind||"CHANGED")+'</span></div><h2>'+esc(cleanName(x))+'</h2><div class="summary">'+esc((group.map(v=>v.summary).filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(" · ")||"A game data change was detected.").replace(/https?:\/\/[^\s]+/gi,"image reference"))+'</div>'+(group.length>1?'<p class="foot">'+group.length+' fields changed in this item</p>':'')+fields+detail+access+'</article>';
+  const imageUrl=x.source==="items"?(x.image512pxLink||x.imageLink||x.iconLink||group.map(v=>v.image512pxLink||v.imageLink||v.iconLink).find(Boolean)):null;
+  return '<article class="change">'+(imageUrl?'<div class="change-image-preview"><img src="'+esc(imageUrl)+'" alt="'+esc(cleanName(x))+'" loading="lazy" referrerpolicy="no-referrer"></div>':'')+'<div class="meta"><span class="tag">'+esc(labelMode(x.mode))+'</span><span class="tag">'+esc(labelSource(x.source))+'</span><span class="tag">'+esc(x.kind||"CHANGED")+'</span></div><h2>'+esc(cleanName(x))+'</h2><div class="summary">'+esc((group.map(v=>v.summary).filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(" · ")||"A game data change was detected.").replace(/https?:\/\/[^\s]+/gi,"image reference"))+'</div>'+(group.length>1?'<p class="foot">'+group.length+' fields changed in this item</p>':'')+fields+detail+access+'</article>';
  }).join("");
 }
 ["pager-top","pager-bottom"].forEach(id=>$(id).addEventListener("click",e=>{const b=e.target.closest("[data-page-step]");if(!b)return;batchPage=Math.max(0,Math.min(Math.ceil(batchChanges.length/PAGE_SIZE)-1,batchPage+Number(b.dataset.pageStep)));drawBatchPage();$("entries").scrollIntoView({behavior:"smooth",block:"start"})}));
