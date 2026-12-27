@@ -84,15 +84,13 @@
     activeRecipesLink.setAttribute('aria-current', 'page');
   }
 
+  // Robust mobile menu: use one delegated handler and the native hidden state.
+  // Mobile starts collapsed on every page; desktop remains expanded.
   const mobileViewport = window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
-  const KEY = mobileViewport
-    ? 'tarkovinfo-navigation-collapsed-mobile'
-    : 'tarkovinfo-navigation-collapsed-desktop';
+  const KEY = mobileViewport ? 'tarkovinfo-navigation-collapsed-mobile' : 'tarkovinfo-navigation-collapsed-desktop';
   let collapsed = mobileViewport;
   try {
-    const saved = localStorage.getItem(KEY);
-    if (saved !== null) collapsed = saved === '1';
-    else if (!mobileViewport) collapsed = localStorage.getItem('tarkovinfo-navigation-collapsed') === '1';
+    if (!mobileViewport) collapsed = localStorage.getItem(KEY) === '1';
   } catch (_) {}
 
   let toggle = nav.querySelector('.nav-toggle');
@@ -102,14 +100,13 @@
     toggle.className = 'nav-toggle';
     nav.appendChild(toggle);
   }
-  toggle.setAttribute('aria-controls', 'site-navigation-links');
   links.id = 'site-navigation-links';
+  toggle.type = 'button';
+  toggle.setAttribute('aria-controls', links.id);
 
-  const apply = (value) => {
-    collapsed = Boolean(value);
-    // Set both the native hidden state and an important inline display value.
-    // This prevents mobile grid rules or cached page styles from forcing the
-    // navigation links to remain visible after HIDE MENU is tapped.
+  const applyMenuState = (isCollapsed) => {
+    collapsed = Boolean(isCollapsed);
+    links.hidden = collapsed;
     if (collapsed) {
       links.setAttribute('hidden', '');
       links.style.setProperty('display', 'none', 'important');
@@ -122,24 +119,27 @@
       links.removeAttribute('inert');
     }
     toggle.setAttribute('aria-expanded', String(!collapsed));
-    toggle.textContent = collapsed ? 'SHOW MENU +' : 'HIDE MENU −';
     toggle.setAttribute('aria-label', collapsed ? 'Show site navigation' : 'Hide site navigation');
+    toggle.textContent = collapsed ? 'SHOW MENU +' : 'HIDE MENU −';
     try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch (_) {}
   };
 
-  // Use one native click handler only. The previous touchend + click
-  // combination could toggle twice on Android when the browser synthesised
-  // a click after touchend, making the menu appear not to respond.
-  toggle.type = 'button';
-  toggle.style.setProperty('touch-action', 'manipulation');
-  toggle.addEventListener('click', (event) => {
+  // Capture taps at the nav level so child styling/overlays cannot swallow the control.
+  nav.addEventListener('click', (event) => {
+    const button = event.target.closest && event.target.closest('.nav-toggle');
+    if (!button || button !== toggle) return;
     event.preventDefault();
     event.stopPropagation();
-    apply(!collapsed);
+    applyMenuState(!collapsed);
+  }, true);
+
+  // Avoid restoring a stale open state after Android WebView page-cache navigation.
+  window.addEventListener('pageshow', () => {
+    if (mobileViewport) applyMenuState(true);
+    else applyMenuState(links.hidden);
   });
 
-  window.addEventListener('pageshow', () => apply(links.hasAttribute('hidden')));
-
+  applyMenuState(mobileViewport ? true : collapsed);
 
   // Reuse the install control already present in the shared header.
   let install = nav.querySelector('.install-app-nav');
