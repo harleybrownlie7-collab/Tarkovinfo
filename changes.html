@@ -110,13 +110,9 @@ function drawList(){
  const ordered=[...batches.entries()].sort((a,b)=>Number(b[0])-Number(a[0]));
  $("results").innerHTML='<div class="panel-body"><div class="change-summary" style="font-size:20px;margin-bottom:12px">'+latestFiltered.length+' CHANGE'+(latestFiltered.length===1?'':'S')+' IN LATEST SCAN · '+shown.length+' HISTORICAL MATCH'+(shown.length===1?'':'ES')+'</div>'+ordered.map(([time,items],batchIndex)=>{
   const stamp=Number(time)>0?new Date(Number(time)*1000).toLocaleString("en-GB",{timeZone:"Europe/London",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}):"Detection time unavailable";
-  const byMode=new Map();items.forEach(x=>{const k=x.mode||"unknown";if(!byMode.has(k))byMode.set(k,[]);byMode.get(k).push(x)});
-  return [...byMode.entries()].sort((a,b)=>String(a[0]).localeCompare(String(b[0]))).map(([modeKey,modeItems])=>{
-   modeItems.sort((a,b)=>Number(b.time||0)-Number(a.time||0)||String(a.name||"").localeCompare(String(b.name||"")));
-   const categories=[...new Set(modeItems.map(x=>labelSource(x.source)))];
-   const url="game-change-batch.html?time="+encodeURIComponent(time)+"&mode="+encodeURIComponent(modeKey);
-   return '<a class="batch-link" href="'+url+'"><section class="batch"><div class="batch-head"><strong>DETECTION BATCH · '+esc(labelMode(modeKey).toUpperCase())+'</strong><span>'+modeItems.length+' change'+(modeItems.length===1?"":"s")+' · '+esc(stamp)+' UK</span></div><div class="batch-body"><div class="batch-preview">'+esc(categories.join(", "))+'</div><div class="batch-open">OPEN '+esc(labelMode(modeKey).toUpperCase())+' REPORT ↗</div></div></section></a>';
-  }).join("");
+  items.sort((a,b)=>Number(b.time||0)-Number(a.time||0)||String(a.name||"").localeCompare(String(b.name||"")));
+  const url="game-change-batch.html?time="+encodeURIComponent(time);
+  return '<a class="batch-link" href="'+url+'"><section class="batch"><div class="batch-head"><strong>DETECTION BATCH</strong><span>'+items.length+' change'+(items.length===1?"":"s")+' · '+esc(stamp)+' UK</span></div><div class="batch-body"><div class="batch-preview">All detected changes across every game-data category and mode</div><div class="batch-open">OPEN FULL BATCH REPORT ↗</div></div></section></a>';
  }).join("")+'</div>';
 }async function refresh(){
  try{
