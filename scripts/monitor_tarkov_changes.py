@@ -30,11 +30,21 @@ def nice(value):
 
 def detail_value(value):
     if isinstance(value,dict):
-        for k in ("name","Name","shortName","nickname","bossName","boss_name","bossTypeName","boss","Boss","type","Type","id","Id","zone","Zone"):
+        for k in ("name","Name","shortName","short_name","nickname","bossName","boss_name","bossTypeName","boss","Boss","type","Type","zone","Zone","normalizedName"):
             v=value.get(k)
-            if v not in (None,"","Name") and not isinstance(v,(dict,list)): return str(v)
+            if v not in (None,"","Name") and not isinstance(v,(dict,list)):
+                return str(v)
+        raw_id=value.get("id") or value.get("Id")
+        if raw_id:
+            raw_id=str(raw_id)
+            if raw_id in MAP_NAMES: return MAP_NAMES[raw_id]
+            if re.fullmatch(r"[a-f0-9]{20,}",raw_id,re.I): return "Game record (name unavailable)"
+            return raw_id
         return ", ".join(str(k)+"="+str(v) for k,v in list(value.items())[:5] if not isinstance(v,(dict,list))) or "Structured record"
-    return str(value)
+    text=str(value)
+    if re.fullmatch(r"[a-f0-9]{20,}",text,re.I):
+        return MAP_NAMES.get(text,"Game record (name unavailable)")
+    return text
 
 def exact_diff(before,after,path="",limit=50000):
     out=[]
@@ -90,7 +100,7 @@ def normalise(payload, source):
     return {str(k):v for k,v in obj.items()}
 
 TRADER_NAMES={"54cb50c76803fa8b248b4571":"Prapor","54cb57776803fa99248b456e":"Therapist","579dc571d53a0658a154fbec":"Fence","58330581ace78e27b8b10cee":"Skier","5935c25fb3acc3127c3d8cd9":"Peacekeeper","5a7c2eca46aef81a7ca2145d":"Mechanic","5ac3b934156ae10c4430e83c":"Ragman","5c0647fdd443bc2504c2d371":"Jaeger"}
-MAP_NAMES={"56f40101d2720b2a4d8b45d6":"Customs","55f2d3fd4bdc2d5f408b4567":"Factory","5704e3c2d2720bac5b8b4567":"Woods","5704e4dad2720bb55b8b4567":"Lighthouse","5704e554d2720bac5b8b456e":"Shoreline","5704e5fad2720bc05b8b4567":"Reserve","5714dbc024597771384a510d":"Interchange","5714dc692459777137212e12":"Streets of Tarkov","5b0fc42d86f7744a585f9105":"The Lab","653e6760052c01c1c805532f":"Ground Zero","6733700029c367a3d40b02af":"The Labyrinth"}
+MAP_NAMES={"56f40101d2720b2a4d8b45d6":"Customs","55f2d3fd4bdc2d5f408b4567":"Factory","59fc81d786f774390775787e":"Factory (Night)","5704e3c2d2720bac5b8b4567":"Woods","5704e4dad2720bb55b8b4567":"Lighthouse","5704e554d2720bac5b8b456e":"Shoreline","5704e5fad2720bc05b8b4567":"Reserve","5714dbc024597771384a510d":"Interchange","5714dc692459777137212e12":"Streets of Tarkov","5b0fc42d86f7744a585f9105":"The Lab","653e6760052c01c1c805532f":"Ground Zero","65b8d6f5cdde2479cb2a3125":"Ground Zero 21+","65cc8f81a9aac3e77d0cfd3e":"Icebreaker","6733700029c367a3d40b02af":"The Labyrinth","69af492a4819ea4ba10a69c5":"Terminal"}
 
 def display_name(source,key,obj,translations=None):
     key_text=str(key).strip()
