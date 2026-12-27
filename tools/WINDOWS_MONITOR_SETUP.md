@@ -3,7 +3,7 @@
 This optional Windows companion watches the local Escape from Tarkov installation in read-only mode and publishes file-change reports, including line-by-line diffs for supported text files, to the TarkovInfo Game Changes feed.
 
 ## What it sends
-Relative file path, change type, timestamp, file size, and SHA-256. For JSON, TXT, INI, XML, YAML, YML and CFG files up to 256 KB, it also publishes a capped unified diff showing the actual added and removed lines. Binary and unsupported files remain metadata-only. It never modifies the game, reads process memory, or interacts with BattlEye.
+Added, modified and removed file paths, change type, timestamp, file sizes, and SHA-256. For JSON, TXT, INI, XML, YAML, YML and CFG files up to 256 KB, it also publishes a capped unified diff showing the actual added and removed lines. Binary and unsupported files are still published as metadata-only events, rather than being silently discarded. It never modifies the game, reads process memory, or interacts with BattlEye.
 
 ## Requirements
 - Windows 10/11
@@ -30,3 +30,8 @@ Keep the token private. Revoke it in GitHub settings if it is exposed. Do not en
 ## Actual file differences
 
 After updating the monitor, restart it. It will seed local text snapshots into the existing baseline without reporting the initial scan as changes. From then on, when a supported text file changes, the report includes the actual before/after line diff. Open the change from the Game Changes page to view the coloured diff. The first modification of a file that has no previous text snapshot may show metadata only; subsequent modifications will include the diff. The monitor does not upload full files, only the changed lines, with output capped to keep reports small.
+
+
+## Updating the monitor
+
+When a new monitor version is committed to GitHub, stop the currently running Windows monitor (Ctrl+C), download the updated `tools/tarkovinfo_windows_monitor.py`, replace the old local copy, and start it again using the same environment variables. The running Python process does not automatically download script updates. The monitor now publishes added, modified and removed files even when no text diff is available, and it only advances its baseline after GitHub confirms publication so failed uploads are retried.
