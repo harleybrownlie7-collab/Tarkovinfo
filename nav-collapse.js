@@ -127,21 +127,16 @@
     try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch (_) {}
   };
 
-  // Attach directly to the actual button element. This avoids relying on
-  // delegated event matching in mobile webviews and keeps the menu independent
-  // of other document-level click handlers.
-  const toggleMenu = (event) => {
+  // Use one native click handler only. The previous touchend + click
+  // combination could toggle twice on Android when the browser synthesised
+  // a click after touchend, making the menu appear not to respond.
+  toggle.type = 'button';
+  toggle.style.setProperty('touch-action', 'manipulation');
+  toggle.addEventListener('click', (event) => {
     event.preventDefault();
-    const nextCollapsed = !links.hasAttribute('hidden');
-    apply(nextCollapsed);
-  };
-  toggle.addEventListener('click', toggleMenu, { passive: false });
-  toggle.addEventListener('touchend', (event) => {
-    // Some embedded Android browsers do not reliably synthesize click after
-    // touchend when sticky headers are involved. Only handle a real touch.
-    if (event.cancelable) event.preventDefault();
-    toggleMenu(event);
-  }, { passive: false });
+    event.stopPropagation();
+    apply(!collapsed);
+  });
 
   window.addEventListener('pageshow', () => apply(links.hasAttribute('hidden')));
 
