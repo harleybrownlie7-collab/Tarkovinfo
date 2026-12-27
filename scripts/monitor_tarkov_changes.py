@@ -30,7 +30,7 @@ def nice(value):
 
 def detail_value(value):
     if isinstance(value,dict):
-        for k in ("name","Name","shortName","nickname","boss","Boss","type","Type","id","Id","zone","Zone"):
+        for k in ("name","Name","shortName","nickname","bossName","boss_name","bossTypeName","boss","Boss","type","Type","id","Id","zone","Zone"):
             v=value.get(k)
             if v not in (None,"","Name") and not isinstance(v,(dict,list)): return str(v)
         return ", ".join(str(k)+"="+str(v) for k,v in list(value.items())[:5] if not isinstance(v,(dict,list))) or "Structured record"
