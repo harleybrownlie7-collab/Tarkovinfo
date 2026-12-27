@@ -222,11 +222,11 @@ def main():
                         fields=[x for x in fields if x[0].split(".")[-1].replace("_","").replace("-","").lower() not in IGNORED_FIELDS]
                     for path,before,after,kind in fields:
                         event={"time":now,"mode":mode,"source":source,"kind":"MODIFIED" if kind=="modified" else kind.upper(),"name":name,"field":title(path),"summary":summarise_field(path,before,after,kind),"before":nice(before),"after":nice(after),"details":exact_diff(before,after,path) if isinstance(before,(list,dict)) and isinstance(after,(list,dict)) else [],"detail_text":""}
-                                                if source=="items" and isinstance(obj,dict):
-                                                    for image_field in ("id","shortName","baseName","iconLink","imageLink","image512pxLink","gridImageLink","types","weight","width","height","wikiLink"):
-                                                        value=obj.get(image_field)
-                                                        if value not in (None,"",[],{}): event[image_field]=value
-                                                detected.append(event)
+                        if source=="items" and isinstance(obj,dict):
+                            for image_field in ("id","shortName","baseName","iconLink","imageLink","image512pxLink","gridImageLink","types","weight","width","height","wikiLink"):
+                                value=obj.get(image_field)
+                                if value not in (None,"",[],{}): event[image_field]=value
+                        detected.append(event)
             for key,obj in old.items():
                 if key not in indexed:
                     detected.append({"time":now,"mode":mode,"source":source,"kind":"REMOVED","name":display_name(source,key,obj,translations if source=="items" else None),"field":"Record","summary":f"{display_name(source,key,obj)} no longer appears in the public feed."})
