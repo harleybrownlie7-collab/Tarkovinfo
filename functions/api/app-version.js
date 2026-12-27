@@ -1,12 +1,13 @@
-// Increment this value only when you want visitors to receive a release notice.
-// Ordinary Cloudflare deployments and small fixes will not trigger update prompts.
-const RELEASE_VERSION = "tarkovinfo-release-2026-12-25-7";
+// Cloudflare Pages exposes the commit SHA for the deployed build.
+// Using it as the release identifier means every successful deployment,
+// including small fixes and content updates, triggers the in-app refresh notice.
+export async function onRequest({ env }) {
+  const version = String(env?.CF_PAGES_COMMIT_SHA || env?.CF_PAGES_URL || "tarkovinfo-release-unavailable");
 
-export async function onRequest() {
-  return new Response(JSON.stringify({ version: RELEASE_VERSION }), {
+  return new Response(JSON.stringify({ version }), {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store, no-cache, must-revalidate"
+      "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"
     }
   });
 }
