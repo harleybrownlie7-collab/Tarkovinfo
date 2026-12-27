@@ -190,12 +190,15 @@ def scan():
                     event["diff_format"] = "unified"
             events.append(event)
 
-    save_state(current)
     if events:
+        # Publish before advancing the baseline. If GitHub is unavailable, the
+        # old baseline remains so the same changes are retried on the next scan.
         publish(events)
+        save_state(current)
         readable = sum(bool(event.get("diff")) for event in events)
         print(f"Detected {len(events)} reportable game-file change(s) ({readable} with readable text diffs).")
     else:
+        save_state(current)
         print("No file changes detected.")
 
 def main():
