@@ -1,8 +1,15 @@
 {
   "account": "nikgeneburn",
   "source": "https://api.fxtwitter.com/2/profile/nikgeneburn/statuses?count=20&with_replies=0",
-  "updated_at": "2026-12-28T03:45:51.552169+00:00",
+  "updated_at": "2026-12-28T09:32:36.755765+00:00",
   "posts": [
+    {
+      "text": "#Tarkov current status of player population:\nPvP 10%\nPvE 42%\nPvP season 2 48%",
+      "url": "https://x.com/nikgeneburn/status/2137453307233026525",
+      "published": "Mon Dec 28 07:39:15 +0000 2026",
+      "image": "",
+      "video": ""
+    },
     {
       "text": "#UNTARControl",
       "url": "https://x.com/nikgeneburn/status/2137294283958792528",
@@ -28,13 +35,6 @@
       "text": "yes",
       "url": "https://x.com/nikgeneburn/status/2137076125176049684",
       "published": "Sun Dec 27 06:40:27 +0000 2026",
-      "image": "",
-      "video": ""
-    },
-    {
-      "text": "it was great tarkovtv. thank you, guys!",
-      "url": "https://x.com/nikgeneburn/status/2136869169819713573",
-      "published": "Sat Dec 26 16:58:05 +0000 2026",
       "image": "",
       "video": ""
     }

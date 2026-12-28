@@ -1,8 +1,15 @@
 {
   "account": "clownprincetark",
   "source": "https://api.fxtwitter.com/2/profile/clownprincetark/statuses?count=20&with_replies=0",
-  "updated_at": "2026-12-28T03:45:52.607037+00:00",
+  "updated_at": "2026-12-28T09:32:38.536665+00:00",
   "posts": [
+    {
+      "text": "What's everyone's take on the hallucinagent AI in end of the line ? I feel like it happens way to often , every 20 seconds I feel like one spawns behind me , should be way rarer in occurrence to make you think wait is this a real follower or fake",
+      "url": "https://x.com/clownprincetark/status/2137421923143291231",
+      "published": "Mon Dec 28 05:34:32 +0000 2026",
+      "image": "",
+      "video": ""
+    },
     {
       "text": "Always check your corners on end of the line.... 😆😆\n\n#escapefromtarkov",
       "url": "https://x.com/clownprincetark/status/2137375649010532479",
@@ -30,13 +37,6 @@
       "published": "Sun Dec 27 16:25:55 +0000 2026",
       "image": "https://pbs.twimg.com/amplify_video_thumb/2137223383049760769/img/On176Ykgzh1ZLGca.jpg",
       "video": "https://video.twimg.com/amplify_video/2137223383049760769/vid/avc1/1314x2336/DF2Ny_bqG6s7v-2O.mp4?tag=29"
-    },
-    {
-      "text": "NEW main menu background screen \n\ngift 5 subs to my twitch channel to recieve - https://www.twitch.tv/clownprince\n\n#escapefromtarkov",
-      "url": "https://x.com/clownprincetark/status/2137203665739862164",
-      "published": "Sun Dec 27 15:07:15 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HajfUAJX0AA8a3t.jpg?name=orig",
-      "video": ""
     }
   ]
 }
