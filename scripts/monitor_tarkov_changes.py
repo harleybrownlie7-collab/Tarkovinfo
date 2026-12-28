@@ -11,7 +11,7 @@ STATE=DATA/"tarkov-game-baseline.json.gz"
 FEED=DATA/"tarkov-game-changes.json"
 API="https://json.tarkov.dev/"
 MODES=("pve","regular","pvp-season")
-SOURCES=("maps","tasks","items","traders")
+SOURCES=("maps","tasks","items","traders","barters","crafts","hideout","season")
 UA="TarkovInfoChangeMonitor/2.1"
 IGNORED_FIELDS={"updated","updatedat","lastupdated","lastupdatedat","timestamp","lastmodified","lastmodifiedat","createdat","created","modifiedat","syncedat","lastseen","lastseenat","avg24hprice","changelast48h","changelast48hpercent","lastscan","lastlowprice","lastoffercount","low24hprice","high24hprice","avgprice","fleaoffers","offerscount","change48h","change48hpercent","resettime","nickname","buyfromtrader","sellfromtrader","selltoflea","traderoffers","barteroffers"}
 
@@ -124,7 +124,7 @@ def display_name(source,key,obj,translations=None):
                 if translations and isinstance(value,str) and value in translations:
                     return str(translations[value])
                 return str(value)
-    return {"maps":"Map data change","tasks":"Quest data change","items":"Item data change","traders":"Trader data change"}.get(source,"Game data change")
+    return {"maps":"Map, boss and spawn data change","tasks":"Quest, achievement and prestige data change","items":"Item, ammunition and equipment data change","traders":"Trader data change","barters":"Trader barter data change","crafts":"Hideout craft data change","hideout":"Hideout station data change","season":"Season data change"}.get(source,"Game data change")
 
 def changed_fields(before,after,prefix=""):
     if isinstance(before,dict) and isinstance(after,dict):
@@ -164,7 +164,7 @@ def create_change_page(change):
     target.parent.mkdir(parents=True,exist_ok=True)
     esc=html.escape
     mode={"pve":"PvE","regular":"PvP","pvp-season":"PvP Season","local":"Local PC"}.get(change.get("mode"),change.get("mode","Unknown"))
-    source={"maps":"Maps & bosses","tasks":"Quests","items":"Items & equipment","traders":"Traders","local-files":"Local game files"}.get(change.get("source"),change.get("source","Game data"))
+    source={"maps":"Maps, bosses & spawn data","tasks":"Quests, achievements & prestige","items":"Items, ammunition & equipment","traders":"Traders","barters":"Barters","crafts":"Hideout crafts","hideout":"Hideout stations","season":"Season data","local-files":"Local game files"}.get(change.get("source"),change.get("source","Game data"))
     detected=time.strftime("%d %B %Y at %H:%M:%S UTC",time.gmtime(change.get("time",0)))
     detected_local=datetime.fromtimestamp(change.get("time",0),ZoneInfo("Europe/London")).strftime("%d %B %Y at %H:%M:%S %Z")
     values=""
@@ -186,7 +186,7 @@ def create_batch_page(changes, detected_at):
     target.parent.mkdir(parents=True,exist_ok=True)
     esc=html.escape
     mode_names={"pve":"PvE","regular":"PvP","pvp-season":"PvP Season","local":"Local PC"}
-    source_names={"maps":"Maps & bosses","tasks":"Quests","items":"Items & equipment","traders":"Traders","local-files":"Local game files"}
+    source_names={"maps":"Maps, bosses & spawn data","tasks":"Quests, achievements & prestige","items":"Items, ammunition & equipment","traders":"Traders","barters":"Barters","crafts":"Hideout crafts","hideout":"Hideout stations","season":"Season data","local-files":"Local game files"}
     cards=[]
     for change in changes:
         mode=mode_names.get(change.get("mode"),change.get("mode","Unknown"))
@@ -212,7 +212,7 @@ def main():
         except Exception: previous={}
     current={}; detected=[]; now=int(time.time())
     translations={}
-    for translation_source in ("maps","tasks","items","traders"):
+    for translation_source in ("maps","tasks","items","traders","hideout"):
         try:
             raw_translations=get_json(API+"regular/"+translation_source+"_en")
             if isinstance(raw_translations,dict):
