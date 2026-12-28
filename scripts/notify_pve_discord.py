@@ -73,7 +73,8 @@ def main():
     counts = Counter(CATEGORY_NAMES.get(str(x.get("source")), "Other") for x in mode_changes)
     breakdown = " · ".join(f"{name}: {count}" for name, count in sorted(counts.items()))
     scan_time = max(int(x.get("time", 0)) for x in mode_changes)
-    report_url = f"{BASE}/game-change-batch.html?time={scan_time}&mode=pve"
+    archived_page = next((str(x.get("page", "")).strip() for x in mode_changes if str(x.get("page", "")).strip()), "")
+    report_url = f"{BASE}/{archived_page.lstrip('/')}" if archived_page else f"{BASE}/game-change-batch.html?time={scan_time}&mode=pve"
     embed = {
         "title": "EFT Updates — PvE",
         "description": f"**{len(mode_changes)}** new PvE changes detected. [View PvE changes]({report_url})",
