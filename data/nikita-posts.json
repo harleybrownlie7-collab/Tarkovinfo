@@ -1,8 +1,15 @@
 {
   "account": "nikgeneburn",
   "source": "https://api.fxtwitter.com/2/profile/nikgeneburn/statuses?count=20&with_replies=0",
-  "updated_at": "2026-12-27T18:25:44.342620+00:00",
+  "updated_at": "2026-12-28T03:45:51.552169+00:00",
   "posts": [
+    {
+      "text": "#UNTARControl",
+      "url": "https://x.com/nikgeneburn/status/2137294283958792528",
+      "published": "Sun Dec 27 21:07:20 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HakxzazWcAEPSet.jpg?name=orig",
+      "video": ""
+    },
     {
       "text": "Tarkov forever!",
       "url": "https://x.com/nikgeneburn/status/2137196970699563146",
@@ -28,13 +35,6 @@
       "text": "it was great tarkovtv. thank you, guys!",
       "url": "https://x.com/nikgeneburn/status/2136869169819713573",
       "published": "Sat Dec 26 16:58:05 +0000 2026",
-      "image": "",
-      "video": ""
-    },
-    {
-      "text": "i already told that we will test it first on ETS - its a game changer feature and we need to see how it will be played before it will go live",
-      "url": "https://x.com/nikgeneburn/status/2136776202304065895",
-      "published": "Sat Dec 26 10:48:40 +0000 2026",
       "image": "",
       "video": ""
     }
