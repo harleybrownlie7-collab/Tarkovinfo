@@ -1,8 +1,22 @@
 {
   "account": "nikgeneburn",
   "source": "https://api.fxtwitter.com/2/profile/nikgeneburn/statuses?count=20&with_replies=0",
-  "updated_at": "2026-12-28T09:32:36.755765+00:00",
+  "updated_at": "2026-12-28T22:01:46.185938+00:00",
   "posts": [
+    {
+      "text": "Tech Run on Dec 30 for Founders",
+      "url": "https://x.com/nikgeneburn/status/2137613005047370061",
+      "published": "Mon Dec 28 18:13:49 +0000 2026",
+      "image": "",
+      "video": ""
+    },
+    {
+      "text": "#UNTARControl is live",
+      "url": "https://x.com/nikgeneburn/status/2137557130810905054",
+      "published": "Mon Dec 28 14:31:48 +0000 2026",
+      "image": "https://pbs.twimg.com/media/Haog02HXQAE0Xil.jpg?name=orig",
+      "video": ""
+    },
     {
       "text": "#Tarkov current status of player population:\nPvP 10%\nPvE 42%\nPvP season 2 48%",
       "url": "https://x.com/nikgeneburn/status/2137453307233026525",
@@ -21,20 +35,6 @@
       "text": "Tarkov forever!",
       "url": "https://x.com/nikgeneburn/status/2137196970699563146",
       "published": "Sun Dec 27 14:40:39 +0000 2026",
-      "image": "",
-      "video": ""
-    },
-    {
-      "text": "this is how UNTAR Secured doors look",
-      "url": "https://x.com/nikgeneburn/status/2137098121100624264",
-      "published": "Sun Dec 27 08:07:52 +0000 2026",
-      "image": "",
-      "video": ""
-    },
-    {
-      "text": "yes",
-      "url": "https://x.com/nikgeneburn/status/2137076125176049684",
-      "published": "Sun Dec 27 06:40:27 +0000 2026",
       "image": "",
       "video": ""
     }
