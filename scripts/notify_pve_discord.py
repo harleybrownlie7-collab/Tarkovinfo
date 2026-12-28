@@ -16,6 +16,10 @@ CATEGORY_NAMES = {
     "tasks": "Quests",
     "items": "Items",
     "traders": "Traders",
+    "barters": "Barters",
+    "crafts": "Hideout crafts",
+    "hideout": "Hideout stations",
+    "season": "Season data",
     "local-files": "Local files",
 }
 
