@@ -281,7 +281,7 @@ def main():
     if detected: history=detected+history
     history=history[:1500]
     with gzip.open(STATE,"wt",encoding="utf-8",compresslevel=9) as f: json.dump({"_format":2,"records":current},f,separators=(",",":"),ensure_ascii=False)
-    out={"checked_at":now,"source":"Tarkov.dev public JSON feeds","modes":list(MODES),"sources":list(SOURCES),"baseline_ready":True,"last_scan_changes":len(detected),"changes":history}
+    out={"checked_at":now,"latest_scan_time":now if detected else (history[0].get("time",now) if history else now),"source":"Tarkov.dev public JSON feeds","modes":list(MODES),"sources":list(SOURCES),"baseline_ready":True,"last_scan_changes":len(detected),"changes":history}
     FEED.write_text(json.dumps(out,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
     print(f"Published {len(detected)} readable field changes; history contains {len(history)} records.")
 
