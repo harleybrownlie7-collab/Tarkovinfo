@@ -111,7 +111,7 @@ function drawList(){
  $("results").innerHTML='<div class="panel-body"><div class="change-summary" style="font-size:20px;margin-bottom:12px">'+latestFiltered.length+' CHANGE'+(latestFiltered.length===1?'':'S')+' IN LATEST SCAN · '+shown.length+' HISTORICAL MATCH'+(shown.length===1?'':'ES')+'</div>'+ordered.map(([time,items],batchIndex)=>{
   const stamp=Number(time)>0?new Date(Number(time)*1000).toLocaleString("en-GB",{timeZone:"Europe/London",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}):"Detection time unavailable";
   items.sort((a,b)=>Number(b.time||0)-Number(a.time||0)||String(a.name||"").localeCompare(String(b.name||"")));
-  const url="game-change-batch.html?time="+encodeURIComponent(time);
+  const archivedPage=items.find(x=>typeof x.page==="string"&&x.page.trim())?.page; const url=archivedPage?("/"+archivedPage.replace(/^\/+/, "")):"/game-change-batch.html?time="+encodeURIComponent(time);
   return '<a class="batch-link" href="'+url+'"><section class="batch"><div class="batch-head"><strong>DETECTION BATCH</strong><span>'+items.length+' change'+(items.length===1?"":"s")+' · '+esc(stamp)+' UK</span></div><div class="batch-body"><div class="batch-preview">All detected changes across every game-data category and mode</div><div class="batch-open">OPEN FULL BATCH REPORT ↗</div></div></section></a>';
  }).join("")+'</div>';
 }async function refresh(){
