@@ -103,6 +103,37 @@ TRADER_NAMES={"54cb50c76803fa8b248b4571":"Prapor","54cb57776803fa99248b456e":"Th
 BOSS_NAMES={"bossBully":"Reshala","bossKilla":"Killa","bossGluhar":"Glukhar","bossSanitar":"Sanitar","bossTagilla":"Tagilla","bossKojaniy":"Shturman","bossZryachiy":"Zryachiy","bossKnight":"Knight","bossBoar":"Kaban","bossKolontay":"Kolontay","bossPartisan":"Partisan","bossCultistPriest":"Cultist Priest","sectantPriest":"Cultist Priest","sectantWarrior":"Cultist Warrior","followerBully":"Reshala Guard","followerGluharAssault":"Glukhar Guard","followerGluharScout":"Glukhar Scout","followerGluharSecurity":"Glukhar Security","followerSanitar":"Sanitar Guard","followerTagilla":"Tagilla","followerZryachiy":"Zryachiy Guard","followerBigPipe":"Big Pipe","followerBirdEye":"Birdeye","followerKnight":"Knight","followerKolontayAssault":"Kolontay Guard","followerKolontaySecurity":"Kolontay Security","pmcBot":"PMC","assault":"Scav"}
 MAP_NAMES={"56f40101d2720b2a4d8b45d6":"Customs","55f2d3fd4bdc2d5f408b4567":"Factory","59fc81d786f774390775787e":"Factory (Night)","5704e3c2d2720bac5b8b4567":"Woods","5704e4dad2720bb55b8b4567":"Lighthouse","5704e554d2720bac5b8b456e":"Shoreline","5704e5fad2720bc05b8b4567":"Reserve","5714dbc024597771384a510d":"Interchange","5714dc692459777137212e12":"Streets of Tarkov","5b0fc42d86f7744a585f9105":"The Lab","653e6760052c01c1c805532f":"Ground Zero","65b8d6f5cdde2479cb2a3125":"Ground Zero 21+","65cc8f81a9aac3e77d0cfd3e":"Icebreaker","6733700029c367a3d40b02af":"The Labyrinth","69af492a4819ea4ba10a69c5":"Terminal"}
 
+def barter_context(key,obj,translations=None):
+    translations=translations or {}
+    def walk(value,depth=0):
+        if depth>5: return []
+        if isinstance(value,dict):
+            out=[]
+            for k,v in value.items():
+                if isinstance(v,str) and v.strip(): out.append((str(k).lower(),v.strip()))
+                elif isinstance(v,(dict,list)): out.extend(walk(v,depth+1))
+            return out
+        if isinstance(value,list):
+            out=[]
+            for v in value: out.extend(walk(v,depth+1))
+            return out
+        return []
+    pairs=walk(obj); items=[]; traders=[]
+    for k,v in pairs:
+        if k in {'name','shortname','basename','itemname','rewardname','requireditemname'}:
+            name=translations.get(v,v)
+            if name.lower() not in {'name','unknown','none'} and name not in items: items.append(name)
+        if k in {'itemid','rewardid','templateid'}:
+            name=translations.get(v+' Name') or translations.get(v)
+            if name and name.lower() not in {'name','unknown','none'} and name not in items: items.append(name)
+        if k in {'traderid','trader_id'}:
+            name=TRADER_NAMES.get(v,v)
+            if name not in traders: traders.append(name)
+        if k=='tradername' and v not in traders: traders.append(v)
+    if not items:
+        name=translations.get(str(key)+' Name') or translations.get(str(key))
+        if name and name.lower() not in {'name','unknown','none'}: items.append(name)
+    return {'items':items[:8],'traders':traders[:4]}
 def display_name(source,key,obj,translations=None):
     key_text=str(key).strip()
     # Map and quest feeds are translation dictionaries keyed by "<id> Name".
@@ -118,6 +149,10 @@ def display_name(source,key,obj,translations=None):
         translated=(translations or {}).get(key_text)
         if translated and str(translated).strip().lower() not in {"name","unknown","null","none"}:
             return str(translated)
+    if source=="barters":
+        context=barter_context(key_text,obj,translations)
+        if context["items"] and context["traders"]: return " / ".join(context["items"][:3])+" — "+", ".join(context["traders"])
+        if context["items"]: return " / ".join(context["items"][:3])+" barter"
     if isinstance(obj,dict):
         for field in ("name","Name","shortName","ShortName","nickname","mapName","title"):
             value=obj.get(field)
@@ -248,6 +283,15 @@ def main():
                         fields=[x for x in fields if x[0].split(".")[-1].replace("_","").replace("-","").lower() not in IGNORED_FIELDS]
                     for path,before,after,kind in fields:
                         event={"time":now,"mode":mode,"source":source,"kind":"MODIFIED" if kind=="modified" else kind.upper(),"name":name,"field":title(path),"summary":summarise_field(path,before,after,kind),"before":nice(before),"after":nice(after),"details":exact_diff(before,after,path) if isinstance(before,(list,dict)) and isinstance(after,(list,dict)) else [],"detail_text":""}
+                        if source=="barters":
+                            context=barter_context(key,obj,translations)
+                            if context["items"]: event["items"]=context["items"]
+                            if context["traders"]: event["traders"]=context["traders"]
+                            if context["items"] or context["traders"]:
+                                labels=[]
+                                if context["items"]: labels.append("Items: "+", ".join(context["items"][:4]))
+                                if context["traders"]: labels.append("Trader: "+", ".join(context["traders"][:3]))
+                                event["summary"]="; ".join(labels)+" — "+event["summary"]
                         if source=="maps" and path.startswith("bosses"):
                             match=re.match(r"bosses\[index:(\d+)\]",path)
                             boss_record=(obj.get("bosses",[])[int(match.group(1))] if match and isinstance(obj.get("bosses"),list) and int(match.group(1))<len(obj["bosses"]) else None)
