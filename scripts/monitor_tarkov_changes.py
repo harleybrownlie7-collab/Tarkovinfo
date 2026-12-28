@@ -223,6 +223,8 @@ def main():
     for mode in MODES:
         current[mode]={}
         for source in SOURCES:
+            if source=="season" and mode!="pvp-season":
+                continue
             payload=get_json(API+mode+"/"+source)
             indexed=normalise(payload,source)
             current[mode][source]=indexed
