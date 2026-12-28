@@ -88,9 +88,12 @@
   // Mobile starts collapsed on every page; desktop remains expanded.
   const mobileViewport = window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
   const KEY = mobileViewport ? 'tarkovinfo-navigation-collapsed-mobile' : 'tarkovinfo-navigation-collapsed-desktop';
+  // Restore the user's last choice on both mobile and desktop. A first-time
+  // mobile visit defaults to collapsed; later page loads reuse the saved state.
   let collapsed = mobileViewport;
   try {
-    if (!mobileViewport) collapsed = localStorage.getItem(KEY) === '1';
+    const savedState = localStorage.getItem(KEY);
+    if (savedState !== null) collapsed = savedState === '1';
   } catch (_) {}
 
   let toggle = nav.querySelector('.nav-toggle');
@@ -136,11 +139,10 @@
   // Restore the tracked state, not links.hidden (CSS can force display:none
   // independently of the native hidden attribute).
   window.addEventListener('pageshow', () => {
-    if (mobileViewport) applyMenuState(true);
-    else applyMenuState(collapsed);
+    applyMenuState(collapsed);
   });
 
-  applyMenuState(mobileViewport ? true : collapsed);
+  applyMenuState(collapsed);
 
   // Reuse the install control already present in the shared header.
   let install = nav.querySelector('.install-app-nav');
