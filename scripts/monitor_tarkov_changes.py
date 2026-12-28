@@ -134,6 +134,25 @@ def barter_context(key,obj,translations=None):
         name=translations.get(str(key)+' Name') or translations.get(str(key))
         if name and name.lower() not in {'name','unknown','none'}: items.append(name)
     return {'items':items[:8],'traders':traders[:4]}
+def object_context(source,key,obj,translations=None):
+    translations=translations or {}; context={"sourceKey":str(key)}
+    if isinstance(obj,dict):
+        for field in ("id","uid","shortName","baseName","name","Name","title","nickname","traderId","traderName","stationName","craftName","bossName","mob"):
+            value=obj.get(field)
+            if value not in (None,"",[],{}): context[field]=value
+        for field in ("item","reward","output","producedItem"):
+            value=obj.get(field)
+            if isinstance(value,dict):
+                for sub in ("name","shortName","id","templateId"):
+                    if value.get(sub) not in (None,""): context[field+sub.title()]=value[sub]
+        for field in ("requiredItems","inputs","ingredients","items","requirements"):
+            value=obj.get(field)
+            if isinstance(value,list):
+                context[field]=[{k:e[k] for k in ("name","shortName","id","templateId","count","quantity") if e.get(k) not in (None,"")} for e in value[:20] if isinstance(e,dict)]
+    translated=translations.get(str(key)+" Name") or translations.get(str(key))
+    if translated and str(translated).strip().lower() not in {"name","unknown","none","null"}: context["translatedName"]=str(translated)
+    return context
+
 def display_name(source,key,obj,translations=None):
     key_text=str(key).strip()
     # Map and quest feeds are translation dictionaries keyed by "<id> Name".
@@ -154,12 +173,13 @@ def display_name(source,key,obj,translations=None):
         if context["items"] and context["traders"]: return " / ".join(context["items"][:3])+" — "+", ".join(context["traders"])
         if context["items"]: return " / ".join(context["items"][:3])+" barter"
     if isinstance(obj,dict):
-        for field in ("name","Name","shortName","ShortName","nickname","mapName","title"):
+        for field in ("name","Name","shortName","ShortName","nickname","mapName","title","stationName","craftName","bossName"):
             value=obj.get(field)
             if value and str(value).strip().lower() not in {"name","nickname","unknown","null","none"}:
-                if translations and isinstance(value,str) and value in translations:
-                    return str(translations[value])
+                if translations and isinstance(value,str) and value in translations: return str(translations[value])
                 return str(value)
+    translated=(translations or {}).get(key_text+" Name") or (translations or {}).get(key_text)
+    if translated and str(translated).strip().lower() not in {"name","unknown","null","none"}: return str(translated)
     return {"maps":"Map, boss and spawn data change","tasks":"Quest, achievement and prestige data change","items":"Item, ammunition and equipment data change","traders":"Trader data change","barters":"Trader barter data change","crafts":"Hideout craft data change","hideout":"Hideout station data change","season":"Season data change"}.get(source,"Game data change")
 
 def changed_fields(before,after,prefix=""):
@@ -270,6 +290,8 @@ def main():
                 name=display_name(source,key,obj,translations)
                 if key not in old:
                     event={"time":now,"mode":mode,"source":source,"kind":"ADDED","name":name,"summary":f"New {source[:-1] if source.endswith('s') else source} record added.","field":"New record"}
+                    event["object"]=object_context(source,key,obj,translations)
+                    if event["object"].get("translatedName"): event["name"]=event["object"]["translatedName"]
                     if source=="items" and isinstance(obj,dict):
                         # Keep useful display metadata with the event so the site can show real item cards.
                         for field in ("id","shortName","baseName","iconLink","imageLink","image512pxLink","gridImageLink","types","weight","width","height","wikiLink"):
@@ -283,6 +305,8 @@ def main():
                         fields=[x for x in fields if x[0].split(".")[-1].replace("_","").replace("-","").lower() not in IGNORED_FIELDS]
                     for path,before,after,kind in fields:
                         event={"time":now,"mode":mode,"source":source,"kind":"MODIFIED" if kind=="modified" else kind.upper(),"name":name,"field":title(path),"summary":summarise_field(path,before,after,kind),"before":nice(before),"after":nice(after),"details":exact_diff(before,after,path) if isinstance(before,(list,dict)) and isinstance(after,(list,dict)) else [],"detail_text":""}
+                        event["object"]=object_context(source,key,obj,translations)
+                        if event["object"].get("translatedName"): event["name"]=event["object"]["translatedName"]
                         if source=="barters":
                             context=barter_context(key,obj,translations)
                             if context["items"]: event["items"]=context["items"]
