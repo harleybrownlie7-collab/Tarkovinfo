@@ -8,12 +8,12 @@ const params=new URLSearchParams(location.search),scanTime=params.get("time"),sc
 const $=id=>document.getElementById(id);
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function labelMode(m){return ({pve:"PvE",regular:"PvP","pvp-season":"PvP Season",local:"Local PC"})[m]||m||"Unknown"}
-function labelSource(s){return ({maps:"Maps & bosses",tasks:"Quests",items:"Items & equipment",traders:"Traders","local-files":"Local game files"})[s]||s||"Game data"}
+function labelSource(s){return ({maps:"Maps, bosses & spawn data",tasks:"Quests, achievements & prestige",items:"Items, ammunition & equipment",traders:"Traders",barters:"Barters",crafts:"Hideout crafts",hideout:"Hideout stations",season:"Season data","local-files":"Local game files"})[s]||s||"Game data"}
 function cleanName(x){
  let n=String(x.name||"").trim().replace(/\s+Name$/i,"").trim();
  const maps={"56f40101d2720b2a4d8b45d6":"Customs","55f2d3fd4bdc2d5f408b4567":"Factory","59fc81d786f774390775787e":"Factory (Night)","65b8d6f5cdde2479cb2a3125":"Ground Zero 21+","65cc8f81a9aac3e77d0cfd3e":"Icebreaker","69af492a4819ea4ba10a69c5":"Terminal","5704e3c2d2720bac5b8b4567":"Woods","5704e4dad2720bb55b8b4567":"Lighthouse","5704e554d2720bac5b8b456e":"Shoreline","5704e5fad2720bc05b8b4567":"Reserve","5714dbc024597771384a510d":"Interchange","5714dc692459777137212e12":"Streets of Tarkov","5b0fc42d86f7744a585f9105":"The Lab","653e6760052c01c1c805532f":"Ground Zero","6733700029c367a3d40b02af":"The Labyrinth"};
  if(maps[n])return maps[n];
- if(/^[a-f0-9]{20,}$/i.test(n)||!n||/^(name|unknown|null|undefined)$/i.test(n))return ({maps:"Map data change",tasks:"Quest data change",items:"Item data change",traders:"Trader data change"}[x.source]||"Game data change");
+ if(/^[a-f0-9]{20,}$/i.test(n)||!n||/^(name|unknown|null|undefined)$/i.test(n))return ({maps:"Map, boss and spawn data change",tasks:"Quest, achievement and prestige data change",items:"Item, ammunition and equipment data change",traders:"Trader data change",barters:"Trader barter data change",crafts:"Hideout craft data change",hideout:"Hideout station data change",season:"Season data change"}[x.source]||"Game data change");
  return n;
 }
 function humanDataLabel(value){
