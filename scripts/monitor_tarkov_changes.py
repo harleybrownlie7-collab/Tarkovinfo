@@ -30,10 +30,10 @@ def nice(value):
 
 def detail_value(value):
     if isinstance(value,dict):
-        for k in ("name","Name","shortName","short_name","nickname","bossName","boss_name","bossTypeName","boss","Boss","type","Type","zone","Zone","normalizedName"):
+        for k in ("name","Name","shortName","short_name","nickname","bossName","boss_name","bossTypeName","boss","Boss","mob","type","Type","zone","Zone","normalizedName"):
             v=value.get(k)
             if v not in (None,"","Name") and not isinstance(v,(dict,list)):
-                return str(v)
+                return BOSS_NAMES.get(str(v),str(v))
         raw_id=value.get("id") or value.get("Id")
         if raw_id:
             raw_id=str(raw_id)
@@ -61,7 +61,7 @@ def exact_diff(before,after,path="",limit=50000):
         elif isinstance(old,list) and isinstance(new,list):
             def ident(item,index):
                 if isinstance(item,dict):
-                    for key in ("id","uid","name","shortName","bossName","boss_name","bossTypeName","bossType","bossTypeId","bossId","boss","type","zone","position"):
+                    for key in ("id","uid","name","shortName","bossName","boss_name","bossTypeName","bossType","bossTypeId","bossId","boss","mob","type","zone","position"):
                         if item.get(key) not in (None,""): return key+":"+canonical(item[key])
                 return "index:"+str(index)
             oi={ident(v,i):v for i,v in enumerate(old)}; ni={ident(v,i):v for i,v in enumerate(new)}
@@ -100,6 +100,7 @@ def normalise(payload, source):
     return {str(k):v for k,v in obj.items()}
 
 TRADER_NAMES={"54cb50c76803fa8b248b4571":"Prapor","54cb57776803fa99248b456e":"Therapist","579dc571d53a0658a154fbec":"Fence","58330581ace78e27b8b10cee":"Skier","5935c25fb3acc3127c3d8cd9":"Peacekeeper","5a7c2eca46aef81a7ca2145d":"Mechanic","5ac3b934156ae10c4430e83c":"Ragman","5c0647fdd443bc2504c2d371":"Jaeger"}
+BOSS_NAMES={"bossBully":"Reshala","bossKilla":"Killa","bossGluhar":"Glukhar","bossSanitar":"Sanitar","bossTagilla":"Tagilla","bossKojaniy":"Shturman","bossZryachiy":"Zryachiy","bossKnight":"Knight","bossBoar":"Kaban","bossKolontay":"Kolontay","bossPartisan":"Partisan","bossCultistPriest":"Cultist Priest","sectantPriest":"Cultist Priest","sectantWarrior":"Cultist Warrior","followerBully":"Reshala Guard","followerGluharAssault":"Glukhar Guard","followerGluharScout":"Glukhar Scout","followerGluharSecurity":"Glukhar Security","followerSanitar":"Sanitar Guard","followerTagilla":"Tagilla","followerZryachiy":"Zryachiy Guard","followerBigPipe":"Big Pipe","followerBirdEye":"Birdeye","followerKnight":"Knight","followerKolontayAssault":"Kolontay Guard","followerKolontaySecurity":"Kolontay Security","pmcBot":"PMC","assault":"Scav"}
 MAP_NAMES={"56f40101d2720b2a4d8b45d6":"Customs","55f2d3fd4bdc2d5f408b4567":"Factory","59fc81d786f774390775787e":"Factory (Night)","5704e3c2d2720bac5b8b4567":"Woods","5704e4dad2720bb55b8b4567":"Lighthouse","5704e554d2720bac5b8b456e":"Shoreline","5704e5fad2720bc05b8b4567":"Reserve","5714dbc024597771384a510d":"Interchange","5714dc692459777137212e12":"Streets of Tarkov","5b0fc42d86f7744a585f9105":"The Lab","653e6760052c01c1c805532f":"Ground Zero","65b8d6f5cdde2479cb2a3125":"Ground Zero 21+","65cc8f81a9aac3e77d0cfd3e":"Icebreaker","6733700029c367a3d40b02af":"The Labyrinth","69af492a4819ea4ba10a69c5":"Terminal"}
 
 def display_name(source,key,obj,translations=None):
@@ -247,6 +248,17 @@ def main():
                         fields=[x for x in fields if x[0].split(".")[-1].replace("_","").replace("-","").lower() not in IGNORED_FIELDS]
                     for path,before,after,kind in fields:
                         event={"time":now,"mode":mode,"source":source,"kind":"MODIFIED" if kind=="modified" else kind.upper(),"name":name,"field":title(path),"summary":summarise_field(path,before,after,kind),"before":nice(before),"after":nice(after),"details":exact_diff(before,after,path) if isinstance(before,(list,dict)) and isinstance(after,(list,dict)) else [],"detail_text":""}
+                        if source=="maps" and path.startswith("bosses"):
+                            match=re.match(r"bosses\[index:(\d+)\]",path)
+                            boss_record=(obj.get("bosses",[])[int(match.group(1))] if match and isinstance(obj.get("bosses"),list) and int(match.group(1))<len(obj["bosses"]) else None)
+                            if not isinstance(boss_record,dict) and isinstance(old[key].get("bosses"),list) and match and int(match.group(1))<len(old[key]["bosses"]): boss_record=old[key]["bosses"][int(match.group(1))]
+                            if isinstance(boss_record,dict):
+                                raw_boss=boss_record.get("mob") or boss_record.get("bossName") or boss_record.get("boss") or ""
+                                boss_label=BOSS_NAMES.get(str(raw_boss),str(raw_boss) if raw_boss else "Boss record")
+                                event["subject"]=boss_label
+                                event["summary"]=f"{boss_label}: {summarise_field(path,before,after,kind)}"
+                                for detail in event["details"]:
+                                    detail["subject"]=boss_label
                         if source=="items" and isinstance(obj,dict):
                             for image_field in ("id","shortName","baseName","iconLink","imageLink","image512pxLink","gridImageLink","types","weight","width","height","wikiLink"):
                                 value=obj.get(image_field)
