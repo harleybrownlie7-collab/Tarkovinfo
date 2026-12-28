@@ -89,7 +89,7 @@ function cleanDetectedName(x){
 function drawList(){
  const changes=uniqueChanges(feedData.changes||[]).sort((a,b)=>Number(b.time||0)-Number(a.time||0));
  const mode=$("filter-mode").value,source=$("filter-source").value;
- const latestTime=Number(feedData.latest_scan_time||0);
+ const latestTime=Number(feedData.latest_scan_time||changes[0]?.time||0);
  const latest=changes.filter(x=>Number(x.time||0)===latestTime);
  const latestFiltered=latest.filter(x=>(mode==="all"||x.mode===mode)&&(source==="all"||x.source===source));
  $("total").textContent=latestFiltered.length;
