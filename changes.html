@@ -116,7 +116,7 @@ function drawList(){
  }).join("")+'</div>';
 }async function refresh(){
  try{
-  const response=await fetch(FEED+"?v="+Date.now(),{cache:"no-store"});
+  const response=await fetch(FEED+"?v="+Date.now(),{cache:"reload",headers:{"Cache-Control":"no-cache","Pragma":"no-cache"}});
   if(!response.ok)throw new Error("Change feed returned HTTP "+response.status);
   const data=await response.json();
   if(!data||!Array.isArray(data.changes))throw new Error("Change feed format is invalid");
