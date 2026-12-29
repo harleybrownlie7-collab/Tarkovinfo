@@ -6,7 +6,7 @@ on:
       - "scripts/update_tarkov_status.py"
       - ".github/workflows/refresh-tarkov-status.yml"
   schedule:
-    - cron: "0 */12 * * *"
+    - cron: "0 * * * *"
   workflow_dispatch:
 
 permissions:
