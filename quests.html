@@ -182,7 +182,6 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
 "use strict";
 (function(){
  const API_ROOT="https://json.tarkov.dev/";
- const STORAGE_KEY="tarkovIntelQuestCompletions.v3";
  const el=id=>document.getElementById(id);
  const safe=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
  const asList=value=>Array.isArray(value)?value:(value&&typeof value==="object"?Object.values(value):[]);
