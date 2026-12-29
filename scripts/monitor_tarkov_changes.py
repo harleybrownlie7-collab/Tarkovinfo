@@ -369,7 +369,7 @@ def main():
                                   or trader_record.get("shortName"))
                     if (trader_label and
                         not re.fullmatch(r"[a-f0-9]{20,}",str(trader_label),re.I) and
-                        not re.search(r"\\s+Nickname$",str(trader_label),re.I)):
+                        not re.search(r"\s+Nickname$",str(trader_label),re.I)):
                         TRADER_NAMES[trader_id]=str(trader_label)
             old=previous.get(mode,{}).get(source)
             if old is None: continue
