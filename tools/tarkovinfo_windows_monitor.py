@@ -17,7 +17,7 @@ MAX_DIFF_LINES = 240
 MAX_DIFF_CHARS = 18000
 TEXT_SUFFIXES = {".json", ".txt", ".ini", ".xml", ".yaml", ".yml", ".cfg"}
 SKIP_DIRS = {"logs", "crashdumps", "screenshots", "cache", "temp", ".git"}
-SKIP_SUFFIXES = {".log", ".tmp", ".dmp"}
+SKIP_SUFFIXES = {".log", ".tmp", ".dmp", ".assets", ".bundle", ".dll", ".exe", ".dat", ".resource"}
 # Browser/CEF diagnostics are runtime noise, not Tarkov content changes.
 SKIP_NAMES = {"log-chromium.txt"}
 
