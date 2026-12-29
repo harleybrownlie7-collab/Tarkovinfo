@@ -300,7 +300,7 @@ main{max-width:1100px;margin:0 auto;padding:42px 22px 80px}.hero{margin-bottom:2
       card.append(link);target.append(card);
     });
     const stamp=document.createElement("p");stamp.className="feed-status";
-    if(feed.updated_at){const d=new Date(feed.updated_at);stamp.textContent="Last successful refresh: "+(Number.isNaN(d.getTime())?feed.updated_at:d.toLocaleString());target.append(stamp);}
+    if(feed.updated_at){const d=new Date(feed.updated_at),age=Date.now()-d.getTime(),label=Number.isNaN(d.getTime())?feed.updated_at:d.toLocaleString();stamp.textContent=age>3600000?"Saved posts · last successful refresh: "+label+" · feed is over 1 hour old":"Last successful refresh: "+label;if(age>3600000)stamp.style.color="#d7a947";target.append(stamp);}
   }catch(error){
     target.replaceChildren();
     const message=document.createElement("p");message.className="feed-status";
@@ -329,7 +329,7 @@ main{max-width:1100px;margin:0 auto;padding:42px 22px 80px}.hero{margin-bottom:2
       if(post.published){const time=document.createElement("time"),d=new Date(post.published);time.textContent=Number.isNaN(d.getTime())?post.published:d.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});card.prepend(time)}
       const link=document.createElement("a");link.href=post.url||"https://x.com/nikgeneburn";link.target="_blank";link.rel="noopener noreferrer";link.textContent="VIEW POST ON X ↗";card.append(link);target.append(card);
     });
-    if(feed.updated_at){const stamp=document.createElement("p");stamp.className="feed-status";const d=new Date(feed.updated_at);stamp.textContent="Last successful refresh: "+(Number.isNaN(d.getTime())?feed.updated_at:d.toLocaleString());target.append(stamp)}
+    if(feed.updated_at){const stamp=document.createElement("p");stamp.className="feed-status";const d=new Date(feed.updated_at),age=Date.now()-d.getTime(),label=Number.isNaN(d.getTime())?feed.updated_at:d.toLocaleString();stamp.textContent=age>3600000?"Saved posts · last successful refresh: "+label+" · feed is over 1 hour old":"Last successful refresh: "+label;if(age>3600000)stamp.style.color="#d7a947";target.append(stamp)}
   }catch(error){target.replaceChildren();const message=document.createElement("p");message.className="feed-status";message.textContent="Nikita's cached posts are not available yet. The scheduled feed updater must complete one successful refresh.";const link=document.createElement("a");link.href="https://x.com/nikgeneburn";link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open @nikgeneburn on X ↗";target.append(message,link)}
 })();
 </script>
