@@ -95,8 +95,8 @@ def fetch_rss_posts(account):
                 break
         if posts:
             print(f"Loaded @{account} posts from {url}")
-            return posts
-    return []
+            return posts, url
+    return [], ""
 
 def fetch_posts(account):
     """Try the full timeline, then the media timeline, then RSS."""
@@ -143,8 +143,7 @@ def fetch_posts(account):
         except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
             print(f"WARNING: FxTwitter request failed for @{account} from {api_url}: {exc}; trying next source.")
 
-    rss_posts = fetch_rss_posts(account)
-    return rss_posts, (RSS_TEMPLATE.format(account) if rss_posts else "")
+    return fetch_rss_posts(account)
 
 def main():
     for account, output in ACCOUNTS.items():
