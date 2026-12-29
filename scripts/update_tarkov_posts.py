@@ -6,6 +6,7 @@ import xml.etree.ElementTree as ET
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 ACCOUNTS = {
@@ -74,10 +75,14 @@ def fetch_rss_posts(account):
             description = (item.findtext("description") or "").strip()
             text = re.sub(r"<[^>]+>", " ", description or title)
             text = re.sub(r"\s+", " ", text).strip()
+            text = re.sub(r"https?://nitter\.gq/t\.co/", "https://t.co/", text, flags=re.I)
             match = re.search(r"/status/(\d+)", link)
             if not match or not text:
                 continue
             image = ""
+            image_match = re.search(r'<img\\b[^>]*src=["\\']([^"\\']+)', description, re.I)
+            if image_match:
+                image = image_match.group(1)
             for node in item.iter():
                 if node.tag.rsplit("}", 1)[-1] in ("thumbnail", "content", "enclosure"):
                     candidate = node.attrib.get("url") or node.attrib.get("href") or ""
@@ -91,11 +96,19 @@ def fetch_rss_posts(account):
                 "image": image,
                 "video": "",
             })
-            if len(posts) == 5:
-                break
         if posts:
+            def published_epoch(post):
+                value = post.get("published") or ""
+                try:
+                    return parsedate_to_datetime(value).timestamp()
+                except (TypeError, ValueError, OverflowError):
+                    try:
+                        return datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()
+                    except (TypeError, ValueError, OverflowError):
+                        return 0
+            posts.sort(key=published_epoch, reverse=True)
             print(f"Loaded @{account} posts from {url}")
-            return posts, url
+            return posts[:5], url
     return [], ""
 
 def fetch_timeline(account, template):
