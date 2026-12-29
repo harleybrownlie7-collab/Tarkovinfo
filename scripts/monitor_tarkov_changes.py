@@ -134,7 +134,9 @@ def barter_context(key,obj,translations=None):
                 if isinstance(v,(dict,list)):
                     walk(v,path+(key_name,),depth+1)
                 elif isinstance(v,str) and v.strip():
-                    if key_name in {"name","shortname","basename","itemname","rewardname","requireditemname"} and (item_context or key_name!="name"):
+                    if key_name=="name" and trader_context:
+                        add_trader(v)
+                    elif key_name in {"name","shortname","basename","itemname","rewardname","requireditemname"} and (item_context or key_name!="name"):
                         add_item(v)
                     elif key_name in {"itemid","rewardid","templateid","item_id"}:
                         add_item(v)
