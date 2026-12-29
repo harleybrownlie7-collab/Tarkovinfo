@@ -345,7 +345,8 @@ function bossRecordsForMap(map){return listValues(map.bosses??map.bossSpawns??ma
 function getBossName(spawn){
  const boss=spawn.boss||spawn.mobInfo||spawn.mob||spawn;
  const id=typeof boss==="string"?boss:(boss.id||boss.normalizedName||spawn.mob||spawn.id);
- return (typeof boss==="object"?boss.name:null)||spawn.name||live.mobs[id]?.name||(typeof boss==="object"?boss.normalizedName:null)||spawn.normalizedName||spawn.BossName||spawn.bossName||id||"Unknown";
+ const knownBossNames={bossPovodyr:"Povodyr",povodyr:"Povodyr",followerPovodyr:"Povodyr Follower","povodyr-follower":"Povodyr Follower"};
+ return (typeof boss==="object"?boss.name:null)||spawn.name||live.mobs[id]?.name||knownBossNames[id]||(typeof boss==="object"?knownBossNames[boss.normalizedName]||boss.normalizedName:null)||knownBossNames[spawn.normalizedName]||spawn.normalizedName||spawn.BossName||spawn.bossName||id||"Unknown";
 }
 function getZones(spawn){
  const places=listValues(spawn.spawnLocations||spawn.locations||[]);
