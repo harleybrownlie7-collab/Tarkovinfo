@@ -6,6 +6,7 @@ import re
 import urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
+from datetime import datetime, timezone
 
 API = "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=3932890&count=100&maxlength=0"
 PAGE = Path("patch-notes.html")
@@ -72,7 +73,7 @@ current_block, right = rest.split(END, 1)
 # Existing cards are retained as a fallback when Steam temporarily omits a release.
 merged = {}
 for card in re.findall(r'<article class="patch">.*?</article>', current_block, flags=re.S):
-    heading = re.search(r"<h2>.*?Patch\s+(\d+(?:\.\d+)+).*?</h2>", card, flags=re.I | re.S)
+    heading = re.search(r"<h2>.*?(?:Patch|Update)\s+(\d+(?:\.\d+)+).*?</h2>", card, flags=re.I | re.S)
     if heading:
         version = heading.group(1)
         merged[version] = card
@@ -84,7 +85,7 @@ with urllib.request.urlopen(request, timeout=45) as response:
 found = {}
 for item in payload.get("appnews", {}).get("newsitems", []):
     title = (item.get("title") or "").strip()
-    match = re.search(r"\bPatch\s+(\d+(?:\.\d+)+)\b", title, re.I)
+    match = re.search(r"\b(?:Patch|Update)\s+(\d+(?:\.\d+)+)\b", title, re.I)
     if not match:
         continue
     version = match.group(1)
@@ -105,9 +106,11 @@ for item in payload.get("appnews", {}).get("newsitems", []):
     body = parser.result()
     if not body:
         continue
+    published = int(item.get("date") or 0)
+    date_label = datetime.fromtimestamp(published, timezone.utc).strftime("%d %B %Y") if published > 0 else "Date unavailable"
     card = (
         '<article class="patch"><div class="patch-head"><h2>' + esc(title) +
-        '</h2><span class="date">' + esc(item.get("date", "")) +
+        '</h2><span class="date">' + esc(date_label) +
         '</span></div><div class="patch-scroll" tabindex="0" aria-label="Scrollable full patch notes">' +
         '<div class="patch-body">' + body +
         '</div></div><div class="patch-foot"><a class="source" href="' + esc(item.get("url") or "") +
