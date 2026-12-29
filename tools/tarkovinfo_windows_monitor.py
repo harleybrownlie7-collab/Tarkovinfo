@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Read-only Tarkov install monitor. Publishes file metadata and safe text diffs."""
-import base64, difflib, hashlib, json, os, time, urllib.error, urllib.request
+import base64, difflib, hashlib, json, os, re, time, urllib.error, urllib.request
 from pathlib import Path
 
 API = "https://api.github.com"
@@ -23,7 +23,9 @@ SKIP_NAMES = {"log-chromium.txt"}
 
 def is_ignored_file(name):
     parts = Path(str(name)).parts
-    return (Path(str(name)).name.lower() in SKIP_NAMES or
+    # Numbered Unity level bundles are opaque scene assets, not readable gameplay updates.
+    unity_level = any(re.fullmatch(r'level\d+', Path(part).stem, re.I) for part in parts)
+    return (Path(str(name)).name.lower() in SKIP_NAMES or unity_level or
             any(part.lower() in SKIP_DIRS for part in parts[:-1]) or
             Path(str(name)).suffix.lower() in SKIP_SUFFIXES)
 
