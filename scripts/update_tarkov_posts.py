@@ -144,10 +144,18 @@ def fetch_timeline(account, template):
                     "image": first_image(status),
                     "video": first_video(status),
                 })
-                if len(posts) == 5:
-                    break
             if posts:
-                return posts, api_url
+                def published_epoch(post):
+                    value = post.get("published") or ""
+                    try:
+                        return parsedate_to_datetime(value).timestamp()
+                    except (TypeError, ValueError, OverflowError):
+                        try:
+                            return datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()
+                        except (TypeError, ValueError, OverflowError):
+                            return 0
+                posts.sort(key=published_epoch, reverse=True)
+                return posts[:5], api_url
         print(f"WARNING: FxTwitter returned no usable posts for @{account} from {api_url}.")
     except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
         print(f"WARNING: FxTwitter request failed for @{account} from {api_url}: {exc}")
