@@ -388,6 +388,13 @@ def main():
                     detected.append(event)
                 else:
                     fields=changed_fields(old[key],obj)
+                    # Ignore mass-empty map arrays caused by incomplete source responses.
+                    if source=="maps":
+                        fields=[field for field in fields if not (
+                            isinstance(field[1],list) and len(field[1])>=10 and
+                            isinstance(field[2],list) and len(field[2])==0 and
+                            any(token in field[0].lower() for token in ("loot","loose","container","spawn"))
+                        )]
                     if source=="items":
                         fields=[x for x in fields if x[0].split(".")[-1].replace("_","").replace("-","").lower() not in IGNORED_FIELDS]
                     for path,before,after,kind in fields:
