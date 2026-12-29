@@ -120,7 +120,7 @@ def barter_context(key,obj,translations=None):
     def add_trader(raw):
         if raw in (None,""): return
         raw=str(raw).strip()
-        name=TRADER_NAMES.get(raw) or translations.get(raw) or raw
+        name=TRADER_NAMES.get(raw) or translations.get(raw) or translations.get(raw+" Name") or raw
         if name.lower() not in {"name","unknown","none","null"} and name not in traders:
             traders.append(name)
     def walk(value,path=(),depth=0):
@@ -319,6 +319,16 @@ def main():
             payload=get_json(API+mode+"/"+source)
             indexed=normalise(payload,source)
             current[mode][source]=indexed
+            if source=="traders":
+                # Build a complete ID-to-display-name map from the live trader catalogue,
+                # including seasonal and newly introduced traders.
+                for trader_key,trader_record in indexed.items():
+                    if not isinstance(trader_record,dict): continue
+                    trader_id=str(trader_record.get("id") or trader_key)
+                    trader_label=(trader_record.get("name") or trader_record.get("nickname")
+                                  or trader_record.get("normalizedName") or trader_record.get("shortName"))
+                    if trader_label and not re.fullmatch(r"[a-f0-9]{20,}",str(trader_label),re.I):
+                        TRADER_NAMES[trader_id]=str(trader_label)
             old=previous.get(mode,{}).get(source)
             if old is None: continue
             for key,obj in indexed.items():
@@ -414,6 +424,17 @@ def main():
                 grouped.setdefault(stamp,[]).append(event)
         for stamp,batch in grouped.items():
             create_batch_page(batch,stamp)
+
+    # Never publish anonymous barter noise as if it were a named offer.
+    # Keep records only when the source supplied a resolvable item or trader label.
+    def unresolved_barter(event):
+        if event.get("source")!="barters": return False
+        if event.get("items") or event.get("traders"): return False
+        context=event.get("object") if isinstance(event.get("object"),dict) else {}
+        if context.get("barterItems") or context.get("traderName"): return False
+        return str(event.get("name","")).strip().lower()=="trader barter data change"
+    history=[event for event in history if not unresolved_barter(event)]
+    detected=[event for event in detected if not unresolved_barter(event)]
 
     # A stable fingerprint prevents the same underlying change from being
     # republished with a new timestamp or detail-page URL on later scans.
