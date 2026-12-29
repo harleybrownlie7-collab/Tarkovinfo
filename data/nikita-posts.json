@@ -1,41 +1,41 @@
 {
   "account": "nikgeneburn",
-  "source": "https://api.fxtwitter.com/2/profile/nikgeneburn/statuses?count=20&with_replies=1",
-  "updated_at": "2026-12-29T10:16:25.952574+00:00",
+  "source": "https://nitter.gq/nikgeneburn/rss",
+  "updated_at": "2026-12-29T11:14:40.451269+00:00",
   "posts": [
     {
-      "text": "🫡",
+      "text": "🫡 Escape from Tarkov (@tarkov) We have installed patch 1.4.0.1. Please download it via the launcher. On updated servers, raid time will be reduced to 10 minutes. Matching time may be significantly increased while the update is being installed. UNTAR hostility rules Updated the hostility detection rules for UNTAR forces. Now, any PMC who commits an aggressive act, such as shooting or throwing a grenade, is considered a legitimate target for PMCs for a short period of time. This status also applies to all members of their group. Temporary UNTAR hostility during the check is still active. Without a UNTAR radio, any kill still makes PMCs hostile to UNTAR. End of the Line Increased the amount and variety of loot on the location in all game modes. Other changes in seasonal mode ● Quick reaction force now only attacks PMCs who are hostile to UNTAR or approach within 3 meters; ● Quick reaction force operatives no longer go prone during close-quarters combat; ● Quick reaction force operatives are now less vulnerable when moving toward a trespasser in a restricted area; ● Fixed decals on the doors and trunks of UNTAR vehicles remaining in place when the door is opened; ● Fixed the ability to open a detached door on an UNTAR SUV; ● The bonuses of Kleptomaniac and Fast Crafting are now only displayed in the tooltips of their associated skills; ● Fixed a PMC spawn in the trailer park area on Customs that resulted in an instant raid completion; ● Fixed an issue where Juice Time did not trigger when drinking certain types of juice; ● Fixed an issue where the names of global modifiers blended into the background on the character screen; ● Fixed text color on the seasonal rewards screen. General fixes ● Fixed a freeze while loading into a raid, including after reconnecting; ● Fixed a bug that made it impossible to aim down sights in a raid in some cases; ● Fixed a softlock when reloading a magazine while simultaneously loading a cartridge in the inventory; ● Fixed ballistics calculations after a bullet hits armor; ● Reduced the number of situations where bots incorrectly identified the player's faction in voice lines; ● Fixed missing body fall sound when killing a bot; ● Fixed acoustics in room 305 of the health resort on Shoreline; ● Restored lens reflections on optics; ● The FELIN visor is now displayed correctly through thermal scopes; ● Fixed incorrect arm bending during FAMAS animations on the loading screen; ● Refined the first-person glove material for the \"Veteran\" upper; ● Fixed the head material for the Ponomarev appearance and its clipping with masks; ● Fixed an issue causing an error when starting a craft in the Christmas Tree in some cases; ● Fixed Battle Pass reward icons shrinking during the claim animation. — https://nitter.gq/tarkov/status/2137823298532577627",
       "url": "https://x.com/nikgeneburn/status/2137830336772132933",
-      "published": "Tue Dec 29 08:37:25 +0000 2026",
-      "image": "",
+      "published": "Tue, 29 Dec 2026 08:37:25 GMT",
+      "image": "https://pbs.twimg.com/media/HasSz-CW4AA9crs.jpg",
       "video": ""
     },
     {
-      "text": "Tech Run on Dec 30 for Founders",
+      "text": "Tech Run on Dec 30 for Founders Fragmentary Order (@fragorder) We pushed hard to get the Alpha to you on December 21, but it wasn't enough. The start date is moving to January. First, we need to run a Technical and Infrastructure Test. That's why we're opening the build to Founders on 𝗗𝗲𝗰𝗲𝗺𝗯𝗲𝗿 𝟯𝟬. &gt; 𝗪𝗵𝗮𝘁 𝗶𝘀 𝗶𝘁? A preliminary check of core functionality, including loading and profile saving. It's not the Alpha. Crashes, queues, and disconnects are expected, and progress won't carry over. &gt; 𝗛𝗼𝘄 𝗱𝗼 𝗜 𝗴𝗲𝘁 𝗶𝗻? Who: Founders only When: December 30, two sessions (Asia and US/Europe) Where: COR3 Launcher Watch your email for exact times and instructions. &gt; 𝗪𝗵𝗮𝘁'𝘀 𝗻𝗲𝘅𝘁? We'll go through the data and fix what we find. In the second half of January, Alpha Sessions start for all Prime Batch players, both Founders and Candidates. Thank you for sticking with FragO! See you on the 30th. — https://nitter.gq/fragorder/status/2137611697032434056",
       "url": "https://x.com/nikgeneburn/status/2137613005047370061",
-      "published": "Mon Dec 28 18:13:49 +0000 2026",
-      "image": "",
+      "published": "Mon, 28 Dec 2026 18:13:49 GMT",
+      "image": "https://pbs.twimg.com/media/HapNqsIWIAEU4g5.jpg",
       "video": ""
     },
     {
       "text": "#UNTARControl is live",
       "url": "https://x.com/nikgeneburn/status/2137557130810905054",
-      "published": "Mon Dec 28 14:31:48 +0000 2026",
-      "image": "https://pbs.twimg.com/media/Haog02HXQAE0Xil.jpg?name=orig",
+      "published": "Mon, 28 Dec 2026 14:31:48 GMT",
+      "image": "https://pbs.twimg.com/media/Haog02HXQAE0Xil.jpg",
       "video": ""
     },
     {
-      "text": "#Tarkov current status of player population:\nPvP 10%\nPvE 42%\nPvP season 2 48%",
+      "text": "#Tarkov current status of player population: PvP 10% PvE 42% PvP season 2 48%",
       "url": "https://x.com/nikgeneburn/status/2137453307233026525",
-      "published": "Mon Dec 28 07:39:15 +0000 2026",
+      "published": "Mon, 28 Dec 2026 07:39:15 GMT",
       "image": "",
       "video": ""
     },
     {
       "text": "#UNTARControl",
       "url": "https://x.com/nikgeneburn/status/2137294283958792528",
-      "published": "Sun Dec 27 21:07:20 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HakxzazWcAEPSet.jpg?name=orig",
+      "published": "Sun, 27 Dec 2026 21:07:20 GMT",
+      "image": "https://pbs.twimg.com/media/HakxzazWcAEPSet.jpg",
       "video": ""
     }
   ]
