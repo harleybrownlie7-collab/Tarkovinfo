@@ -1,8 +1,15 @@
 {
   "account": "nikgeneburn",
   "source": "https://api.fxtwitter.com/2/profile/nikgeneburn/statuses?count=20&with_replies=1",
-  "updated_at": "2026-12-29T08:00:33.683379+00:00",
+  "updated_at": "2026-12-29T09:19:52.667639+00:00",
   "posts": [
+    {
+      "text": "🫡",
+      "url": "https://x.com/nikgeneburn/status/2137830336772132933",
+      "published": "Tue Dec 29 08:37:25 +0000 2026",
+      "image": "",
+      "video": ""
+    },
     {
       "text": "Tech Run on Dec 30 for Founders",
       "url": "https://x.com/nikgeneburn/status/2137613005047370061",
@@ -29,13 +36,6 @@
       "url": "https://x.com/nikgeneburn/status/2137294283958792528",
       "published": "Sun Dec 27 21:07:20 +0000 2026",
       "image": "https://pbs.twimg.com/media/HakxzazWcAEPSet.jpg?name=orig",
-      "video": ""
-    },
-    {
-      "text": "Tarkov forever!",
-      "url": "https://x.com/nikgeneburn/status/2137196970699563146",
-      "published": "Sun Dec 27 14:40:39 +0000 2026",
-      "image": "",
       "video": ""
     }
   ]
