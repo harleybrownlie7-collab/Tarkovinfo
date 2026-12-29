@@ -390,10 +390,11 @@ def main():
                     fields=changed_fields(old[key],obj)
                     # Ignore mass-empty map arrays caused by incomplete source responses.
                     if source=="maps":
+                        # Map loot-placement arrays are large static database payloads,
+                        # not player-facing gameplay updates. Never publish these as changes.
                         fields=[field for field in fields if not (
-                            isinstance(field[1],list) and len(field[1])>=10 and
-                            isinstance(field[2],list) and len(field[2])==0 and
-                            any(token in field[0].lower() for token in ("loot","loose","container","spawn"))
+                            "loot" in field[0].replace("_","").replace("-","").lower()
+                            and isinstance(field[1],list) and isinstance(field[2],list)
                         )]
                     if source=="items":
                         fields=[x for x in fields if x[0].split(".")[-1].replace("_","").replace("-","").lower() not in IGNORED_FIELDS]
