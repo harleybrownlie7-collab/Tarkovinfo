@@ -1,41 +1,41 @@
 {
   "account": "clownprincetark",
-  "source": "https://nitter.gq/clownprincetark/rss",
-  "updated_at": "2026-12-29T21:09:21.791541+00:00",
+  "source": "https://api.fxtwitter.com/2/profile/clownprincetark/statuses?count=20&with_replies=1",
+  "updated_at": "2026-12-29T22:01:56.893973+00:00",
   "posts": [
     {
-      "text": "FAMAS in action , the 1050 RPM is very nice #escapefromtarkov Video",
+      "text": "FAMAS in action , the 1050 RPM is very nice \n\n#escapefromtarkov",
       "url": "https://x.com/clownprincetark/status/2137981424951009435",
-      "published": "Tue, 29 Dec 2026 18:37:48 GMT",
+      "published": "Tue Dec 29 18:37:48 +0000 2026",
       "image": "https://pbs.twimg.com/amplify_video_thumb/2137981364146180096/img/HWad83LtC8T8Kure.jpg",
-      "video": ""
+      "video": "https://video.twimg.com/amplify_video/2137981364146180096/vid/avc1/1314x2336/52KRWU5gq142xeb8.mp4?tag=29"
     },
     {
-      "text": "TIP: Therapist figurines are now a lucrative item because of the THICC case bater #escapefromtarkov",
+      "text": "TIP:\n\nTherapist figurines are now a lucrative item because of the THICC case bater \n\n#escapefromtarkov",
       "url": "https://x.com/clownprincetark/status/2137975877095067695",
-      "published": "Tue, 29 Dec 2026 18:15:45 GMT",
-      "image": "https://pbs.twimg.com/media/HaudlC7WUAAp-4c.jpg",
+      "published": "Tue Dec 29 18:15:45 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HaudlC7WUAAp-4c.jpg?name=orig",
       "video": ""
     },
     {
-      "text": "Untar Control patch / Subathon on twitch ! https://t.co/GZp810VrUC",
+      "text": "Untar Control patch  / Subathon on twitch ! https://x.com/i/broadcasts/2POdLgomkpgYdK",
       "url": "https://x.com/clownprincetark/status/2137925284275855496",
-      "published": "Tue, 29 Dec 2026 14:54:43 GMT",
-      "image": "https://pbs.twimg.com/card_img/2137981263810052098/8gPqZGw-?format=jpg&name=800x419",
-      "video": ""
-    },
-    {
-      "text": "Anyone lay in bed and just think up the wackiest ideas to add to Tarkov My next one: Scav gangs ( various ganged scav factions you can align with ) Complete contracts/quests for gangs whilst becoming enemies for others , different gangs operate on certain maps , in raid camps for those gangs much like the UNTAR camps you can visit and trade with , turn in quests or raid and kill if you are an enemy of that faction , dunno maybe something that can spice up the generic same looking scavs we have now , that being said maybe things like this are being explored for scav life , what ideas do you guys have for things in the game ?",
-      "url": "https://x.com/clownprincetark/status/2137761722890866780",
-      "published": "Tue, 29 Dec 2026 04:04:47 GMT",
+      "published": "Tue Dec 29 14:54:43 +0000 2026",
       "image": "",
       "video": ""
     },
     {
       "text": "Nikita spoke about more prestiges coming next year , I wonder what the requirements will be , I hope the increased substantially ( I suspect icebreaker completion / EOTL completion to be a apart of them ) hopefully it's P7 and P8 added next year",
       "url": "https://x.com/clownprincetark/status/2137758089218576854",
-      "published": "Tue, 29 Dec 2026 03:50:20 GMT",
-      "image": "https://pbs.twimg.com/media/HarXpoDX0AAbYgK.jpg",
+      "published": "Tue Dec 29 03:50:20 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HarXpoDX0AAbYgK.jpg?name=orig",
+      "video": ""
+    },
+    {
+      "text": "Hopefully the UNTAR mechanics are fixed by the time they are implemented in PVE , seems the pvpers are not enjoying the mechanics",
+      "url": "https://x.com/clownprincetark/status/2137737092616573117",
+      "published": "Tue Dec 29 02:26:54 +0000 2026",
+      "image": "",
       "video": ""
     }
   ]
