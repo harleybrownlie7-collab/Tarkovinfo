@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: refresh-patch-notes
+  group: tarkov-main-publisher
   cancel-in-progress: false
 
 jobs:
