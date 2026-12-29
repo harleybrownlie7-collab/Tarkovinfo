@@ -80,7 +80,7 @@ def fetch_rss_posts(account):
             if not match or not text:
                 continue
             image = ""
-            image_match = re.search(r'<img\\b[^>]*src=["\\']([^"\\']+)', description, re.I)
+            image_match = re.search(r"""<img\b[^>]*src=["']([^"']+)""", description, re.I)
             if image_match:
                 image = image_match.group(1)
             for node in item.iter():
