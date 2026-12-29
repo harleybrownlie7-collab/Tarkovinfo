@@ -212,9 +212,11 @@ function chartPointAt(clientX,clientY){
  const canvas=$("historyChart"),rect=canvas.getBoundingClientRect(),x=clientX-rect.left,y=clientY-rect.top;
  const now=Date.now(),windowMs=state.chartView==="24h"?86400000:7*86400000,cutoff=now-windowMs,left=62,right=12,top=12,bottom=27,plotW=rect.width-left-right,plotH=rect.height-top-bottom;
  const visible=state.history.filter(p=>Number(p.time)>=cutoff&&Number(p.price)>0).sort((a,b)=>Number(a.time)-Number(b.time));
+ const maxPrice=visible.reduce((max,point)=>Math.max(max,Number(point.price)||0),0);
+ const magnitude=Math.pow(10,Math.floor(Math.log10(maxPrice||1))),scaled=(maxPrice*1.08)/magnitude,step=scaled<=1?1:scaled<=2?2:scaled<=2.5?2.5:scaled<=5?5:10,ceiling=step*magnitude;
  if(!visible.length||x<left||x>rect.width-right||y<top||y>rect.height-bottom)return null;
  let nearest=null,distance=Infinity;
- visible.forEach(point=>{const px=left+(Number(point.time)-cutoff)/windowMs*plotW,py=top+plotH-(Math.min(100000000,Number(point.price))/100000000)*plotH,d=Math.hypot(px-x,py-y);if(d<distance){distance=d;nearest={point,x:px,y:py,distance:d}}});
+ visible.forEach(point=>{const px=left+(Number(point.time)-cutoff)/windowMs*plotW,py=top+plotH-(Number(point.price)/ceiling)*plotH,d=Math.hypot(px-x,py-y);if(d<distance){distance=d;nearest={point,x:px,y:py,distance:d}}});
  return nearest&&nearest.distance<=18?nearest:null;
 }
 function showChartTooltip(hit,clientX,clientY){
@@ -231,8 +233,11 @@ function drawHistory(){
  const canvas=$("historyChart");if(!canvas)return;
  const ctx=canvas.getContext("2d"),w=canvas.clientWidth||300,h=canvas.clientHeight||230,dpr=window.devicePixelRatio||1;
  canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
- const now=Date.now(),windowMs=state.chartView==="24h"?86400000:7*86400000,cutoff=now-windowMs,ceiling=100000000;
+ const now=Date.now(),windowMs=state.chartView==="24h"?86400000:7*86400000,cutoff=now-windowMs;
  const history=state.history.filter(x=>Number(x.time)>=cutoff&&Number(x.price)>0).sort((a,b)=>Number(a.time)-Number(b.time));
+ const maxPrice=history.reduce((max,point)=>Math.max(max,Number(point.price)||0),0);
+ const niceCeiling=value=>{if(!(value>0))return 1;const magnitude=Math.pow(10,Math.floor(Math.log10(value))),scaled=value/magnitude;const step=scaled<=1?1:scaled<=2?2:scaled<=2.5?2.5:scaled<=5?5:10;return step*magnitude};
+ const ceiling=niceCeiling(maxPrice*1.08);
  const left=62,right=12,top=12,bottom=27,plotW=w-left-right,plotH=h-top-bottom;
  ctx.font="10px Segoe UI, Arial";ctx.textAlign="right";ctx.textBaseline="middle";
  for(let i=0;i<=4;i++){
