@@ -16,6 +16,7 @@ ACCOUNTS = {
 API_TEMPLATE = "https://api.fxtwitter.com/2/profile/{}/statuses?count=20&with_replies=1"
 MEDIA_TEMPLATE = "https://api.fxtwitter.com/2/profile/{}/media?count=20"
 RSS_TEMPLATE = "https://fxtwitter.com/{}/feed.xml"
+NITTER_RSS_TEMPLATE = "https://nitter.gq/{}/rss"
 HEADERS = {
     "User-Agent": "TarkovInfo/1.0 (+https://tarkovinfo.pages.dev)",
     "Accept": "application/json",
@@ -52,46 +53,50 @@ def first_video(status):
 
 
 def fetch_rss_posts(account):
-    """Fallback timeline source when FxTwitter's JSON timeline is unavailable."""
-    url = RSS_TEMPLATE.format(account)
-    request = urllib.request.Request(url, headers={
-        "User-Agent": HEADERS["User-Agent"],
-        "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml",
-    })
-    try:
-        with urllib.request.urlopen(request, timeout=35) as response:
-            root = ET.fromstring(response.read())
-    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ET.ParseError) as exc:
-        print(f"WARNING: RSS fallback also failed for @{account}: {exc}")
-        return []
-
-    posts = []
-    for item in root.findall(".//item"):
-        link = (item.findtext("link") or "").strip()
-        title = (item.findtext("title") or "").strip()
-        description = (item.findtext("description") or "").strip()
-        text = re.sub(r"<[^>]+>", " ", description or title)
-        text = re.sub(r"\\s+", " ", text).strip()
-        match = re.search(r"/status/(\\d+)", link)
-        if not match or not text:
-            continue
-        image = ""
-        for node in item.iter():
-            if node.tag.rsplit("}", 1)[-1] in ("thumbnail", "content", "enclosure"):
-                candidate = node.attrib.get("url") or node.attrib.get("href") or ""
-                if candidate and re.match(r"^https?://", candidate):
-                    image = candidate
-                    break
-        posts.append({
-            "text": text,
-            "url": link or f"https://x.com/{account}/status/{match.group(1)}",
-            "published": (item.findtext("pubDate") or "").strip(),
-            "image": image,
+    """Fallback to FxTwitter RSS, then a public Nitter mirror."""
+    for template in (RSS_TEMPLATE, NITTER_RSS_TEMPLATE):
+        url = template.format(account)
+        request = urllib.request.Request(url, headers={
+            "User-Agent": HEADERS["User-Agent"],
+            "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml",
         })
-        if len(posts) == 5:
-            break
-    return posts
+        try:
+            with urllib.request.urlopen(request, timeout=35) as response:
+                root = ET.fromstring(response.read())
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ET.ParseError) as exc:
+            print(f"WARNING: RSS source failed for @{account} at {url}: {exc}")
+            continue
 
+        posts = []
+        for item in root.findall(".//item"):
+            link = (item.findtext("link") or "").strip()
+            title = (item.findtext("title") or "").strip()
+            description = (item.findtext("description") or "").strip()
+            text = re.sub(r"<[^>]+>", " ", description or title)
+            text = re.sub(r"\s+", " ", text).strip()
+            match = re.search(r"/status/(\d+)", link)
+            if not match or not text:
+                continue
+            image = ""
+            for node in item.iter():
+                if node.tag.rsplit("}", 1)[-1] in ("thumbnail", "content", "enclosure"):
+                    candidate = node.attrib.get("url") or node.attrib.get("href") or ""
+                    if candidate and re.match(r"^https?://", candidate):
+                        image = candidate
+                        break
+            posts.append({
+                "text": text,
+                "url": f"https://x.com/{account}/status/{match.group(1)}",
+                "published": (item.findtext("pubDate") or "").strip(),
+                "image": image,
+                "video": "",
+            })
+            if len(posts) == 5:
+                break
+        if posts:
+            print(f"Loaded @{account} posts from {url}")
+            return posts
+    return []
 
 def fetch_posts(account):
     """Try the full timeline, then the media timeline, then RSS."""
