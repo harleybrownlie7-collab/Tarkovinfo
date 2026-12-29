@@ -21,26 +21,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check official build and season announcements
-        run: python3 scripts/update_tarkov_status.py
-      - name: Commit status when changed
+      - name: Refresh official status and commit without racing other updates
         run: |
           set -euo pipefail
-          if git diff --quiet -- data/tarkov-status.json; then
-            echo "Homepage status unchanged."
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/tarkov-status.json
-          git commit -m "Refresh official Tarkov homepage status"
           for attempt in 1 2 3; do
             git fetch origin "${GITHUB_REF_NAME}"
-            git rebase "origin/${GITHUB_REF_NAME}"
+            git reset --hard "origin/${GITHUB_REF_NAME}"
+            python3 scripts/update_tarkov_status.py
+            if git diff --quiet -- data/tarkov-status.json; then
+              echo "Homepage status unchanged."
+              exit 0
+            fi
+            git add data/tarkov-status.json
+            git commit -m "Refresh official Tarkov homepage status"
             if git push origin "HEAD:${GITHUB_REF_NAME}"; then
               echo "Homepage status pushed successfully."
               exit 0
             fi
+            echo "Push raced with another update; refreshing latest main and retrying."
             sleep 2
           done
           echo "Could not push homepage status after 3 attempts."
