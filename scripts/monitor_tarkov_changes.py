@@ -120,6 +120,7 @@ def barter_context(key,obj,translations=None):
     def add_trader(raw):
         if raw in (None,""): return
         raw=str(raw).strip()
+        raw=re.sub(r"\\s+Nickname$", "", raw, flags=re.I).strip()
         name=TRADER_NAMES.get(raw)
         if not name and not re.fullmatch(r"[a-f0-9]{20,}",raw,re.I):
             name=translations.get(raw) or raw
