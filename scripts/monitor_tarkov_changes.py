@@ -413,7 +413,8 @@ def main():
                                 for detail in event["details"]:
                                     detail["subject"]=boss_label
                         if source=="items" and isinstance(obj,dict):
-                            for image_field in ("id","shortName","baseName","iconLink","imageLink","image512pxLink","gridImageLink","types","weight","width","height","wikiLink"):
+                            event["id"]=str(obj.get("id") or key)
+                            for image_field in ("shortName","baseName","iconLink","imageLink","image512pxLink","gridImageLink","types","weight","width","height","wikiLink"):
                                 value=obj.get(image_field)
                                 if value not in (None,"",[],{}): event[image_field]=value
                         detected.append(event)
@@ -504,6 +505,19 @@ def main():
                     if isinstance(value,str) and value in MAP_NAMES:
                         detail[field]=MAP_NAMES[value]
             repaired_batch_times.add(int(event.get("time") or 0))
+
+    # Backfill item IDs and image URLs for all retained item changes.
+    for event in history:
+        if event.get("source")!="items": continue
+        mode=event.get("mode")
+        context=event.get("object") if isinstance(event.get("object"),dict) else {}
+        source_key=str(event.get("id") or context.get("sourceKey") or context.get("id") or "")
+        item=current.get(mode,{}).get("items",{}).get(source_key)
+        if not isinstance(item,dict): continue
+        event["id"]=str(item.get("id") or source_key)
+        for image_field in ("shortName","baseName","iconLink","imageLink","image512pxLink","gridImageLink","types","weight","width","height","wikiLink"):
+            value=item.get(image_field)
+            if value not in (None,"",[],{}): event[image_field]=value
 
     # Never publish anonymous barter noise as if it were a named offer.
     # Keep records only when the source supplied a resolvable item or trader label.
