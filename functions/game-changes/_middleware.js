@@ -7,7 +7,7 @@ function lockedPage(path) {
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
-  const match = url.pathname.match(/^\\/game-changes\\/(?:batch-)?(\\d{9,})(?:-|\\.html)/);
+  const match = url.pathname.match(/^\/game-changes\/(?:batch-)?(\d{9,})(?:-|\.html)/);
   if (!match) return context.next();
   const detectedAt = Number(match[1]);
   if (!Number.isFinite(detectedAt) || Date.now()/1000 - detectedAt >= 12*60*60) {
