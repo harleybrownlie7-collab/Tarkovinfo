@@ -138,14 +138,14 @@ def barter_context(key,obj,translations=None):
                         add_trader(v)
                     elif key_name in {"name","shortname","basename","itemname","rewardname","requireditemname"} and (item_context or key_name!="name"):
                         add_item(v)
-                    elif key_name in {"itemid","rewardid","templateid","item_id"}:
+                    elif key_name in {"itemid","item_id","rewardid","reward_id","templateid","template_id","requireditemid","required_item_id"}:
+                        add_item(v)
+                    elif key_name in {"item","requireditem","required_item","reward","output","produceditem"}:
                         add_item(v)
                     elif key_name=="id":
                         if trader_context: add_trader(v)
                         elif item_context: add_item(v)
-                    elif key_name in {"traderid","trader_id"}:
-                        add_trader(v)
-                    elif key_name=="tradername":
+                    elif key_name in {"traderid","trader_id","vendorid","vendor_id","trader","vendor","vendorname","tradername"}:
                         add_trader(v)
     walk(obj)
     # Some compact records key translations directly by the barter record ID.
@@ -158,7 +158,7 @@ def barter_context(key,obj,translations=None):
 def object_context(source,key,obj,translations=None):
     translations=translations or {}; context={"sourceKey":str(key)}
     if isinstance(obj,dict):
-        for field in ("id","uid","shortName","baseName","name","Name","title","nickname","traderId","traderName","stationName","craftName","bossName","mob"):
+        for field in ("id","uid","shortName","baseName","name","Name","title","nickname","traderId","trader_id","traderName","trader","vendorId","vendor_id","vendorName","vendor","stationName","craftName","bossName","mob"):
             value=obj.get(field)
             if value not in (None,"",[],{}): context[field]=value
         for field in ("item","reward","output","producedItem"):
@@ -169,7 +169,7 @@ def object_context(source,key,obj,translations=None):
         for field in ("requiredItems","inputs","ingredients","items","requirements"):
             value=obj.get(field)
             if isinstance(value,list):
-                context[field]=[{k:e[k] for k in ("name","shortName","id","templateId","count","quantity") if e.get(k) not in (None,"")} for e in value[:20] if isinstance(e,dict)]
+                context[field]=[{k:e[k] for k in ("name","shortName","id","itemId","item_id","templateId","template_id","count","quantity","item") if e.get(k) not in (None,"")} for e in value[:20] if isinstance(e,dict)]
     translated=translations.get(str(key)+" Name") or translations.get(str(key))
     if translated and str(translated).strip().lower() not in {"name","unknown","none","null"}: context["translatedName"]=str(translated)
     return context
