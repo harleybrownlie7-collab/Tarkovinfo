@@ -1,6 +1,10 @@
 name: Refresh official Tarkov patch notes
 
 on:
+  push:
+    paths:
+      - "scripts/update_patch_notes.py"
+      - ".github/workflows/refresh-patch-notes.yml"
   schedule:
     - cron: "17 */6 * * *"
   workflow_dispatch:
