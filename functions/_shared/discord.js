@@ -28,12 +28,15 @@ function cookie(request, name) {
   const match = raw.match(new RegExp("(?:^|;\\s*)" + name + "=([^;]+)"));
   try { return match ? decodeURIComponent(match[1]) : ""; } catch { return ""; }
 }
-function cookieHeader(name, value, maxAge, path = "/") {
-  return name + "=" + encodeURIComponent(value) + "; Path=" + path + "; Max-Age=" + maxAge + "; HttpOnly; Secure; SameSite=Lax";
+function cookieHeader(name, value, maxAge, path = "/", sameSite = "Lax") {
+  return name + "=" + encodeURIComponent(value) + "; Path=" + path + "; Max-Age=" + maxAge + "; HttpOnly; Secure; SameSite=" + sameSite;
 }
-export function clearStateCookie() { return cookieHeader(STATE_COOKIE, "", 0, "/api/discord"); }
+// OAuth state must survive the round-trip through the Discord app/browser on mobile.
+// Use a root-scoped Secure cookie with SameSite=None so the callback can read it
+// even when the OAuth hand-off crosses browser/app contexts.
+export function clearStateCookie() { return cookieHeader(STATE_COOKIE, "", 0, "/", "None"); }
 export function sessionCookie(value, maxAge = SESSION_TTL) { return cookieHeader(SESSION_COOKIE, value, maxAge, "/"); }
-export function stateCookie(value) { return cookieHeader(STATE_COOKIE, value, 600, "/api/discord"); }
+export function stateCookie(value) { return cookieHeader(STATE_COOKIE, value, 600, "/", "None"); }
 export function randomToken(bytes = 32) {
   const data = new Uint8Array(bytes);
   crypto.getRandomValues(data);
