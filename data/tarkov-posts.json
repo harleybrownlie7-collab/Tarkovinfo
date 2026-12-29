@@ -1,8 +1,15 @@
 {
   "account": "tarkov",
-  "source": "https://api.fxtwitter.com/2/profile/tarkov/media?count=20",
-  "updated_at": "2026-12-29T14:19:48.139337+00:00",
+  "source": "https://api.fxtwitter.com/2/profile/tarkov/statuses?count=20&with_replies=1",
+  "updated_at": "2026-12-29T15:14:15.661956+00:00",
   "posts": [
+    {
+      "text": "The Twitch Drops marathon in #EscapefromTarkov continues!\n\nThe live stream on the BSG channel has already started — tune in so you don't miss special activities and prize giveaways: https://twitch.tv/battlestategames\n\nWatch any streams in the game's category and claim valuable rewards. And don't forget: until January 5, you can unlock the unique “End of Line” main menu background for paid or gifted subscriptions. \n\nLearn more: https://www.escapefromtarkov.com/news/id/429\n\n#EscapefromTarkov",
+      "url": "https://x.com/tarkov/status/2137928008753106970",
+      "published": "Tue Dec 29 15:05:32 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HatyLzbWkAAbyMP.jpg?name=orig",
+      "video": ""
+    },
     {
       "text": "Tarkov Cooking School - Olivier a la Norvinsk.\n\nhttps://youtu.be/FXDwZn1OF1Q \n\n#EscapefromTarkov",
       "url": "https://x.com/tarkov/status/2137908389917163736",
@@ -29,13 +36,6 @@
       "url": "https://x.com/tarkov/status/2137526511322186212",
       "published": "Mon Dec 28 12:30:08 +0000 2026",
       "image": "https://pbs.twimg.com/media/HaoBNM2WQAMAcJf.jpg?name=orig",
-      "video": ""
-    },
-    {
-      "text": "Kick off #UNTARControl Season in #EscapefromTarkov with @GearUP_Global!\n\nEnjoy 7 days of FREE GearUP access and accumulate in-raid playtime to unlock Common Supply, Uncommon Supply, and Rare Supply — or subscribe to claim the bonus Legendary Supply.\n\nDownload GearUP: https://www.gearupbooster.com/co/eft/?channel=eftx\n\nComplete tasks and claim rewards exclusively inside the GearUP PC client. Limited stock, first-come, first-served.\n\nFree Access Period: December 28, 2026, 10:00 – January 4, 2027, 10:00 (UTC+0).\n\nDownload the GearUP PC client and open the event page to see what’s in each reward.\n\n#EscapefromTarkov #GearUP",
-      "url": "https://x.com/tarkov/status/2137488744903057825",
-      "published": "Mon Dec 28 10:00:04 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HanhSnOWEAELpeP.jpg?name=orig",
       "video": ""
     }
   ]
