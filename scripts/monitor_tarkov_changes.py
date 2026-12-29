@@ -61,7 +61,7 @@ def exact_diff(before,after,path="",limit=50000):
         elif isinstance(old,list) and isinstance(new,list):
             def ident(item,index):
                 if isinstance(item,dict):
-                    for key in ("id","uid","name","shortName","bossName","boss_name","bossTypeName","bossType","bossTypeId","bossId","boss","mob","type","zone","position"):
+                    for key in ("name","shortName","bossName","boss_name","bossTypeName","type","zone","uid","id","bossType","bossTypeId","bossId","boss","mob","position"):
                         if item.get(key) not in (None,""): return key+":"+canonical(item[key])
                 return "index:"+str(index)
             oi={ident(v,i):v for i,v in enumerate(old)}; ni={ident(v,i):v for i,v in enumerate(new)}
@@ -208,6 +208,33 @@ def display_name(source,key,obj,translations=None):
     if translated and str(translated).strip().lower() not in {"name","unknown","null","none"}: return str(translated)
     return {"maps":"Map, boss and spawn data change","tasks":"Quest, achievement and prestige data change","items":"Item, ammunition and equipment data change","traders":"Trader data change","barters":"Trader barter data change","crafts":"Hideout craft data change","hideout":"Hideout station data change","season":"Season data change"}.get(source,"Game data change")
 
+def nested_label_for_id(value,target):
+    if isinstance(value,dict):
+        if str(value.get("id") or value.get("uid") or "")==str(target):
+            for field in ("name","shortName","normalizedName","description","title","type","label"):
+                label=value.get(field)
+                if label and not re.fullmatch(r"[a-f0-9]{20,}",str(label),re.I):
+                    return str(label)
+        for child in value.values():
+            found=nested_label_for_id(child,target)
+            if found: return found
+    elif isinstance(value,list):
+        for child in value:
+            found=nested_label_for_id(child,target)
+            if found: return found
+    return ""
+
+
+def parent_label_for_nested_id(records,target,source,translations):
+    for record_key,record in records.items():
+        if not isinstance(record,dict): continue
+        if str(target) not in canonical(record): continue
+        label=display_name(source,record_key,record,translations)
+        if label and label not in {"Map, boss and spawn data change","Quest, achievement and prestige data change"} and not re.fullmatch(r"[a-f0-9]{20,}",str(label),re.I):
+            return label
+    return ""
+
+
 def changed_fields(before,after,prefix=""):
     if isinstance(before,dict) and isinstance(after,dict):
         out=[]
@@ -323,14 +350,23 @@ def main():
             payload=get_json(API+mode+"/"+source)
             indexed=normalise(payload,source)
             current[mode][source]=indexed
+            if source=="maps":
+                # Keep a live ID-to-name lookup for newly added locations.
+                for map_key,map_record in indexed.items():
+                    if not isinstance(map_record,dict): continue
+                    map_id=str(map_record.get("id") or map_key)
+                    map_label=(map_record.get("name") or map_record.get("normalizedName")
+                               or map_record.get("mapName") or map_record.get("shortName"))
+                    if map_label and not re.fullmatch(r"[a-f0-9]{20,}",str(map_label),re.I):
+                        MAP_NAMES[map_id]=str(map_label)
             if source=="traders":
                 # Build a complete ID-to-display-name map from the live trader catalogue,
                 # including seasonal and newly introduced traders.
                 for trader_key,trader_record in indexed.items():
                     if not isinstance(trader_record,dict): continue
                     trader_id=str(trader_record.get("id") or trader_key)
-                    trader_label=(trader_record.get("name") or trader_record.get("nickname")
-                                  or trader_record.get("normalizedName") or trader_record.get("shortName"))
+                    trader_label=(trader_record.get("name") or trader_record.get("normalizedName")
+                                  or trader_record.get("shortName"))
                     if trader_label and not re.fullmatch(r"[a-f0-9]{20,}",str(trader_label),re.I):
                         TRADER_NAMES[trader_id]=str(trader_label)
             old=previous.get(mode,{}).get(source)
@@ -428,6 +464,46 @@ def main():
                 grouped.setdefault(stamp,[]).append(event)
         for stamp,batch in grouped.items():
             create_batch_page(batch,stamp)
+
+    # Resolve retained generic map/quest events against the live catalogue.
+    for event in history:
+        source=event.get("source")
+        generic_name={"maps":"Map data change","tasks":"Quest data change"}.get(source)
+        if not generic_name or event.get("name")!=generic_name:
+            continue
+        mode=event.get("mode")
+        records=current.get(mode,{}).get(source,{})
+        details=event.get("details") if isinstance(event.get("details"),list) else []
+        candidate_ids=[]
+        for detail in details:
+            path_text=str(detail.get("path",""))
+            candidate_ids.extend(re.findall(r"[a-f0-9]{20,}",path_text,re.I))
+            for field in ("before","after"):
+                value=detail.get(field)
+                if isinstance(value,str):
+                    candidate_ids.extend(re.findall(r"[a-f0-9]{20,}",value,re.I))
+        resolved_label=""
+        for candidate in candidate_ids:
+            resolved_label=parent_label_for_nested_id(records,candidate,source,translations)
+            if resolved_label:
+                break
+        if resolved_label:
+            event["name"]=resolved_label
+            event["summary"]=resolved_label+": "+str(event.get("summary",""))
+            for detail in details:
+                path_text=str(detail.get("path",""))
+                for candidate in re.findall(r"[a-f0-9]{20,}",path_text,re.I):
+                    nested_label=""
+                    for record in records.values():
+                        nested_label=nested_label_for_id(record,candidate)
+                        if nested_label: break
+                    if nested_label:
+                        detail["path"]=detail["path"].replace(candidate,nested_label)
+                for field in ("before","after"):
+                    value=detail.get(field)
+                    if isinstance(value,str) and value in MAP_NAMES:
+                        detail[field]=MAP_NAMES[value]
+            repaired_batch_times.add(int(event.get("time") or 0))
 
     # Never publish anonymous barter noise as if it were a named offer.
     # Keep records only when the source supplied a resolvable item or trader label.
