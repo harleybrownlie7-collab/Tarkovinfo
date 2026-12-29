@@ -274,9 +274,13 @@ def create_batch_page(changes, detected_at):
         image_html='<div class="item-change-image"><img src="'+esc(str(image_url))+'" alt="'+esc(change.get("name","Tarkov item"))+'" loading="lazy" onerror="this.parentElement.remove()"></div>' if source=="Items & equipment" and image_url else ""
         context=change.get("object") if isinstance(change.get("object"),dict) else {}
         context_rows=[]
-        for label,field in (("Affected item","translatedName"),("Trader","traderName"),("Boss","bossName"),("Station","stationName"),("Craft","craftName"),("Record ID","id")):
+        for label,field in (("Affected item","translatedName"),("Trader","traderName"),("Boss","bossName"),("Station","stationName"),("Craft","craftName")):
             value=context.get(field) or change.get(field)
             if value not in (None,"",[],{}): context_rows.append('<p class="object-context"><strong>'+esc(label)+':</strong> '+esc(str(value))+'</p>')
+        item_labels=change.get("items") or context.get("barterItems") or []
+        trader_labels=change.get("traders") or []
+        if item_labels: context_rows.append('<p class="object-context"><strong>Barter items:</strong> '+esc(", ".join(map(str,item_labels)))+'</p>')
+        if trader_labels and not context.get("traderName"): context_rows.append('<p class="object-context"><strong>Trader:</strong> '+esc(", ".join(map(str,trader_labels)))+'</p>')
         for label,field in (("Output","outputName"),("Reward","rewardName")):
             value=context.get(field)
             if value not in (None,"",[],{}): context_rows.append('<p class="object-context"><strong>'+esc(label)+':</strong> '+esc(str(value))+'</p>')
@@ -372,6 +376,43 @@ def main():
             # Drop test records, legacy whole-feed dumps and metadata-only noise.
             history=[x for x in history if x.get("summary") and not x.get("test") and not str(x.get("name","")).startswith("TEST ONLY") and re.sub(r"[^a-z0-9]","",str(x.get("field","")).lower()) not in IGNORED_FIELDS]
         except Exception: history=[]
+    # Repair older barter history as well as future detections. Earlier feed
+    # versions stored only the barter record ID, so resolve those records again
+    # against the current mode-specific barter catalogue before publishing.
+    repaired_batch_times=set()
+    for event in history:
+        if event.get("source")!="barters" or not isinstance(event.get("object"),dict):
+            continue
+        mode=event.get("mode")
+        source_key=str(event["object"].get("sourceKey") or event["object"].get("id") or "")
+        raw_barter=current.get(mode,{}).get("barters",{}).get(source_key)
+        if not isinstance(raw_barter,dict):
+            continue
+        context=barter_context(source_key,raw_barter,translations)
+        if not context["items"] and not context["traders"]:
+            continue
+        if context["items"]:
+            event["items"]=context["items"]
+            event["name"]=" / ".join(context["items"][:3])+(" — "+", ".join(context["traders"][:2]) if context["traders"] else " barter")
+            event["object"]["barterItems"]=context["items"]
+        if context["traders"]:
+            event["traders"]=context["traders"]
+            event["object"]["traderName"]=", ".join(context["traders"][:2])
+        labels=[]
+        if context["items"]: labels.append("Items: "+", ".join(context["items"][:4]))
+        if context["traders"]: labels.append("Trader: "+", ".join(context["traders"][:3]))
+        base_summary=re.sub(r"^(?:Items: .*? — )?(?:Trader: .*? — )?","",str(event.get("summary","")))
+        event["summary"]="; ".join(labels)+" — "+base_summary if labels else base_summary
+        repaired_batch_times.add(int(event.get("time") or 0))
+    if repaired_batch_times:
+        grouped={}
+        for event in history:
+            stamp=int(event.get("time") or 0)
+            if stamp in repaired_batch_times:
+                grouped.setdefault(stamp,[]).append(event)
+        for stamp,batch in grouped.items():
+            create_batch_page(batch,stamp)
+
     # A stable fingerprint prevents the same underlying change from being
     # republished with a new timestamp or detail-page URL on later scans.
     seen={event_fingerprint(x) for x in history}
