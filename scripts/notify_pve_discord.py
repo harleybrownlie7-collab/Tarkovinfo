@@ -60,6 +60,12 @@ def main():
             continue
         if change.get("mode") != "pve" or not change.get("page"):
             continue
+        source = str(change.get("source", "")).lower()
+        field = str(change.get("field", "")).replace("_", "").replace("-", "").lower()
+        if field in {"taskimagelink", "imagelink", "image512pxlink", "iconlink", "gridimagelink", "wikilink", "taskunlock", "questunlock"}:
+            continue
+        if source == "maps" and "loot" in field:
+            continue
         event_id = fingerprint(change)
         if event_id not in sent and event_id not in already_in_previous_feed and event_id not in fresh_ids:
             fresh.append(change)
