@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: refresh-tarkov-posts
+  group: tarkov-main-publisher
   cancel-in-progress: false
 
 jobs:
