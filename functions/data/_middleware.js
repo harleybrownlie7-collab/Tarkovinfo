@@ -5,7 +5,11 @@ const EARLY_ACCESS_SECONDS = 12 * 60 * 60;
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
-  if (url.pathname !== "/data/tarkov-game-changes.json") return context.next();
+  const protectedFeeds = new Set([
+    "/data/tarkov-game-changes.json",
+    "/data/local-game-file-changes.json"
+  ]);
+  if (!protectedFeeds.has(url.pathname)) return context.next();
 
   const response = await context.next();
   if (!response || !response.ok) return response;
