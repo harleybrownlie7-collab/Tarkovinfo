@@ -61,7 +61,7 @@ def exact_diff(before,after,path="",limit=50000):
         elif isinstance(old,list) and isinstance(new,list):
             def ident(item,index):
                 if isinstance(item,dict):
-                    for key in ("name","shortName","bossName","boss_name","bossTypeName","type","zone","uid","id","bossType","bossTypeId","bossId","boss","mob","position"):
+                    for key in ("name","shortName","bossName","boss_name","bossTypeName","type","zone","position","boss","mob"):
                         if item.get(key) not in (None,""): return key+":"+canonical(item[key])
                 return "index:"+str(index)
             oi={ident(v,i):v for i,v in enumerate(old)}; ni={ident(v,i):v for i,v in enumerate(new)}
@@ -543,6 +543,79 @@ def main():
         for image_field in ("shortName","baseName","iconLink","imageLink","image512pxLink","gridImageLink","types","weight","width","height","wikiLink"):
             value=item.get(image_field)
             if value not in (None,"",[],{}): event[image_field]=value
+
+    # Replace opaque nested IDs in retained change summaries and detail paths.
+    # Build a readable lookup from the current live catalogues across all sources.
+    def collect_id_labels(value,labels):
+        if isinstance(value,dict):
+            record_id=value.get("id") or value.get("uid")
+            if record_id:
+                label=""
+                for field in ("name","shortName","normalizedName","description","title","type","label","nickname"):
+                    raw_label=value.get(field)
+                    if not raw_label: continue
+                    raw_label=str(raw_label).strip()
+                    if raw_label in TRADER_NAMES:
+                        label=TRADER_NAMES[raw_label]
+                    elif not re.fullmatch(r"[a-f0-9]{20,}",raw_label,re.I) and not re.search(r"\s+Nickname$",raw_label,re.I):
+                        label=translations.get(raw_label) or translations.get(raw_label+" Name") or raw_label
+                        if field=="normalizedName" and label==raw_label:
+                            label=title(raw_label)
+                    if label: break
+                if label:
+                    labels[str(record_id)]=str(label)
+            for child in value.values():
+                collect_id_labels(child,labels)
+        elif isinstance(value,list):
+            for child in value:
+                collect_id_labels(child,labels)
+
+    id_labels_by_mode={}
+    for mode,mode_data in current.items():
+        labels={}
+        for source_records in mode_data.values():
+            if isinstance(source_records,dict):
+                for record in source_records.values():
+                    collect_id_labels(record,labels)
+        id_labels_by_mode[mode]=labels
+
+    def replace_opaque_refs(value,labels):
+        if not isinstance(value,str): return value
+        def replace(match):
+            raw=match.group(0)
+            return labels.get(raw,"Record reference")
+        return re.sub(r"[a-f0-9]{20,}",replace,value,re.I)
+
+    for event in history:
+        mode=event.get("mode")
+        labels=id_labels_by_mode.get(mode,{})
+        changed=False
+        for detail in event.get("details",[]) if isinstance(event.get("details"),list) else []:
+            path_text=str(detail.get("path",""))
+            def path_ref(match):
+                raw=match.group(1)
+                label=labels.get(raw) or TRADER_NAMES.get(raw)
+                return 'name:"'+str(label).replace('"',"'")+'"' if label else "record"
+            cleaned=re.sub(r'id:"([a-f0-9]{20,})"',path_ref,path_text,re.I)
+            if cleaned!=path_text:
+                detail["path"]=cleaned
+                changed=True
+            for field in ("before","after"):
+                value=detail.get(field)
+                if isinstance(value,str):
+                    cleaned_value=replace_opaque_refs(value,labels)
+                    if cleaned_value!=value:
+                        detail[field]=cleaned_value
+                        changed=True
+        for field in ("summary","before","after","detail_text"):
+            value=event.get(field)
+            if isinstance(value,str):
+                cleaned_value=replace_opaque_refs(value,labels)
+                if cleaned_value!=value:
+                    event[field]=cleaned_value
+                    changed=True
+        if changed:
+            repaired_batch_times.add(int(event.get("time") or 0))
 
     # Never publish anonymous barter noise as if it were a named offer.
     # Keep records only when the source supplied a resolvable item or trader label.
