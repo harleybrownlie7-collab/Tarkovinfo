@@ -1,4 +1,3 @@
-# Manual refresh trigger: this workflow file change starts an immediate feed refresh.
 name: Refresh official Tarkov social posts
 
 on:
@@ -22,32 +21,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch latest public posts
-        run: python3 scripts/update_tarkov_posts.py
-      - name: Commit updated feed when changed
+      - name: Refresh cached X timelines and safely publish them
         run: |
           set -euo pipefail
-          if git diff --quiet -- data/tarkov-posts.json data/nikita-posts.json data/clownprince-posts.json data/clownprince-posts.json; then
-            echo "Feed cache unchanged."
-            exit 0
-          fi
-
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/tarkov-posts.json data/nikita-posts.json data/clownprince-posts.json
-          git commit -m "Refresh cached official Tarkov social posts"
-
-          # Site edits can land while the feed is being fetched. Retry
-          # the rebase/push so a fresh feed is not lost to a non-fast-forward.
           for attempt in 1 2 3; do
             git fetch origin "${GITHUB_REF_NAME}"
-            git rebase "origin/${GITHUB_REF_NAME}"
+            git reset --hard "origin/${GITHUB_REF_NAME}"
+            python3 scripts/update_tarkov_posts.py
+            if git diff --quiet -- data/tarkov-posts.json data/nikita-posts.json data/clownprince-posts.json; then
+              echo "Feed cache unchanged."
+              exit 0
+            fi
+            git add data/tarkov-posts.json data/nikita-posts.json data/clownprince-posts.json
+            git commit -m "Refresh cached official Tarkov social posts"
             if git push origin "HEAD:${GITHUB_REF_NAME}"; then
               echo "Feed cache pushed successfully on attempt ${attempt}."
               exit 0
             fi
-            echo "Push attempt ${attempt} raced with another update; retrying."
+            echo "Feed refresh raced with another update; retrying from latest main."
             sleep 2
           done
-          echo "Could not push feed cache after 3 attempts."
+          echo "Could not publish refreshed feeds after 3 attempts."
           exit 1
