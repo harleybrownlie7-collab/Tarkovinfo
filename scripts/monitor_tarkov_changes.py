@@ -104,36 +104,55 @@ BOSS_NAMES={"bossBully":"Reshala","bossKilla":"Killa","bossGluhar":"Glukhar","bo
 MAP_NAMES={"56f40101d2720b2a4d8b45d6":"Customs","55f2d3fd4bdc2d5f408b4567":"Factory","59fc81d786f774390775787e":"Factory (Night)","5704e3c2d2720bac5b8b4567":"Woods","5704e4dad2720bb55b8b4567":"Lighthouse","5704e554d2720bac5b8b456e":"Shoreline","5704e5fad2720bc05b8b4567":"Reserve","5714dbc024597771384a510d":"Interchange","5714dc692459777137212e12":"Streets of Tarkov","5b0fc42d86f7744a585f9105":"The Lab","653e6760052c01c1c805532f":"Ground Zero","65b8d6f5cdde2479cb2a3125":"Ground Zero 21+","65cc8f81a9aac3e77d0cfd3e":"Icebreaker","6733700029c367a3d40b02af":"The Labyrinth","69af492a4819ea4ba10a69c5":"Terminal"}
 
 def barter_context(key,obj,translations=None):
+    """Resolve barter item and trader labels from nested API records.
+
+    Barter records contain ContainedItem objects (item + count). The previous
+    implementation only inspected the outer count and missed the nested item.id.
+    """
     translations=translations or {}
-    def walk(value,depth=0):
-        if depth>5: return []
+    items=[]; traders=[]
+    def add_item(raw):
+        if raw in (None,""): return
+        raw=str(raw).strip()
+        name=translations.get(raw) or translations.get(raw+" Name") or raw
+        if name.lower() not in {"name","unknown","none","null"} and name not in items:
+            items.append(name)
+    def add_trader(raw):
+        if raw in (None,""): return
+        raw=str(raw).strip()
+        name=TRADER_NAMES.get(raw) or translations.get(raw) or raw
+        if name.lower() not in {"name","unknown","none","null"} and name not in traders:
+            traders.append(name)
+    def walk(value,path=(),depth=0):
+        if depth>8: return
         if isinstance(value,dict):
-            out=[]
+            lower_path=[str(x).lower() for x in path]
+            item_context=any(x in {"item","items","requireditems","rewarditems","reward","output","containeditem"} for x in lower_path)
+            trader_context=any(x in {"trader","traders","vendor","source"} for x in lower_path)
             for k,v in value.items():
-                if isinstance(v,str) and v.strip(): out.append((str(k).lower(),v.strip()))
-                elif isinstance(v,(dict,list)): out.extend(walk(v,depth+1))
-            return out
-        if isinstance(value,list):
-            out=[]
-            for v in value: out.extend(walk(v,depth+1))
-            return out
-        return []
-    pairs=walk(obj); items=[]; traders=[]
-    for k,v in pairs:
-        if k in {'name','shortname','basename','itemname','rewardname','requireditemname'}:
-            name=translations.get(v,v)
-            if name.lower() not in {'name','unknown','none'} and name not in items: items.append(name)
-        if k in {'itemid','rewardid','templateid'}:
-            name=translations.get(v+' Name') or translations.get(v)
-            if name and name.lower() not in {'name','unknown','none'} and name not in items: items.append(name)
-        if k in {'traderid','trader_id'}:
-            name=TRADER_NAMES.get(v,v)
-            if name not in traders: traders.append(name)
-        if k=='tradername' and v not in traders: traders.append(v)
+                key_name=str(k).lower()
+                if isinstance(v,(dict,list)):
+                    walk(v,path+(key_name,),depth+1)
+                elif isinstance(v,str) and v.strip():
+                    if key_name in {"name","shortname","basename","itemname","rewardname","requireditemname"} and (item_context or key_name!="name"):
+                        add_item(v)
+                    elif key_name in {"itemid","rewardid","templateid","item_id"}:
+                        add_item(v)
+                    elif key_name=="id":
+                        if trader_context: add_trader(v)
+                        elif item_context: add_item(v)
+                    elif key_name in {"traderid","trader_id"}:
+                        add_trader(v)
+                    elif key_name=="tradername":
+                        add_trader(v)
+    walk(obj)
+    # Some compact records key translations directly by the barter record ID.
     if not items:
-        name=translations.get(str(key)+' Name') or translations.get(str(key))
-        if name and name.lower() not in {'name','unknown','none'}: items.append(name)
-    return {'items':items[:8],'traders':traders[:4]}
+        translated=translations.get(str(key)+" Name") or translations.get(str(key))
+        if translated and str(translated).strip().lower() not in {"name","unknown","none","null"}:
+            items.append(str(translated))
+    return {"items":items[:8],"traders":traders[:4]}
+
 def object_context(source,key,obj,translations=None):
     translations=translations or {}; context={"sourceKey":str(key)}
     if isinstance(obj,dict):
@@ -172,6 +191,7 @@ def display_name(source,key,obj,translations=None):
         context=barter_context(key_text,obj,translations)
         if context["items"] and context["traders"]: return " / ".join(context["items"][:3])+" — "+", ".join(context["traders"])
         if context["items"]: return " / ".join(context["items"][:3])+" barter"
+        if context["traders"]: return "Barter with "+", ".join(context["traders"])
     if isinstance(obj,dict):
         for field in ("name","Name","shortName","ShortName","nickname","mapName","title","stationName","craftName","bossName"):
             value=obj.get(field)
