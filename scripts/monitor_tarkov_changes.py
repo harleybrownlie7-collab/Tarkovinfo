@@ -13,7 +13,7 @@ API="https://json.tarkov.dev/"
 MODES=("pve","regular","pvp-season")
 SOURCES=("maps","tasks","items","traders","barters","crafts","hideout","season")
 UA="TarkovInfoChangeMonitor/2.1"
-IGNORED_FIELDS={"updated","updatedat","lastupdated","lastupdatedat","timestamp","lastmodified","lastmodifiedat","createdat","created","modifiedat","syncedat","lastseen","lastseenat","avg24hprice","changelast48h","changelast48hpercent","lastscan","lastlowprice","lastoffercount","low24hprice","high24hprice","avgprice","fleaoffers","offerscount","change48h","change48hpercent","resettime","nickname","buyfromtrader","sellfromtrader","selltoflea","traderoffers","barteroffers"}
+IGNORED_FIELDS={"updated","updatedat","lastupdated","lastupdatedat","timestamp","lastmodified","lastmodifiedat","createdat","created","modifiedat","syncedat","lastseen","lastseenat","avg24hprice","changelast48h","changelast48hpercent","lastscan","lastlowprice","lastoffercount","low24hprice","high24hprice","avgprice","fleaoffers","offerscount","change48h","change48hpercent","resettime","restockamount","restockquantity","stockamount","availableamount","nickname","buyfromtrader","sellfromtrader","selltoflea","traderoffers","barteroffers"}
 
 def get_json(url):
     req=urllib.request.Request(url,headers={"User-Agent":UA,"Accept":"application/json"})
