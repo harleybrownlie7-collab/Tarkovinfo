@@ -127,14 +127,18 @@
     try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch (_) {}
   };
 
-  // Pages with older header markup get the same direct click handler.
-  if (!toggle.hasAttribute('onclick')) {
-    toggle.onclick = (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      applyMenuState(!collapsed);
-    };
-  }
+  // There must be exactly one owner of menu state. Older page headers
+  // contain inline onclick handlers that mutate the DOM independently of
+  // this script's `collapsed` variable. That split state caused the menu
+  // to reopen/reclose unpredictably on pageshow and after navigation.
+  // Remove legacy inline handlers, then bind one listener that always updates
+  // the shared state, accessibility attributes, and persisted preference.
+  toggle.removeAttribute('onclick');
+  toggle.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    applyMenuState(!collapsed);
+  });
 
   // Restore the tracked state, not links.hidden (CSS can force display:none
   // independently of the native hidden attribute).
