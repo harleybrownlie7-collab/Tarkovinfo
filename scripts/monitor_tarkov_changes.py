@@ -367,7 +367,9 @@ def main():
                     trader_id=str(trader_record.get("id") or trader_key)
                     trader_label=(trader_record.get("name") or trader_record.get("normalizedName")
                                   or trader_record.get("shortName"))
-                    if trader_label and not re.fullmatch(r"[a-f0-9]{20,}",str(trader_label),re.I):
+                    if (trader_label and
+                        not re.fullmatch(r"[a-f0-9]{20,}",str(trader_label),re.I) and
+                        not re.search(r"\\s+Nickname$",str(trader_label),re.I)):
                         TRADER_NAMES[trader_id]=str(trader_label)
             old=previous.get(mode,{}).get(source)
             if old is None: continue
@@ -507,14 +509,37 @@ def main():
             repaired_batch_times.add(int(event.get("time") or 0))
 
     # Backfill item IDs and image URLs for all retained item changes.
+    # Some older history rows predate the item ID field, so also resolve by
+    # exact translated catalogue name where a stable source key was not saved.
+    item_lookups={}
+    for mode,mode_data in current.items():
+        lookup={}
+        for item_key,item_record in mode_data.get("items",{}).items():
+            if not isinstance(item_record,dict): continue
+            labels=[]
+            for name_field in ("name","shortName","baseName"):
+                raw_name=item_record.get(name_field)
+                if not raw_name: continue
+                labels.extend((raw_name,translations.get(raw_name),translations.get(str(raw_name)+" Name")))
+            for label in labels:
+                if label:
+                    lookup[str(label).strip().casefold()]=(item_key,item_record)
+        item_lookups[mode]=lookup
     for event in history:
         if event.get("source")!="items": continue
         mode=event.get("mode")
         context=event.get("object") if isinstance(event.get("object"),dict) else {}
         source_key=str(event.get("id") or context.get("sourceKey") or context.get("id") or "")
         item=current.get(mode,{}).get("items",{}).get(source_key)
+        if not isinstance(item,dict):
+            matched=item_lookups.get(mode,{}).get(str(event.get("name","")).strip().casefold())
+            if matched:
+                source_key,item=matched
         if not isinstance(item,dict): continue
         event["id"]=str(item.get("id") or source_key)
+        context.setdefault("sourceKey",str(source_key))
+        context.setdefault("id",event["id"])
+        event["object"]=context
         for image_field in ("shortName","baseName","iconLink","imageLink","image512pxLink","gridImageLink","types","weight","width","height","wikiLink"):
             value=item.get(image_field)
             if value not in (None,"",[],{}): event[image_field]=value
