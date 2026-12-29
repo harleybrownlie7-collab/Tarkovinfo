@@ -61,7 +61,7 @@ def main():
         if change.get("mode") != "pve" or not change.get("page"):
             continue
         source = str(change.get("source", "")).lower()
-        field = str(change.get("field", "")).replace("_", "").replace("-", "").lower()
+        field = str(change.get("field", "")).replace("_", "").replace("-", "").replace(" ", "").lower()
         if field in {"taskimagelink", "imagelink", "image512pxlink", "iconlink", "gridimagelink", "wikilink", "taskunlock", "questunlock"}:
             continue
         if source == "maps" and "loot" in field:
