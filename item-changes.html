@@ -50,7 +50,7 @@ function render(){
   const img=x.image512pxLink||x.imageLink||x.iconLink||x.gridImageLink||cat.image512pxLink||cat.imageLink||cat.iconLink||cat.gridImageLink;
   const href=x.page||("game-change-batch.html?time="+encodeURIComponent(x.time)+"&mode="+encodeURIComponent(x.mode));
   return '<a class="card" style="margin:8px 0;padding:14px" href="'+esc(href)+'">'+
-   (img?'<div class="image"><img loading="lazy" src="'+esc(img)+'" alt="'+esc(cleanChangeName(x))+'" onerror="this.replaceWith(Object.assign(document.createElement(\\'span\\'),{className:\\'no-image\\',textContent:\\'IMAGE UNAVAILABLE\\'}))"></div>':'<div class="image"><span class="no-image">IMAGE NOT AVAILABLE</span></div>')+
+   (img?'<div class="image"><img loading="lazy" src="'+esc(img)+'" alt="'+esc(cleanChangeName(x))+'" onerror="this.remove()"></div>':'<div class="image"><span class="no-image">IMAGE NOT AVAILABLE</span></div>')+
    '<h2>'+esc(cleanChangeName(x))+'</h2><div class="muted">'+esc(x.summary)+' · '+esc(when(x.time))+'</div><div class="open">OPEN CHANGE REPORT ↗</div></a>';
  }).join(""):'<div class="empty">No item changes found.</div>';
 }
