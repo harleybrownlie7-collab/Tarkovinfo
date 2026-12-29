@@ -13,7 +13,8 @@ ACCOUNTS = {
     "nikgeneburn": Path("data/nikita-posts.json"),
     "clownprincetark": Path("data/clownprince-posts.json"),
 }
-API_TEMPLATE = "https://api.fxtwitter.com/2/profile/{}/statuses?count=20&with_replies=0"
+API_TEMPLATE = "https://api.fxtwitter.com/2/profile/{}/statuses?count=20&with_replies=1"
+MEDIA_TEMPLATE = "https://api.fxtwitter.com/2/profile/{}/media?count=20"
 RSS_TEMPLATE = "https://fxtwitter.com/{}/feed.xml"
 HEADERS = {
     "User-Agent": "TarkovInfo/1.0 (+https://tarkovinfo.pages.dev)",
@@ -93,61 +94,63 @@ def fetch_rss_posts(account):
 
 
 def fetch_posts(account):
-    api_url = API_TEMPLATE.format(account)
-    request = urllib.request.Request(api_url, headers=HEADERS)
-    try:
-        with urllib.request.urlopen(request, timeout=35) as response:
-            payload = json.loads(response.read().decode("utf-8", errors="replace"))
-        if payload.get("code") == 200 and isinstance(payload.get("results"), list):
-            posts = []
-            for status in payload["results"]:
-                if not isinstance(status, dict) or status.get("type", "status") != "status":
-                    continue
-                # FxTwitter may still return replies even when with_replies=0.
-                # Exclude explicit reply metadata and common leading-mention replies.
-                if any(status.get(key) for key in (
-                    "in_reply_to_status_id", "in_reply_to_user_id",
-                    "in_reply_to_screen_name", "reply_to"
-                )) or status.get("is_reply") is True:
-                    continue
-                post_id = str(status.get("id") or "").strip()
-                text = (status.get("text") or "").strip()
-                if not post_id.isdigit() or not text:
-                    continue
-                if re.match(r"^@[A-Za-z0-9_]+(?:\s+@[A-Za-z0-9_]+)*\s", text):
-                    continue
-                author = status.get("author") or {}
-                handle = (author.get("screen_name") or "").lower()
-                if handle and handle != account.lower():
-                    continue
-                posts.append({
-                    "text": text,
-                    "url": f"https://x.com/{account}/status/{post_id}",
-                    "published": status.get("created_at") or "",
-                    "image": first_image(status),
-                    "video": first_video(status),
-                })
-                if len(posts) == 5:
-                    break
-            if posts:
-                return posts
-        print(f"WARNING: JSON timeline returned no usable posts for @{account}; trying RSS.")
-    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-        print(f"WARNING: JSON timeline failed for @{account}: {exc}; trying RSS.")
+    """Try the full timeline, then the media timeline, then RSS."""
+    for template in (API_TEMPLATE, MEDIA_TEMPLATE):
+        api_url = template.format(account)
+        request = urllib.request.Request(api_url, headers=HEADERS)
+        try:
+            with urllib.request.urlopen(request, timeout=35) as response:
+                payload = json.loads(response.read().decode("utf-8", errors="replace"))
+            if payload.get("code") == 200 and isinstance(payload.get("results"), list):
+                posts = []
+                for status in payload["results"]:
+                    if not isinstance(status, dict) or status.get("type", "status") != "status":
+                        continue
+                    # The primary timeline may include replies when with_replies=1;
+                    # filter them out so the site shows original posts only.
+                    if any(status.get(key) for key in (
+                        "in_reply_to_status_id", "in_reply_to_user_id",
+                        "in_reply_to_screen_name", "reply_to"
+                    )) or status.get("is_reply") is True:
+                        continue
+                    post_id = str(status.get("id") or "").strip()
+                    text = (status.get("text") or "").strip()
+                    if not post_id.isdigit() or not text:
+                        continue
+                    if re.match(r"^@[A-Za-z0-9_]+(?:\s+@[A-Za-z0-9_]+)*\s", text):
+                        continue
+                    author = status.get("author") or {}
+                    handle = (author.get("screen_name") or "").lower()
+                    if handle and handle != account.lower():
+                        continue
+                    posts.append({
+                        "text": text,
+                        "url": f"https://x.com/{account}/status/{post_id}",
+                        "published": status.get("created_at") or "",
+                        "image": first_image(status),
+                        "video": first_video(status),
+                    })
+                    if len(posts) == 5:
+                        break
+                if posts:
+                    return posts, api_url
+            print(f"WARNING: FxTwitter returned no usable posts for @{account} from {api_url}; trying next source.")
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+            print(f"WARNING: FxTwitter request failed for @{account} from {api_url}: {exc}; trying next source.")
 
-    return fetch_rss_posts(account)
-
+    rss_posts = fetch_rss_posts(account)
+    return rss_posts, (RSS_TEMPLATE.format(account) if rss_posts else "")
 
 def main():
     for account, output in ACCOUNTS.items():
-        posts = fetch_posts(account)
+        posts, source = fetch_posts(account)
         if not posts:
             print(f"No usable posts for @{account}; existing cache left untouched.")
             continue
         output.parent.mkdir(parents=True, exist_ok=True)
         payload = {
             "account": account,
-            "source": API_TEMPLATE.format(account) if posts else RSS_TEMPLATE.format(account),
+            "source": source,
             "updated_at": datetime.now(timezone.utc).isoformat(),
             "posts": posts,
         }
