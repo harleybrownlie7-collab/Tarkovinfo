@@ -32,7 +32,7 @@ def main():
         candidates = []
         for item in news:
             title = item.get("title") or ""
-            match = re.search(r"\bPatch\s+(\d+(?:\.\d+)+)\b", title, re.I)
+            match = re.search(r"\b(?:Patch|Update)\s+(\d+(?:\.\d+)+)\b", title, re.I)
             if match:
                 candidates.append((version_tuple(match.group(1)), match.group(1), int(item.get("date") or 0)))
         if candidates:
