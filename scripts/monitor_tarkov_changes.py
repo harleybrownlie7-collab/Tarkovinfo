@@ -521,14 +521,21 @@ def main():
 
     # Never publish anonymous barter noise as if it were a named offer.
     # Keep records only when the source supplied a resolvable item or trader label.
-    def unresolved_barter(event):
-        if event.get("source")!="barters": return False
-        if event.get("items") or event.get("traders"): return False
-        context=event.get("object") if isinstance(event.get("object"),dict) else {}
-        if context.get("barterItems") or context.get("traderName"): return False
-        return str(event.get("name","")).strip().lower()=="trader barter data change"
-    history=[event for event in history if not unresolved_barter(event)]
-    detected=[event for event in detected if not unresolved_barter(event)]
+    def unresolved_generic_change(event):
+        source=event.get("source")
+        name=str(event.get("name","")).strip().lower()
+        if source=="barters":
+            if event.get("items") or event.get("traders"): return False
+            context=event.get("object") if isinstance(event.get("object"),dict) else {}
+            if context.get("barterItems") or context.get("traderName"): return False
+            return name=="trader barter data change"
+        if source=="maps":
+            return name in {"map data change","map, boss and spawn data change"}
+        if source=="tasks":
+            return name in {"quest data change","quest, achievement and prestige data change"}
+        return False
+    history=[event for event in history if not unresolved_generic_change(event)]
+    detected=[event for event in detected if not unresolved_generic_change(event)]
 
     # A stable fingerprint prevents the same underlying change from being
     # republished with a new timestamp or detail-page URL on later scans.
