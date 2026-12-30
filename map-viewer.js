@@ -857,6 +857,12 @@ async function renderMap(index){
 
  $("credit").textContent="Boss, extract and spawn markers are visible by default. Use the layers button (top-right) to switch other map information on or off.";
  message("LOADING "+selected.name.toUpperCase(),"Preparing map artwork, floors and location markers…");clearMap();
+ if(selected.name==="End of the Line"){
+  $("mapSub").textContent="SIX-FLOOR INTERACTIVE MAP";
+  $("credit").textContent="Interactive map provided by Tarkov Map Pro.";
+  message("END OF THE LINE · SIX FLOORS",'This map is hosted externally and does not use TarkovInfo coordinate configuration.<br><a href="https://tarkovmappro.com/maps/end-of-the-line/" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:14px;padding:11px 15px;background:#39f000;color:#080d08;font-weight:900;letter-spacing:1px;text-decoration:none;border-radius:4px;pointer-events:auto">OPEN INTERACTIVE MAP ↗</a><div style="margin-top:10px;font-size:11px;color:#9da99a">Opens the full six-floor map in a new tab.</div>');
+  return;
+ }
  const key=mapNameToKey[selected.name],cfg=mapConfig?.maps?.[key];
  renderMapVariantControl(key);
  if(!cfg||!cfg.bounds){message("MAP DATA NOT FOUND","No coordinate configuration is available for this map.");return}
