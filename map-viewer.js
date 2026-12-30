@@ -858,20 +858,17 @@ async function renderMap(index){
  $("credit").textContent="Boss, extract and spawn markers are visible by default. Use the layers button (top-right) to switch other map information on or off.";
  message("LOADING "+selected.name.toUpperCase(),"Preparing map artwork, floors and location markers…");clearMap();
  if(selected.name==="End of the Line"){
-  $("mapSub").textContent="SIX-FLOOR INTERACTIVE MAP";
-  $("credit").textContent="Interactive map provided by Tarkov Map Pro.";
-  message("END OF THE LINE · SIX FLOORS","This map is hosted externally and does not use TarkovInfo coordinate configuration.");
-  const panel=$("mapMessage").firstElementChild;
-  const link=document.createElement("a");
-  link.href="https://tarkovmappro.com/maps/end-of-the-line/";
-  link.target="_blank";
-  link.rel="noopener noreferrer";
-  link.textContent="OPEN INTERACTIVE MAP ↗";
-  link.style.cssText="display:inline-block;margin-top:14px;padding:11px 15px;background:#39f000;color:#080d08;font-weight:900;letter-spacing:1px;text-decoration:none;border-radius:4px;pointer-events:auto";
-  const note=document.createElement("div");
-  note.textContent="Opens the full six-floor map in a new tab.";
-  note.style.cssText="margin-top:10px;font-size:11px;color:#9da99a";
-  panel.append(link,note);
+  $("mapSub").textContent="SIX-FLOOR INTERACTIVE MAP · EMBEDDED";
+  $("credit").textContent="Interactive map by Tarkov Map Pro, displayed inside TarkovInfo.";
+  $("mapMessage").style.display="none";
+  const frame=document.createElement("iframe");
+  frame.src="https://tarkovmappro.com/maps/end-of-the-line/";
+  frame.title="Escape from Tarkov End of the Line six-floor interactive map";
+  frame.loading="eager";
+  frame.referrerPolicy="strict-origin-when-cross-origin";
+  frame.allow="fullscreen";
+  frame.style.cssText="display:block;width:100%;height:100%;min-height:600px;border:0;background:#080d08";
+  $("mapWrap").appendChild(frame);
   return;
  }
  const key=mapNameToKey[selected.name],cfg=mapConfig?.maps?.[key];
