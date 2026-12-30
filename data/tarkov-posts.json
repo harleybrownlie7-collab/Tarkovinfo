@@ -1,41 +1,41 @@
 {
   "account": "tarkov",
-  "source": "https://api.fxtwitter.com/2/profile/tarkov/statuses?count=20&with_replies=1",
-  "updated_at": "2026-12-30T21:29:02.180834+00:00",
+  "source": "https://nitter.gq/tarkov/rss",
+  "updated_at": "2026-12-30T22:10:55.299874+00:00",
   "posts": [
     {
-      "text": "Balancing changes have been made in the seasonal mode of #EscapefromTarkov.\n\nLega medals are no longer required for constructing or upgrading Hideout modules with the \"Ref's Builders\" modifier.",
+      "text": "Balancing changes have been made in the seasonal mode of #EscapefromTarkov. Lega medals are no longer required for constructing or upgrading Hideout modules with the \"Ref's Builders\" modifier.",
       "url": "https://x.com/tarkov/status/2138345149067309374",
-      "published": "Wed Dec 30 18:43:06 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HazUzaFXcAAkdd1.jpg?name=orig",
+      "published": "Wed, 30 Dec 2026 18:43:06 GMT",
+      "image": "https://pbs.twimg.com/media/HazUzaFXcAAkdd1.jpg",
       "video": ""
     },
     {
-      "text": "We have installed a technical update for #EscapefromTarkov.\n\nIn seasonal mode, unique Fence operational tasks have been added for players with the \"No Scav Runs\" modifier. These become available at character level 10 and will appear after the next operational task pool refresh.",
+      "text": "We have installed a technical update for #EscapefromTarkov. In seasonal mode, unique Fence operational tasks have been added for players with the \"No Scav Runs\" modifier. These become available at character level 10 and will appear after the next operational task pool refresh.",
       "url": "https://x.com/tarkov/status/2138250455579013350",
-      "published": "Wed Dec 30 12:26:50 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HayXc9nXUAA97eR.jpg?name=orig",
+      "published": "Wed, 30 Dec 2026 12:26:50 GMT",
+      "image": "https://pbs.twimg.com/media/HayXc9nXUAA97eR.jpg",
       "video": ""
     },
     {
-      "text": "The global fuel-gathering effort in the seasonal mode continues, and the tracker on our website has been updated.\n\nhttps://www.escapefromtarkov.com/counter/untar-control\n\nThe first goal is 8,000,000 liters to unlock the Flea Market. Each milestone after that will make trading smoother and more profitable. Reaching the hidden final stage will unlock something truly special.\n\nFollow the community progress and do your part!",
+      "text": "The global fuel-gathering effort in the seasonal mode continues, and the tracker on our website has been updated. https://t.co/EhFf8ItTUZ The first goal is 8,000,000 liters to unlock the Flea Market. Each milestone after that will make trading smoother and more profitable. Reaching the hidden final stage will unlock something truly special. Follow the community progress and do your part!",
       "url": "https://x.com/tarkov/status/2138221549387686292",
-      "published": "Wed Dec 30 10:31:58 +0000 2026",
-      "image": "https://pbs.twimg.com/media/Hax9F7hWkAAQVHI.jpg?name=orig",
+      "published": "Wed, 30 Dec 2026 10:31:58 GMT",
+      "image": "https://pbs.twimg.com/media/Hax9F7hWkAAQVHI.jpg",
       "video": ""
     },
     {
-      "text": "The Twitch Drops marathon in #EscapefromTarkov continues!\n\nThe live stream on the BSG channel has already started — tune in so you don't miss special activities and prize giveaways: https://twitch.tv/battlestategames\n\nWatch any streams in the game's category and claim valuable rewards. And don't forget: until January 5, you can unlock the unique “End of Line” main menu background for paid or gifted subscriptions. \n\nLearn more: https://www.escapefromtarkov.com/news/id/429\n\n#EscapefromTarkov",
+      "text": "The Twitch Drops marathon in #EscapefromTarkov continues! The live stream on the BSG channel has already started — tune in so you don't miss special activities and prize giveaways: https://t.co/Oi3EplQkws Watch any streams in the game's category and claim valuable rewards. And don't forget: until January 5, you can unlock the unique “End of Line” main menu background for paid or gifted subscriptions. Learn more: https://t.co/mOrVOlEiWN #EscapefromTarkov",
       "url": "https://x.com/tarkov/status/2137928008753106970",
-      "published": "Tue Dec 29 15:05:32 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HatyLzbWkAAbyMP.jpg?name=orig",
+      "published": "Tue, 29 Dec 2026 15:05:32 GMT",
+      "image": "https://pbs.twimg.com/media/HatyLzbWkAAbyMP.jpg",
       "video": ""
     },
     {
-      "text": "Tarkov Cooking School - Olivier a la Norvinsk.\n\nhttps://youtu.be/FXDwZn1OF1Q \n\n#EscapefromTarkov",
+      "text": "Tarkov Cooking School - Olivier a la Norvinsk. https://t.co/jVZfXcooDm #EscapefromTarkov",
       "url": "https://x.com/tarkov/status/2137908389917163736",
-      "published": "Tue Dec 29 13:47:35 +0000 2026",
-      "image": "",
+      "published": "Tue, 29 Dec 2026 13:47:35 GMT",
+      "image": "https://pbs.twimg.com/card_img/2137905976175161344/aBGPfF6l?format=jpg&name=800x419",
       "video": ""
     }
   ]
