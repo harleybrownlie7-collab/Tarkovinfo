@@ -1,8 +1,15 @@
 {
   "account": "clownprincetark",
   "source": "https://api.fxtwitter.com/2/profile/clownprincetark/statuses?count=20&with_replies=1",
-  "updated_at": "2026-12-30T01:34:15.366258+00:00",
+  "updated_at": "2026-12-30T02:40:04.809391+00:00",
   "posts": [
+    {
+      "text": "* Barter ;)",
+      "url": "https://x.com/clownprincetark/status/2138095741671227791",
+      "published": "Wed Dec 30 02:12:03 +0000 2026",
+      "image": "",
+      "video": ""
+    },
     {
       "text": "Killing Povodyr (NEW boss) on end of the line \n\n#escapefromtarkov",
       "url": "https://x.com/clownprincetark/status/2138052058540286430",
@@ -29,13 +36,6 @@
       "url": "https://x.com/clownprincetark/status/2137975877095067695",
       "published": "Tue Dec 29 18:15:45 +0000 2026",
       "image": "https://pbs.twimg.com/media/HaudlC7WUAAp-4c.jpg?name=orig",
-      "video": ""
-    },
-    {
-      "text": "Untar Control patch  / Subathon on twitch ! https://x.com/i/broadcasts/2POdLgomkpgYdK",
-      "url": "https://x.com/clownprincetark/status/2137925284275855496",
-      "published": "Tue Dec 29 14:54:43 +0000 2026",
-      "image": "",
       "video": ""
     }
   ]
