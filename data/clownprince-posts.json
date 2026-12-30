@@ -1,41 +1,41 @@
 {
   "account": "clownprincetark",
-  "source": "https://fxtwitter.com/clownprincetark/feed.xml",
-  "updated_at": "2026-12-30T23:01:07.120015+00:00",
+  "source": "https://api.fxtwitter.com/2/profile/clownprincetark/statuses?count=20&with_replies=1",
+  "updated_at": "2026-12-30T23:56:57.715599+00:00",
   "posts": [
+    {
+      "text": "Im getting hungry and i want a burger",
+      "url": "https://x.com/clownprincetark/status/2138422174906261566",
+      "published": "Wed Dec 30 23:49:11 +0000 2026",
+      "image": "https://pbs.twimg.com/media/Ha0zm2LW0AAvjFO.jpg?name=orig",
+      "video": ""
+    },
     {
       "text": "Do you like my balls",
       "url": "https://x.com/clownprincetark/status/2138363414510502015",
-      "published": "Wed, 30 Dec 2026 19:55:41 GMT",
+      "published": "Wed Dec 30 19:55:41 +0000 2026",
       "image": "https://pbs.twimg.com/media/Haz-FniWwAAIr8J.png?name=orig",
       "video": ""
     },
     {
-      "text": "UNTAR taped rooms CUSTOMS: 1. Top floor crackhouse 2. Two story dorms 114 3. Three story 220 Seasonal = very good loot buffs to these areas PVPmain/PVE = A few of the new loose loot spawns and a slight overal buff to loot , will be updated to the same as seasonal at season end. #escapefromtarkov",
+      "text": "UNTAR taped rooms CUSTOMS:\n\n1. Top floor crackhouse \n2. Two story dorms 114 \n3. Three story 220 \n\nSeasonal = very good loot buffs to these areas \n\nPVPmain/PVE = A few of the new loose loot spawns and a slight overal buff to loot , will be updated to the same as seasonal at season end.\n\n#escapefromtarkov",
       "url": "https://x.com/clownprincetark/status/2138336328026849671",
-      "published": "Wed, 30 Dec 2026 18:08:03 GMT",
+      "published": "Wed Dec 30 18:08:03 +0000 2026",
       "image": "https://pbs.twimg.com/media/HazkydIWwAA06MS.jpg?name=orig",
       "video": ""
     },
     {
-      "text": "Who is playing @tarkov PVE this week ? if so what are you currently working on ? #escapefromtarkov",
+      "text": "Who is playing @tarkov PVE this week ? if so what are you currently working on ?\n\n#escapefromtarkov",
       "url": "https://x.com/clownprincetark/status/2138329114742309108",
-      "published": "Wed, 30 Dec 2026 17:39:23 GMT",
+      "published": "Wed Dec 30 17:39:23 +0000 2026",
       "image": "",
       "video": ""
     },
     {
-      "text": "Twitch drops day 4 ! watch the stream for free in game loot Gift 5 subs for an exclusive end of the line main menu background https://www.twitch.tv/clownprince #escapefromtarkov",
+      "text": "Twitch drops day 4 ! \n\nwatch the stream for free in game loot \nGift 5 subs for an exclusive end of the line main menu background \n\nhttps://www.twitch.tv/clownprince\n\n#escapefromtarkov",
       "url": "https://x.com/clownprincetark/status/2138290806947819676",
-      "published": "Wed, 30 Dec 2026 15:07:10 GMT",
+      "published": "Wed Dec 30 15:07:10 +0000 2026",
       "image": "https://pbs.twimg.com/media/Hay7-V8XoAAfErr.jpg?name=orig",
-      "video": ""
-    },
-    {
-      "text": "Untar Control patch / Subathon on twitch ! https://x.com/i/broadcasts/2EmNpYomOvXBjy",
-      "url": "https://x.com/clownprincetark/status/2138288082898030794",
-      "published": "Wed, 30 Dec 2026 14:56:21 GMT",
-      "image": "",
       "video": ""
     }
   ]
