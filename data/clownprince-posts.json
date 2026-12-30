@@ -1,8 +1,15 @@
 {
   "account": "clownprincetark",
   "source": "https://api.fxtwitter.com/2/profile/clownprincetark/statuses?count=20&with_replies=1",
-  "updated_at": "2026-12-30T02:40:04.809391+00:00",
+  "updated_at": "2026-12-30T03:42:15.064619+00:00",
   "posts": [
+    {
+      "text": "Don't forget to use these promo codes before they expire !! Some free loot to get you going in #EscapefromTakov",
+      "url": "https://x.com/clownprincetark/status/2138118346994286974",
+      "published": "Wed Dec 30 03:41:52 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HawfTUkXoAAxjul.jpg?name=orig",
+      "video": ""
+    },
     {
       "text": "* Barter ;)",
       "url": "https://x.com/clownprincetark/status/2138095741671227791",
@@ -30,13 +37,6 @@
       "published": "Tue Dec 29 18:37:48 +0000 2026",
       "image": "https://pbs.twimg.com/amplify_video_thumb/2137981364146180096/img/HWad83LtC8T8Kure.jpg",
       "video": "https://video.twimg.com/amplify_video/2137981364146180096/vid/avc1/1314x2336/52KRWU5gq142xeb8.mp4?tag=29"
-    },
-    {
-      "text": "TIP:\n\nTherapist figurines are now a lucrative item because of the THICC case bater \n\n#escapefromtarkov",
-      "url": "https://x.com/clownprincetark/status/2137975877095067695",
-      "published": "Tue Dec 29 18:15:45 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HaudlC7WUAAp-4c.jpg?name=orig",
-      "video": ""
     }
   ]
 }
