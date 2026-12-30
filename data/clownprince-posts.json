@@ -1,42 +1,42 @@
 {
   "account": "clownprincetark",
-  "source": "https://nitter.gq/clownprincetark/rss",
-  "updated_at": "2026-12-30T15:38:44.356780+00:00",
+  "source": "https://api.fxtwitter.com/2/profile/clownprincetark/statuses?count=20&with_replies=1",
+  "updated_at": "2026-12-30T16:34:41.787347+00:00",
   "posts": [
     {
-      "text": "Twitch drops day 4 ! watch the stream for free in game loot Gift 5 subs for an exclusive end of the line main menu background https://t.co/aK1nRTzZW7 #escapefromtarkov",
+      "text": "Twitch drops day 4 ! \n\nwatch the stream for free in game loot \nGift 5 subs for an exclusive end of the line main menu background \n\nhttps://www.twitch.tv/clownprince\n\n#escapefromtarkov",
       "url": "https://x.com/clownprincetark/status/2138290806947819676",
-      "published": "Wed, 30 Dec 2026 15:07:10 GMT",
-      "image": "https://pbs.twimg.com/media/Hay7-V8XoAAfErr.jpg",
+      "published": "Wed Dec 30 15:07:10 +0000 2026",
+      "image": "https://pbs.twimg.com/media/Hay7-V8XoAAfErr.jpg?name=orig",
       "video": ""
     },
     {
-      "text": "Untar Control patch / Subathon on twitch ! https://t.co/T2ojNLW8Oe",
+      "text": "Untar Control patch  / Subathon on twitch ! https://x.com/i/broadcasts/2EmNpYomOvXBjy",
       "url": "https://x.com/clownprincetark/status/2138288082898030794",
-      "published": "Wed, 30 Dec 2026 14:56:21 GMT",
-      "image": "https://pbs.twimg.com/card_img/2138297138866216960/AysxZD0i?format=jpg&name=800x419",
-      "video": ""
-    },
-    {
-      "text": "@domontovich @nikgeneburn is there any time frame on when black division will be implemented in PVE after being confirmed on Tarkov TV , would be nice to know so folks can prepare for it",
-      "url": "https://x.com/clownprincetark/status/2138126231627243680",
-      "published": "Wed, 30 Dec 2026 04:13:12 GMT",
+      "published": "Wed Dec 30 14:56:21 +0000 2026",
       "image": "",
       "video": ""
     },
     {
       "text": "Don't forget to use these promo codes before they expire !! Some free loot to get you going in #EscapefromTakov",
       "url": "https://x.com/clownprincetark/status/2138118346994286974",
-      "published": "Wed, 30 Dec 2026 03:41:52 GMT",
-      "image": "https://pbs.twimg.com/media/HawfTUkXoAAxjul.jpg",
+      "published": "Wed Dec 30 03:41:52 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HawfTUkXoAAxjul.jpg?name=orig",
       "video": ""
     },
     {
       "text": "* Barter ;)",
       "url": "https://x.com/clownprincetark/status/2138095741671227791",
-      "published": "Wed, 30 Dec 2026 02:12:03 GMT",
+      "published": "Wed Dec 30 02:12:03 +0000 2026",
       "image": "",
       "video": ""
+    },
+    {
+      "text": "Killing Povodyr (NEW boss) on end of the line \n\n#escapefromtarkov",
+      "url": "https://x.com/clownprincetark/status/2138052058540286430",
+      "published": "Tue Dec 29 23:18:28 +0000 2026",
+      "image": "https://pbs.twimg.com/amplify_video_thumb/2138051960024526848/img/ZO23GwS7C25ZZfWh.jpg",
+      "video": "https://video.twimg.com/amplify_video/2138051960024526848/vid/avc1/1314x2336/FGHWPovNPv0709eQ.mp4?tag=29"
     }
   ]
 }
