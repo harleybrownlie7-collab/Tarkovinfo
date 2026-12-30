@@ -1,42 +1,42 @@
 {
   "account": "clownprincetark",
-  "source": "https://api.fxtwitter.com/2/profile/clownprincetark/statuses?count=20&with_replies=1",
-  "updated_at": "2026-12-30T04:44:25.881157+00:00",
+  "source": "https://nitter.gq/clownprincetark/rss",
+  "updated_at": "2026-12-30T05:42:45.628301+00:00",
   "posts": [
+    {
+      "text": "@domontovich @nikgeneburn is there any time frame on when black division will be implemented in PVE after being confirmed on Tarkov TV , would be nice to know so folks can prepare for it",
+      "url": "https://x.com/clownprincetark/status/2138126231627243680",
+      "published": "Wed, 30 Dec 2026 04:13:12 GMT",
+      "image": "",
+      "video": ""
+    },
     {
       "text": "Don't forget to use these promo codes before they expire !! Some free loot to get you going in #EscapefromTakov",
       "url": "https://x.com/clownprincetark/status/2138118346994286974",
-      "published": "Wed Dec 30 03:41:52 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HawfTUkXoAAxjul.jpg?name=orig",
+      "published": "Wed, 30 Dec 2026 03:41:52 GMT",
+      "image": "https://pbs.twimg.com/media/HawfTUkXoAAxjul.jpg",
       "video": ""
     },
     {
       "text": "* Barter ;)",
       "url": "https://x.com/clownprincetark/status/2138095741671227791",
-      "published": "Wed Dec 30 02:12:03 +0000 2026",
+      "published": "Wed, 30 Dec 2026 02:12:03 GMT",
       "image": "",
       "video": ""
     },
     {
-      "text": "Killing Povodyr (NEW boss) on end of the line \n\n#escapefromtarkov",
+      "text": "Killing Povodyr (NEW boss) on end of the line #escapefromtarkov Video",
       "url": "https://x.com/clownprincetark/status/2138052058540286430",
-      "published": "Tue Dec 29 23:18:28 +0000 2026",
+      "published": "Tue, 29 Dec 2026 23:18:28 GMT",
       "image": "https://pbs.twimg.com/amplify_video_thumb/2138051960024526848/img/ZO23GwS7C25ZZfWh.jpg",
-      "video": "https://video.twimg.com/amplify_video/2138051960024526848/vid/avc1/1314x2336/FGHWPovNPv0709eQ.mp4?tag=29"
-    },
-    {
-      "text": "Does anyone know where this guy goes on end of the line ??\n\n#escapefromtarkov",
-      "url": "https://x.com/clownprincetark/status/2138043797401665704",
-      "published": "Tue Dec 29 22:45:38 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HavbceTX0AEd98h.jpg?name=orig",
       "video": ""
     },
     {
-      "text": "FAMAS in action , the 1050 RPM is very nice \n\n#escapefromtarkov",
-      "url": "https://x.com/clownprincetark/status/2137981424951009435",
-      "published": "Tue Dec 29 18:37:48 +0000 2026",
-      "image": "https://pbs.twimg.com/amplify_video_thumb/2137981364146180096/img/HWad83LtC8T8Kure.jpg",
-      "video": "https://video.twimg.com/amplify_video/2137981364146180096/vid/avc1/1314x2336/52KRWU5gq142xeb8.mp4?tag=29"
+      "text": "Does anyone know where this guy goes on end of the line ?? #escapefromtarkov",
+      "url": "https://x.com/clownprincetark/status/2138043797401665704",
+      "published": "Tue, 29 Dec 2026 22:45:38 GMT",
+      "image": "https://pbs.twimg.com/media/HavbceTX0AEd98h.jpg",
+      "video": ""
     }
   ]
 }
