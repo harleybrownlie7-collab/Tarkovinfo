@@ -86,9 +86,9 @@ def list_diff(before,after):
 
 def boss_id_from_path(path):
     """Extract a stable Tarkov boss ID from a nested boss-array diff path."""
-    match=re.search(r'bosses\[mob:"([^"]+)"\\]',str(path))
+    match=re.search(r'bosses\[mob:"([^"]+)"\]',str(path))
     if match: return match.group(1)
-    match=re.search(r'bosses\[(?:name|bossName):"([^"]+)"\\]',str(path))
+    match=re.search(r'bosses\[(?:name|bossName):"([^"]+)"\]',str(path))
     return match.group(1) if match else ""
 
 
@@ -327,7 +327,7 @@ def is_publishable(change):
                         continue
                 except (TypeError,ValueError):
                     pass
-            if re.search(r"\\.positions\[index:\\d+\\]$",path):
+            if re.search(r"\\.positions\[index:\\d+\]$",path):
                 match=re.search(r"x=([-+0-9.eE]+).*?z=([-+0-9.eE]+)",str(detail.get("after","")))
                 if match:
                     new_x,new_z=map(float,match.groups())
