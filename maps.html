@@ -306,7 +306,7 @@ function renderEndOfLine(m){
  shell.append(bar,frame,note,route,external);wrap.appendChild(shell);
  const routeCards=[
  ["FLOODED BASEMENT","Underground Depot · pump switch on Depot Upper Level. Water must be drained; no backpack."],
- ["POVODYR'S PATH","Upper Floor · requires Povodyr's map; located at the top of the middle staircase."],
+ ["POVODYR'S PATH","Upper Floor · use Povodyr's Route at the ladder in the Motor Room after defeating the boss."],
  ["TRANSIT TO WOODS","Upper Floor · available after the opening minute; follow the upper tunnel to the wheel door."]
  ];
  routeCards.forEach(([title,body])=>{const card=document.createElement("div");card.style.cssText="padding:8px;border:1px solid #263a20;background:#0d160d;color:#cbd5c5;font-size:10px;line-height:1.45";card.innerHTML="<b style='display:block;color:#a8ef72;font-size:10px;letter-spacing:.5px;margin-bottom:3px'>"+title+"</b>"+body;route.appendChild(card)});
