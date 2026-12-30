@@ -858,17 +858,60 @@ async function renderMap(index){
  $("credit").textContent="Boss, extract and spawn markers are visible by default. Use the layers button (top-right) to switch other map information on or off.";
  message("LOADING "+selected.name.toUpperCase(),"Preparing map artwork, floors and location markers…");clearMap();
  if(selected.name==="End of the Line"){
-  $("mapSub").textContent="SIX-FLOOR INTERACTIVE MAP · EMBEDDED";
-  $("credit").textContent="Interactive map by Tarkov Map Pro, displayed inside TarkovInfo.";
-  $("mapMessage").style.display="none";
-  const frame=document.createElement("iframe");
-  frame.src="https://tarkovmappro.com/maps/end-of-the-line/";
-  frame.title="Escape from Tarkov End of the Line six-floor interactive map";
-  frame.loading="eager";
-  frame.referrerPolicy="strict-origin-when-cross-origin";
-  frame.allow="fullscreen";
-  frame.style.cssText="display:block;width:100%;height:100%;min-height:600px;border:0;background:#080d08";
-  $("mapWrap").appendChild(frame);
+  $("mapSub").textContent="END OF THE LINE · FLOOR PLANS";
+  $("credit").textContent="Floor-plan artwork: Norvinsk · marker data and floor naming may change as the map is researched.";
+  const floors=[
+   {name:"Depot",id:0},{name:"Catwalks",id:1},{name:"TerraGroup",id:2},{name:"Living",id:3},
+   {name:"Lower Ramps",id:4},{name:"Medical",id:5},{name:"Upper Ramps",id:6},{name:"Upper",id:7}
+  ];
+  const host=document.createElement("div");
+  host.id="eolNativeMap";
+  host.style.cssText="position:absolute;inset:0;background:#101510;display:flex;flex-direction:column;min-height:520px";
+  const toolbar=document.createElement("div");
+  toolbar.style.cssText="display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:9px;background:#0b120d;border-bottom:1px solid #273327;z-index:2";
+  const viewport=document.createElement("div");
+  viewport.style.cssText="position:relative;flex:1;min-height:440px;overflow:hidden;touch-action:none;display:flex;align-items:center;justify-content:center";
+  const img=document.createElement("img");
+  img.alt="End of the Line floor plan";
+  img.draggable=false;
+  img.style.cssText="max-width:none;max-height:none;width:100%;height:100%;object-fit:contain;transform-origin:center center;user-select:none;pointer-events:none";
+  const status=document.createElement("div");
+  status.style.cssText="position:absolute;left:10px;bottom:10px;padding:6px 9px;background:#080d08dd;color:#b8c6b4;font-size:11px;z-index:1";
+  status.textContent="Floor plan · select a level above";
+  viewport.append(img,status);
+  let zoom=1,dx=0,dy=0,dragging=false,lastX=0,lastY=0;
+  const applyTransform=()=>{img.style.transform="translate("+dx+"px,"+dy+"px) scale("+zoom+")"};
+  const setFloor=floor=>{
+   img.onload=()=>{status.textContent=floor.name+" · floor plan loaded";zoom=1;dx=0;dy=0;applyTransform()};
+   img.onerror=()=>{status.textContent="Could not load "+floor.name+" floor plan. Try another level.";};
+   img.src="https://norvinsk.net/maps/end-of-the-line/detail/"+floor.id+"/o.webp";
+   [...toolbar.querySelectorAll("button[data-floor]")].forEach(button=>{
+    const selected=Number(button.dataset.floor)===floor.id;
+    button.style.background=selected?"#39f000":"#172117";
+    button.style.color=selected?"#080d08":"#dce8d8";
+    button.setAttribute("aria-pressed",String(selected));
+   });
+  };
+  floors.forEach(floor=>{
+   const button=document.createElement("button");
+   button.type="button";button.dataset.floor=String(floor.id);button.textContent=floor.name;
+   button.style.cssText="border:1px solid #405040;border-radius:3px;padding:7px 10px;background:#172117;color:#dce8d8;font-size:11px;font-weight:800;cursor:pointer";
+   button.addEventListener("click",()=>setFloor(floor));
+   toolbar.appendChild(button);
+  });
+  const zoomOut=document.createElement("button"),zoomIn=document.createElement("button"),reset=document.createElement("button");
+  [[zoomOut,"−",()=>zoom=Math.max(.6,zoom/1.25)],[zoomIn,"+",()=>zoom=Math.min(5,zoom*1.25)],[reset,"RESET",()=>{zoom=1;dx=0;dy=0}]].forEach(([button,label,action])=>{
+   button.type="button";button.textContent=label;
+   button.style.cssText="border:1px solid #405040;border-radius:3px;padding:7px 10px;background:#172117;color:#dce8d8;font-size:11px;font-weight:800;cursor:pointer";
+   button.addEventListener("click",()=>{action();applyTransform()});toolbar.appendChild(button);
+  });
+  viewport.addEventListener("wheel",event=>{event.preventDefault();zoom=Math.max(.6,Math.min(5,zoom*(event.deltaY<0?1.12:.89)));applyTransform()},{passive:false});
+  viewport.addEventListener("pointerdown",event=>{dragging=true;lastX=event.clientX;lastY=event.clientY;viewport.setPointerCapture(event.pointerId)});
+  viewport.addEventListener("pointermove",event=>{if(!dragging)return;dx+=event.clientX-lastX;dy+=event.clientY-lastY;lastX=event.clientX;lastY=event.clientY;applyTransform()});
+  ["pointerup","pointercancel","lostpointercapture"].forEach(name=>viewport.addEventListener(name,()=>dragging=false));
+  host.append(toolbar,viewport);
+  $("mapWrap").appendChild(host);
+  setFloor(floors[0]);
   return;
  }
  const key=mapNameToKey[selected.name],cfg=mapConfig?.maps?.[key];
