@@ -858,8 +858,8 @@ async function renderMap(index){
  $("credit").textContent="Boss, extract and spawn markers are visible by default. Use the layers button (top-right) to switch other map information on or off.";
  message("LOADING "+selected.name.toUpperCase(),"Preparing map artwork, floors and location markers…");clearMap();
  if(selected.name==="End of the Line"){
-  $("mapSub").textContent="END OF THE LINE · FLOOR PLANS";
-  $("credit").textContent="Floor-plan artwork: Norvinsk · marker data and floor naming may change as the map is researched.";
+  $("mapSub").textContent="END OF THE LINE · 8 MAP SECTIONS";
+  $("credit").textContent="Floor-plan artwork and map research: Norvinsk · TarkovInfo viewer.";
   const floors=[
    {name:"Depot",id:0},{name:"Catwalks",id:1},{name:"TerraGroup",id:2},{name:"Living",id:3},
    {name:"Lower Ramps",id:4},{name:"Medical",id:5},{name:"Upper Ramps",id:6},{name:"Upper",id:7}
@@ -868,24 +868,27 @@ async function renderMap(index){
   host.id="eolNativeMap";
   host.style.cssText="position:absolute;inset:0;background:#101510;display:flex;flex-direction:column;min-height:520px";
   const toolbar=document.createElement("div");
-  toolbar.style.cssText="display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:9px;background:#0b120d;border-bottom:1px solid #273327;z-index:2";
+  toolbar.style.cssText="display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:9px;background:#0b120d;border-bottom:1px solid #273327;z-index:3";
   const viewport=document.createElement("div");
-  viewport.style.cssText="position:relative;flex:1;min-height:440px;overflow:hidden;touch-action:none;display:flex;align-items:center;justify-content:center";
+  viewport.style.cssText="position:relative;flex:1;min-height:420px;overflow:hidden;touch-action:none;display:flex;align-items:center;justify-content:center";
   const img=document.createElement("img");
   img.alt="End of the Line floor plan";
   img.draggable=false;
   img.style.cssText="max-width:none;max-height:none;width:100%;height:100%;object-fit:contain;transform-origin:center center;user-select:none;pointer-events:none";
   const status=document.createElement("div");
   status.style.cssText="position:absolute;left:10px;bottom:10px;padding:6px 9px;background:#080d08dd;color:#b8c6b4;font-size:11px;z-index:1";
-  status.textContent="Floor plan · select a level above";
+  status.textContent="Select a floor to load its plan";
   viewport.append(img,status);
-  let zoom=1,dx=0,dy=0,dragging=false,lastX=0,lastY=0;
+  let zoom=1,dx=0,dy=0,dragging=false,lastX=0,lastY=0,activeFloor=0;
   const applyTransform=()=>{img.style.transform="translate("+dx+"px,"+dy+"px) scale("+zoom+")"};
+  const floorButtons=[];
   const setFloor=floor=>{
+   activeFloor=floor.id;
+   status.textContent="Loading "+floor.name+"…";
    img.onload=()=>{status.textContent=floor.name+" · floor plan loaded";zoom=1;dx=0;dy=0;applyTransform()};
-   img.onerror=()=>{status.textContent="Could not load "+floor.name+" floor plan. Try another level.";};
+   img.onerror=()=>{status.textContent="Could not load "+floor.name+" artwork. The source may be unavailable."};
    img.src="https://norvinsk.net/maps/end-of-the-line/detail/"+floor.id+"/o.webp";
-   [...toolbar.querySelectorAll("button[data-floor]")].forEach(button=>{
+   floorButtons.forEach(button=>{
     const selected=Number(button.dataset.floor)===floor.id;
     button.style.background=selected?"#39f000":"#172117";
     button.style.color=selected?"#080d08":"#dce8d8";
@@ -897,19 +900,25 @@ async function renderMap(index){
    button.type="button";button.dataset.floor=String(floor.id);button.textContent=floor.name;
    button.style.cssText="border:1px solid #405040;border-radius:3px;padding:7px 10px;background:#172117;color:#dce8d8;font-size:11px;font-weight:800;cursor:pointer";
    button.addEventListener("click",()=>setFloor(floor));
-   toolbar.appendChild(button);
+   toolbar.appendChild(button);floorButtons.push(button);
   });
-  const zoomOut=document.createElement("button"),zoomIn=document.createElement("button"),reset=document.createElement("button");
-  [[zoomOut,"−",()=>zoom=Math.max(.6,zoom/1.25)],[zoomIn,"+",()=>zoom=Math.min(5,zoom*1.25)],[reset,"RESET",()=>{zoom=1;dx=0;dy=0}]].forEach(([button,label,action])=>{
-   button.type="button";button.textContent=label;
-   button.style.cssText="border:1px solid #405040;border-radius:3px;padding:7px 10px;background:#172117;color:#dce8d8;font-size:11px;font-weight:800;cursor:pointer";
-   button.addEventListener("click",()=>{action();applyTransform()});toolbar.appendChild(button);
-  });
+  const actionButton=(label,action)=>{const button=document.createElement("button");button.type="button";button.textContent=label;button.style.cssText="border:1px solid #405040;border-radius:3px;padding:7px 10px;background:#172117;color:#dce8d8;font-size:11px;font-weight:800;cursor:pointer";button.addEventListener("click",action);toolbar.appendChild(button);return button};
+  actionButton("−",()=>{zoom=Math.max(.6,zoom/1.25);applyTransform()});
+  actionButton("+",()=>{zoom=Math.min(5,zoom*1.25);applyTransform()});
+  actionButton("RESET",()=>{zoom=1;dx=0;dy=0;applyTransform()});
+  const intel=document.createElement("div");
+  intel.style.cssText="display:none;max-height:190px;overflow:auto;padding:10px 12px;background:#101a12;border-bottom:1px solid #304030;color:#dce8d8;font-size:12px;line-height:1.5";
+  intel.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px"><section><b style="color:#39f000">EXTRACTS & TRANSIT</b><p><b>Flooded Basement</b> · PMC / Scav. Activate the pump in the train-station control room first. No backpack allowed.</p><p><b>Povodyr’s Path</b> · PMC only. Requires Povodyr’s map; located on the upper level by the ladder.</p><p><b>Transit to Woods</b> · Upper floor; opens after the raid begins.</p></section><section><b style="color:#39f000">BOSSES</b><p><b>Povodyr</b> · 100% raid chance in current published data; upper levels. Listed with 2 Followers and 5 Phantom Followers.</p><p><b>Follower groups</b> · Multiple possible groups around the depot and bunker. Their exact positions and chances can vary.</p></section><section><b style="color:#39f000">KEY & MAP NOTES</b><p><b>Povodyr’s key</b> · Opens a locked door on the upper floor.</p><p><b>Medical Block Archive Key</b> · Reported for the medical archive office; exact location is not confirmed in current map notes.</p><p style="color:#a8b5a5">Map data is new and can change. Verify requirements in raid.</p></section></div><small style="color:#93a18f">Intel checked 30 Dec 2026 · community map data via Norvinsk / tarkov.dev. Floor artwork remains hosted by Norvinsk.</small>';
+  actionButton("INTEL",()=>{intel.style.display=intel.style.display==="none"?"block":"none"});
+  const mapStatus=document.createElement("div");
+  mapStatus.style.cssText="position:absolute;right:10px;bottom:10px;padding:6px 9px;background:#080d08dd;color:#a8b5a5;font-size:10px;z-index:1";
+  mapStatus.textContent="SCROLL TO ZOOM · DRAG TO PAN";
+  viewport.append(mapStatus);
   viewport.addEventListener("wheel",event=>{event.preventDefault();zoom=Math.max(.6,Math.min(5,zoom*(event.deltaY<0?1.12:.89)));applyTransform()},{passive:false});
   viewport.addEventListener("pointerdown",event=>{dragging=true;lastX=event.clientX;lastY=event.clientY;viewport.setPointerCapture(event.pointerId)});
   viewport.addEventListener("pointermove",event=>{if(!dragging)return;dx+=event.clientX-lastX;dy+=event.clientY-lastY;lastX=event.clientX;lastY=event.clientY;applyTransform()});
   ["pointerup","pointercancel","lostpointercapture"].forEach(name=>viewport.addEventListener(name,()=>dragging=false));
-  host.append(toolbar,viewport);
+  host.append(toolbar,intel,viewport);
   $("mapWrap").appendChild(host);
   setFloor(floors[0]);
   return;
