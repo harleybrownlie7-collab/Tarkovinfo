@@ -1,42 +1,42 @@
 {
   "account": "nikgeneburn",
-  "source": "https://api.fxtwitter.com/2/profile/nikgeneburn/statuses?count=20&with_replies=1",
-  "updated_at": "2026-12-30T20:31:32.568584+00:00",
+  "source": "https://nitter.gq/nikgeneburn/rss",
+  "updated_at": "2026-12-30T21:29:05.899911+00:00",
   "posts": [
     {
-      "text": "https://www.escapefromtarkov.com/counter/untar-control?lang=en",
+      "text": "https://t.co/9iTKNgMCY4",
       "url": "https://x.com/nikgeneburn/status/2138273563324883156",
-      "published": "Wed Dec 30 13:58:39 +0000 2026",
-      "image": "https://pbs.twimg.com/media/HaysaioWgAA9vQP.jpg?name=orig",
+      "published": "Wed, 30 Dec 2026 13:58:39 GMT",
+      "image": "https://pbs.twimg.com/media/HaysaioWgAA9vQP.jpg",
       "video": ""
     },
     {
-      "text": "блеееее, пацана приморозило к банке на холоде. Аккуратней надо! (но вообще баг известен, фиксим)",
+      "text": "блеееее, пацана приморозило к банке на холоде. Аккуратней надо! (но вообще баг известен, фиксим) ブレンさん (@Burensanu) なんですかこのバクなえるて、ちなみに全ロス ＃Tarkov @jp_tarkov レポートは提出済み Video — https://nitter.gq/Burensanu/status/2137634931153195184",
       "url": "https://x.com/nikgeneburn/status/2137927232634905029",
-      "published": "Tue Dec 29 15:02:27 +0000 2026",
-      "image": "",
+      "published": "Tue, 29 Dec 2026 15:02:27 GMT",
+      "image": "https://pbs.twimg.com/amplify_video_thumb/2137634358844694528/img/tzN2njFnvB0Nibbg.jpg",
       "video": ""
     },
     {
       "text": "UNTAR heavy vest is coming sometime after NY",
       "url": "https://x.com/nikgeneburn/status/2137910254524313775",
-      "published": "Tue Dec 29 13:54:59 +0000 2026",
-      "image": "https://pbs.twimg.com/media/Hath84tWUAA9INi.jpg?name=orig",
+      "published": "Tue, 29 Dec 2026 13:54:59 GMT",
+      "image": "https://pbs.twimg.com/media/Hath84tWUAA9INi.jpg",
       "video": ""
     },
     {
-      "text": "this video",
+      "text": "this video Escape from Tarkov (@tarkov) Tarkov Cooking School - Olivier a la Norvinsk. https://t.co/jVZfXcooDm #EscapefromTarkov — https://nitter.gq/tarkov/status/2137908389917163736",
       "url": "https://x.com/nikgeneburn/status/2137909082413777146",
-      "published": "Tue Dec 29 13:50:20 +0000 2026",
-      "image": "",
+      "published": "Tue, 29 Dec 2026 13:50:20 GMT",
+      "image": "https://pbs.twimg.com/card_img/2137905976175161344/aBGPfF6l?format=jpg&name=800x419",
       "video": ""
     },
     {
-      "text": "#UNTARControl How's the season 2 treating you, guys?",
+      "text": "#UNTARControl How's the season 2 treating you, guys? Video",
       "url": "https://x.com/nikgeneburn/status/2137900512129499441",
-      "published": "Tue Dec 29 13:16:17 +0000 2026",
+      "published": "Tue, 29 Dec 2026 13:16:17 GMT",
       "image": "https://pbs.twimg.com/amplify_video_thumb/2137900067918872576/img/HAptRq2Aa2rAhMCD.jpg",
-      "video": "https://video.twimg.com/amplify_video/2137900067918872576/vid/avc1/1920x1080/-oAyADtPToR572_z.mp4?tag=29"
+      "video": ""
     }
   ]
 }

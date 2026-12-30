@@ -1,7 +1,7 @@
 {
   "account": "tarkov",
   "source": "https://api.fxtwitter.com/2/profile/tarkov/statuses?count=20&with_replies=1",
-  "updated_at": "2026-12-30T20:31:31.956355+00:00",
+  "updated_at": "2026-12-30T21:29:02.180834+00:00",
   "posts": [
     {
       "text": "Balancing changes have been made in the seasonal mode of #EscapefromTarkov.\n\nLega medals are no longer required for constructing or upgrading Hideout modules with the \"Ref's Builders\" modifier.",
