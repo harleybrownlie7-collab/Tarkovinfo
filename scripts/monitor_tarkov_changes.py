@@ -235,7 +235,7 @@ def parent_label_for_nested_id(records,target,source,translations):
     return ""
 
 
-def changed_fields(before,after,prefix=""):
+def changed_fields(before,after,prefix="",limit=8):
     if isinstance(before,dict) and isinstance(after,dict):
         out=[]
         for k in sorted(set(before)|set(after)):
@@ -245,8 +245,8 @@ def changed_fields(before,after,prefix=""):
             p=f"{prefix}.{k}" if prefix else str(k)
             if k not in before: out.append((p,None,after[k],"added"))
             elif k not in after: out.append((p,before[k],None,"removed"))
-            else: out.extend(changed_fields(before[k],after[k],p))
-            if len(out)>=8: break
+            else: out.extend(changed_fields(before[k],after[k],p,limit))
+            if len(out)>=limit: break
         return out
     if canonical(before)!=canonical(after): return [(prefix,before,after,"modified")]
     return []
@@ -432,7 +432,7 @@ def main():
                                 event[field]=value
                     detected.append(event)
                 else:
-                    fields=changed_fields(old[key],obj)
+                    fields=changed_fields(old[key],obj,limit=1000 if source=="maps" else 8)
                     # Ignore mass-empty map arrays caused by incomplete source responses.
                     if source=="maps":
                         # Map loot-placement arrays are large static database payloads,
