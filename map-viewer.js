@@ -882,7 +882,7 @@ async function renderMap(index){
   const img=document.createElement("img");
   img.alt="End of the Line floor plan";
   img.draggable=false;
-  img.style.cssText="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transform-origin:center center;user-select:none;pointer-events:none;filter:brightness(.68) saturate(.72) contrast(1.08)";
+  img.style.cssText="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transform-origin:center center;user-select:none;pointer-events:none;filter:brightness(1) saturate(.92) contrast(1.12)";
   const status=document.createElement("div");
   status.style.cssText="position:absolute;left:10px;bottom:10px;padding:6px 9px;background:#080d08dd;color:#bba66b;font-size:10px;letter-spacing:.5px;z-index:1";
   status.textContent="LOADING FLOOR ARTWORK…";
@@ -896,7 +896,7 @@ async function renderMap(index){
    zoom=1;dx=0;dy=0;applyTransform();
    img.onload=()=>{if(token===requestToken)status.textContent=floor.name.toUpperCase()+" · TARKOVINFO ORIGINAL ARTWORK"};
    img.onerror=()=>{if(token===requestToken)status.textContent="LOCAL FLOOR ARTWORK FAILED TO LOAD"};
-   img.src="maps/end-of-the-line/"+floor.file+"?v=20261230-original-art-v1";
+   img.src="maps/end-of-the-line/"+floor.file+"?v=20261230-original-art-v2";
    floorButtons.forEach(button=>{
     const selected=button.dataset.floor===floor.name;
     button.style.background=selected?"#cbb16a":"#101810";
