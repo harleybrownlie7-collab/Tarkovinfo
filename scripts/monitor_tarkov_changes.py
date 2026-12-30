@@ -312,6 +312,12 @@ def is_publishable(change):
         return False
     if source=="maps" and "loot" in field:
         return False
+    # Older monitor versions compared primitive enemy IDs by array index.
+    # Those retained rows are ordering noise, not real roster changes.
+    if source=="maps" and field=="enemies":
+        details=change.get("details") if isinstance(change.get("details"),list) else []
+        if details and all(str(d.get("path","")).startswith("enemies[index:") for d in details):
+            return False
     # Ignore tiny floating-point jitter and duplicate quest marker positions.
     if source=="tasks" and field=="objectives":
         details=change.get("details") if isinstance(change.get("details"),list) else []
@@ -533,6 +539,24 @@ def main():
             # Drop test records, legacy whole-feed dumps and metadata-only noise.
             history=[x for x in history if x.get("summary") and not x.get("test") and not str(x.get("name","")).startswith("TEST ONLY") and re.sub(r"[^a-z0-9]","",str(x.get("field","")).lower()) not in IGNORED_FIELDS and is_publishable(x)]
         except Exception: history=[]
+    # Upgrade retained boss history to named, map-specific alerts and
+    # discard legacy enemy-order noise created by index-based comparisons.
+    for event in history:
+        if event.get("source")=="maps" and str(event.get("field","")).lower()=="bosses":
+            details=event.get("details") if isinstance(event.get("details"),list) else []
+            boss_summaries=boss_change_summary(str(event.get("name","Unknown map")),details)
+            if boss_summaries:
+                event["summary"]="; ".join(boss_summaries[:8])
+                boss_ids=[]
+                for detail in details:
+                    boss_id=boss_id_from_path(detail.get("path",""))
+                    if boss_id and boss_id not in boss_ids: boss_ids.append(boss_id)
+                if boss_ids:
+                    event["subject"]=", ".join(BOSS_NAMES.get(x,x) for x in boss_ids[:4])
+                    event.setdefault("object",{})["bossName"]=event["subject"]
+                repaired_batch_times.add(int(event.get("time") or 0)) if "repaired_batch_times" in locals() else None
+    history=[event for event in history if is_publishable(event)]
+
     # Repair older barter history as well as future detections. Earlier feed
     # versions stored only the barter record ID, so resolve those records again
     # against the current mode-specific barter catalogue before publishing.
