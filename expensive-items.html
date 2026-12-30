@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d08">
+<link rel="manifest" href="/manifest.webmanifest"><script src="/pwa.js" defer></script>
+<link rel="icon" type="image/svg+xml" href="/b2a775f6-23ef-40d7-84d8-3bad4ce8f1a8.png">
+<title>TARKOV INFO | Most Expensive Items</title>
+<link rel="stylesheet" href="layout-consistency.css?v=flea-market-20261222">
+<link rel="stylesheet" href="header-parity.css?v=20261224-final">
+<style>
+:root{--bg:#080d08;--line:#172315;--accent:#39f000;--text:#e9eee6;--muted:#9da99a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#172315 0,#080d08 58%);color:var(--text);font:15px/1.5 "Segoe UI",Arial,sans-serif}
+main{max-width:1050px;margin:0 auto;padding:34px 20px 50px}.eyebrow{font-size:11px;letter-spacing:3px;font-weight:850;color:var(--accent)}.hero{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:24px}h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:8px 0;color:#edf3e9;letter-spacing:.5px}h1 em{font-style:normal;color:var(--accent)}.hero p{color:var(--muted);margin:0;max-width:680px}.source{border:1px solid var(--line);padding:9px 12px;color:#d9ffd0;font-size:10px;letter-spacing:1px;white-space:nowrap}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0}.toolbar select,.back{background:#101810;border:1px solid #28651c;color:#d9ffd0;border-radius:5px;padding:10px 13px;font:700 12px "Segoe UI",Arial,sans-serif}.back{text-decoration:none}.status{font-size:12px;color:var(--muted)}.status strong{color:var(--accent)}
+.panel{border:1px solid #28651c;border-radius:7px;overflow:hidden;background:#0c140c}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid #20391a}.panel-head h2{margin:0;color:var(--accent);font-size:15px;letter-spacing:1.2px}.panel-head small{color:var(--muted);font-size:11px}
+.items{display:grid}.item{display:grid;grid-template-columns:42px 76px minmax(0,1fr) auto;align-items:center;gap:16px;padding:15px 20px;border-bottom:1px solid #172315;min-width:0}.item:last-child{border-bottom:0}.item:hover{background:#111c11}.rank{color:#6f8b68;font-size:18px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums}.item img{width:68px;height:68px;object-fit:contain;background:#111a11;border:1px solid #263b22;border-radius:5px}.item-name{font-size:15px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}.item-sub{font-size:11px;color:var(--muted);margin-top:4px}.price{font-size:17px;font-weight:900;color:#e7ffe0;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}.empty{padding:36px 18px;text-align:center;color:var(--muted)}
+@media(max-width:600px){main{padding:22px 12px 36px}.hero{align-items:flex-start;flex-direction:column}.source{display:none}.item{grid-template-columns:28px 54px minmax(0,1fr);gap:10px;padding:12px}.item img{width:52px;height:52px}.price{grid-column:3;text-align:left;font-size:15px;margin-top:-4px}.item-name{font-size:13px}.rank{font-size:15px}.panel-head{padding:13px}.toolbar{align-items:stretch;flex-direction:column}.toolbar select,.back{text-align:center}}
+</style>
+</head>
+<body>
+<header><nav class="nav">
+<a class="brand" href="index.html"><span class="brand-title">TARKOV INFO</span><span class="brand-credit">by ClownPrince ↗</span></a>
+<div class="navlinks" id="site-navlinks">
+<a href="index.html">Home</a><a href="news.html">News</a><a href="patch-notes.html">Patch Notes</a><a href="changes.html">Game Changes</a><a href="maps.html">Maps</a><a href="bosses.html">Bosses</a><a href="extracts.html">Extracts</a><a href="keys.html">Keys</a><a href="quests.html">Quests</a><a href="loot.html">Loot</a><a href="items.html">Items</a><a href="ammo.html">Ammo</a><a href="hideout.html">Hideout</a><a href="crafts.html">Crafts</a><a href="recipes.html">Recipes</a><a href="barters.html">Barters</a><a href="flea.html" class="active" aria-current="page">Flea Market</a><a href="figurines.html">Figurine Spawns</a><a href="season-documents.html">Season Documents</a><a href="main-story.html">Main Story</a><a href="sherpa.html">EFC Sherpas</a>
+</div><a class="discord-link" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">DISCORD ↗</a><button class="install-app-nav" id="install-app-link" type="button">INSTALL APP ↗</button><a class="support-link" href="https://streamelements.com/clownprinceoftarkov/tip" target="_blank" rel="noopener noreferrer">SUPPORT ↗</a>
+<button class="nav-toggle" type="button" aria-expanded="true" aria-controls="site-navlinks" onclick="event.preventDefault();event.stopPropagation();var n=this.closest('nav').querySelector('.navlinks');var open=this.getAttribute('aria-expanded')!=='true';this.setAttribute('aria-expanded',String(open));this.textContent=open?'HIDE MENU −':'SHOW MENU +';n.hidden=!open;n.setAttribute('aria-hidden',String(!open));if(open){n.removeAttribute('inert');n.style.setProperty('display','grid','important')}else{n.setAttribute('inert','');n.style.setProperty('display','none','important')}try{var k=matchMedia('(max-width: 900px), (pointer: coarse)').matches?'tarkovinfo-navigation-collapsed-mobile':'tarkovinfo-navigation-collapsed-desktop';localStorage.setItem(k,open?'0':'1')}catch(e){}">HIDE MENU −</button>
+</nav></header><div class="refresh-hint">If something doesn’t load or work, please press the white Refresh tab.</div>
+<main>
+<section class="hero"><div><div class="eyebrow">MARKET INTELLIGENCE</div><h1>MOST EXPENSIVE <em>ITEMS</em></h1><p>The 30 highest-priced items currently listed in the selected Escape from Tarkov market. Ranked by full item price, not value per inventory slot.</p></div><div class="source">LIVE COMMUNITY MARKET DATA</div></section>
+<div class="toolbar"><a class="back" href="flea.html">← BACK TO FLEA MARKET</a><select id="mode" aria-label="Market mode"><option value="pve">PvE Market</option><option value="regular">PvP Market</option><option value="pvp-season">PvP Season</option></select></div>
+<div class="status" id="status"><strong>CONNECTING</strong> · Loading market data…</div>
+<section class="panel" style="margin-top:14px"><div class="panel-head"><h2>TOP 30 MOST EXPENSIVE ITEMS</h2><small id="updated">Waiting for market data</small></div><div class="items" id="items"><div class="empty">Loading live market data…</div></div></section>
+</main>
+<footer>Unofficial Escape from Tarkov community resource · TARKOV INFO by ClownPrince</footer>
+<script src="nav-collapse.js?v=nav-runtime-fix-c33a5e5" defer></script>
+<script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id),money=n=>Number.isFinite(Number(n))&&Number(n)>0?"₽"+Math.round(Number(n)).toLocaleString("en-GB"):"—";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const values=o=>Array.isArray(o)?o:Object.values(o||{});
+const slug=s=>String(s||"").replace(/[-_]+/g," ").replace(/(^| )([a-z])/g,(_,a,b)=>a+b.toUpperCase()).trim();
+function price(i){if(Array.isArray(i.types)&&i.types.includes("noFlea"))return null;const last=Number(i.lastLowPrice),low=Number(i.low24hPrice),avg=Number(i.avg24hPrice),valid=n=>Number.isFinite(n)&&n>0;if(valid(last)&&valid(low)&&valid(avg)&&last>avg*3&&low<=avg*1.5)return low;if(valid(last))return last;if(valid(low))return low;return null}
+function image(i){return i.iconLink||i.img||i.icon||i.imageLink||""}
+async function load(){const mode=$("mode").value;$("status").innerHTML="<strong>UPDATING</strong> · Fetching "+mode.toUpperCase()+" market…";$("items").innerHTML='<div class="empty">Loading live market data…</div>';
+try{const [a,b]=await Promise.all(["items","items_en"].map(async lang=>{const r=await fetch("/api/flea/items?"+new URLSearchParams({mode,language:lang==="items_en"?"en":"base"}),{cache:"no-store",headers:{Accept:"application/json"}});const j=await r.json();if(!r.ok)throw new Error(j?.error||"Market feed unavailable");return j}));
+const raw=a?.data?.items??a?.items??a?.data??a,dict=b?.data??b;const list=values(raw).filter(x=>x&&typeof x==="object").map(i=>{const fallback=slug(i.normalizedName)||"Unknown item",name=typeof dict?.[i.name]==="string"?dict[i.name]:fallback;return {...i,displayName:name}});
+const top=list.filter(i=>price(i)!==null).sort((x,y)=>price(y)-price(x)).slice(0,30);
+$("items").innerHTML=top.length?top.map((i,n)=>'<article class="item"><div class="rank">#'+(n+1)+'</div>'+(image(i)?'<img loading="lazy" src="'+esc(image(i))+'" alt="">':'<span></span>')+'<div><div class="item-name">'+esc(i.displayName)+'</div><div class="item-sub">Current market price</div></div><div class="price">'+money(price(i))+'</div></article>').join(""):'<div class="empty">No priced flea-market items were returned for this mode.</div>';
+$("status").innerHTML="<strong>MARKET CONNECTED</strong> · "+mode.toUpperCase()+" · "+top.length+" items shown";$("updated").textContent="Updated "+new Date().toLocaleTimeString();
+}catch(e){console.error(e);$("status").innerHTML='<strong>FEED UNAVAILABLE</strong> · '+esc(e.message);$("items").innerHTML='<div class="empty">Could not load market data. Please try again shortly.</div>'}}
+$("mode").addEventListener("change",load);load();setInterval(load,5*60*1000);
+})();
+</script>
+</body></html>
