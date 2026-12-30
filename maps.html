@@ -284,14 +284,38 @@ const maps=[
 {name:"Terminal",kind:"SVG",src:"https://assets.tarkov.dev/maps/svg/Terminal.svg",author:"Shebuka"},
 {name:"Icebreaker",kind:"TILE",src:"https://assets.tarkov.dev/maps/icebreaker/06_infirmary/{z}/{x}/{y}.png",author:"TarkovBOT.eu",tileSize:256,minZoom:1,maxZoom:5,bounds:[[77,-64.5],[-65.5,67.4]],transform:[2,125,3.5,91]},
 {name:"The Labyrinth",kind:"TILE",src:"https://assets.tarkov.dev/maps/labyrinth/main/{z}/{x}/{y}.png",author:"tarkov.dev",tileSize:256,minZoom:1,maxZoom:6,bounds:[[-52,-37],[53,76]],transform:[2.115,85.5,2.115,128]},
-{name:"End of the Line",kind:"LINK",src:"https://tarkovmappro.com/maps/end-of-the-line/",author:"Tarkov Map Pro · six-floor interactive map"}
+{name:"End of the Line",kind:"FLOORS",src:"maps/end-of-the-line/",author:"TarkovInfo · six-floor map reconstruction",floors:[
+{name:"Underground Depot",file:"underground-depot.svg",detail:"Railway tunnels, cargo tunnel, depot hall and parking areas."},
+{name:"Depot Upper Level",file:"depot-upper-level.svg",detail:"Upper depot access, service corridor and control room."},
+{name:"TerraGroup Floor",file:"terragroup-floor.svg",detail:"TerraGroup research wing, laboratory spaces and reactor hall."},
+{name:"Residential Floor",file:"residential-floor.svg",detail:"Residential rooms, radio and dining areas, and service access."},
+{name:"Medical Floor",file:"medical-floor.svg",detail:"Medical and morgue rooms connected by the service corridor."},
+{name:"Upper Floor",file:"upper-floor.svg",detail:"Upper access level and Helix area."}
+],external:"https://tarkovmappro.com/maps/end-of-the-line/"}
 ];
 let active=0,scale=1,dx=0,dy=0,drag=false,sx=0,sy=0,ox=0,oy=0,img=null;
 const el=id=>document.getElementById(id),wrap=el("mapWrap"),stage=el("mapStage");
+function renderEndOfLine(m){
+ const shell=document.createElement("div");shell.style.cssText="width:100%;height:100%;display:flex;flex-direction:column;min-height:0;background:#080d08";
+ const bar=document.createElement("div");bar.style.cssText="display:flex;gap:6px;flex-wrap:wrap;padding:10px;background:#0d150d;border-bottom:1px solid #24401b;flex:0 0 auto";
+ const frame=document.createElement("div");frame.style.cssText="position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;padding:12px";
+ const note=document.createElement("div");note.style.cssText="padding:9px 12px;border-top:1px solid #172315;color:#aeb7aa;font-size:11px;flex:0 0 auto";
+ const external=document.createElement("a");external.href=m.external;external.target="_blank";external.rel="noopener noreferrer";external.textContent="OPEN FULL INTERACTIVE MAP ↗";external.style.cssText="margin:0 10px 10px;padding:9px 12px;border:1px solid #39f000;color:#baff9c;text-decoration:none;font-size:10px;font-weight:900;letter-spacing:.7px;align-self:flex-start";
+ shell.append(bar,frame,note,external);wrap.appendChild(shell);
+ function showFloor(index){
+  const floor=m.floors[index];bar.innerHTML="";
+  m.floors.forEach((f,j)=>{const b=document.createElement("button");b.className="tool";b.textContent=String(j+1).padStart(2,"0")+" · "+f.name;b.style.borderColor=j===index?"#39f000":"#1c3516";b.style.color=j===index?"#39f000":"#e9eee6";b.onclick=()=>showFloor(j);bar.appendChild(b)});
+  frame.innerHTML="";const image=new Image();image.alt="End of the Line "+floor.name+" floor plan";image.style.cssText="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transform-origin:center;user-select:none";
+  image.onload=()=>{img=image;image.dataset.fit=Math.min((frame.clientWidth-20)/image.naturalWidth,(frame.clientHeight-20)/image.naturalHeight,1);scale=1;dx=dy=0;transform()};
+  image.onerror=()=>{frame.textContent="Floor artwork could not be loaded."};image.src=m.src+floor.file;frame.appendChild(image);
+  note.textContent=floor.name.toUpperCase()+" — "+floor.detail+" · Reconstruction artwork, not an official in-game map.";
+ }
+ showFloor(0);
+}
 function list(q=""){el("mapList").innerHTML="";maps.forEach((m,i)=>{if(!m.name.toLowerCase().includes(q.toLowerCase()))return;const b=document.createElement("button");b.className="map-btn"+(i===active?" active":"");b.innerHTML="<span>"+m.name+"</span><small>"+String(i+1).padStart(2,"0")+"</small>";b.onclick=()=>select(i);el("mapList").appendChild(b)})}
 function showMessage(title,body){el("mapMessage").style.display="grid";el("mapMessage").innerHTML="<div><b>"+title+"</b>"+body+"</div>"}
-function select(i){active=i;scale=1;dx=dy=0;list(el("filter").value);el("mapTitle").textContent=maps[i].name.toUpperCase();el("mapSub").textContent=maps[i].kind==="SVG"?"INTERACTIVE VECTOR MAP":maps[i].kind==="LINK"?"EXTERNAL SIX-FLOOR INTERACTIVE MAP":"INTERACTIVE MAP TILES";el("credit").textContent="Map artwork: "+maps[i].author;wrap.innerHTML="";img=null;
-if(maps[i].kind==="LINK"){showMessage("END OF THE LINE · SIX FLOORS",'Open the full interactive map with floor switching, extracts, spawns, quest objectives, keys and loot.<br><a href="'+maps[i].src+'" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:14px;padding:11px 15px;background:#39f000;color:#080d08;font-weight:900;letter-spacing:1px;text-decoration:none;border-radius:4px;pointer-events:auto">OPEN INTERACTIVE MAP ↗</a><div style="margin-top:10px;font-size:11px;color:#9da99a">Opens Tarkov Map Pro in a new tab.</div>');return;}
+function select(i){active=i;scale=1;dx=dy=0;list(el("filter").value);el("mapTitle").textContent=maps[i].name.toUpperCase();el("mapSub").textContent=maps[i].kind==="SVG"?"INTERACTIVE VECTOR MAP":maps[i].kind==="FLOORS"?"SIX-FLOOR RECONSTRUCTION · SELECT A LEVEL":"INTERACTIVE MAP TILES";el("credit").textContent="Map artwork: "+maps[i].author;wrap.innerHTML="";img=null;
+if(maps[i].kind==="FLOORS"){renderEndOfLine(maps[i]);return;}
 showMessage("LOADING "+maps[i].name.toUpperCase(),"Fetching map artwork…");
 if(maps[i].kind==="SVG"){const image=new Image();image.className="map-img";image.alt=maps[i].name+" map";image.onload=()=>{img=image;wrap.appendChild(image);el("mapMessage").style.display="none";fit()};image.onerror=()=>showMessage("MAP COULD NOT LOAD","The map asset host did not return the artwork. Try refreshing the page.");image.src=maps[i].src}
 else {showMessage("TILED MAP VIEW","This location is supplied as map tiles. Loading the tiled map viewer…");loadTiles(maps[i])}
