@@ -869,7 +869,7 @@ async function renderMap(index){
    {name:"Upper Floor",file:"upper-floor.svg",sub:"Helix upper level"}
   ];
   const base="maps/end-of-the-line/";
-  const version="20261230-original-art-v3";
+  const version="20261230-original-art-v4";
   const host=document.createElement("div");
   host.id="eolNativeMap";
   host.style.cssText="position:absolute;inset:0;background:#080d08;display:flex;flex-direction:column;min-height:520px;color:#e9eee6";
@@ -882,7 +882,7 @@ async function renderMap(index){
   const viewport=document.createElement("div");
   viewport.style.cssText="position:relative;flex:1;min-height:420px;overflow:hidden;background:#080d08";
   const overview=document.createElement("div");
-  overview.style.cssText="position:absolute;inset:0;overflow:auto;padding:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(190px,1fr));gap:12px;align-content:stretch";
+  overview.style.cssText="position:absolute;inset:0;overflow:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));grid-auto-rows:minmax(190px,28vh);gap:12px;align-content:start";
   const focus=document.createElement("div");
   focus.style.cssText="position:absolute;inset:0;display:none;align-items:center;justify-content:center;overflow:hidden;touch-action:none;background:#080d08";
   const img=document.createElement("img");
