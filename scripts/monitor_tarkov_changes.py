@@ -539,6 +539,7 @@ def main():
             # Drop test records, legacy whole-feed dumps and metadata-only noise.
             history=[x for x in history if x.get("summary") and not x.get("test") and not str(x.get("name","")).startswith("TEST ONLY") and re.sub(r"[^a-z0-9]","",str(x.get("field","")).lower()) not in IGNORED_FIELDS and is_publishable(x)]
         except Exception: history=[]
+    repaired_batch_times=set()
     # Upgrade retained boss history to named, map-specific alerts and
     # discard legacy enemy-order noise created by index-based comparisons.
     for event in history:
@@ -547,6 +548,7 @@ def main():
             boss_summaries=boss_change_summary(str(event.get("name","Unknown map")),details)
             if boss_summaries:
                 event["summary"]="; ".join(boss_summaries[:8])
+                event["field"]="Boss changes"
                 boss_ids=[]
                 for detail in details:
                     boss_id=boss_id_from_path(detail.get("path",""))
@@ -555,12 +557,17 @@ def main():
                     event["subject"]=", ".join(BOSS_NAMES.get(x,x) for x in boss_ids[:4])
                     event.setdefault("object",{})["bossName"]=event["subject"]
                 repaired_batch_times.add(int(event.get("time") or 0)) if "repaired_batch_times" in locals() else None
-    history=[event for event in history if is_publishable(event)]
+    # Remove generic boss-count announcements if the source did not provide
+    # enough detail to identify a real boss change. Never publish "28 entries".
+    history=[event for event in history if not (
+        event.get("source")=="maps"
+        and str(event.get("field","")).lower() in {"bosses","boss changes"}
+        and re.match(r"^bosses changed from \\d+ entries to \\d+ entries$",str(event.get("summary","")).strip(),re.I)
+    ) and is_publishable(event)]
 
     # Repair older barter history as well as future detections. Earlier feed
     # versions stored only the barter record ID, so resolve those records again
     # against the current mode-specific barter catalogue before publishing.
-    repaired_batch_times=set()
     for event in history:
         if event.get("source")!="barters" or not isinstance(event.get("object"),dict):
             continue
