@@ -298,7 +298,7 @@ let active=0,scale=1,dx=0,dy=0,drag=false,sx=0,sy=0,ox=0,oy=0,img=null;
 const el=id=>document.getElementById(id),wrap=el("mapWrap"),stage=el("mapStage");
 function renderEndOfLine(m){
  const shell=document.createElement("div");shell.style.cssText="width:100%;height:100%;display:flex;flex-direction:column;min-height:0;background:#080d08";
- const bar=document.createElement("div");bar.style.cssText="display:flex;gap:6px;flex-wrap:wrap;padding:10px;background:#0d150d;border-bottom:1px solid #24401b;flex:0 0 auto";
+ const bar=document.createElement("div");bar.setAttribute("aria-label","End of the Line floor selector");bar.style.cssText="display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;padding:9px 10px;background:#0d150d;border-bottom:1px solid #24401b;flex:0 0 auto;max-width:100%;-webkit-overflow-scrolling:touch";
  const frame=document.createElement("div");frame.style.cssText="position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;padding:12px";
  const note=document.createElement("div");note.style.cssText="padding:9px 12px;border-top:1px solid #172315;color:#aeb7aa;font-size:11px;flex:0 0 auto";
  const route=document.createElement("div");route.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:7px;padding:9px 10px;background:#0a100a;border-top:1px solid #172315;flex:0 0 auto";
@@ -312,7 +312,7 @@ function renderEndOfLine(m){
  routeCards.forEach(([title,body])=>{const card=document.createElement("div");card.style.cssText="padding:8px;border:1px solid #263a20;background:#0d160d;color:#cbd5c5;font-size:10px;line-height:1.45";card.innerHTML="<b style='display:block;color:#a8ef72;font-size:10px;letter-spacing:.5px;margin-bottom:3px'>"+title+"</b>"+body;route.appendChild(card)});
  function showFloor(index){
   const floor=m.floors[index];bar.innerHTML="";
-  m.floors.forEach((f,j)=>{const button=document.createElement("button");button.className="tool";button.textContent=String(j+1).padStart(2,"0")+" · "+f.name;button.style.borderColor=j===index?"#39f000":"#1c3516";button.style.color=j===index?"#39f000":"#e9eee6";button.onclick=()=>showFloor(j);bar.appendChild(button)});
+  m.floors.forEach((f,j)=>{const button=document.createElement("button");button.className="tool";button.type="button";button.setAttribute("aria-pressed",j===index?"true":"false");button.title="Show "+f.name;button.textContent=String(j+1).padStart(2,"0")+" · "+f.name;button.style.cssText+=";flex:0 0 auto;white-space:nowrap;min-height:38px;touch-action:pan-x;";button.style.borderColor=j===index?"#39f000":"#1c3516";button.style.color=j===index?"#39f000":"#e9eee6";button.onclick=()=>showFloor(j);bar.appendChild(button)});
   frame.innerHTML="";const image=new Image();image.alt="End of the Line "+floor.name+" floor plan";image.style.cssText="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transform-origin:center;user-select:none";
   image.onload=()=>{img=image;image.dataset.fit=Math.min((frame.clientWidth-20)/image.naturalWidth,(frame.clientHeight-20)/image.naturalHeight,1);scale=1;dx=dy=0;transform()};
   image.onerror=()=>{frame.textContent="Floor artwork could not be loaded."};image.src=floor.src;frame.appendChild(image);
