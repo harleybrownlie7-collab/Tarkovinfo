@@ -61,8 +61,13 @@ def exact_diff(before,after,path="",limit=50000):
         elif isinstance(old,list) and isinstance(new,list):
             def ident(item,index):
                 if isinstance(item,dict):
-                    for key in ("name","shortName","bossName","boss_name","bossTypeName","type","zone","position","boss","mob"):
+                    # Prefer stable gameplay identity over list position. Boss records
+                    # are keyed by mob; enemy rosters often contain primitive IDs.
+                    for key in ("name","shortName","bossName","boss_name","bossTypeName","type","zone","position","boss","mob","id","uid"):
                         if item.get(key) not in (None,""): return key+":"+canonical(item[key])
+                # Primitive roster values (e.g. bossKilla) are identities, not slots.
+                if isinstance(item,(str,int,float,bool)) or item is None:
+                    return "value:"+canonical(item)
                 return "index:"+str(index)
             oi={ident(v,i):v for i,v in enumerate(old)}; ni={ident(v,i):v for i,v in enumerate(new)}
             for key in sorted(set(oi)|set(ni)):
@@ -77,6 +82,46 @@ def exact_diff(before,after,path="",limit=50000):
     return out
 def list_diff(before,after):
     return exact_diff(before,after)
+
+
+def boss_id_from_path(path):
+    """Extract a stable Tarkov boss ID from a nested boss-array diff path."""
+    match=re.search(r'bosses\\[mob:"([^"]+)"\\]',str(path))
+    if match: return match.group(1)
+    match=re.search(r'bosses\\[(?:name|bossName):"([^"]+)"\\]',str(path))
+    return match.group(1) if match else ""
+
+
+def boss_change_summary(map_name, details):
+    """Turn nested boss diffs into specific, correctly classified alerts."""
+    summaries=[]
+    for detail in details if isinstance(details,list) else []:
+        path=str(detail.get("path",""))
+        boss_id=boss_id_from_path(path)
+        if not boss_id: continue
+        boss=BOSS_NAMES.get(boss_id,boss_id)
+        leaf=path.rsplit(".",1)[-1].lower().replace("_","").replace("-","")
+        kind=detail.get("kind")
+        if re.search(r"^bosses\\[",path) and kind in {"added","removed"}:
+            action="added to" if kind=="added" else "removed from"
+            summaries.append(f"{boss} {action} {map_name}")
+            continue
+        if leaf in {"spawnchance","spawnrate","spawnprobability","probability","chance"}:
+            before=detail.get("before"); after=detail.get("after")
+            try:
+                old=float(before); new=float(after)
+                # Tarkov.dev spawnChance is represented as a percentage in the
+                # map boss dataset. Preserve the raw numeric value as percentage.
+                summaries.append(f"{boss} spawn chance on {map_name}: {old:g}% → {new:g}%")
+            except (TypeError,ValueError):
+                summaries.append(f"{boss} spawn chance on {map_name} changed: {before} → {after}")
+        elif leaf in {"spawntime","spawninterval","time"}:
+            summaries.append(f"{boss} spawn timing on {map_name} changed: {detail.get('before')} → {detail.get('after')} (not a spawn-rate change)")
+        elif leaf in {"spawnmode","difficulty","players","zone","zonename","spawnconditions","conditions"}:
+            summaries.append(f"{boss} spawn conditions on {map_name} changed ({title(leaf)}): {detail.get('before')} → {detail.get('after')}")
+        else:
+            summaries.append(f"{boss} data on {map_name} changed ({title(leaf)}): {detail.get('before')} → {detail.get('after')}")
+    return summaries
 def title(value):
     text=str(value).replace("_"," ").replace("-"," ")
     text=re.sub(r"([a-z0-9])([A-Z])",r"\1 \2",text)
@@ -457,16 +502,20 @@ def main():
                                 if context["traders"]: labels.append("Trader: "+", ".join(context["traders"][:3]))
                                 event["summary"]="; ".join(labels)+" — "+event["summary"]
                         if source=="maps" and path.startswith("bosses"):
-                            match=re.match(r"bosses\[index:(\d+)\]",path)
-                            boss_record=(obj.get("bosses",[])[int(match.group(1))] if match and isinstance(obj.get("bosses"),list) and int(match.group(1))<len(obj["bosses"]) else None)
-                            if not isinstance(boss_record,dict) and isinstance(old[key].get("bosses"),list) and match and int(match.group(1))<len(old[key]["bosses"]): boss_record=old[key]["bosses"][int(match.group(1))]
-                            if isinstance(boss_record,dict):
-                                raw_boss=boss_record.get("mob") or boss_record.get("bossName") or boss_record.get("boss") or ""
-                                boss_label=BOSS_NAMES.get(str(raw_boss),str(raw_boss) if raw_boss else "Boss record")
-                                event["subject"]=boss_label
-                                event["summary"]=f"{boss_label}: {summarise_field(path,before,after,kind)}"
-                                for detail in event["details"]:
-                                    detail["subject"]=boss_label
+                            boss_summaries=boss_change_summary(name,event.get("details",[]))
+                            boss_ids=[]
+                            for detail in event.get("details",[]):
+                                boss_id=boss_id_from_path(detail.get("path",""))
+                                if boss_id and boss_id not in boss_ids: boss_ids.append(boss_id)
+                            if boss_ids:
+                                labels=[BOSS_NAMES.get(boss_id,boss_id) for boss_id in boss_ids]
+                                event["subject"]=", ".join(labels[:4])
+                                event["object"]["bossName"]=event["subject"]
+                            if boss_summaries:
+                                event["summary"]="; ".join(boss_summaries[:8])
+                                event["field"]="Boss changes"
+                            elif boss_ids:
+                                event["summary"]=", ".join(BOSS_NAMES.get(boss_id,boss_id) for boss_id in boss_ids)+f" data changed on {name}"
                         if source=="items" and isinstance(obj,dict):
                             event["id"]=str(obj.get("id") or key)
                             for image_field in ("shortName","baseName","iconLink","imageLink","image512pxLink","gridImageLink","types","weight","width","height","wikiLink"):
