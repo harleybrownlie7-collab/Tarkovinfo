@@ -86,9 +86,9 @@ def list_diff(before,after):
 
 def boss_id_from_path(path):
     """Extract a stable Tarkov boss ID from a nested boss-array diff path."""
-    match=re.search(r'bosses\\[mob:"([^"]+)"\\]',str(path))
+    match=re.search(r'bosses\[mob:"([^"]+)"\\]',str(path))
     if match: return match.group(1)
-    match=re.search(r'bosses\\[(?:name|bossName):"([^"]+)"\\]',str(path))
+    match=re.search(r'bosses\[(?:name|bossName):"([^"]+)"\\]',str(path))
     return match.group(1) if match else ""
 
 
@@ -102,7 +102,7 @@ def boss_change_summary(map_name, details):
         boss=BOSS_NAMES.get(boss_id,boss_id)
         leaf=path.rsplit(".",1)[-1].lower().replace("_","").replace("-","")
         kind=detail.get("kind")
-        if re.search(r"^bosses\\[",path) and kind in {"added","removed"}:
+        if re.search(r"^bosses\[",path) and kind in {"added","removed"}:
             action="added to" if kind=="added" else "removed from"
             summaries.append(f"{boss} {action} {map_name}")
             continue
@@ -327,7 +327,7 @@ def is_publishable(change):
                         continue
                 except (TypeError,ValueError):
                     pass
-            if re.search(r"\\.positions\\[index:\\d+\\]$",path):
+            if re.search(r"\\.positions\[index:\\d+\\]$",path):
                 match=re.search(r"x=([-+0-9.eE]+).*?z=([-+0-9.eE]+)",str(detail.get("after","")))
                 if match:
                     new_x,new_z=map(float,match.groups())
