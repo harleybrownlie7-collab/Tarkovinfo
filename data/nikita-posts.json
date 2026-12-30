@@ -1,8 +1,15 @@
 {
   "account": "nikgeneburn",
   "source": "https://nitter.gq/nikgeneburn/rss",
-  "updated_at": "2026-12-30T13:48:23.798534+00:00",
+  "updated_at": "2026-12-30T14:40:58.267584+00:00",
   "posts": [
+    {
+      "text": "https://t.co/9iTKNgMCY4",
+      "url": "https://x.com/nikgeneburn/status/2138273563324883156",
+      "published": "Wed, 30 Dec 2026 13:58:39 GMT",
+      "image": "https://pbs.twimg.com/media/HaysaioWgAA9vQP.jpg",
+      "video": ""
+    },
     {
       "text": "блеееее, пацана приморозило к банке на холоде. Аккуратней надо! (но вообще баг известен, фиксим) ブレンさん (@Burensanu) なんですかこのバクなえるて、ちなみに全ロス ＃Tarkov @jp_tarkov レポートは提出済み Video — https://nitter.gq/Burensanu/status/2137634931153195184",
       "url": "https://x.com/nikgeneburn/status/2137927232634905029",
@@ -29,13 +36,6 @@
       "url": "https://x.com/nikgeneburn/status/2137900512129499441",
       "published": "Tue, 29 Dec 2026 13:16:17 GMT",
       "image": "https://pbs.twimg.com/amplify_video_thumb/2137900067918872576/img/HAptRq2Aa2rAhMCD.jpg",
-      "video": ""
-    },
-    {
-      "text": "🫡 Escape from Tarkov (@tarkov) We have installed patch 1.4.0.1. Please download it via the launcher. On updated servers, raid time will be reduced to 10 minutes. Matching time may be significantly increased while the update is being installed. UNTAR hostility rules Updated the hostility detection rules for UNTAR forces. Now, any PMC who commits an aggressive act, such as shooting or throwing a grenade, is considered a legitimate target for PMCs for a short period of time. This status also applies to all members of their group. Temporary UNTAR hostility during the check is still active. Without a UNTAR radio, any kill still makes PMCs hostile to UNTAR. End of the Line Increased the amount and variety of loot on the location in all game modes. Other changes in seasonal mode ● Quick reaction force now only attacks PMCs who are hostile to UNTAR or approach within 3 meters; ● Quick reaction force operatives no longer go prone during close-quarters combat; ● Quick reaction force operatives are now less vulnerable when moving toward a trespasser in a restricted area; ● Fixed decals on the doors and trunks of UNTAR vehicles remaining in place when the door is opened; ● Fixed the ability to open a detached door on an UNTAR SUV; ● The bonuses of Kleptomaniac and Fast Crafting are now only displayed in the tooltips of their associated skills; ● Fixed a PMC spawn in the trailer park area on Customs that resulted in an instant raid completion; ● Fixed an issue where Juice Time did not trigger when drinking certain types of juice; ● Fixed an issue where the names of global modifiers blended into the background on the character screen; ● Fixed text color on the seasonal rewards screen. General fixes ● Fixed a freeze while loading into a raid, including after reconnecting; ● Fixed a bug that made it impossible to aim down sights in a raid in some cases; ● Fixed a softlock when reloading a magazine while simultaneously loading a cartridge in the inventory; ● Fixed ballistics calculations after a bullet hits armor; ● Reduced the number of situations where bots incorrectly identified the player's faction in voice lines; ● Fixed missing body fall sound when killing a bot; ● Fixed acoustics in room 305 of the health resort on Shoreline; ● Restored lens reflections on optics; ● The FELIN visor is now displayed correctly through thermal scopes; ● Fixed incorrect arm bending during FAMAS animations on the loading screen; ● Refined the first-person glove material for the \"Veteran\" upper; ● Fixed the head material for the Ponomarev appearance and its clipping with masks; ● Fixed an issue causing an error when starting a craft in the Christmas Tree in some cases; ● Fixed Battle Pass reward icons shrinking during the claim animation. — https://nitter.gq/tarkov/status/2137823298532577627",
-      "url": "https://x.com/nikgeneburn/status/2137830336772132933",
-      "published": "Tue, 29 Dec 2026 08:37:25 GMT",
-      "image": "https://pbs.twimg.com/media/HasSz-CW4AA9crs.jpg",
       "video": ""
     }
   ]
