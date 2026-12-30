@@ -29,7 +29,7 @@ main{max-width:1050px;margin:0 auto;padding:34px 20px 50px}.eyebrow{font-size:11
 <section class="hero"><div><div class="eyebrow">MARKET INTELLIGENCE</div><h1>MOST EXPENSIVE <em>ITEMS</em></h1><p>The 30 highest-priced items currently listed in the selected Escape from Tarkov market. Ranked by full item price, not value per inventory slot.</p></div><div class="source">LIVE COMMUNITY MARKET DATA</div></section>
 <div class="toolbar"><a class="back" href="flea.html">← BACK TO FLEA MARKET</a><select id="mode" aria-label="Market mode"><option value="pve">PvE Market</option><option value="regular">PvP Market</option><option value="pvp-season">PvP Season</option></select></div>
 <div class="status" id="status"><strong>CONNECTING</strong> · Loading market data…</div>
-<section class="panel" style="margin-top:14px"><div class="panel-head"><h2>TOP 30 MOST EXPENSIVE ITEMS</h2><small id="updated">Waiting for market data</small></div><div class="items" id="items"><div class="empty">Loading live market data…</div></div></section>
+<section class="panel" style="margin-top:14px"><div class="panel-head"><h2>TOP 50 MOST EXPENSIVE ITEMS</h2><small id="updated">Waiting for market data</small></div><div class="items" id="items"><div class="empty">Loading live market data…</div></div></section>
 </main>
 <footer>Unofficial Escape from Tarkov community resource · TARKOV INFO by ClownPrince</footer>
 <script src="nav-collapse.js?v=nav-runtime-fix-c33a5e5" defer></script>
@@ -44,7 +44,7 @@ function image(i){return i.iconLink||i.img||i.icon||i.imageLink||""}
 async function load(){const mode=$("mode").value;$("status").innerHTML="<strong>UPDATING</strong> · Fetching "+mode.toUpperCase()+" market…";$("items").innerHTML='<div class="empty">Loading live market data…</div>';
 try{const [a,b]=await Promise.all(["items","items_en"].map(async lang=>{const r=await fetch("/api/flea/items?"+new URLSearchParams({mode,language:lang==="items_en"?"en":"base"}),{cache:"no-store",headers:{Accept:"application/json"}});const j=await r.json();if(!r.ok)throw new Error(j?.error||"Market feed unavailable");return j}));
 const raw=a?.data?.items??a?.items??a?.data??a,dict=b?.data??b;const list=values(raw).filter(x=>x&&typeof x==="object").map(i=>{const fallback=slug(i.normalizedName)||"Unknown item",name=typeof dict?.[i.name]==="string"?dict[i.name]:fallback;return {...i,displayName:name}});
-const top=list.filter(i=>price(i)!==null).sort((x,y)=>price(y)-price(x)).slice(0,30);
+const top=list.filter(i=>price(i)!==null).sort((x,y)=>price(y)-price(x)).slice(0,50);
 $("items").innerHTML=top.length?top.map((i,n)=>'<article class="item"><div class="rank">#'+(n+1)+'</div>'+(image(i)?'<img loading="lazy" src="'+esc(image(i))+'" alt="">':'<span></span>')+'<div><div class="item-name">'+esc(i.displayName)+'</div><div class="item-sub">Current market price</div></div><div class="price">'+money(price(i))+'</div></article>').join(""):'<div class="empty">No priced flea-market items were returned for this mode.</div>';
 $("status").innerHTML="<strong>MARKET CONNECTED</strong> · "+mode.toUpperCase()+" · "+top.length+" items shown";$("updated").textContent="Updated "+new Date().toLocaleTimeString();
 }catch(e){console.error(e);$("status").innerHTML='<strong>FEED UNAVAILABLE</strong> · '+esc(e.message);$("items").innerHTML='<div class="empty">Could not load market data. Please try again shortly.</div>'}}
