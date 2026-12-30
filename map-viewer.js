@@ -859,14 +859,14 @@ async function renderMap(index){
  message("LOADING "+selected.name.toUpperCase(),"Preparing map artwork, floors and location markers…");clearMap();
  if(selected.name==="End of the Line"){
   $("mapSub").textContent="END OF THE LINE · 6 FLOOR PLANS";
-  $("credit").textContent="TarkovInfo floor viewer · original artwork redraw in progress. Floor geometry is based on the supplied map references.";
+  $("credit").textContent="TarkovInfo original vector floor artwork · redrawn from the supplied End of the Line reference screenshots.";
   const floors=[
-   {name:"Underground Depot",ids:[0]},
-   {name:"Depot Upper Level",ids:[1,4]},
-   {name:"TerraGroup Floor",ids:[2]},
-   {name:"Residential Floor",ids:[3]},
-   {name:"Medical Floor",ids:[5]},
-   {name:"Upper Floor",ids:[6,7]}
+   {name:"Underground Depot",file:"underground-depot.svg"},
+   {name:"Depot Upper Level",file:"depot-upper-level.svg"},
+   {name:"TerraGroup Floor",file:"terragroup-floor.svg"},
+   {name:"Residential Floor",file:"residential-floor.svg"},
+   {name:"Medical Floor",file:"medical-floor.svg"},
+   {name:"Upper Floor",file:"upper-floor.svg"}
   ];
   const host=document.createElement("div");
   host.id="eolNativeMap";
@@ -890,27 +890,13 @@ async function renderMap(index){
   let zoom=1,dx=0,dy=0,dragging=false,lastX=0,lastY=0,requestToken=0;
   const applyTransform=()=>{img.style.transform="translate("+dx+"px,"+dy+"px) scale("+zoom+")"};
   const floorButtons=[];
-  const drawFloor=async floor=>{
+  const drawFloor=floor=>{
    const token=++requestToken;
    status.textContent="LOADING "+floor.name.toUpperCase()+"…";
    zoom=1;dx=0;dy=0;applyTransform();
-   const loaded=await Promise.all(floor.ids.map(id=>new Promise(resolve=>{
-    const image=new Image();
-    image.onload=()=>resolve({image,id});
-    image.onerror=()=>resolve(null);
-    image.src="https://norvinsk.net/maps/end-of-the-line/detail/"+id+"/o.webp";
-   })));
-   if(token!==requestToken)return;
-   const valid=loaded.filter(Boolean);
-   if(!valid.length){status.textContent="FLOOR ARTWORK UNAVAILABLE";return}
-   const width=Math.max(...valid.map(item=>item.image.naturalWidth));
-   const height=Math.max(...valid.map(item=>item.image.naturalHeight));
-   const canvas=document.createElement("canvas");
-   canvas.width=width;canvas.height=height;
-   const context=canvas.getContext("2d");
-   valid.forEach(item=>context.drawImage(item.image,0,0,width,height));
-   img.onload=()=>{if(token===requestToken)status.textContent=floor.name.toUpperCase()+" · "+valid.length+" LEVEL LAYER"+(valid.length>1?"S":"")};
-   img.src=canvas.toDataURL("image/png");
+   img.onload=()=>{if(token===requestToken)status.textContent=floor.name.toUpperCase()+" · TARKOVINFO ORIGINAL ARTWORK"};
+   img.onerror=()=>{if(token===requestToken)status.textContent="LOCAL FLOOR ARTWORK FAILED TO LOAD"};
+   img.src="maps/end-of-the-line/"+floor.file+"?v=20261230-original-art-v1";
    floorButtons.forEach(button=>{
     const selected=button.dataset.floor===floor.name;
     button.style.background=selected?"#cbb16a":"#101810";
