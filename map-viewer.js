@@ -858,16 +858,18 @@ async function renderMap(index){
  $("credit").textContent="Boss, extract and spawn markers are visible by default. Use the layers button (top-right) to switch other map information on or off.";
  message("LOADING "+selected.name.toUpperCase(),"Preparing map artwork, floors and location markers…");clearMap();
  if(selected.name==="End of the Line"){
-  $("mapSub").textContent="END OF THE LINE · 6 FLOOR PLANS";
-  $("credit").textContent="TarkovInfo original vector floor artwork · redrawn from the supplied End of the Line reference screenshots.";
+  $("mapSub").textContent="END OF THE LINE · FLOOR OVERVIEW & 6 DETAILED PLANS";
+  $("credit").textContent="TarkovInfo original vector artwork · floor geometry is schematic and should not be used as an exact route guide yet.";
   const floors=[
-   {name:"Underground Depot",file:"underground-depot.svg"},
-   {name:"Depot Upper Level",file:"depot-upper-level.svg"},
-   {name:"TerraGroup Floor",file:"terragroup-floor.svg"},
-   {name:"Residential Floor",file:"residential-floor.svg"},
-   {name:"Medical Floor",file:"medical-floor.svg"},
-   {name:"Upper Floor",file:"upper-floor.svg"}
+   {name:"Underground Depot",file:"underground-depot.svg",sub:"Cargo tunnel · Depot hall · Parking"},
+   {name:"Depot Upper Level",file:"depot-upper-level.svg",sub:"Control room"},
+   {name:"TerraGroup Floor",file:"terragroup-floor.svg",sub:"Laboratory · Reactor hall"},
+   {name:"Residential Floor",file:"residential-floor.svg",sub:"Helix · Radio room · Dining room"},
+   {name:"Medical Floor",file:"medical-floor.svg",sub:"Helix · Technical room · Morgue"},
+   {name:"Upper Floor",file:"upper-floor.svg",sub:"Helix upper level"}
   ];
+  const base="maps/end-of-the-line/";
+  const version="20261230-original-art-v3";
   const host=document.createElement("div");
   host.id="eolNativeMap";
   host.style.cssText="position:absolute;inset:0;background:#080d08;display:flex;flex-direction:column;min-height:520px;color:#e9eee6";
@@ -878,33 +880,77 @@ async function renderMap(index){
   floorLabel.style.cssText="padding:0 10px;color:#bba66b;font-size:10px;font-weight:900;letter-spacing:1.5px";
   toolbar.appendChild(floorLabel);
   const viewport=document.createElement("div");
-  viewport.style.cssText="position:relative;flex:1;min-height:420px;overflow:hidden;touch-action:none;display:flex;align-items:center;justify-content:center;background:#080d08";
+  viewport.style.cssText="position:relative;flex:1;min-height:420px;overflow:hidden;background:#080d08";
+  const overview=document.createElement("div");
+  overview.style.cssText="position:absolute;inset:0;overflow:auto;padding:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(190px,1fr));gap:12px;align-content:stretch";
+  const focus=document.createElement("div");
+  focus.style.cssText="position:absolute;inset:0;display:none;align-items:center;justify-content:center;overflow:hidden;touch-action:none;background:#080d08";
   const img=document.createElement("img");
   img.alt="End of the Line floor plan";
   img.draggable=false;
   img.style.cssText="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transform-origin:center center;user-select:none;pointer-events:none;filter:brightness(1) saturate(.92) contrast(1.12)";
+  focus.appendChild(img);
   const status=document.createElement("div");
-  status.style.cssText="position:absolute;left:10px;bottom:10px;padding:6px 9px;background:#080d08dd;color:#bba66b;font-size:10px;letter-spacing:.5px;z-index:1";
-  status.textContent="LOADING FLOOR ARTWORK…";
-  viewport.append(img,status);
-  let zoom=1,dx=0,dy=0,dragging=false,lastX=0,lastY=0,requestToken=0;
+  status.style.cssText="position:absolute;left:10px;bottom:10px;padding:6px 9px;background:#080d08dd;color:#c7b476;font-size:10px;letter-spacing:.5px;z-index:1";
+  status.textContent="FLOOR OVERVIEW";
+  focus.appendChild(status);
+  const mapStatus=document.createElement("div");
+  mapStatus.style.cssText="position:absolute;right:10px;bottom:10px;padding:6px 9px;background:#080d08dd;color:#a8b5a5;font-size:10px;z-index:1";
+  mapStatus.textContent="SCROLL TO ZOOM · DRAG TO PAN";
+  focus.appendChild(mapStatus);
+  viewport.append(overview,focus);
+  let zoom=1,dx=0,dy=0,dragging=false,lastX=0,lastY=0,requestToken=0,activeFloor=floors[0];
   const applyTransform=()=>{img.style.transform="translate("+dx+"px,"+dy+"px) scale("+zoom+")"};
   const floorButtons=[];
-  const drawFloor=floor=>{
-   const token=++requestToken;
-   status.textContent="LOADING "+floor.name.toUpperCase()+"…";
-   zoom=1;dx=0;dy=0;applyTransform();
-   img.onload=()=>{if(token===requestToken)status.textContent=floor.name.toUpperCase()+" · TARKOVINFO ORIGINAL ARTWORK"};
-   img.onerror=()=>{if(token===requestToken)status.textContent="LOCAL FLOOR ARTWORK FAILED TO LOAD"};
-   img.src="maps/end-of-the-line/"+floor.file+"?v=20261230-original-art-v2";
+  const setMode=mode=>{
+   const isOverview=mode==="overview";
+   overview.style.display=isOverview?"grid":"none";
+   focus.style.display=isOverview?"none":"flex";
+   status.textContent=isOverview?"FLOOR OVERVIEW":activeFloor.name.toUpperCase()+" · TARKOVINFO ORIGINAL ARTWORK";
+   overviewButton.setAttribute("aria-pressed",String(isOverview));
    floorButtons.forEach(button=>{
-    const selected=button.dataset.floor===floor.name;
+    const selected=!isOverview&&button.dataset.floor===activeFloor.name;
     button.style.background=selected?"#cbb16a":"#101810";
     button.style.color=selected?"#080d08":"#e9eee6";
     button.style.borderColor=selected?"#cbb16a":"#303a30";
     button.setAttribute("aria-pressed",String(selected));
    });
   };
+  const drawFloor=floor=>{
+   activeFloor=floor;
+   const token=++requestToken;
+   setMode("focus");
+   status.textContent="LOADING "+floor.name.toUpperCase()+"…";
+   zoom=1;dx=0;dy=0;applyTransform();
+   img.onload=()=>{if(token===requestToken)status.textContent=floor.name.toUpperCase()+" · TARKOVINFO ORIGINAL ARTWORK"};
+   img.onerror=()=>{if(token===requestToken)status.textContent="LOCAL FLOOR ARTWORK FAILED TO LOAD"};
+   img.src=base+floor.file+"?v="+version;
+   setMode("focus");
+  };
+  floors.forEach(floor=>{
+   const card=document.createElement("button");
+   card.type="button";
+   card.style.cssText="min-width:0;min-height:0;display:flex;flex-direction:column;gap:5px;padding:8px;background:#0d130e;border:1px solid #394438;color:#e9eee6;text-align:left;cursor:pointer;overflow:hidden";
+   const heading=document.createElement("span");
+   heading.textContent=floor.name.toUpperCase();
+   heading.style.cssText="color:#c7b476;font-size:11px;font-weight:900;letter-spacing:.7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
+   const preview=document.createElement("img");
+   preview.alt="";
+   preview.loading="lazy";
+   preview.src=base+floor.file+"?v="+version;
+   preview.style.cssText="width:100%;height:clamp(105px,20vh,220px);object-fit:contain;min-height:0;flex:1;filter:brightness(1) contrast(1.08)";
+   const caption=document.createElement("span");
+   caption.textContent=floor.sub;
+   caption.style.cssText="color:#9da99a;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
+   card.append(heading,preview,caption);
+   card.addEventListener("click",()=>drawFloor(floor));
+   overview.appendChild(card);
+  });
+  const overviewButton=document.createElement("button");
+  overviewButton.type="button";overviewButton.textContent="ALL FLOORS";
+  overviewButton.style.cssText="border:1px solid #bba66b;border-radius:0;padding:8px 11px;background:#cbb16a;color:#080d08;font-size:11px;font-weight:900;cursor:pointer";
+  overviewButton.addEventListener("click",()=>setMode("overview"));
+  toolbar.appendChild(overviewButton);
   floors.forEach(floor=>{
    const button=document.createElement("button");
    button.type="button";button.dataset.floor=floor.name;button.textContent=floor.name;
@@ -916,17 +962,13 @@ async function renderMap(index){
   actionButton("−",()=>{zoom=Math.max(.6,zoom/1.25);applyTransform()});
   actionButton("+",()=>{zoom=Math.min(5,zoom*1.25);applyTransform()});
   actionButton("RESET",()=>{zoom=1;dx=0;dy=0;applyTransform()});
-  const mapStatus=document.createElement("div");
-  mapStatus.style.cssText="position:absolute;right:10px;bottom:10px;padding:6px 9px;background:#080d08dd;color:#a8b5a5;font-size:10px;z-index:1";
-  mapStatus.textContent="SCROLL TO ZOOM · DRAG TO PAN";
-  viewport.append(mapStatus);
-  viewport.addEventListener("wheel",event=>{event.preventDefault();zoom=Math.max(.6,Math.min(5,zoom*(event.deltaY<0?1.12:.89)));applyTransform()},{passive:false});
-  viewport.addEventListener("pointerdown",event=>{dragging=true;lastX=event.clientX;lastY=event.clientY;viewport.setPointerCapture(event.pointerId)});
-  viewport.addEventListener("pointermove",event=>{if(!dragging)return;dx+=event.clientX-lastX;dy+=event.clientY-lastY;lastX=event.clientX;lastY=event.clientY;applyTransform()});
-  ["pointerup","pointercancel","lostpointercapture"].forEach(name=>viewport.addEventListener(name,()=>dragging=false));
+  focus.addEventListener("wheel",event=>{event.preventDefault();zoom=Math.max(.6,Math.min(5,zoom*(event.deltaY<0?1.12:.89)));applyTransform()},{passive:false});
+  focus.addEventListener("pointerdown",event=>{if(event.target!==img&&event.target!==focus)return;dragging=true;lastX=event.clientX;lastY=event.clientY;focus.setPointerCapture(event.pointerId)});
+  focus.addEventListener("pointermove",event=>{if(!dragging)return;dx+=event.clientX-lastX;dy+=event.clientY-lastY;lastX=event.clientX;lastY=event.clientY;applyTransform()});
+  ["pointerup","pointercancel","lostpointercapture"].forEach(name=>focus.addEventListener(name,()=>dragging=false));
   host.append(toolbar,viewport);
   $("mapWrap").appendChild(host);
-  drawFloor(floors[0]);
+  setMode("overview");
   return;
  }
  const key=mapNameToKey[selected.name],cfg=mapConfig?.maps?.[key];
