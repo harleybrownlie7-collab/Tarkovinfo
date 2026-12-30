@@ -87,7 +87,18 @@ const values=obj=>Array.isArray(obj)?obj:Object.values(obj||{});
 const money=value=>{const n=Number(value);return Number.isFinite(n)&&n>0?"₽"+Math.round(n).toLocaleString("en-GB"):"—"};
 const pct=value=>{const n=Number(value);return Number.isFinite(n)?(n>0?"+":"")+n.toFixed(1)+"%":"—"};
 const changeClass=value=>Number(value)>0?"positive":Number(value)<0?"negative":"neutral";
-function itemPrice(item){if(Array.isArray(item?.types)&&item.types.includes("noFlea"))return null;for(const key of ["lastLowPrice","low24hPrice"]){const n=Number(item?.[key]);if(Number.isFinite(n)&&n>0)return n}return null}
+function itemPrice(item){
+ if(Array.isArray(item?.types)&&item.types.includes("noFlea"))return null;
+ const last=Number(item?.lastLowPrice),low24=Number(item?.low24hPrice),avg=Number(item?.avg24hPrice);
+ const valid=n=>Number.isFinite(n)&&n>0;
+ // A single extreme latest-low reading can be a thin-market/outlier scan.
+ // Prefer the observed 24h low when it agrees with the 24h average and
+ // the latest-low is an implausible multiple of that average.
+ if(valid(last)&&valid(low24)&&valid(avg)&&last>avg*3&&low24<=avg*1.5)return low24;
+ if(valid(last))return last;
+ if(valid(low24))return low24;
+ return null;
+}
 function itemChange(item){const value=item?.change24hPercent;if(value!==null&&value!==undefined&&value!==""){const n=Number(value);if(Number.isFinite(n))return n}for(const key of ["changeLast48hPercent","diff48h"]){const n=Number(item?.[key]);if(Number.isFinite(n))return n}return null}
 function avgPrice(item){for(const key of ["avg24hPrice","avg24h","avgPrice"]){const n=Number(item?.[key]);if(Number.isFinite(n)&&n>0)return n}return null}
 function previousPrice(item){const previous=Number(item?.previous24hPrice);if(Number.isFinite(previous)&&previous>0)return previous;const change=itemChange(item),current=itemPrice(item);if(change!==null&&current>0&&1+change/100>0)return current/(1+change/100);return null}
