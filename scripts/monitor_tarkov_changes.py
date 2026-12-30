@@ -263,12 +263,45 @@ def summarise_field(path,before,after,kind):
 def is_publishable(change):
     source=str(change.get("source","")).lower()
     field=str(change.get("field","")).replace("_","").replace("-","").lower()
-    # Asset URL repairs and quest-unlock metadata are not gameplay changes.
     if field in {"taskimagelink","imagelink","image512pxlink","iconlink","gridimagelink","wikilink","taskunlock","questunlock"}:
         return False
-    # Bulk map loot placement arrays are static database payloads, not updates.
     if source=="maps" and "loot" in field:
         return False
+    # Ignore tiny floating-point jitter and duplicate quest marker positions.
+    if source=="tasks" and field=="objectives":
+        details=change.get("details") if isinstance(change.get("details"),list) else []
+        meaningful=[]
+        for detail in details:
+            path=str(detail.get("path",""))
+            if "possibleLocations" not in path or "positions[" not in path:
+                meaningful.append(detail); continue
+            leaf=path.rsplit(".",1)[-1].lower()
+            if leaf in {"x","y","z"}:
+                try:
+                    if abs(float(detail.get("after"))-float(detail.get("before"))) <= 0.05:
+                        continue
+                except (TypeError,ValueError):
+                    pass
+            if re.search(r"\\.positions\\[index:\\d+\\]$",path):
+                match=re.search(r"x=([-+0-9.eE]+).*?z=([-+0-9.eE]+)",str(detail.get("after","")))
+                if match:
+                    new_x,new_z=map(float,match.groups())
+                    prefix=path.split(".positions[",1)[0]
+                    nearby_x=nearby_z=False
+                    for sibling in details:
+                        sibling_path=str(sibling.get("path",""))
+                        if not sibling_path.startswith(prefix+".positions[") or sibling_path==path:
+                            continue
+                        sibling_leaf=sibling_path.rsplit(".",1)[-1].lower()
+                        try: value=float(sibling.get("after"))
+                        except (TypeError,ValueError): continue
+                        if sibling_leaf=="x" and abs(new_x-value)<=0.05: nearby_x=True
+                        if sibling_leaf=="z" and abs(new_z-value)<=0.05: nearby_z=True
+                    if nearby_x and nearby_z:
+                        continue
+            meaningful.append(detail)
+        if details and not meaningful:
+            return False
     return True
 
 def event_fingerprint(change):
@@ -449,7 +482,7 @@ def main():
         try:
             history=json.loads(FEED.read_text(encoding="utf-8")).get("changes",[])
             # Drop test records, legacy whole-feed dumps and metadata-only noise.
-            history=[x for x in history if x.get("summary") and not x.get("test") and not str(x.get("name","")).startswith("TEST ONLY") and re.sub(r"[^a-z0-9]","",str(x.get("field","")).lower()) not in IGNORED_FIELDS]
+            history=[x for x in history if x.get("summary") and not x.get("test") and not str(x.get("name","")).startswith("TEST ONLY") and re.sub(r"[^a-z0-9]","",str(x.get("field","")).lower()) not in IGNORED_FIELDS and is_publishable(x)]
         except Exception: history=[]
     # Repair older barter history as well as future detections. Earlier feed
     # versions stored only the barter record ID, so resolve those records again
@@ -665,7 +698,7 @@ def main():
             continue
         seen.add(key)
         unique_detected.append(change)
-    detected=unique_detected
+    detected=[event for event in unique_detected if is_publishable(event)]
     if detected:
         batch_page=create_batch_page(detected,now)
         for change in detected:
