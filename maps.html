@@ -283,13 +283,16 @@ const maps=[
 {name:"The Lab",kind:"TILE",src:"https://assets.tarkov.dev/maps/labs_v4/1st/{z}/{x}/{y}.png",author:"tarkov.dev",tileSize:175,minZoom:2,maxZoom:6,bounds:[[-80,-477],[-287,-193]],transform:[0.575,281.2,0.575,193.7]},
 {name:"Terminal",kind:"SVG",src:"https://assets.tarkov.dev/maps/svg/Terminal.svg",author:"Shebuka"},
 {name:"Icebreaker",kind:"TILE",src:"https://assets.tarkov.dev/maps/icebreaker/06_infirmary/{z}/{x}/{y}.png",author:"TarkovBOT.eu",tileSize:256,minZoom:1,maxZoom:5,bounds:[[77,-64.5],[-65.5,67.4]],transform:[2,125,3.5,91]},
-{name:"The Labyrinth",kind:"TILE",src:"https://assets.tarkov.dev/maps/labyrinth/main/{z}/{x}/{y}.png",author:"tarkov.dev",tileSize:256,minZoom:1,maxZoom:6,bounds:[[-52,-37],[53,76]],transform:[2.115,85.5,2.115,128]}
+{name:"The Labyrinth",kind:"TILE",src:"https://assets.tarkov.dev/maps/labyrinth/main/{z}/{x}/{y}.png",author:"tarkov.dev",tileSize:256,minZoom:1,maxZoom:6,bounds:[[-52,-37],[53,76]],transform:[2.115,85.5,2.115,128]},
+{name:"End of the Line",kind:"LINK",src:"https://tarkovmappro.com/maps/end-of-the-line/",author:"Tarkov Map Pro · six-floor interactive map"}
 ];
 let active=0,scale=1,dx=0,dy=0,drag=false,sx=0,sy=0,ox=0,oy=0,img=null;
 const el=id=>document.getElementById(id),wrap=el("mapWrap"),stage=el("mapStage");
 function list(q=""){el("mapList").innerHTML="";maps.forEach((m,i)=>{if(!m.name.toLowerCase().includes(q.toLowerCase()))return;const b=document.createElement("button");b.className="map-btn"+(i===active?" active":"");b.innerHTML="<span>"+m.name+"</span><small>"+String(i+1).padStart(2,"0")+"</small>";b.onclick=()=>select(i);el("mapList").appendChild(b)})}
 function showMessage(title,body){el("mapMessage").style.display="grid";el("mapMessage").innerHTML="<div><b>"+title+"</b>"+body+"</div>"}
-function select(i){active=i;scale=1;dx=dy=0;list(el("filter").value);el("mapTitle").textContent=maps[i].name.toUpperCase();el("mapSub").textContent=maps[i].kind==="SVG"?"INTERACTIVE VECTOR MAP":"INTERACTIVE MAP TILES";el("credit").textContent="Map artwork: "+maps[i].author+" · assets.tarkov.dev";wrap.innerHTML="";img=null;showMessage("LOADING "+maps[i].name.toUpperCase(),"Fetching map artwork…");
+function select(i){active=i;scale=1;dx=dy=0;list(el("filter").value);el("mapTitle").textContent=maps[i].name.toUpperCase();el("mapSub").textContent=maps[i].kind==="SVG"?"INTERACTIVE VECTOR MAP":maps[i].kind==="LINK"?"EXTERNAL SIX-FLOOR INTERACTIVE MAP":"INTERACTIVE MAP TILES";el("credit").textContent="Map artwork: "+maps[i].author;wrap.innerHTML="";img=null;
+if(maps[i].kind==="LINK"){showMessage("END OF THE LINE · SIX FLOORS",'Open the full interactive map with floor switching, extracts, spawns, quest objectives, keys and loot.<br><a href="'+maps[i].src+'" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:14px;padding:11px 15px;background:#39f000;color:#080d08;font-weight:900;letter-spacing:1px;text-decoration:none;border-radius:4px;pointer-events:auto">OPEN INTERACTIVE MAP ↗</a><div style="margin-top:10px;font-size:11px;color:#9da99a">Opens Tarkov Map Pro in a new tab.</div>');return;}
+showMessage("LOADING "+maps[i].name.toUpperCase(),"Fetching map artwork…");
 if(maps[i].kind==="SVG"){const image=new Image();image.className="map-img";image.alt=maps[i].name+" map";image.onload=()=>{img=image;wrap.appendChild(image);el("mapMessage").style.display="none";fit()};image.onerror=()=>showMessage("MAP COULD NOT LOAD","The map asset host did not return the artwork. Try refreshing the page.");image.src=maps[i].src}
 else {showMessage("TILED MAP VIEW","This location is supplied as map tiles. Loading the tiled map viewer…");loadTiles(maps[i])}
 }
