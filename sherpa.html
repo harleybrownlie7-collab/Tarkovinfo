@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d08">
+<meta name="description" content="Free Escape from Tarkov PvE help from the EFC community. Request a Sherpa, apply to help other players or get community support.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script src="/pwa.js" defer></script>
+<link rel="stylesheet" href="layout-consistency.css?v=green-20261223">
+<title>EFC PvE Sherpa Programme | TarkovInfo</title>
+<style>
+:root{--s-bg:#080d08;--s-panel:#0d150c;--s-line:#24401b;--s-green:#39f000;--s-text:#edf3e9;--s-muted:#aab5a5}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -18%,#1b2a17 0,#080d08 58%);color:var(--s-text);font:15px/1.55 "Segoe UI",Arial,sans-serif}
+.sherpa-main{width:min(1180px,calc(100% - 36px));margin:0 auto;padding:38px 0 76px}
+.s-hero{position:relative;overflow:hidden;padding:clamp(28px,5vw,58px);border:1px solid #31552a;border-radius:8px;background:linear-gradient(115deg,#142312ed,#0b110aef 62%,#080d08);box-shadow:0 18px 55px #0008}
+.s-hero:after{content:"EFC";position:absolute;right:2%;bottom:-.42em;color:#39f0000b;font-size:clamp(150px,28vw,330px);font-weight:1000;line-height:1;pointer-events:none}
+.s-eyebrow{position:relative;z-index:1;color:var(--s-green);font-size:11px;font-weight:900;letter-spacing:3px;text-transform:uppercase}
+.s-hero h1{position:relative;z-index:1;margin:12px 0 15px;font-size:clamp(34px,6vw,66px);line-height:.98;letter-spacing:-1.8px;text-transform:uppercase}
+.s-hero h1 span{color:var(--s-green)}
+.s-hero p{position:relative;z-index:1;max-width:680px;margin:0;color:#c2cdbd;font-size:16px}
+.s-actions{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:10px;margin-top:27px}
+.s-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 17px;border:1px solid var(--s-green);border-radius:4px;background:#39f000;color:#071006;text-decoration:none;font-size:11px;font-weight:950;letter-spacing:1px;text-transform:uppercase;transition:transform .15s,background .15s}
+.s-btn:hover{transform:translateY(-2px);background:#65ff35}
+.s-btn.secondary{background:#101b0e;color:#d9ffd0;border-color:#426d35}
+.s-btn.secondary:hover{background:#1a2c16}
+.s-section{margin-top:38px;scroll-margin-top:120px}
+.s-section-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:15px}
+.s-kicker{color:var(--s-green);font-size:10px;font-weight:900;letter-spacing:2px}
+.s-section h2{margin:4px 0 0;font-size:clamp(22px,3vw,31px);line-height:1.1;letter-spacing:.3px}
+.s-section-head p{max-width:510px;margin:0;color:var(--s-muted);font-size:13px}
+.s-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.s-card{min-height:180px;padding:20px;border:1px solid var(--s-line);border-radius:6px;background:linear-gradient(145deg,#111a0f,#090e09)}
+.s-card .s-icon{display:grid;place-items:center;width:34px;height:34px;margin-bottom:14px;border:1px solid #3d682e;border-radius:5px;color:var(--s-green);font-weight:900;font-size:17px}
+.s-card h3{margin:0 0 7px;color:#e9f5e4;font-size:16px}
+.s-card p{margin:0;color:var(--s-muted);font-size:13px}
+.s-wide{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
+.s-panel{padding:23px;border:1px solid var(--s-line);border-radius:6px;background:#0c130b}
+.s-panel h3{margin:0 0 8px;font-size:19px}
+.s-panel p{margin:0 0 14px;color:var(--s-muted);font-size:13px}
+.s-steps{display:grid;gap:10px;margin:15px 0 0;padding:0;list-style:none}
+.s-steps li{display:flex;gap:11px;align-items:flex-start;color:#cbd6c6;font-size:13px}
+.s-steps b{flex:0 0 24px;display:grid;place-items:center;width:24px;height:24px;border:1px solid #3b682d;border-radius:50%;color:var(--s-green);font-size:11px}
+.s-note{margin-top:16px;padding:13px 15px;border-left:3px solid var(--s-green);background:#39f0000b;color:#b9c7b3;font-size:12px}
+.s-roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.s-role{padding:15px;border:1px solid var(--s-line);border-radius:5px;background:#0c130b}
+.s-role strong{display:block;margin-bottom:5px;color:var(--s-green);font-size:13px}
+.s-role span{display:block;color:var(--s-muted);font-size:12px}
+.s-final{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:24px;border:1px solid #31552a;border-radius:6px;background:linear-gradient(110deg,#142312,#0b110a)}
+.s-final h2{margin:0 0 6px;font-size:23px}
+.s-final p{margin:0;color:var(--s-muted);font-size:13px}
+.sherpa-footer{padding:22px 16px;border-top:1px solid #182218;text-align:center;color:#879483;font-size:10px;letter-spacing:1px}
+@media(max-width:800px){.s-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.s-wide{grid-template-columns:1fr}.s-roles{grid-template-columns:repeat(2,minmax(0,1fr))}.s-section-head{display:block}.s-section-head p{margin-top:8px}}
+@media(max-width:520px){.sherpa-main{width:calc(100% - 24px);padding-top:20px}.s-hero{padding:25px 19px}.s-hero p{font-size:14px}.s-actions{display:grid;grid-template-columns:1fr}.s-btn{width:100%}.s-grid{grid-template-columns:1fr}.s-card{min-height:0}.s-final{align-items:flex-start;flex-direction:column;padding:20px}.s-roles{grid-template-columns:1fr 1fr}.s-role{padding:12px}}
+</style>
+</head>
+<body data-page="sherpa">
+<header><nav class="nav">
+<a class="brand" href="index.html"><span class="brand-title">TARKOV INFO</span><span class="brand-credit">by ClownPrince ↗</span></a>
+<div class="navlinks" id="site-navlinks">
+<a href="index.html">Home</a><a href="news.html">News</a><a href="patch-notes.html">Patch Notes</a><a href="changes.html">Game Changes</a><a href="maps.html">Maps</a><a href="bosses.html">Bosses</a><a href="extracts.html">Extracts</a><a href="keys.html">Keys</a><a href="quests.html">Quests</a><a href="loot.html">Loot</a><a href="items.html">Items</a><a href="ammo.html">Ammo</a><a href="hideout.html">Hideout</a><a href="crafts.html">Crafts</a><a href="recipes.html">Recipes</a><a href="barters.html">Barters</a><a href="flea.html">Flea Market</a><a href="figurines.html">Figurine Spawns</a><a href="season-documents.html">Season Documents</a><a href="main-story.html">Main Story</a><a class="active" aria-current="page" href="sherpa.html">EFC Sherpas</a>
+</div>
+<a class="discord-link" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">DISCORD ↗</a>
+<a class="support-link" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">GET HELP ↗</a>
+<button class="nav-toggle" type="button" aria-expanded="true" aria-controls="site-navlinks" onclick="event.preventDefault();event.stopPropagation();var n=this.closest('nav').querySelector('.navlinks');var open=this.getAttribute('aria-expanded')!=='true';this.setAttribute('aria-expanded',String(open));this.textContent=open?'HIDE MENU −':'SHOW MENU +';n.hidden=!open;n.setAttribute('aria-hidden',String(!open));if(open){n.removeAttribute('inert');n.style.setProperty('display','grid','important')}else{n.setAttribute('inert','');n.style.setProperty('display','none','important')}try{var k=matchMedia('(max-width: 900px), (pointer: coarse)').matches?'tarkovinfo-navigation-collapsed-mobile':'tarkovinfo-navigation-collapsed-desktop';localStorage.setItem(k,open?'0':'1')}catch(e){}">HIDE MENU −</button>
+</nav></header>
+<main class="sherpa-main">
+<section class="s-hero">
+<div class="s-eyebrow">ESCAPE FROM CLOWNS · COMMUNITY PROGRAMME</div>
+<h1>YOU DON'T HAVE TO<br><span>RAID ALONE.</span></h1>
+<p>Stuck on a quest? Need help learning a map? Want to take down a boss? The EFC PvE Sherpa Programme connects players with experienced members of the community — free of charge.</p>
+<div class="s-actions"><a class="s-btn" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">REQUEST A SHERPA ↗</a><a class="s-btn secondary" href="#become-sherpa">BECOME AN EFC SHERPA</a><a class="s-btn secondary" href="#support-desk">COMMUNITY SUPPORT</a></div>
+</section>
+
+<section class="s-section" id="help">
+<div class="s-section-head"><div><div class="s-kicker">PLAYER ASSISTANCE</div><h2>WHAT CAN WE HELP WITH?</h2></div><p>Whether you're brand new or pushing late-game progression, ask the community for a hand.</p></div>
+<div class="s-grid">
+<article class="s-card"><div class="s-icon">01</div><h3>Quest Assistance</h3><p>Get help planning and completing difficult tasks, finding objectives and surviving the raid.</p></article>
+<article class="s-card"><div class="s-icon">02</div><h3>Boss Hunting</h3><p>Team up with experienced players to locate bosses and work through challenging encounters.</p></article>
+<article class="s-card"><div class="s-icon">03</div><h3>Maps & Extracts</h3><p>Learn routes, extracts, key locations, safer rotations and how to navigate each map.</p></article>
+<article class="s-card"><div class="s-icon">04</div><h3>New Player Guidance</h3><p>Understand the basics: gear, traders, healing, ammunition, survival and progression.</p></article>
+<article class="s-card"><div class="s-icon">05</div><h3>Hideout & Progression</h3><p>Get advice on hideout materials, upgrades, useful items and planning your next steps.</p></article>
+<article class="s-card"><div class="s-icon">06</div><h3>Group Raids</h3><p>Find friendly PvE teammates and build confidence playing with other members.</p></article>
+</div>
+</section>
+
+<section class="s-section s-wide" id="request">
+<div class="s-panel"><div class="s-kicker">NEED A HAND?</div><h3>Request a Sherpa</h3><p>All players are welcome. Join the EFC Discord and head to the Sherpa area to tell the team what you need help with. A suitable available Sherpa can then pick up your request.</p>
+<ol class="s-steps"><li><b>1</b><span>Join the EFC Discord using the button below.</span></li><li><b>2</b><span>Open the Sherpa request area and describe what you need help with.</span></li><li><b>3</b><span>Include your map, quest or goal and when you can play.</span></li><li><b>4</b><span>Coordinate with the Sherpa and get ready to raid.</span></li></ol>
+<div class="s-note">Sherpa assistance is a free community service. Joining the EFC Discord is required to arrange a session.</div>
+<div class="s-actions"><a class="s-btn" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">JOIN DISCORD & REQUEST HELP ↗</a></div>
+</div>
+<div class="s-panel" id="support-desk"><div class="s-kicker">EFC COMMUNITY SUPPORT</div><h3>Support & Help Desk</h3><p>Not sure where to start? Need help using the Sherpa programme, joining a group or finding the right place to ask a question?</p><p>Join the Discord and ask a moderator or community team member for assistance. The support desk can help direct you to the right people.</p><ul class="s-steps"><li><b>✓</b><span>Help finding the right Sherpa service.</span></li><li><b>✓</b><span>Help with Discord access and community channels.</span></li><li><b>✓</b><span>Raise a concern about a Sherpa session.</span></li></ul><div class="s-note">This is a community support desk, not an emergency service or live 24/7 helpline. Response times depend on staff availability.</div><div class="s-actions"><a class="s-btn secondary" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">CONTACT EFC SUPPORT ↗</a></div></div>
+</section>
+
+<section class="s-section" id="become-sherpa">
+<div class="s-section-head"><div><div class="s-kicker">GIVE BACK TO THE COMMUNITY</div><h2>BECOME AN EFC SHERPA</h2></div><p>Experienced PvE players can apply to help others learn, progress and enjoy Tarkov.</p></div>
+<div class="s-wide">
+<div class="s-panel"><h3>Who we're looking for</h3><p>Patient, reliable players who enjoy teaching and helping others. You don't need to know everything — you do need to communicate clearly, stay respectful and be willing to work as part of a team.</p><ul class="s-steps"><li><b>✓</b><span>Good knowledge of Escape from Tarkov PvE.</span></li><li><b>✓</b><span>Friendly, patient and respectful with all experience levels.</span></li><li><b>✓</b><span>Reliable communication and sensible availability.</span></li><li><b>✓</b><span>Willingness to follow EFC community standards.</span></li></ul></div>
+<div class="s-panel"><h3>Sherpa team pathway</h3><p>Progression is based on experience, reliability and contribution.</p><div class="s-roles"><div class="s-role"><strong>Trainee</strong><span>Learn the programme alongside the team.</span></div><div class="s-role"><strong>Sherpa</strong><span>Take and complete player requests.</span></div><div class="s-role"><strong>Senior</strong><span>Mentor Sherpas and handle complex requests.</span></div><div class="s-role"><strong>Commander</strong><span>Oversee the programme and team.</span></div></div><div class="s-actions"><a class="s-btn" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">JOIN DISCORD TO APPLY ↗</a></div></div>
+</div>
+<div class="s-note">Sherpa applications and approvals will be handled by the EFC team in Discord. Joining the server is the first step; the application process will be provided there.</div>
+</section>
+
+<section class="s-section">
+<div class="s-final"><div><h2>READY TO GET BACK INTO RAID?</h2><p>Join Escape From Clowns and get help from the community.</p></div><a class="s-btn" href="https://discord.gg/escapefromclownseft" target="_blank" rel="noopener noreferrer">JOIN EFC DISCORD ↗</a></div>
+</section>
+</main>
+<footer class="sherpa-footer">TARKOV INFO · EFC PVE SHERPA PROGRAMME · UNOFFICIAL COMMUNITY RESOURCE</footer>
+</body></html>
