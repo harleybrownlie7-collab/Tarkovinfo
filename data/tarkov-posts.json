@@ -1,8 +1,15 @@
 {
   "account": "tarkov",
   "source": "https://nitter.gq/tarkov/rss",
-  "updated_at": "2026-12-30T18:33:04.534258+00:00",
+  "updated_at": "2026-12-30T19:40:28.963724+00:00",
   "posts": [
+    {
+      "text": "Balancing changes have been made in the seasonal mode of #EscapefromTarkov. Lega medals are no longer required for constructing or upgrading Hideout modules with the \"Ref's Builders\" modifier.",
+      "url": "https://x.com/tarkov/status/2138345149067309374",
+      "published": "Wed, 30 Dec 2026 18:43:06 GMT",
+      "image": "https://pbs.twimg.com/media/HazUzaFXcAAkdd1.jpg",
+      "video": ""
+    },
     {
       "text": "We have installed a technical update for #EscapefromTarkov. In seasonal mode, unique Fence operational tasks have been added for players with the \"No Scav Runs\" modifier. These become available at character level 10 and will appear after the next operational task pool refresh.",
       "url": "https://x.com/tarkov/status/2138250455579013350",
@@ -29,13 +36,6 @@
       "url": "https://x.com/tarkov/status/2137908389917163736",
       "published": "Tue, 29 Dec 2026 13:47:35 GMT",
       "image": "https://pbs.twimg.com/card_img/2137905976175161344/aBGPfF6l?format=jpg&name=800x419",
-      "video": ""
-    },
-    {
-      "text": "We have installed patch 1.4.0.1. Please download it via the launcher. On updated servers, raid time will be reduced to 10 minutes. Matching time may be significantly increased while the update is being installed. UNTAR hostility rules Updated the hostility detection rules for UNTAR forces. Now, any PMC who commits an aggressive act, such as shooting or throwing a grenade, is considered a legitimate target for PMCs for a short period of time. This status also applies to all members of their group. Temporary UNTAR hostility during the check is still active. Without a UNTAR radio, any kill still makes PMCs hostile to UNTAR. End of the Line Increased the amount and variety of loot on the location in all game modes. Other changes in seasonal mode ● Quick reaction force now only attacks PMCs who are hostile to UNTAR or approach within 3 meters; ● Quick reaction force operatives no longer go prone during close-quarters combat; ● Quick reaction force operatives are now less vulnerable when moving toward a trespasser in a restricted area; ● Fixed decals on the doors and trunks of UNTAR vehicles remaining in place when the door is opened; ● Fixed the ability to open a detached door on an UNTAR SUV; ● The bonuses of Kleptomaniac and Fast Crafting are now only displayed in the tooltips of their associated skills; ● Fixed a PMC spawn in the trailer park area on Customs that resulted in an instant raid completion; ● Fixed an issue where Juice Time did not trigger when drinking certain types of juice; ● Fixed an issue where the names of global modifiers blended into the background on the character screen; ● Fixed text color on the seasonal rewards screen. General fixes ● Fixed a freeze while loading into a raid, including after reconnecting; ● Fixed a bug that made it impossible to aim down sights in a raid in some cases; ● Fixed a softlock when reloading a magazine while simultaneously loading a cartridge in the inventory; ● Fixed ballistics calculations after a bullet hits armor; ● Reduced the number of situations where bots incorrectly identified the player's faction in voice lines; ● Fixed missing body fall sound when killing a bot; ● Fixed acoustics in room 305 of the health resort on Shoreline; ● Restored lens reflections on optics; ● The FELIN visor is now displayed correctly through thermal scopes; ● Fixed incorrect arm bending during FAMAS animations on the loading screen; ● Refined the first-person glove material for the \"Veteran\" upper; ● Fixed the head material for the Ponomarev appearance and its clipping with masks; ● Fixed an issue causing an error when starting a craft in the Christmas Tree in some cases; ● Fixed Battle Pass reward icons shrinking during the claim animation.",
-      "url": "https://x.com/tarkov/status/2137823298532577627",
-      "published": "Tue, 29 Dec 2026 08:09:27 GMT",
-      "image": "https://pbs.twimg.com/media/HasSz-CW4AA9crs.jpg",
       "video": ""
     }
   ]
