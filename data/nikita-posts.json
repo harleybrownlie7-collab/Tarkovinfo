@@ -1,8 +1,15 @@
 {
   "account": "nikgeneburn",
   "source": "https://nitter.gq/nikgeneburn/rss",
-  "updated_at": "2026-12-31T15:38:01.534197+00:00",
+  "updated_at": "2026-12-31T16:38:22.078348+00:00",
   "posts": [
+    {
+      "text": "🫡 Fragmentary Order (@fragorder) Our first Technical Test ran for three sessions, several hours each. The goal was to test the game’s architecture and backend stability. Your help brought a range of issues to light, and we’ve already started fixing them. The test map was only about 15% of the full one. Here’s some of what we’re working on for the Alpha: • Squad recon with drones • Sessions built around gunplay, tactics and long-range engagements • Longer raids, with more players and more EXFILs • Quests, new weapons, gear and apparel • New features and mechanics • Hidden notes that tell the story behind Blue Mars Alpha Sessions start in January, and we’ll be adding all this step by step. — https://nitter.gq/fragorder/status/2138661469239537929",
+      "url": "https://x.com/nikgeneburn/status/2138661799616786739",
+      "published": "Thu, 31 Dec 2026 15:41:22 GMT",
+      "image": "https://pbs.twimg.com/media/Ha4LzWdXsAAaMMD.jpg",
+      "video": ""
+    },
     {
       "text": "what a year!",
       "url": "https://x.com/nikgeneburn/status/2138639582128414882",
@@ -29,13 +36,6 @@
       "url": "https://x.com/nikgeneburn/status/2138534658589479231",
       "published": "Thu, 31 Dec 2026 07:16:09 GMT",
       "image": "https://pbs.twimg.com/media/Ha0cb8TX0AAt3mF.jpg",
-      "video": ""
-    },
-    {
-      "text": "https://t.co/9iTKNgMCY4",
-      "url": "https://x.com/nikgeneburn/status/2138273563324883156",
-      "published": "Wed, 30 Dec 2026 13:58:39 GMT",
-      "image": "https://pbs.twimg.com/media/HaysaioWgAA9vQP.jpg",
       "video": ""
     }
   ]
