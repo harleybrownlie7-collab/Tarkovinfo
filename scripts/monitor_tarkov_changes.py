@@ -223,6 +223,17 @@ def object_context(source,key,obj,translations=None):
     if translated and str(translated).strip().lower() not in {"name","unknown","none","null"}: context["translatedName"]=str(translated)
     return context
 
+def translation_value(translations,*keys):
+    """Resolve translation keys case-insensitively across API naming variants."""
+    if not isinstance(translations,dict): return None
+    for key in keys:
+        if key in translations and translations[key] not in (None,""): return translations[key]
+        folded=str(key).casefold()
+        for candidate,value in translations.items():
+            if str(candidate).casefold()==folded and value not in (None,""): return value
+    return None
+
+
 def display_name(source,key,obj,translations=None):
     key_text=str(key).strip()
     # Map and quest feeds are translation dictionaries keyed by "<id> Name".
@@ -230,7 +241,7 @@ def display_name(source,key,obj,translations=None):
     if source=="maps":
         map_id=map_id_match.group(1).lower() if map_id_match else key_text.lower()
         if map_id in MAP_NAMES: return MAP_NAMES[map_id]
-        translated=(translations or {}).get(key_text)
+        translated=translation_value(translations,key_text,key_text+" Name")
         if translated and str(translated).strip().lower() not in {"name","unknown","null","none"}:
             return str(translated)
     if source=="traders" and key_text in TRADER_NAMES: return TRADER_NAMES[key_text]
@@ -249,7 +260,7 @@ def display_name(source,key,obj,translations=None):
             if value and str(value).strip().lower() not in {"name","nickname","unknown","null","none"}:
                 if translations and isinstance(value,str) and value in translations: return str(translations[value])
                 return str(value)
-    translated=(translations or {}).get(key_text+" Name") or (translations or {}).get(key_text)
+    translated=translation_value(translations,key_text+" Name",key_text)
     if translated and str(translated).strip().lower() not in {"name","unknown","null","none"}: return str(translated)
     return {"maps":"Map, boss and spawn data change","tasks":"Quest, achievement and prestige data change","items":"Item, ammunition and equipment data change","traders":"Trader data change","barters":"Trader barter data change","crafts":"Hideout craft data change","hideout":"Hideout station data change","season":"Season data change"}.get(source,"Game data change")
 
@@ -539,6 +550,18 @@ def main():
             # Drop test records, legacy whole-feed dumps and metadata-only noise.
             history=[x for x in history if x.get("summary") and not x.get("test") and not str(x.get("name","")).startswith("TEST ONLY") and re.sub(r"[^a-z0-9]","",str(x.get("field","")).lower()) not in IGNORED_FIELDS and is_publishable(x)]
         except Exception: history=[]
+    # Repair retained quest records whose old translation key was displayed
+    # literally (for example, "<task id> name") instead of the English quest title.
+    for event in history:
+        if event.get("source")!="tasks": continue
+        raw_name=str(event.get("name","")).strip()
+        match=re.match(r"^([a-f0-9]{24})\\s+name$",raw_name,re.I)
+        task_id=(match.group(1) if match else str((event.get("object") or {}).get("id") or (event.get("object") or {}).get("sourceKey") or ""))
+        if not re.fullmatch(r"[a-f0-9]{24}",task_id,re.I): continue
+        translated=translation_value(translations,task_id+" Name",task_id)
+        if translated and str(translated).strip().lower() not in {"name","unknown","null","none"}:
+            event["name"]=str(translated).strip()
+            if isinstance(event.get("object"),dict): event["object"]["translatedName"]=event["name"]
     repaired_batch_times=set()
     # Upgrade retained boss history to named, map-specific alerts and
     # discard legacy enemy-order noise created by index-based comparisons.
