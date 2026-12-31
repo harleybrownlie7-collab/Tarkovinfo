@@ -73,10 +73,7 @@ function updateCountdowns(){
 }
 function render(data){
  feedData=data;
- const readable=uniqueChanges(data.changes||[]);
- const latestTime=readable.reduce((max,x)=>Math.max(max,Number(x.time||0)),0);
- data.latest_scan_time=latestTime;
- const checked=data.checked_at?"Last successful check: "+new Date(data.checked_at*1000).toLocaleString():"Waiting for first check";
+ const checked=data.checked_at?"Last successful check: "+new Date(data.checked_at*1000).toLocaleString("en-GB",{timeZone:"Europe/London"}):"Waiting for first check";
  $("snapshot").textContent=checked;
  if($("snapshot-panel"))$("snapshot-panel").textContent=checked;
  drawList();
@@ -89,10 +86,11 @@ function cleanDetectedName(x){
 function drawList(){
  const changes=uniqueChanges(feedData.changes||[]).sort((a,b)=>Number(b.time||0)-Number(a.time||0));
  const mode=$("filter-mode").value,source=$("filter-source").value;
- const latestTime=Number(feedData.latest_scan_time||changes[0]?.time||0);
- const latest=changes.filter(x=>Number(x.time||0)===latestTime);
+ const latestTime=Number(feedData.latest_scan_time||0);
+ const lastScanCount=Math.max(0,Number(feedData.last_scan_changes||0));
+ const latest=lastScanCount>0?changes.filter(x=>Number(x.time||0)===latestTime):[];
  const latestFiltered=latest.filter(x=>(mode==="all"||x.mode===mode)&&(source==="all"||x.source===source));
- $("total").textContent=latestFiltered.length;
+ $("total").textContent=lastScanCount===0?0:latestFiltered.length;
  $("added").textContent=latestFiltered.filter(x=>x.kind==="ADDED").length;
  $("modified").textContent=latestFiltered.filter(x=>x.kind==="MODIFIED").length;
  $("removed").textContent=latestFiltered.filter(x=>x.kind==="REMOVED").length;
@@ -108,7 +106,7 @@ function drawList(){
  // Sort the completed batch groups by their numeric Unix timestamp, not by
  // insertion order or formatted date text. The newest detected batch is first.
  const ordered=[...batches.entries()].sort((a,b)=>Number(b[0])-Number(a[0]));
- $("results").innerHTML='<div class="panel-body"><div class="change-summary" style="font-size:20px;margin-bottom:12px">'+latestFiltered.length+' CHANGE'+(latestFiltered.length===1?'':'S')+' IN LATEST SCAN · '+shown.length+' HISTORICAL MATCH'+(shown.length===1?'':'ES')+'</div>'+ordered.map(([time,items],batchIndex)=>{
+ $("results").innerHTML='<div class="panel-body"><div class="change-summary" style="font-size:20px;margin-bottom:12px">'+lastScanCount+' CHANGE'+(lastScanCount===1?'':'S')+' IN LAST CHECK · '+shown.length+' HISTORICAL MATCH'+(shown.length===1?'':'ES')+'</div>'+ordered.map(([time,items],batchIndex)=>{
   const stamp=Number(time)>0?new Date(Number(time)*1000).toLocaleString("en-GB",{timeZone:"Europe/London",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}):"Detection time unavailable";
   items.sort((a,b)=>Number(b.time||0)-Number(a.time||0)||String(a.name||"").localeCompare(String(b.name||"")));
   const archivedPage=items.find(x=>typeof x.page==="string"&&x.page.trim())?.page; const url=archivedPage?("/"+archivedPage.replace(/^\/+/, "")):"/game-change-batch.html?time="+encodeURIComponent(time);
