@@ -77,7 +77,14 @@ function drawBatchPage(){
   const release=Number(x.time||0)+43200,remaining=Math.max(0,release-Date.now()/1000);
   const access=remaining>0?'<div class="early">♛ PREMIUM · PUBLIC IN '+Math.floor(remaining/3600)+'h '+String(Math.floor(remaining%3600/60)).padStart(2,"0")+'m</div>':'<div class="early">✓ PUBLIC NOW</div>';
   const imageUrl=x.source==="items"?(x.image512pxLink||x.imageLink||x.iconLink||group.map(v=>v.image512pxLink||v.imageLink||v.iconLink).find(Boolean)):null;
-  return '<article class="change">'+(imageUrl?'<div class="change-image-preview"><img src="'+esc(imageUrl)+'" alt="'+esc(cleanName(x))+'" loading="lazy" referrerpolicy="no-referrer"></div>':'')+'<div class="meta"><span class="tag">'+esc(labelMode(x.mode))+'</span><span class="tag">'+esc(labelSource(x.source))+'</span><span class="tag">'+esc(x.kind||"CHANGED")+'</span></div><h2>'+esc(cleanName(x))+'</h2><div class="summary">'+esc((group.map(v=>v.summary).filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(" · ")||"A game data change was detected.").replace(/https?:\/\/[^\s]+/gi,"image reference"))+'</div>'+(group.length>1?'<p class="foot">'+group.length+' fields changed in this item</p>':'')+fields+(group.some(v=>Array.isArray(v.details)&&v.details.length)?'':detail)+access+'</article>';
+  const exactDetails=group.flatMap(v=>(Array.isArray(v.details)?v.details:[]).map(d=>({record:v,detail:d})));
+  const exactSummary=exactDetails.map(({record,detail})=>{
+   const path=String(detail.path||record.field||"").replace(/\[(?:index:)?\d+\]/g,"").toLowerCase();
+   const label=path.includes("selltotrader")?"Sell-to-trader price":path.includes("buyfromtrader")?"Trader purchase price":path.split(".").filter(Boolean).slice(-1)[0]?.replace(/[_-]+/g," ")||"Game data value";
+   return label+": "+safeDiffValue(detail.before)+" → "+safeDiffValue(detail.after);
+  }).filter((v,i,a)=>a.indexOf(v)===i);
+  const summary=exactSummary.length?exactSummary.join(" · "):(group.map(v=>v.summary).filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(" · ")||"A game data change was detected.");
+  return '<article class="change">'+(imageUrl?'<div class="change-image-preview"><img src="'+esc(imageUrl)+'" alt="'+esc(cleanName(x))+'" loading="lazy" referrerpolicy="no-referrer"></div>':'')+'<div class="meta"><span class="tag">'+esc(labelMode(x.mode))+'</span><span class="tag">'+esc(labelSource(x.source))+'</span><span class="tag">'+esc(x.kind||"CHANGED")+'</span></div><h2>'+esc(cleanName(x))+'</h2><div class="summary">'+esc(summary)+'</div>'+(group.length>1?'<p class="foot">'+group.length+' fields changed in this item</p>':'')+fields+(group.some(v=>Array.isArray(v.details)&&v.details.length)?'':detail)+access+'</article>';
  }).join("");
 }
 ["pager-top","pager-bottom"].forEach(id=>$(id).addEventListener("click",e=>{const b=e.target.closest("[data-page-step]");if(!b)return;batchPage=Math.max(0,Math.min(Math.ceil(batchChanges.length/PAGE_SIZE)-1,batchPage+Number(b.dataset.pageStep)));drawBatchPage();$("entries").scrollIntoView({behavior:"smooth",block:"start"})}));
