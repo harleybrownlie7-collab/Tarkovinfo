@@ -1,41 +1,41 @@
 {
   "account": "tarkov",
-  "source": "https://nitter.gq/tarkov/rss",
-  "updated_at": "2026-12-31T17:35:55.186194+00:00",
+  "source": "https://api.fxtwitter.com/2/profile/tarkov/statuses?count=20&with_replies=1",
+  "updated_at": "2026-12-31T18:32:17.568554+00:00",
   "posts": [
     {
-      "text": "Let's see off 2026 together in #EscapefromTarkov! Drop by the official stream for some holiday spirit — warm greetings from your favorite streamers, chat interaction, New Year giveaways, and gifts for viewers await! Tune in: https://t.co/Oi3EplQkws Meanwhile, New Year Twitch Drops are active across the entire category: you can earn containers both on our stream and from other creators. And for paid subscriptions to streamers, you'll unlock the exclusive “End of Line” background: https://t.co/iFPytsbGw2 Happy New Year!",
+      "text": "Let's see off 2026 together in #EscapefromTarkov!\n\nDrop by the official stream for some holiday spirit — warm greetings from your favorite streamers, chat interaction, New Year giveaways, and gifts for viewers await!\n\nTune in: https://twitch.tv/battlestategames\n\nMeanwhile, New Year Twitch Drops are active across the entire category: you can earn containers both on our stream and from other creators. And for paid subscriptions to streamers, you'll unlock the exclusive “End of Line” background: https://www.twitch.tv/directory/category/escape-from-tarkov\n\nHappy New Year!",
       "url": "https://x.com/tarkov/status/2138651375420514786",
-      "published": "Thu, 31 Dec 2026 14:59:56 GMT",
-      "image": "https://pbs.twimg.com/media/Ha4D-keXoAAjNDi.jpg",
+      "published": "Thu Dec 31 14:59:56 +0000 2026",
+      "image": "https://pbs.twimg.com/media/Ha4D-keXoAAjNDi.jpg?name=orig",
       "video": ""
     },
     {
-      "text": "We have installed a technical update for #EscapefromTarkov. \"End of the Line\" raid time has been increased from 40 to 45 minutes.",
+      "text": "We have installed a technical update for #EscapefromTarkov.\n\n\"End of the Line\" raid time has been increased from 40 to 45 minutes.",
       "url": "https://x.com/tarkov/status/2138645434977734947",
-      "published": "Thu, 31 Dec 2026 14:36:20 GMT",
-      "image": "https://pbs.twimg.com/media/Ha3-rvwWQAE1Uik.jpg",
+      "published": "Thu Dec 31 14:36:20 +0000 2026",
+      "image": "https://pbs.twimg.com/media/Ha3-rvwWQAE1Uik.jpg?name=orig",
       "video": ""
     },
     {
-      "text": "Camp &amp; Chill - Holidays Special #EscapefromTarkov https://t.co/ayMc4zBcNt Video",
+      "text": "Camp & Chill - Holidays Special #EscapefromTarkov\nhttps://youtu.be/gWaiVHXbot0",
       "url": "https://x.com/tarkov/status/2138621205544599654",
-      "published": "Thu, 31 Dec 2026 13:00:03 GMT",
+      "published": "Thu Dec 31 13:00:03 +0000 2026",
       "image": "https://pbs.twimg.com/amplify_video_thumb/2138609935059460096/img/yoiSEqVLHF4-etrp.jpg",
-      "video": ""
+      "video": "https://video.twimg.com/amplify_video/2138609935059460096/vid/avc1/3840x2160/g4oxkD6II_NOHNsZ.mp4?tag=29"
     },
     {
-      "text": "Balancing changes have been made in the seasonal mode of #EscapefromTarkov. Lega medals are no longer required for constructing or upgrading Hideout modules with the \"Ref's Builders\" modifier.",
+      "text": "Balancing changes have been made in the seasonal mode of #EscapefromTarkov.\n\nLega medals are no longer required for constructing or upgrading Hideout modules with the \"Ref's Builders\" modifier.",
       "url": "https://x.com/tarkov/status/2138345149067309374",
-      "published": "Wed, 30 Dec 2026 18:43:06 GMT",
-      "image": "https://pbs.twimg.com/media/HazUzaFXcAAkdd1.jpg",
+      "published": "Wed Dec 30 18:43:06 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HazUzaFXcAAkdd1.jpg?name=orig",
       "video": ""
     },
     {
-      "text": "We have installed a technical update for #EscapefromTarkov. In seasonal mode, unique Fence operational tasks have been added for players with the \"No Scav Runs\" modifier. These become available at character level 10 and will appear after the next operational task pool refresh.",
+      "text": "We have installed a technical update for #EscapefromTarkov.\n\nIn seasonal mode, unique Fence operational tasks have been added for players with the \"No Scav Runs\" modifier. These become available at character level 10 and will appear after the next operational task pool refresh.",
       "url": "https://x.com/tarkov/status/2138250455579013350",
-      "published": "Wed, 30 Dec 2026 12:26:50 GMT",
-      "image": "https://pbs.twimg.com/media/HayXc9nXUAA97eR.jpg",
+      "published": "Wed Dec 30 12:26:50 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HayXc9nXUAA97eR.jpg?name=orig",
       "video": ""
     }
   ]
