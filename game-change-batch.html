@@ -53,22 +53,31 @@ function drawBatchPage(){
  $("entries").innerHTML=shown.map(group=>{
   const x=group[0], detail=renderExactDiff(x);
   const fields=group.map(item=>{
+   const details=Array.isArray(item.details)?item.details:[];
+   if(details.length){
+    return details.map(detail=>{
+     const path=String(detail.path||item.field||"Changed field").replace(/\[(?:index:)?(\d+)\]/g," #$1 ").replace(/[._]+/g," › ");
+     const field=path.split(" › ").map(humanDataLabel).join(" › ");
+     const old=detail.before,neu=detail.after;
+     const displayOld=old===undefined||old===null?"Not present":safeDiffValue(old);
+     const displayNew=neu===undefined||neu===null?"Removed":safeDiffValue(neu);
+     if(String(old??"")===String(neu??""))return "";
+     return '<div class="field-change"><strong>'+esc(field)+'</strong><section class="values"><div><small>BEFORE</small><p>'+esc(displayOld)+'</p></div><div><small>AFTER</small><p>'+esc(displayNew)+'</p></div></section></div>';
+    }).join("");
+   }
    const rawField=String(item.field||"Changed field"); const field=/^name$/i.test(rawField)?"Record details":humanDataLabel(rawField);
    const old=item.before===undefined?null:item.before, neu=item.after===undefined?null:item.after;
-   const isImage=/image|icon|thumbnail|picture/i.test(field)&&[old,neu].some(v=>typeof v==="string"&&/^https?:\/\//i.test(v));
-   if(isImage){
-    const imageUrl=typeof neu==="string"&&/^https?:\/\//i.test(neu)?neu:null;
-    return '<section class="values"><div><small>'+esc(field.toUpperCase())+'</small><p>Image reference updated</p></div><div class="change-image-preview">'+(imageUrl?'<img src="'+esc(imageUrl)+'" alt="'+esc(cleanName(x))+'" loading="lazy" referrerpolicy="no-referrer">':'<span>Image unavailable</span>')+'</div></section>';
-   }
+   if(old===undefined&&neu===undefined)return "";
+   if(typeof old==="string"&&typeof neu==="string"&&old===neu)return "";
+   if(/changed from (\d+) entries to \1 entries/i.test(String(item.summary||"")))return "";
    const displayOld=typeof old==="string"&&/^https?:\/\//i.test(old)?"Image reference":(old??"Not present");
    const displayNew=typeof neu==="string"&&/^https?:\/\//i.test(neu)?"Image reference":(neu??"Removed");
-   if(old===undefined&&neu===undefined)return '';
    return '<div class="field-change"><strong>'+esc(field)+'</strong><section class="values"><div><small>BEFORE</small><p>'+esc(displayOld)+'</p></div><div><small>AFTER</small><p>'+esc(displayNew)+'</p></div></section></div>';
   }).join("");
   const release=Number(x.time||0)+43200,remaining=Math.max(0,release-Date.now()/1000);
   const access=remaining>0?'<div class="early">♛ PREMIUM · PUBLIC IN '+Math.floor(remaining/3600)+'h '+String(Math.floor(remaining%3600/60)).padStart(2,"0")+'m</div>':'<div class="early">✓ PUBLIC NOW</div>';
   const imageUrl=x.source==="items"?(x.image512pxLink||x.imageLink||x.iconLink||group.map(v=>v.image512pxLink||v.imageLink||v.iconLink).find(Boolean)):null;
-  return '<article class="change">'+(imageUrl?'<div class="change-image-preview"><img src="'+esc(imageUrl)+'" alt="'+esc(cleanName(x))+'" loading="lazy" referrerpolicy="no-referrer"></div>':'')+'<div class="meta"><span class="tag">'+esc(labelMode(x.mode))+'</span><span class="tag">'+esc(labelSource(x.source))+'</span><span class="tag">'+esc(x.kind||"CHANGED")+'</span></div><h2>'+esc(cleanName(x))+'</h2><div class="summary">'+esc((group.map(v=>v.summary).filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(" · ")||"A game data change was detected.").replace(/https?:\/\/[^\s]+/gi,"image reference"))+'</div>'+(group.length>1?'<p class="foot">'+group.length+' fields changed in this item</p>':'')+fields+detail+access+'</article>';
+  return '<article class="change">'+(imageUrl?'<div class="change-image-preview"><img src="'+esc(imageUrl)+'" alt="'+esc(cleanName(x))+'" loading="lazy" referrerpolicy="no-referrer"></div>':'')+'<div class="meta"><span class="tag">'+esc(labelMode(x.mode))+'</span><span class="tag">'+esc(labelSource(x.source))+'</span><span class="tag">'+esc(x.kind||"CHANGED")+'</span></div><h2>'+esc(cleanName(x))+'</h2><div class="summary">'+esc((group.map(v=>v.summary).filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(" · ")||"A game data change was detected.").replace(/https?:\/\/[^\s]+/gi,"image reference"))+'</div>'+(group.length>1?'<p class="foot">'+group.length+' fields changed in this item</p>':'')+fields+(group.some(v=>Array.isArray(v.details)&&v.details.length)?'':detail)+access+'</article>';
  }).join("");
 }
 ["pager-top","pager-bottom"].forEach(id=>$(id).addEventListener("click",e=>{const b=e.target.closest("[data-page-step]");if(!b)return;batchPage=Math.max(0,Math.min(Math.ceil(batchChanges.length/PAGE_SIZE)-1,batchPage+Number(b.dataset.pageStep)));drawBatchPage();$("entries").scrollIntoView({behavior:"smooth",block:"start"})}));
