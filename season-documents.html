@@ -19,7 +19,7 @@ main{max-width:1380px;margin:auto;padding:30px 22px 70px}.eyebrow{color:var(--ac
 <p class="map-intro" id="mapIntro">Loading season document screenshots…</p><section class="cards" id="cards" aria-live="polite"></section>
 <div class="source-note">Screenshot and spawn-description source: <a href="https://github.com/VOctavian/kord-breach-documents" target="_blank" rel="noopener noreferrer">Kord Breach community project by VOctavian</a>. Images are loaded from the source repository and credited here. TarkovInfo is an independent community reference and is not affiliated with Battlestate Games.</div>
 </section>
-<section class="season-section upcoming-section" id="untar-control" hidden><div class="season-heading"><div><div class="eyebrow">SEASON 2 · LIVE</div><h2>UNTAR CONTROL</h2><p>Season 2 is live. TerraGroup Battle Pass documents can be found across Tarkov and through the dedicated UNTAR Control task line. Confirmed screenshots and spawn locations will be added here as they are verified.</p></div><span class="season-status">LIVE · VERIFYING</span></div><div class="coming-panel"><strong>UNTAR CONTROL DOCUMENTS · SEASON 2</strong><span>The Kord Breach archive remains separate. This section is ready for verified Season 2 document screenshots and map locations; no unconfirmed spawn points are shown.</span></div></section></main>
+<section class="season-section upcoming-section" id="untar-control" hidden><div class="season-heading"><div><div class="eyebrow">SEASON 2 · LIVE</div><h2>UNTAR CONTROL</h2><p>Season 2 document screenshots, organised by map. Only verified locations and screenshots will be published.</p></div><span class="season-status">LIVE · VERIFYING</span></div><section class="toolbar" aria-label="Season 2 document filters"><label>MAP<select id="untarMapSelect"><option value="all">All maps</option></select></label><label>DOCUMENT TYPE<select id="untarTypeSelect"><option value="all">All document types</option></select></label><label>SEARCH<input id="untarSearch" type="search" placeholder="Search map or document…"></label><div class="count" id="untarCount">Season 2 map index</div></section><p class="map-intro" id="untarIntro">UNTAR CONTROL · document screenshots are separated into individual map sections below.</p><section id="untarMapGroups" aria-live="polite"></section></section></main>
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview"><button id="closeLightbox" type="button">CLOSE ✕</button><img id="lightboxImage" alt=""></div>
 <script>
 (function(){
@@ -60,6 +60,18 @@ Promise.all([fetch(BASE+'data/spawns.json').then(r=>{if(!r.ok)throw Error('Could
  count.textContent=points.length+' spawn locations indexed';
  render();
 }).catch(err=>{count.textContent='Could not load screenshot index';cards.innerHTML='<div class="empty">The screenshot index could not be loaded. Please refresh the page later.</div>';console.error(err)});
+const untarMaps=[["customs","Customs"],["factory","Factory"],["woods","Woods"],["interchange","Interchange"],["shoreline","Shoreline"],["reserve","Reserve"],["lighthouse","Lighthouse"],["streets","Streets of Tarkov"],["groundzero","Ground Zero"],["lab","The Lab"],["terminal","Terminal"],["icebreaker","Icebreaker"],["labyrinth","The Labyrinth"]];
+const untarMapSelect=document.getElementById("untarMapSelect"),untarTypeSelect=document.getElementById("untarTypeSelect"),untarSearch=document.getElementById("untarSearch"),untarGroups=document.getElementById("untarMapGroups"),untarCount=document.getElementById("untarCount"),untarIntro=document.getElementById("untarIntro");
+untarMaps.forEach(([id,label])=>untarMapSelect.add(new Option(label,id)));
+untarTypeSelect.add(new Option("TerraGroup Battle Pass document","TerraGroup Battle Pass document"));
+function renderUntarMapGroups(){
+ const selected=untarMapSelect.value,query=untarSearch.value.trim().toLowerCase(),type=untarTypeSelect.value;
+ const maps=untarMaps.filter(([id,label])=>(selected==="all"||selected===id)&&(!query||label.toLowerCase().includes(query))&&(type==="all"||type==="TerraGroup Battle Pass document"));
+ untarCount.textContent=maps.length+" map sections · 0 verified screenshots";
+ untarIntro.textContent=selected==="all"?"UNTAR CONTROL · map sections are ready for verified document screenshots.":"UNTAR CONTROL · "+(untarMaps.find(x=>x[0]===selected)?.[1]||selected)+" document section.";
+ untarGroups.innerHTML=maps.map(([id,label])=>'<section class="map-group"><div class="map-group-head"><h3>'+esc(label)+'</h3><span>0 VERIFIED LOCATIONS · 0 SCREENSHOTS</span></div><div class="coming-panel"><strong>NO VERIFIED SCREENSHOTS ADDED YET</strong><span>This map section is ready for confirmed UNTAR Control document screenshots and their exact locations. No spawn points have been guessed or added.</span></div></section>').join("")||'<div class="empty">No maps match this search.</div>';
+}
+[untarMapSelect,untarTypeSelect].forEach(el=>el.addEventListener("change",renderUntarMapGroups));untarSearch.addEventListener("input",renderUntarMapGroups);renderUntarMapGroups();
 const seasonSelect=document.getElementById('seasonSelect');
 const seasonHint=document.getElementById('seasonHint');
 function showSeason(){
