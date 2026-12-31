@@ -1,41 +1,41 @@
 {
   "account": "nikgeneburn",
-  "source": "https://api.fxtwitter.com/2/profile/nikgeneburn/statuses?count=20&with_replies=1",
-  "updated_at": "2026-12-31T12:39:04.674736+00:00",
+  "source": "https://fxtwitter.com/nikgeneburn/feed.xml",
+  "updated_at": "2026-12-31T13:50:18.285442+00:00",
   "posts": [
+    {
+      "text": "share your beautiful builds I like daniel defense&apos;s brown",
+      "url": "https://x.com/nikgeneburn/status/2138625960526111082",
+      "published": "Thu, 31 Dec 2026 13:18:57 GMT",
+      "image": "",
+      "video": ""
+    },
+    {
+      "text": "Camp &amp; Chill - Holidays Special #EscapefromTarkov https://youtu.be/gWaiVHXbot0 Media",
+      "url": "https://x.com/nikgeneburn/status/2138621205544599654",
+      "published": "Thu, 31 Dec 2026 13:00:03 GMT",
+      "image": "https://video.twimg.com/amplify_video/2138609935059460096/vid/avc1/3840x2160/g4oxkD6II_NOHNsZ.mp4?tag=29",
+      "video": ""
+    },
     {
       "text": "do you know why?",
       "url": "https://x.com/nikgeneburn/status/2138600505366786157",
-      "published": "Thu Dec 31 11:37:48 +0000 2026",
+      "published": "Thu, 31 Dec 2026 11:37:48 GMT",
       "image": "https://pbs.twimg.com/media/Ha3VyX_WgAABl5O.jpg?name=orig",
       "video": ""
     },
     {
-      "text": "let's get ready for a January alpha start for Candidates and Founders #PrimeBatch",
+      "text": "let&apos;s get ready for a January alpha start for Candidates and Founders #PrimeBatch The Technical &amp; Infrastructure Test is over ✔️ Big thanks to everyone who was among the first to play FragO. Don&apos;t forget to fill out the short survey in the Launcher, even if you only played for a little while — it really helps us out. If you couldn&apos;t make it this time, you&apos;ll …",
       "url": "https://x.com/nikgeneburn/status/2138534658589479231",
-      "published": "Thu Dec 31 07:16:09 +0000 2026",
+      "published": "Thu, 31 Dec 2026 07:16:09 GMT",
       "image": "",
       "video": ""
     },
     {
       "text": "https://www.escapefromtarkov.com/counter/untar-control?lang=en",
       "url": "https://x.com/nikgeneburn/status/2138273563324883156",
-      "published": "Wed Dec 30 13:58:39 +0000 2026",
+      "published": "Wed, 30 Dec 2026 13:58:39 GMT",
       "image": "https://pbs.twimg.com/media/HaysaioWgAA9vQP.jpg?name=orig",
-      "video": ""
-    },
-    {
-      "text": "блеееее, пацана приморозило к банке на холоде. Аккуратней надо! (но вообще баг известен, фиксим)",
-      "url": "https://x.com/nikgeneburn/status/2137927232634905029",
-      "published": "Tue Dec 29 15:02:27 +0000 2026",
-      "image": "",
-      "video": ""
-    },
-    {
-      "text": "UNTAR heavy vest is coming sometime after NY",
-      "url": "https://x.com/nikgeneburn/status/2137910254524313775",
-      "published": "Tue Dec 29 13:54:59 +0000 2026",
-      "image": "https://pbs.twimg.com/media/Hath84tWUAA9INi.jpg?name=orig",
       "video": ""
     }
   ]
