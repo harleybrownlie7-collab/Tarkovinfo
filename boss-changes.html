@@ -15,7 +15,17 @@ let CHANGES=[],checkedAt=0;
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function when(t){return t?new Date(Number(t)*1000).toLocaleString("en-GB",{timeZone:"Europe/London",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}):"Date unavailable"}
 function mapName(x){let n=String(x.name||"").trim().replace(/\s+Name$/i,"");return /^[a-f0-9]{20,}$/i.test(n)? "Unidentified map":n||"Map data"}
-function isBossChange(x){return x.source==="maps"&&/boss|spawn|enemy/i.test([x.field,x.summary,x.name,...(x.details||[]).map(d=>d.path)].join(" "))}
+function isBossChange(x){
+ if(x.source!=="maps")return false;
+ const details=Array.isArray(x.details)?x.details:[];
+ const text=[x.field,x.summary,x.name].join(" ");
+ const hasBossField=/boss/i.test(String(x.field||""))||details.some(d=>/\\bbosses\\s*\\[/i.test(String(d.path||"")));
+ const hasSpawnRateField=details.some(d=>/\\.(spawnChance|spawnRate|spawnProbability|chance|probability|spawnTime|spawnInterval|spawnMode|spawnConditions|conditions)(?:\\.|$)/i.test(String(d.path||"")));
+ const hasBossRosterChange=details.some(d=>/\\b(bosses|enemies)\\s*\\[/i.test(String(d.path||"")));
+ if(/\\bspawns?\\b/i.test(String(x.field||""))&&!hasBossField&&!hasSpawnRateField&&!hasBossRosterChange)return false;
+ if(/^Bosses? changed from \\d+ entries to \\d+ entries$/i.test(String(x.summary||""))&&!details.length)return false;
+ return hasBossField||hasSpawnRateField||hasBossRosterChange||(/\\bboss\\b/i.test(text)&&details.length>0);
+}
 function bossFromPath(path){const m=String(path||"").match(/(?:bosses|enemies)\[(?:mob|boss|name):"?([^"\]]+)/i);if(!m)return "";const raw=m[1].replace(/["']/g,"");return BOSS_NAMES[raw]||raw.replace(/^boss/,"").replace(/([a-z])([A-Z])/g,"$1 $2")}
 function detailLabel(path){return String(path||"Change").replace(/^.*?\]\.?/,"").replace(/[._]/g," ").replace(/([a-z])([A-Z])/g,"$1 $2").replace(/\b\w/g,c=>c.toUpperCase())||"Spawn setting"}
 function detailsFor(x){const rows=Array.isArray(x.details)?x.details:[];return rows.map(d=>{const boss=bossFromPath(d.path);return {boss,field:detailLabel(d.path),before:d.before,after:d.after,kind:d.kind||"modified"}})}
