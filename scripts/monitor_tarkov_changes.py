@@ -429,7 +429,7 @@ def create_batch_page(changes, detected_at):
                 if not isinstance(detail,dict): continue
                 path=str(detail.get("path") or change.get("field") or "Changed field")
                 path=re.sub(r"\[(?:index:)?(\d+)\]",r" #\1 ",path).replace("."," › ")
-                label=" › ".join(human_data_label(part) for part in path.split(" › ") if part.strip())
+                label=" › ".join(title(part) for part in path.split(" › ") if part.strip())
                 context=detail.get("context") if isinstance(detail.get("context"),dict) else {}
                 trader=context.get("traderName") or context.get("trader") or context.get("traderId") or context.get("trader_id") or context.get("vendor")
                 currency=context.get("currency") or context.get("currencyItem")
