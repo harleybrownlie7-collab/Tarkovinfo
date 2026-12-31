@@ -246,7 +246,7 @@ def display_name(source,key,obj,translations=None):
             return str(translated)
     if source=="traders" and key_text in TRADER_NAMES: return TRADER_NAMES[key_text]
     if source=="tasks":
-        translated=(translations or {}).get(key_text)
+        translated=translation_value(translations,key_text,key_text+" Name")
         if translated and str(translated).strip().lower() not in {"name","unknown","null","none"}:
             return str(translated)
     if source=="barters":
@@ -555,7 +555,7 @@ def main():
     for event in history:
         if event.get("source")!="tasks": continue
         raw_name=str(event.get("name","")).strip()
-        match=re.match(r"^([a-f0-9]{24})\\s+name$",raw_name,re.I)
+        match=re.match(r"^([a-f0-9]{24})\s+name$",raw_name,re.I)
         task_id=(match.group(1) if match else str((event.get("object") or {}).get("id") or (event.get("object") or {}).get("sourceKey") or ""))
         if not re.fullmatch(r"[a-f0-9]{24}",task_id,re.I): continue
         translated=translation_value(translations,task_id+" Name",task_id)
