@@ -1,41 +1,27 @@
 {
   "account": "clownprincetark",
-  "source": "https://fxtwitter.com/clownprincetark/feed.xml",
-  "updated_at": "2026-12-31T19:34:07.052558+00:00",
+  "source": "https://api.fxtwitter.com/2/profile/clownprincetark/statuses?count=20&with_replies=1",
+  "updated_at": "2026-12-31T20:28:26.946518+00:00",
   "posts": [
     {
-      "text": "Good luck Happy New 2027 year! Here are the Tarkov Unheard keys (you need to guess * symbol) YUB2B-846D*-P5SAU-6XF5U SKB2B-845J*-TJB72-T5N5U WNB2B-844L*-YEWW1-JIU5U ISB2B-8435*-JITV1-K4G5U JIB2B-842M*-WNTR8-X895U XXB2B-841I*-8IXKA-EUX5U XWB2B-84ZTK-T*CDW-MNX5U RNB2B-83FH4-*B2NH-GXB5U NRB2…",
+      "text": "Stop egding me guys",
+      "url": "https://x.com/clownprincetark/status/2138729702198214740",
+      "published": "Thu Dec 31 20:11:11 +0000 2026",
+      "image": "https://pbs.twimg.com/media/Ha5LPipWUAEvIk0.png?name=orig",
+      "video": ""
+    },
+    {
+      "text": "Good luck",
       "url": "https://x.com/clownprincetark/status/2138691964123877859",
-      "published": "Thu, 31 Dec 2026 17:41:13 GMT",
+      "published": "Thu Dec 31 17:41:13 +0000 2026",
       "image": "",
       "video": ""
     },
     {
-      "text": "Thank you for 2026 guys , the fact I could play my favourite video game @tarkov for a living this year and get partner was a dream come true 🎆🎆🎆🎆 The game has come along way this year also @nikgeneburn so good job Happy new year to everyone see you all in 2027",
-      "url": "https://x.com/clownprincetark/status/2138664090276966721",
-      "published": "Thu, 31 Dec 2026 15:50:28 GMT",
-      "image": "",
-      "video": ""
-    },
-    {
-      "text": "These figurines are selling for good prices right now ! be on the lookout for them in raid (PVE) Keep an eye on prices - https://tarkovinfo.pages.dev/flea #escapefromtarkov",
-      "url": "https://x.com/clownprincetark/status/2138654119586082833",
-      "published": "Thu, 31 Dec 2026 15:10:51 GMT",
-      "image": "https://pbs.twimg.com/media/Ha4FxrYWoAAhfag.png?name=orig",
-      "video": ""
-    },
-    {
-      "text": "&quot;End of the Line&quot; raid time has been increased from 40 to 45 minutes. #EscapefromTarkov",
-      "url": "https://x.com/clownprincetark/status/2138646967177666975",
-      "published": "Thu, 31 Dec 2026 14:42:25 GMT",
-      "image": "https://pbs.twimg.com/media/Ha4AFKyXoAAVESV.jpg?name=orig",
-      "video": ""
-    },
-    {
-      "text": "Indeed what a year!",
-      "url": "https://x.com/clownprincetark/status/2138639694569095644",
-      "published": "Thu, 31 Dec 2026 14:13:31 GMT",
-      "image": "",
+      "text": "UNTAR taped rooms CUSTOMS:\n\n1. Top floor crackhouse \n2. Two story dorms 114 \n3. Three story 220 \n\nSeasonal = very good loot buffs to these areas \n\nPVPmain/PVE = A few of the new loose loot spawns and a slight overal buff to loot , will be updated to the same as seasonal at season end.\n\n#escapefromtarkov",
+      "url": "https://x.com/clownprincetark/status/2138336328026849671",
+      "published": "Wed Dec 30 18:08:03 +0000 2026",
+      "image": "https://pbs.twimg.com/media/HazkydIWwAA06MS.jpg?name=orig",
       "video": ""
     }
   ]
