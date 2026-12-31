@@ -333,7 +333,7 @@ def is_publishable(change):
                         continue
                 except (TypeError,ValueError):
                     pass
-            if re.search(r"\\.positions\[index:\\d+\]$",path):
+            if re.search(r"\.positions\[index:\d+\]$",path):
                 match=re.search(r"x=([-+0-9.eE]+).*?z=([-+0-9.eE]+)",str(detail.get("after","")))
                 if match:
                     new_x,new_z=map(float,match.groups())
@@ -562,7 +562,7 @@ def main():
     history=[event for event in history if not (
         event.get("source")=="maps"
         and str(event.get("field","")).lower() in {"bosses","boss changes"}
-        and re.match(r"^bosses changed from \\d+ entries to \\d+ entries$",str(event.get("summary","")).strip(),re.I)
+        and re.match(r"^bosses changed from \d+ entries to \d+ entries$",str(event.get("summary","")).strip(),re.I)
     ) and is_publishable(event)]
 
     # Repair older barter history as well as future detections. Earlier feed
