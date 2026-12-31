@@ -359,16 +359,45 @@ records=records.filter(r=>((r.key.name||"")+" "+r.maps.join(" ")+" "+(r.key.norm
 $id("keyCount").textContent=records.length+" "+(type==="marked"?"marked keys":"keyed locks / keys");
 $id("keyRows").innerHTML=records.length?records.map(r=>{const uses=r.key.properties?.uses??r.key.uses;const mapText=r.maps.length?r.maps.join(", "):"No lock coordinate in current map data";const locksText=r.locks.length?r.locks.length+" lock location"+(r.locks.length===1?"":"s"):"";return '<div class="data-row"><div><strong>'+safe(r.key.name||"Unknown key")+'</strong>'+(type==="marked"?' <span class="pilltag">MARKED</span>':'')+'<div class="data-detail">'+safe(locksText)+'</div></div><div class="muted">'+safe(mapText)+'</div><div class="right chance">'+(uses?safe(uses)+" uses":"—")+'</div></div>'}).join(""):'<div class="data-empty">No keys matched. Try All mapped key locks or a shorter search.</div>'}
 function renderAmmo(){if(!$id("ammoRows"))return;$id("ammoRows").innerHTML='<div class="data-empty">Load the item catalogue from the Marked Keys panel to unlock ammunition search.</div>'}
+function itemCategoryValues(item){
+ const values=[];
+ const add=value=>{
+  if(value===null||value===undefined||value==="")return;
+  if(Array.isArray(value)){value.forEach(add);return}
+  if(typeof value==="object"){
+   if(value.name)add(value.name);
+   else if(value.normalizedName)add(value.normalizedName);
+   else if(value.value)add(value.value);
+   return;
+  }
+  String(value).split(/[;,]/).map(x=>x.trim()).filter(Boolean).forEach(x=>values.push(x));
+ };
+ add(item?.category);add(item?.categories);add(item?.types);add(item?.type);
+ return [...new Set(values)];
+}
 function renderItems(){
  if(!$id("itemRows"))return;
  if(!live.keysLoaded||!live.items){$id("itemRows").innerHTML='<div class="data-empty">Loading item catalogue…</div>';return}
  const q=$id("itemSearch").value.trim().toLowerCase(),category=$id("itemCategory").value,sort=$id("itemSort").value;
- const items=Object.values(live.items).filter(item=>item&&!(String(item.name||"").toLowerCase().includes("dogtag"))&&((item.name||"")+" "+(item.normalizedName||"")+" "+(item.shortName||"")).toLowerCase().includes(q)&&(!category||String(item.category||item.types?.[0]||"")===category));
- const categories=[...new Set(Object.values(live.items).map(item=>item?.category||item?.types?.[0]).filter(Boolean))].sort();
- const select=$id("itemCategory"),old=select.value;select.innerHTML='<option value="">All categories</option>'+categories.map(value=>'<option value="'+safe(value)+'">'+safe(value)+'</option>').join("");if(categories.includes(old))select.value=old;
+ const allItems=Object.values(live.items).filter(item=>item&&typeof item==="object"&&!String(item.name||"").toLowerCase().includes("dogtag"));
+ const categories=[...new Set(allItems.flatMap(item=>itemCategoryValues(item)))].sort((a,b)=>a.localeCompare(b));
+ const select=$id("itemCategory"),old=select.value;
+ select.innerHTML='<option value="">All categories</option>'+categories.map(value=>'<option value="'+safe(value)+'">'+safe(value)+'</option>').join("");
+ if(categories.includes(old))select.value=old;
+ const selectedCategory=select.value;
+ const items=allItems.filter(item=>{
+  const name=((item.name||"")+" "+(item.normalizedName||"")+" "+(item.shortName||"")).toLowerCase();
+  const itemCategories=itemCategoryValues(item);
+  const categoryMatch=!selectedCategory||itemCategories.some(value=>value.localeCompare(selectedCategory,undefined,{sensitivity:"accent"})===0);
+  return name.includes(q)&&categoryMatch;
+ });
  items.sort((a,b)=>sort==="price"?(Number(b.lastLowPrice||0)-Number(a.lastLowPrice||0)):sort==="base"?(Number(b.basePrice||0)-Number(a.basePrice||0)):sort==="weight"?(Number(a.weight||0)-Number(b.weight||0)):String(a.name||"").localeCompare(String(b.name||"")));
- $id("itemCount").textContent=items.length.toLocaleString("en-GB")+" items";
- $id("itemRows").innerHTML=items.slice(0,300).map(item=>{const image=item.gridImageLink||item.iconLink||item.imageLink||"",size=(Number(item.width)||1)*(Number(item.height)||1),meta=[item.category||item.types?.[0]||"Item",item.weight!=null?Number(item.weight).toFixed(2)+" kg":"",size+" slots"].filter(Boolean).join(" · ");return '<div class="data-row item-catalog-row" style="grid-template-columns:58px minmax(140px,1.4fr) minmax(100px,.8fr) minmax(220px,auto);gap:12px"><div class="key-thumb-slot">'+(image?'<img class="key-thumb" src="'+safe(image)+'" alt="" loading="lazy">':'')+'</div><div><strong>'+safe(item.name||"Unknown item")+'</strong><div class="data-detail">'+safe(meta)+'</div></div><div class="muted">Flea '+safe(item.lastLowPrice?Number(item.lastLowPrice).toLocaleString("en-GB")+" ₽":"—")+'<br>Base '+safe(item.basePrice?Number(item.basePrice).toLocaleString("en-GB")+" ₽":"—")+'</div>'+itemActionLinks(item)+'</div>'}).join("")||'<div class="data-empty">No items match that search.</div>';
+ $id("itemCount").textContent=items.length.toLocaleString("en-GB")+" items · "+categories.length.toLocaleString("en-GB")+" categories";
+ $id("itemRows").innerHTML=items.slice(0,300).map(item=>{
+  const image=item.gridImageLink||item.iconLink||item.imageLink||"",size=(Number(item.width)||1)*(Number(item.height)||1),itemCategories=itemCategoryValues(item);
+  const meta=[itemCategories.join(", ")||"Uncategorised",item.weight!=null?Number(item.weight).toFixed(2)+" kg":"",size+" slots"].filter(Boolean).join(" · ");
+  return '<div class="data-row item-catalog-row" style="grid-template-columns:58px minmax(140px,1.4fr) minmax(100px,.8fr) minmax(220px,auto);gap:12px"><div class="key-thumb-slot">'+(image?'<img class="key-thumb" src="'+safe(image)+'" alt="" loading="lazy">':'')+'</div><div><strong>'+safe(item.name||"Unknown item")+'</strong><div class="data-detail">'+safe(meta)+'</div></div><div class="muted">Flea '+safe(item.lastLowPrice?Number(item.lastLowPrice).toLocaleString("en-GB")+" ₽":"—")+'<br>Base '+safe(item.basePrice?Number(item.basePrice).toLocaleString("en-GB")+" ₽":"—")+'</div>'+itemActionLinks(item)+'</div>';
+ }).join("")||'<div class="data-empty">No items match those filters.</div>';
  if(items.length>300)$id("itemRows").insertAdjacentHTML("beforeend",'<div class="data-note">Showing first 300 matches. Narrow the search to see more.</div>');
 }
 function renderHideout(){if(!$id("hideoutRows"))return;$id("hideoutRows").innerHTML='<div class="data-empty">Press LOAD HIDEOUT DATA to retrieve station upgrade requirements.</div>'}
