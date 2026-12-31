@@ -169,4 +169,41 @@ window.addEventListener("appinstalled",()=>{
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setupInstallButtons,{once:true});
 else setupInstallButtons();
 
+
+/* Site-wide image lightbox: click any content image to view it larger. */
+function installImageLightbox(){
+ if(document.getElementById("ti-image-lightbox"))return;
+ const style=document.createElement("style");
+ style.textContent=`
+ #ti-image-lightbox{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:64px 24px 28px;background:rgba(2,5,3,.94);backdrop-filter:blur(7px)}
+ #ti-image-lightbox.is-open{display:flex}
+ #ti-image-lightbox .ti-lightbox-image{display:block;max-width:min(96vw,1800px);max-height:calc(100vh - 105px);width:auto;height:auto;object-fit:contain;border:1px solid #397c2c;background:#080b08;box-shadow:0 18px 70px #000c;cursor:zoom-out}
+ #ti-image-lightbox .ti-lightbox-close{position:absolute;top:14px;right:20px;width:44px;height:44px;border:1px solid #4a8d39;border-radius:5px;background:#101a0e;color:#eaffdf;font-size:30px;line-height:1;cursor:pointer}
+ #ti-image-lightbox .ti-lightbox-caption{position:absolute;left:20px;right:76px;top:22px;color:#d9ffd0;font:700 12px/1.4 Arial,sans-serif;letter-spacing:.06em;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #ti-image-lightbox .ti-lightbox-hint{position:absolute;bottom:12px;left:0;right:0;color:#aab7a5;font:10px Arial,sans-serif;text-align:center;letter-spacing:.08em}
+ @media(max-width:600px){#ti-image-lightbox{padding:58px 8px 30px}#ti-image-lightbox .ti-lightbox-image{max-width:98vw;max-height:calc(100vh - 100px)}#ti-image-lightbox .ti-lightbox-close{top:8px;right:9px;width:38px;height:38px}#ti-image-lightbox .ti-lightbox-caption{top:18px;left:10px;right:55px;font-size:10px}}
+ @media(prefers-reduced-motion:no-preference){#ti-image-lightbox .ti-lightbox-image{animation:ti-lightbox-in .16s ease-out}@keyframes ti-lightbox-in{from{opacity:.65;transform:scale(.985)}to{opacity:1;transform:scale(1)}}}
+ `;
+ document.head.appendChild(style);
+ const overlay=document.createElement("div");
+ overlay.id="ti-image-lightbox";
+ overlay.setAttribute("role","dialog");
+ overlay.setAttribute("aria-modal","true");
+ overlay.setAttribute("aria-label","Enlarged image viewer");
+ overlay.innerHTML='<div class="ti-lightbox-caption"></div><button class="ti-lightbox-close" type="button" aria-label="Close enlarged image">×</button><img class="ti-lightbox-image" alt=""><div class="ti-lightbox-hint">CLICK IMAGE OR PRESS ESC TO CLOSE</div>';
+ document.body.appendChild(overlay);
+ const enlarged=overlay.querySelector(".ti-lightbox-image"),caption=overlay.querySelector(".ti-lightbox-caption"),closeButton=overlay.querySelector(".ti-lightbox-close");
+ let previousFocus=null;
+ function close(){overlay.classList.remove("is-open");enlarged.removeAttribute("src");document.body.style.overflow="";if(previousFocus&&previousFocus.focus)previousFocus.focus();}
+ document.addEventListener("click",event=>{
+  const img=event.target.closest&&event.target.closest("img");
+  if(!img||overlay.contains(img)||img.closest("[data-no-lightbox],.no-lightbox")||img.naturalWidth<2)return;
+  event.preventDefault();previousFocus=document.activeElement;enlarged.src=img.currentSrc||img.src;enlarged.alt=img.alt||"Enlarged TarkovInfo image";caption.textContent=img.alt||img.title||"";overlay.classList.add("is-open");document.body.style.overflow="hidden";closeButton.focus();
+ });
+ closeButton.addEventListener("click",close);enlarged.addEventListener("click",close);
+ overlay.addEventListener("click",event=>{if(event.target===overlay)close();});
+ document.addEventListener("keydown",event=>{if(overlay.classList.contains("is-open")&&event.key==="Escape"){event.preventDefault();close();}});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installImageLightbox,{once:true});else installImageLightbox();
+
 })();
