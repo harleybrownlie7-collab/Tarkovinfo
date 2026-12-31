@@ -1,8 +1,15 @@
 {
   "account": "tarkov",
   "source": "https://nitter.gq/tarkov/rss",
-  "updated_at": "2026-12-31T13:50:15.460634+00:00",
+  "updated_at": "2026-12-31T14:42:07.237640+00:00",
   "posts": [
+    {
+      "text": "We have installed a technical update for #EscapefromTarkov. \"End of the Line\" raid time has been increased from 40 to 45 minutes.",
+      "url": "https://x.com/tarkov/status/2138645434977734947",
+      "published": "Thu, 31 Dec 2026 14:36:20 GMT",
+      "image": "https://pbs.twimg.com/media/Ha3-rvwWQAE1Uik.jpg",
+      "video": ""
+    },
     {
       "text": "Camp &amp; Chill - Holidays Special #EscapefromTarkov https://t.co/ayMc4zBcNt Video",
       "url": "https://x.com/tarkov/status/2138621205544599654",
@@ -29,13 +36,6 @@
       "url": "https://x.com/tarkov/status/2138221549387686292",
       "published": "Wed, 30 Dec 2026 10:31:58 GMT",
       "image": "https://pbs.twimg.com/media/Hax9F7hWkAAQVHI.jpg",
-      "video": ""
-    },
-    {
-      "text": "The Twitch Drops marathon in #EscapefromTarkov continues! The live stream on the BSG channel has already started — tune in so you don't miss special activities and prize giveaways: https://t.co/Oi3EplQkws Watch any streams in the game's category and claim valuable rewards. And don't forget: until January 5, you can unlock the unique “End of Line” main menu background for paid or gifted subscriptions. Learn more: https://t.co/mOrVOlEiWN #EscapefromTarkov",
-      "url": "https://x.com/tarkov/status/2137928008753106970",
-      "published": "Tue, 29 Dec 2026 15:05:32 GMT",
-      "image": "https://pbs.twimg.com/media/HatyLzbWkAAbyMP.jpg",
       "video": ""
     }
   ]
