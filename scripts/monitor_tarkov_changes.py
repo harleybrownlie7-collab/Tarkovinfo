@@ -74,7 +74,19 @@ def exact_diff(before,after,path="",limit=50000):
                 q=f"{p}[{key}]"
                 if key not in oi: out.append({"path":q,"kind":"added","before":None,"after":detail_value(ni[key])})
                 elif key not in ni: out.append({"path":q,"kind":"removed","before":detail_value(oi[key]),"after":None})
-                else: walk(oi[key],ni[key],q)
+                else:
+                    start=len(out)
+                    walk(oi[key],ni[key],q)
+                    # Preserve seller/currency metadata for nested trader price edits.
+                    if "selltotrader" in p.lower() or "buyfromtrader" in p.lower():
+                        old_entry=oi[key] if isinstance(oi[key],dict) else {}
+                        new_entry=ni[key] if isinstance(ni[key],dict) else {}
+                        context={}
+                        for field in ("trader","traderId","trader_id","vendor","vendorId","vendor_id","currency","currencyItem","priceRUB","source","requirements","minTraderLevel","taskUnlock"):
+                            value=new_entry.get(field,old_entry.get(field))
+                            if value not in (None,"",[],{}): context[field]=detail_value(value)
+                        for row in out[start:]:
+                            if context: row["context"]=context
                 if len(out)>=limit: break
         elif canonical(old)!=canonical(new):
             out.append({"path":p,"kind":"modified","before":nice(old),"after":nice(new)})
