@@ -95,32 +95,38 @@ let imageRecords=[];
 function itemChip(name){
  const n=clean(name), wanted=norm(aliases[n.toLowerCase()]||n);
  let url=verifiedImageOverrides[n.toLowerCase()]||'';
- // Trelvic edition labels vary slightly; both are the same Gamma container item.
- if(!url && /^secure container gamma\\s*\\((?:the unheard edition|edge of darkness edition)\\)$/i.test(n)){
-  url='https://assets.tarkov.dev/5857a8bc2459772bad15db29-icon.webp';
- }
+ let matchedRecord=null;
  if(!url){
   const exact=imageRecords.filter(x=>x.keys.includes(wanted));
-  const exactUrls=[...new Set(exact.map(x=>x.url))];
-  if(exactUrls.length===1)url=exactUrls[0];
+  const ids=[...new Set(exact.map(x=>x.id))];
+  if(ids.length===1){matchedRecord=exact.find(x=>x.id===ids[0]);url=matchedRecord.url;}
  }
  if(!url){
   const scored=imageRecords.map(x=>{
    let score=0;
    for(const key of x.keys){
     if(!key)continue;
-    if(key===wanted)score=Math.max(score,100);
-    else if(key.includes(wanted)&&wanted.length>=5)score=Math.max(score,80);
-    else if(wanted.includes(key)&&key.length>=5)score=Math.max(score,70);
+    if(key===wanted)score=Math.max(score,1000);
+    else if(wanted.length>=5&&key.includes(wanted))score=Math.max(score,850);
+    else if(key.length>=5&&wanted.includes(key))score=Math.max(score,750);
+    else{
+     const wt=new Set(wanted.match(/[a-z0-9]+/g)||[]);
+     const kt=new Set(key.match(/[a-z0-9]+/g)||[]);
+     const overlap=[...wt].filter(token=>kt.has(token)).length;
+     const extra=kt.size-wt.size;
+     if(wt.size>=2&&overlap===wt.size&&extra>=0&&extra<=2)score=Math.max(score,650-extra*20);
+    }
    }
-   return {url:x.url,score};
+   return {record:x,score};
   }).filter(x=>x.score>0);
   const best=scored.length?Math.max(...scored.map(x=>x.score)):0;
-  const urls=[...new Set(scored.filter(x=>x.score===best).map(x=>x.url))];
-  if(best>=70&&urls.length===1)url=urls[0];
+  const winners=scored.filter(x=>x.score===best);
+  const ids=[...new Set(winners.map(x=>x.record.id))];
+  if(best>=610&&ids.length===1){matchedRecord=winners[0].record;url=matchedRecord.url;}
  }
  const safe=n.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
- const thumb=url?'<img loading="lazy" src="'+url+'" alt="'+safe+'" onerror="this.onerror=null;this.parentElement.classList.add(\'image-missing\');this.remove()">':'<span class="image-placeholder" aria-label="Image not matched">?</span>';
+ const fallback=matchedRecord?.fallbackUrl||'';
+ const thumb=url?'<img loading="lazy" src="'+url+'" data-fallback="'+fallback+'" alt="'+safe+'" onerror="if(this.dataset.fallback&&this.src!==this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback=\'\';}else{this.onerror=null;this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'image-placeholder\',textContent:\'?\',ariaLabel:\'Image unavailable\'}));}">':'<span class="image-placeholder" aria-label="Image not matched">?</span>';
  return '<div class="item">'+thumb+'<span>'+safe+'</span></div>';
 }
 function splitRecipeGroups(value){
@@ -226,7 +232,7 @@ async function loadImages(){
   imageRecords=payload.items.map(item=>{
    const url=item.image||item.baseImageLink||item.gridImageLink||item.iconLink||item.iconLinkFallback||
     (item.id?'https://assets.tarkov.dev/'+item.id+'-icon.webp':'');
-   return {url,keys:[item.name,item.normalizedName,item.shortName].map(norm).filter(Boolean)};
+   return {id:item.id||'',url,fallbackUrl:item.id?'https://assets.tarkov.dev/'+item.id+'-icon.webp':'',keys:[item.name,item.normalizedName,item.shortName].map(norm).filter(Boolean)};
   }).filter(item=>item.url&&item.keys.length);
   // Index every label from the full recipe list, including ingredients inside alternatives and pools.
   const labels=new Set();
