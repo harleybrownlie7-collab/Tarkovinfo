@@ -26,15 +26,16 @@
         const result = await response.json();
         results.push(response.ok
           ? "✓ " + result.filename + " — " + result.rawUrl
-          : "✕ " + file.name + " — " + (result.error || "Upload failed."));
+          : "✕ " + file.name + " — " + (result.error || "Upload failed.") +
+            (result.detail ? " Details: " + result.detail : ""));
       } catch {
         results.push("✕ " + file.name + " — Network error.");
       }
-      status.textContent = results.join("\\n");
+      status.textContent = results.join("\n");
       status.style.whiteSpace = "pre-wrap";
     }
     button.disabled = false;
     keyInput.value = "";
-    status.textContent += "\\nFinished. The key field has been cleared.";
+    status.textContent += "\nFinished. The key field has been cleared.";
   });
 })();
