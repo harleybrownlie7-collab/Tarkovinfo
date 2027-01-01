@@ -1,41 +1,41 @@
 {
   "account": "clownprincetark",
-  "source": "https://api.fxtwitter.com/2/profile/clownprincetark/media?count=20",
-  "updated_at": "2027-01-01T01:55:40.066676+00:00",
+  "source": "https://fxtwitter.com/clownprincetark/feed.xml",
+  "updated_at": "2027-01-01T05:47:59.947768+00:00",
   "posts": [
     {
       "text": "hello 2027",
       "url": "https://x.com/clownprincetark/status/2138787999374586152",
-      "published": "Fri Jan 01 00:02:50 +0000 2027",
+      "published": "Fri, 01 Jan 2027 00:02:50 GMT",
       "image": "https://pbs.twimg.com/media/Ha6AVItXgAAfbZu.png?name=orig",
       "video": ""
     },
     {
-      "text": "yay , now on to 3k !! \n\n#escapefromtarkov",
+      "text": "yay , now on to 3k !! #escapefromtarkov",
       "url": "https://x.com/clownprincetark/status/2138779129545941142",
-      "published": "Thu Dec 31 23:27:35 +0000 2026",
+      "published": "Thu, 31 Dec 2026 23:27:35 GMT",
       "image": "https://pbs.twimg.com/media/Ha54OeSXcAA7L69.png?name=orig",
       "video": ""
     },
     {
-      "text": "Lighthouse southern road tunnel loot buff \n\n#escapefromtarkov",
+      "text": "Lighthouse southern road tunnel loot buff #escapefromtarkov",
       "url": "https://x.com/clownprincetark/status/2138763220324135129",
-      "published": "Thu Dec 31 22:24:22 +0000 2026",
+      "published": "Thu, 31 Dec 2026 22:24:22 GMT",
       "image": "https://pbs.twimg.com/media/Ha5pvSnXcAA-4E8.jpg?name=orig",
       "video": ""
     },
     {
-      "text": "Stop egding me guys",
-      "url": "https://x.com/clownprincetark/status/2138729702198214740",
-      "published": "Thu Dec 31 20:11:11 +0000 2026",
-      "image": "https://pbs.twimg.com/media/Ha5LPipWUAEvIk0.png?name=orig",
+      "text": "all are welcome , even PVP players - https://discord.gg/ryvRErGHeK",
+      "url": "https://x.com/clownprincetark/status/2138754888201130041",
+      "published": "Thu, 31 Dec 2026 21:51:16 GMT",
+      "image": "https://pbs.twimg.com/card_img/2138351575282368512/V5E1Ca4V?format=jpg&name=600x314",
       "video": ""
     },
     {
-      "text": "These figurines are selling for good prices right now ! be on the lookout for them in raid (PVE)\n\nKeep an eye on prices - https://tarkovinfo.pages.dev/flea\n\n#escapefromtarkov",
-      "url": "https://x.com/clownprincetark/status/2138654119586082833",
-      "published": "Thu Dec 31 15:10:51 +0000 2026",
-      "image": "https://pbs.twimg.com/media/Ha4FxrYWoAAhfag.png?name=orig",
+      "text": "My 2026 Twitch partner , Proved streaming PvE EFT can be done , 12,000 member discord community, starting to grow my other socials like X , regular participation in Tarkov streamer events , even if we don&apos;t see eye to eye on Tarkov opinions I&apos;m glad there&apos;s so many people still playing and interested in Tarkov keeping the ideas fresh. Here&apos;s hoping to a good 2027 for PVE and PvP modes",
+      "url": "https://x.com/clownprincetark/status/2138743673688912328",
+      "published": "Thu, 31 Dec 2026 21:06:42 GMT",
+      "image": "",
       "video": ""
     }
   ]
