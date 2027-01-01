@@ -108,7 +108,16 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "That filename already exists. Choose a different filename; existing files are never overwritten." }, 409);
   }
   if (!githubResponse.ok) {
-    return json({ error: "GitHub rejected the upload (HTTP " + githubResponse.status + "). Check the repository token permissions." }, 502);
+    let githubMessage = "GitHub rejected the request.";
+    try {
+      const detail = await githubResponse.json();
+      if (typeof detail?.message === "string") githubMessage = detail.message.slice(0, 300);
+    } catch {}
+    return json({
+      error: "GitHub rejected the upload (HTTP " + githubResponse.status + ").",
+      detail: githubMessage,
+      requestId: githubResponse.headers.get("X-GitHub-Request-Id") || ""
+    }, 502);
   }
 
   const result = await githubResponse.json();
