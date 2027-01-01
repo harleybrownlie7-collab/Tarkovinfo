@@ -108,14 +108,26 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "That filename already exists. Choose a different filename; existing files are never overwritten." }, 409);
   }
   if (!githubResponse.ok) {
-    let githubMessage = "GitHub rejected the request.";
+    let githubMessage = "GitHub returned no readable error message.";
+    let responseText = "";
     try {
-      const detail = await githubResponse.json();
-      if (typeof detail?.message === "string") githubMessage = detail.message.slice(0, 300);
+      responseText = await githubResponse.text();
+      if (responseText) {
+        try {
+          const detail = JSON.parse(responseText);
+          githubMessage = typeof detail?.message === "string"
+            ? detail.message.slice(0, 500)
+            : responseText.slice(0, 500);
+        } catch {
+          githubMessage = responseText.slice(0, 500);
+        }
+      }
     } catch {}
     return json({
       error: "GitHub rejected the upload (HTTP " + githubResponse.status + ").",
       detail: githubMessage,
+      contentType: githubResponse.headers.get("Content-Type") || "",
+      rateLimitRemaining: githubResponse.headers.get("X-RateLimit-Remaining") || "",
       requestId: githubResponse.headers.get("X-GitHub-Request-Id") || ""
     }, 502);
   }
