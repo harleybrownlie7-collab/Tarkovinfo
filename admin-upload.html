@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>TarkovInfo | Image Upload</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .upload-shell{max-width:760px;margin:48px auto;padding:28px;background:#111713;border:1px solid #34443a;border-radius:12px;color:#e8eee9}
+    .upload-shell h1{margin-top:0;color:#b7e36a}.upload-shell label{display:block;margin:18px 0 7px;font-weight:700}
+    .upload-shell input{box-sizing:border-box;width:100%;padding:12px;background:#080c09;color:#fff;border:1px solid #46574b;border-radius:6px}
+    .upload-shell button{margin-top:20px;padding:12px 20px;background:#91bd48;color:#10150d;border:0;border-radius:6px;font-weight:800;cursor:pointer}
+    .upload-help,.upload-status{color:#b8c6ba;line-height:1.5}.upload-status{margin-top:18px;overflow-wrap:anywhere}
+    .upload-status a{color:#b7e36a}.upload-warning{border-left:3px solid #91bd48;padding:10px 14px;background:#1a241b}
+  </style>
+</head>
+<body>
+  <main class="upload-shell">
+    <h1>TarkovInfo image uploader</h1>
+    <p class="upload-warning">Private upload tool. Your upload key is used only for this request and is not saved in the browser.</p>
+    <label for="upload-key">Upload key</label>
+    <input id="upload-key" type="password" autocomplete="off" placeholder="Paste the Cloudflare upload key">
+    <label for="upload-file">Image file</label>
+    <input id="upload-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" multiple>
+    <p class="upload-help">PNG, JPG, WebP, GIF or AVIF. Maximum 8 MB per image. Files are added to <code>assets/uploads/</code>; existing files will not be overwritten.</p>
+    <button id="upload-button" type="button">Upload selected images</button>
+    <div id="upload-status" class="upload-status" role="status" aria-live="polite"></div>
+  </main>
+  <script src="/admin-upload.js" defer></script>
+</body>
+</html>
