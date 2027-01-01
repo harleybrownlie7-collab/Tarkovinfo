@@ -93,6 +93,7 @@ export async function onRequestPost({ request, env }) {
     method: "PUT",
     headers: {
       "Accept": "application/vnd.github+json",
+      "User-Agent": "TarkovInfo-Image-Uploader",
       "Authorization": "Bearer " + githubToken,
       "X-GitHub-Api-Version": "2022-11-28",
       "Content-Type": "application/json"
