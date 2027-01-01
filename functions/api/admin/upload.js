@@ -20,8 +20,17 @@ function json(data, status = 200) {
   });
 }
 
-export async function onRequestGet() {
-  return json({ error: "Use POST to upload an image." }, 405);
+export async function onRequestGet({ env }) {
+  const hasUploadKey = typeof env?.TARKOVINFO_UPLOAD_KEY === "string" && env.TARKOVINFO_UPLOAD_KEY.length > 0;
+  const hasGithubToken = typeof env?.TARKOVINFO_GITHUB_TOKEN === "string" && env.TARKOVINFO_GITHUB_TOKEN.length > 0;
+  return json({
+    service: "TarkovInfo image uploader",
+    configured: hasUploadKey && hasGithubToken,
+    secrets: {
+      TARKOVINFO_UPLOAD_KEY: hasUploadKey ? "available" : "missing",
+      TARKOVINFO_GITHUB_TOKEN: hasGithubToken ? "available" : "missing"
+    }
+  }, hasUploadKey && hasGithubToken ? 200 : 503);
 }
 
 export async function onRequestPost({ request, env }) {
