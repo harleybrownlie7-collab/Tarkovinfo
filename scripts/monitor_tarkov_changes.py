@@ -439,7 +439,7 @@ def create_batch_page(changes, detected_at):
                 after=detail.get("after")
                 detail_rows.append('<section class="values"><div><small>'+esc(label+' · BEFORE')+'</small><p>'+esc(str(before if before is not None else "Not present"))+'</p></div><div><small>'+esc(label+' · AFTER')+'</small><p>'+esc(str(after if after is not None else "Removed"))+'</p></div></section>')
                 lower_path=str(detail.get("path") or "").lower()
-                summary_label="Sell-to-trader price" if "selltotrader" in lower_path else "Trader purchase price" if "buyfromtrader" in lower_path else human_data_label(lower_path.split(".")[-1] or change.get("field","Changed value"))
+                summary_label="Sell-to-trader price" if "selltotrader" in lower_path else "Trader purchase price" if "buyfromtrader" in lower_path else title(lower_path.split(".")[-1] or change.get("field","Changed value"))
                 exact.append(summary_label+": "+str(detail.get("before","Not present"))+" → "+str(detail.get("after","Removed")))
             values="".join(detail_rows)
             if exact: summary=" · ".join(dict.fromkeys(exact))
