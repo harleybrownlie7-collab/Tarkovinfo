@@ -297,10 +297,16 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
  function questMapLinks(task){
   const targets=taskLocationTargets(task);
   if(!targets.length)return "";
-  return '<div class="quest-map-links">'+targets.map((target,index)=>{
-   const label=target.label+" · "+target.mapName;
+  // Number locations independently for each map so alternative spots are
+  // clearly distinguished without implying that different maps are duplicates.
+  const mapLocationCounts=new Map();
+  return '<div class="quest-map-links">'+targets.map(target=>{
+   const mapKey=target.mapKey||target.mapName;
+   const locationNumber=(mapLocationCounts.get(mapKey)||0)+1;
+   mapLocationCounts.set(mapKey,locationNumber);
+   const label=target.label+" · "+target.mapName+" · Location "+locationNumber;
    const href="maps.html?map="+encodeURIComponent(target.mapKey)+"&x="+encodeURIComponent(target.x)+"&z="+encodeURIComponent(target.z)+"&label="+encodeURIComponent(label);
-   return '<a class="quest-map-link" href="'+safe(href)+'" title="Open '+safe(label)+' at the exact objective coordinates">⌖ VIEW OBJECTIVE ON MAP'+(targets.length>1?" "+(index+1):"")+'</a>';
+   return '<a class="quest-map-link" href="'+safe(href)+'" title="Open '+safe(label)+' at the exact objective coordinates">⌖ VIEW '+safe(target.mapName.toUpperCase())+' · '+locationNumber+'</a>';
   }).join("")+'</div>';
  }
  function traderReference(task){
