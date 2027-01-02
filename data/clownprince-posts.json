@@ -1,41 +1,41 @@
 {
   "account": "clownprincetark",
-  "source": "https://api.fxtwitter.com/2/profile/clownprincetark/media?count=20",
-  "updated_at": "2027-01-02T00:36:30.042925+00:00",
+  "source": "https://fxtwitter.com/clownprincetark/feed.xml",
+  "updated_at": "2027-01-02T01:45:59.652017+00:00",
   "posts": [
     {
-      "text": "Really looking forward to the upcoming black division update for PVE , i assume they will be added to PVP and seasonal also and how they will interact with UNTAR patrols since it seems both factions will be permenant , curious about maps and % rates also \n\n#escapefromtarkov",
+      "text": "Really looking forward to the upcoming black division update for PVE , i assume they will be added to PVP and seasonal also and how they will interact with UNTAR patrols since it seems both factions will be permenant , curious about maps and % rates also #escapefromtarkov",
       "url": "https://x.com/clownprincetark/status/2139147157525430496",
-      "published": "Fri Jan 01 23:50:00 +0000 2027",
+      "published": "Fri, 01 Jan 2027 23:50:00 GMT",
       "image": "https://pbs.twimg.com/media/Ha_Gt4KXIAAHrGz.jpg?name=orig",
+      "video": ""
+    },
+    {
+      "text": "here is my thoughts ( i dont play SPT ) allow it to continue until official modding is implemented. i think thats a fair compromise on both sides",
+      "url": "https://x.com/clownprincetark/status/2139103864594862177",
+      "published": "Fri, 01 Jan 2027 20:57:58 GMT",
+      "image": "",
       "video": ""
     },
     {
       "text": "Perfect and functional",
       "url": "https://x.com/clownprincetark/status/2139056448089043230",
-      "published": "Fri Jan 01 17:49:33 +0000 2027",
+      "published": "Fri, 01 Jan 2027 17:49:33 GMT",
       "image": "https://pbs.twimg.com/media/Ha90eIZW4AAs8Vv.jpg?name=orig",
       "video": ""
     },
     {
-      "text": "would love to have a buy all button here when upgrading hideout modules @domontovich @nikgeneburn \n\n#escapefromtarkov",
+      "text": "would love to have a buy all button here when upgrading hideout modules @domontovich @nikgeneburn #escapefromtarkov",
       "url": "https://x.com/clownprincetark/status/2139052495980921196",
-      "published": "Fri Jan 01 17:33:51 +0000 2027",
+      "published": "Fri, 01 Jan 2027 17:33:51 GMT",
       "image": "https://pbs.twimg.com/media/Ha9wywLWcAA1i3X.jpg?name=orig",
       "video": ""
     },
     {
-      "text": "TWITCH DROPS DAY 6 (NEW DROPS ) \nwatch the stream to earn free in game loot\n5 gifted subs = exclusive main menu background - https://www.twitch.tv/clownprince\n\n#escapefromtarkov",
-      "url": "https://x.com/clownprincetark/status/2139018626481160202",
-      "published": "Fri Jan 01 15:19:16 +0000 2027",
-      "image": "https://pbs.twimg.com/media/Ha9R_rEXEAE3hXM.jpg?name=orig",
-      "video": ""
-    },
-    {
-      "text": "hello 2027",
-      "url": "https://x.com/clownprincetark/status/2138787999374586152",
-      "published": "Fri Jan 01 00:02:50 +0000 2027",
-      "image": "https://pbs.twimg.com/media/Ha6AVItXgAAfbZu.png?name=orig",
+      "text": "EFT Untar Control https://x.com/i/broadcasts/2MEZmKAMdbPYVO",
+      "url": "https://x.com/clownprincetark/status/2139034183129288848",
+      "published": "Fri, 01 Jan 2027 16:21:05 GMT",
+      "image": "",
       "video": ""
     }
   ]
