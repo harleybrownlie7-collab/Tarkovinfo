@@ -671,7 +671,8 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
    const statusLabel=mode==="pve"?"PvE":mode==="pvp-season"?"PvP Season":"PvP";
    const categoryCount=state.tasks.filter(task=>!task.storyGuide&&taskClassification(task)).length;
    const categoryTotal=state.tasks.filter(task=>!task.storyGuide).length;
-   el("loadStatus").innerHTML="<strong>"+statusLabel+" QUEST DATA LOADED</strong> · "+state.tasks.length+" tasks · "+new Set(state.tasks.map(traderName).filter(name=>name!=="Trader not listed")).size+" traders · "+categoryCount+"/"+categoryTotal+" trader categories verified"+(errors.length?" · "+safe(errors.join(" · ")):"");
+   const categorySummary=state.classificationSourceDate?" · "+categoryCount+"/"+categoryTotal+" trader categories verified":"";
+   el("loadStatus").innerHTML="<strong>"+statusLabel+" QUEST DATA LOADED</strong> · "+state.tasks.length+" tasks · "+new Set(state.tasks.map(traderName).filter(name=>name!=="Trader not listed")).size+" traders"+categorySummary+(errors.length?" · "+safe(errors.join(" · ")):"");
   render();
   // Load the item catalogue in the background so quests appear immediately.
   fetchFeed(mode+"/items").then(payload=>{
@@ -704,7 +705,7 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
    render();
    const categoryCount=state.tasks.filter(task=>!task.storyGuide&&taskClassification(task)).length;
    const categoryTotal=state.tasks.filter(task=>!task.storyGuide).length;
-   el("loadStatus").innerHTML+=" · "+categoryCount+"/"+categoryTotal+" trader categories verified";
+   el("loadStatus").innerHTML=el("loadStatus").innerHTML.replace(/ · \\d+\\/\\d+ trader categories verified/g,"")+" · "+categoryCount+"/"+categoryTotal+" trader categories verified";
   }
  });
  load();
