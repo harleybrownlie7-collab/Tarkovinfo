@@ -35,7 +35,7 @@ h1 em{font-style:normal;color:var(--accent)}
 select,input,button{font:inherit}
 .mode-box select,.control-input,.control-select{background:#080d08;border:1px solid #20391a;color:var(--text);padding:10px 12px;border-radius:4px;outline:none}
 .mode-box select:focus,.control-input:focus,.control-select:focus{border-color:var(--accent)}
-.toolbar{display:grid;grid-template-columns:minmax(200px,1fr) 180px 180px 190px auto;gap:8px;padding:12px;background:linear-gradient(145deg,#080d08,#080d08);border:1px solid var(--line);border-radius:7px}
+.toolbar{display:grid;grid-template-columns:minmax(200px,1fr) 155px 155px 145px 155px auto;gap:8px;padding:12px;background:linear-gradient(145deg,#080d08,#080d08);border:1px solid var(--line);border-radius:7px}
 .control-input{width:100%;min-width:0}
 .control-select{width:100%;min-width:0}
 .action-button{padding:10px 13px;border:1px solid #172315;border-radius:4px;background:#101810;color:var(--text);font-size:11px;font-weight:850;letter-spacing:.45px;cursor:pointer}
@@ -336,11 +336,17 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   return String(label||"Trader not listed");
  }
  function taskTraderLevel(task){
-  const candidates=[task?.traderLevel,task?.loyaltyLevel,task?.traderLoyaltyLevel,task?.requiredTraderLevel,task?.requiredLoyaltyLevel,task?.level];
-  for(const value of candidates){const match=String(value??"").match(/(?:LL\\s*)?([1-4])/i);if(match)return Number(match[1]);}
+  const candidates=[task?.traderLevel,task?.loyaltyLevel,task?.traderLoyaltyLevel,task?.requiredTraderLevel,task?.requiredLoyaltyLevel];
+  for(const value of candidates){
+   if(Number.isInteger(Number(value))&&Number(value)>=1&&Number(value)<=4)return Number(value);
+   const match=String(value??"").match(/^(?:LL\\s*|loyalty\\s*level\\s*)?([1-4])$/i);
+   if(match)return Number(match[1]);
+  }
   for(const requirement of asList(task?.traderRequirements)){
    const value=requirement?.traderLevel??requirement?.loyaltyLevel??requirement?.requiredLevel??requirement?.level;
-   const match=String(value??"").match(/(?:LL\\s*)?([1-4])/i);if(match)return Number(match[1]);
+   if(Number.isInteger(Number(value))&&Number(value)>=1&&Number(value)<=4)return Number(value);
+   const match=String(value??"").match(/^(?:LL\\s*|loyalty\\s*level\\s*)?([1-4])$/i);
+   if(match)return Number(match[1]);
   }
   return null;
  }
