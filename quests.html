@@ -80,22 +80,24 @@ select,input,button{font:inherit}
 .map-heading h3{margin:0;font-size:14px;letter-spacing:1.2px;color:#d9ffd0;text-transform:uppercase}
 .map-heading small{font-size:10px;color:#aeb7aa;white-space:nowrap}
 .quest-list{display:grid}
-.quest-card{display:grid;grid-template-columns:minmax(0,1fr) 84px 76px;gap:12px;align-items:center;padding:12px 15px;border-bottom:1px solid #101810}
+.quest-card{display:grid;grid-template-columns:minmax(0,1fr) 84px 76px;gap:14px;align-items:center;padding:18px 18px;border-bottom:1px solid #101810;min-height:112px}
 .quest-card:last-child{border-bottom:0}
 .quest-card:hover{background:#080d08}
 .quest-card.is-done{background:#171d1a}
 .quest-main{min-width:0}
 .quest-title{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.quest-title strong{font-size:13px;color:#edf3e9}
+.quest-title strong{font-size:16px;color:#edf3e9;letter-spacing:.1px}
 .quest-card.is-done .quest-title strong{text-decoration:line-through;color:#9da99a}
 .badge{display:inline-flex;align-items:center;padding:3px 6px;border-radius:3px;font-size:8px;line-height:1.2;letter-spacing:.55px;font-weight:950;white-space:nowrap}
 .badge-kappa{background:#4a3019;border:1px solid #9e672c;color:var(--gold)}
 .badge-lightkeeper{background:#17373b;border:1px solid #327d80;color:var(--teal)}
-.quest-meta{margin-top:4px;color:var(--muted);font-size:10px;line-height:1.45}
-.quest-other-maps{margin-top:3px;color:#9da99a;font-size:9px}
-.quest-map-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.quest-map-link{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid #172315;border-radius:4px;background:#101810;color:#39f000;text-decoration:none;font-size:9px;font-weight:850;letter-spacing:.35px}.quest-map-link:hover,.quest-map-link:focus-visible{border-color:var(--accent);background:#101810;color:#fff;outline:none}
+.badge-trader-level{background:#152414;border:1px solid #315a27;color:#baff9d}
+.badge-essential{background:#172d36;border:1px solid #32677a;color:#9ee5ff}
+.quest-meta{margin-top:6px;color:var(--muted);font-size:12px;line-height:1.6}
+.quest-other-maps{margin-top:5px;color:#9da99a;font-size:11px;line-height:1.5}
+.quest-map-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.quest-map-link{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid #172315;border-radius:4px;background:#101810;color:#39f000;text-decoration:none;font-size:10px;font-weight:850;letter-spacing:.35px}.quest-map-link:hover,.quest-map-link:focus-visible{border-color:var(--accent);background:#101810;color:#fff;outline:none}
 
-.quest-detail-toggle{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:5px 9px;border:1px solid #172315;border-radius:4px;background:#080d08;color:#39f000;font-size:9px;font-weight:900;letter-spacing:.45px;cursor:pointer}
+.quest-detail-toggle{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:7px 11px;border:1px solid #315a27;border-radius:4px;background:#080d08;color:#39f000;font-size:10px;font-weight:900;letter-spacing:.45px;cursor:pointer}
 .quest-detail-toggle:hover{border-color:var(--accent);background:#101810;color:#fff}
 .quest-detail-panel{grid-column:1/-1;margin-top:5px;padding:13px 14px;border:1px solid #101810;border-radius:5px;background:linear-gradient(145deg,#080d08,#080d08);color:#d7e2d2}
 /* The detail host is the fourth direct child of .quest-card. Make it span the full card grid so its content cannot collapse into an implicit narrow column. */
@@ -116,9 +118,9 @@ select,input,button{font:inherit}
 .quest-source-link{display:inline-flex;margin-top:7px;color:#39f000;font-size:10px;font-weight:850;text-decoration:none}.quest-source-note{margin-top:8px!important;color:#9da99a!important;font-size:9px!important}
 .quest-source-link:hover{text-decoration:underline;color:#fff}
 .quest-card{grid-template-columns:minmax(0,1fr) 84px 76px}
-@media(max-width:580px){.quest-detail-grid{grid-template-columns:1fr}.quest-detail-section.wide{grid-column:auto}.quest-detail-panel{grid-column:1/-1;padding:10px}.quest-card{grid-template-columns:minmax(0,1fr) auto}}
+@media(max-width:580px){.quest-detail-grid{grid-template-columns:1fr}.quest-detail-section.wide{grid-column:auto}.quest-detail-panel{grid-column:1/-1;padding:10px}.quest-card{grid-template-columns:minmax(0,1fr) auto;min-height:0;padding:16px 13px}.quest-title strong{font-size:15px}.quest-meta{font-size:11px}.quest-map-link{font-size:9px;padding:7px 8px}}
 
-.quest-level{text-align:right;color:#c3c9c0;font-size:10px;white-space:nowrap}
+.quest-level{text-align:right;color:#c3c9c0;font-size:11px;white-space:nowrap}
 .quest-check{display:flex;align-items:center;justify-content:flex-end;gap:6px;color:#c3c9c0;font-size:10px;white-space:nowrap;cursor:pointer}
 .quest-check input{width:14px;height:14px;margin:0;accent-color:var(--accent);cursor:pointer}
 .empty{padding:38px 16px;text-align:center;color:var(--muted);border:1px dashed #101810;border-radius:6px;background:#080d08}
@@ -160,6 +162,9 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   <input class="control-input" id="questSearch" type="search" placeholder="Search quest, trader, map or objective…">
   <select class="control-select" id="questMap"><option value="">All maps</option></select>
   <select class="control-select" id="questTrader"><option value="">All traders</option></select>
+  <select class="control-select" id="questTraderLevel" aria-label="Trader loyalty level" hidden>
+   <option value="">All trader tasks</option><option value="1">LL1</option><option value="2">LL2</option><option value="3">LL3</option><option value="4">LL4</option><option value="essential">Essential tasks</option>
+  </select>
   <select class="control-select" id="questFilter">
    <option value="all">All quests</option><optgroup label="Main story chapters"><option value="chapter:tour">Tour</option><option value="chapter:falling-skies">Falling Skies</option><option value="chapter:batya">Batya</option><option value="chapter:the-unheard">The Unheard</option><option value="chapter:blue-fire">Blue Fire</option><option value="chapter:they-are-already-here">They Are Already Here</option><option value="chapter:accidental-witness">Accidental Witness</option><option value="chapter:the-labyrinth">The Labyrinth</option><option value="chapter:the-ticket">The Ticket</option><option value="chapter:boreas">Boreas</option></optgroup><option value="kappa">Kappa required</option><option value="lightkeeper">Lightkeeper required</option>
   </select>
@@ -330,6 +335,29 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
    (id&&!/^[0-9a-f]{24}$/i.test(id)?id:"");
   return String(label||"Trader not listed");
  }
+ function taskTraderLevel(task){
+  const candidates=[task?.traderLevel,task?.loyaltyLevel,task?.traderLoyaltyLevel,task?.requiredTraderLevel,task?.requiredLoyaltyLevel,task?.level];
+  for(const value of candidates){const match=String(value??"").match(/(?:LL\\s*)?([1-4])/i);if(match)return Number(match[1]);}
+  for(const requirement of asList(task?.traderRequirements)){
+   const value=requirement?.traderLevel??requirement?.loyaltyLevel??requirement?.requiredLevel??requirement?.level;
+   const match=String(value??"").match(/(?:LL\\s*)?([1-4])/i);if(match)return Number(match[1]);
+  }
+  return null;
+ }
+ function isEssentialTask(task){
+  if(task?.storyGuide)return false;
+  if(task?.isEssential===true||task?.essential===true||task?.is_essential===true)return true;
+  const category=String(task?.category??task?.taskCategory??task?.taskType??task?.type??"").toLowerCase();
+  if(category.includes("essential"))return true;
+  const rewards=task?.finishRewards;
+  if(rewards&&typeof rewards==="object"&&Array.isArray(rewards.traderStanding))return rewards.traderStanding.length===0;
+  return false;
+ }
+ function taskProgressionBadge(task){
+  if(isEssentialTask(task))return '<span class="badge badge-essential">ESSENTIAL</span>';
+  const level=taskTraderLevel(task);
+  return level?'<span class="badge badge-trader-level">TRADER LL'+level+'</span>':"";
+ }
  function buildTraderIndex(){
   const index={};
   const traders=asList(state.traders?.traders??state.traders?.data?.traders??state.traders);
@@ -354,6 +382,12 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   const sorted=[...options.entries()].sort((a,b)=>a[1].localeCompare(b[1]));
   selector.innerHTML='<option value="">All traders</option>'+sorted.map(([id,name])=>'<option value="'+safe(id)+'">'+safe(name)+'</option>').join("");
   if(options.has(previous))selector.value=previous;
+  updateTraderLevelFilter();
+ }
+ function updateTraderLevelFilter(){
+  const selected=!!el("questTrader").value,levelSelect=el("questTraderLevel");
+  levelSelect.hidden=!selected;
+  if(!selected)levelSelect.value="";
  }
  function isKappa(task){return task.kappaRequired===true||task.kappaRequired===1||String(task.kappaRequired).toLowerCase()==="true"}
  function isLightkeeper(task){return task.lightkeeperRequired===true||task.lightkeeperRequired===1||String(task.lightkeeperRequired).toLowerCase()==="true"}
@@ -482,12 +516,15 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   const query=el("questSearch").value.trim().toLowerCase();
   const selectedMap=el("questMap").value;
   const selectedTrader=el("questTrader").value;
+  const selectedTraderLevel=el("questTraderLevel").value;
   const filter=el("questFilter").value;
   const tasks=state.tasks.filter(task=>{
    const maps=questMaps(task);
    if(filter.startsWith("chapter:")&&task.id!=="story-"+filter.slice(8))return false;
    if(selectedMap&&!maps.includes(selectedMap))return false;
    if(selectedTrader&&traderId(task)!==selectedTrader&&traderName(task)!==selectedTrader)return false;
+   if(selectedTraderLevel==="essential"&&!isEssentialTask(task))return false;
+   if(["1","2","3","4"].includes(selectedTraderLevel)&&taskTraderLevel(task)!==Number(selectedTraderLevel))return false;
    if(filter==="kappa"&&!isKappa(task))return false;
    if(filter==="lightkeeper"&&!isLightkeeper(task))return false;
    return !query||taskSearchText(task).includes(query);
@@ -518,7 +555,7 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
     const objectives=asList(task.objectives).map(objective=>objective?.description).filter(Boolean);
     const objectiveText=objectives.slice(0,2).join(" · ")||"Objective information unavailable";
     const details=renderQuestDetails(task);
-    const badges=(task.storyGuide?'<span class="badge" style="background:#173018;border:1px solid #397b2c;color:#9cff83">MAIN STORY</span>':"")+(isKappa(task)?'<span class="badge badge-kappa">KAPPA REQUIRED</span>':"")+(isLightkeeper(task)?'<span class="badge badge-lightkeeper">LIGHTKEEPER REQUIRED</span>':"");
+    const badges=(task.storyGuide?'<span class="badge" style="background:#173018;border:1px solid #397b2c;color:#9cff83">MAIN STORY</span>':"")+(isKappa(task)?'<span class="badge badge-kappa">KAPPA REQUIRED</span>':"")+(isLightkeeper(task)?'<span class="badge badge-lightkeeper">LIGHTKEEPER REQUIRED</span>':"")+taskProgressionBadge(task);
     const allMaps=questMaps(task),otherMaps=allMaps.filter(name=>name!==mapName);
     const otherMapText=otherMaps.length?'<div class="quest-other-maps">Also appears on: '+safe(otherMaps.join(", "))+'</div>':"";
     return '<article class="quest-card"><div class="quest-main"><div class="quest-title"><strong>'+safe(task.name||"Unnamed quest")+'</strong>'+badges+'</div><div class="quest-meta">'+safe(trader)+' · '+safe(objectiveText)+'</div>'+otherMapText+questMapLinks(task,mapName)+'<button class="quest-detail-toggle" type="button" aria-expanded="false">＋ FULL QUEST DETAILS</button></div><div class="quest-level">LEVEL '+safe(task.minPlayerLevel??"—")+'</div><div class="quest-detail-host" hidden>'+details+'</div></article>';
@@ -605,7 +642,8 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
  }
  el("questSearch").addEventListener("input",render);
  el("questMap").addEventListener("change",render);
- el("questTrader").addEventListener("change",render);
+ el("questTrader").addEventListener("change",()=>{updateTraderLevelFilter();render()});
+ el("questTraderLevel").addEventListener("change",render);
  el("questFilter").addEventListener("change",render);
  el("questResults").addEventListener("click",event=>{
   const button=event.target.closest(".quest-detail-toggle");
