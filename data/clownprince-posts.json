@@ -1,33 +1,40 @@
 {
   "account": "clownprincetark",
-  "source": "https://api.fxtwitter.com/2/profile/clownprincetark/statuses?count=20&with_replies=1",
-  "updated_at": "2027-01-02T03:35:06.775684+00:00",
+  "source": "https://fxtwitter.com/clownprincetark/feed.xml",
+  "updated_at": "2027-01-02T05:30:51.466694+00:00",
   "posts": [
     {
-      "text": "Really looking forward to the upcoming black division update for PVE , i assume they will be added to PVP and seasonal also and how they will interact with UNTAR patrols since it seems both factions will be permenant , curious about maps and % rates also \n\n#escapefromtarkov",
+      "text": "Goal is to get my PvE #escapefromtarkov community discord to 20k members by the end of the year Current - 12299 Appreciate everyone joining :)",
+      "url": "https://x.com/clownprincetark/status/2139212234974712182",
+      "published": "Sat, 02 Jan 2027 04:08:36 GMT",
+      "image": "",
+      "video": ""
+    },
+    {
+      "text": "Really looking forward to the upcoming black division update for PVE , i assume they will be added to PVP and seasonal also and how they will interact with UNTAR patrols since it seems both factions will be permenant , curious about maps and % rates also #escapefromtarkov",
       "url": "https://x.com/clownprincetark/status/2139147157525430496",
-      "published": "Fri Jan 01 23:50:00 +0000 2027",
+      "published": "Fri, 01 Jan 2027 23:50:00 GMT",
       "image": "https://pbs.twimg.com/media/Ha_Gt4KXIAAHrGz.jpg?name=orig",
       "video": ""
     },
     {
       "text": "here is my thoughts ( i dont play SPT ) allow it to continue until official modding is implemented. i think thats a fair compromise on both sides",
       "url": "https://x.com/clownprincetark/status/2139103864594862177",
-      "published": "Fri Jan 01 20:57:58 +0000 2027",
+      "published": "Fri, 01 Jan 2027 20:57:58 GMT",
       "image": "",
       "video": ""
     },
     {
       "text": "Perfect and functional",
       "url": "https://x.com/clownprincetark/status/2139056448089043230",
-      "published": "Fri Jan 01 17:49:33 +0000 2027",
+      "published": "Fri, 01 Jan 2027 17:49:33 GMT",
       "image": "https://pbs.twimg.com/media/Ha90eIZW4AAs8Vv.jpg?name=orig",
       "video": ""
     },
     {
-      "text": "would love to have a buy all button here when upgrading hideout modules @domontovich @nikgeneburn \n\n#escapefromtarkov",
+      "text": "would love to have a buy all button here when upgrading hideout modules @domontovich @nikgeneburn #escapefromtarkov",
       "url": "https://x.com/clownprincetark/status/2139052495980921196",
-      "published": "Fri Jan 01 17:33:51 +0000 2027",
+      "published": "Fri, 01 Jan 2027 17:33:51 GMT",
       "image": "https://pbs.twimg.com/media/Ha9wywLWcAA1i3X.jpg?name=orig",
       "video": ""
     }
