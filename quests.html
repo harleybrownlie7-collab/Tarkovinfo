@@ -339,13 +339,13 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   const candidates=[task?.traderLevel,task?.loyaltyLevel,task?.traderLoyaltyLevel,task?.requiredTraderLevel,task?.requiredLoyaltyLevel];
   for(const value of candidates){
    if(Number.isInteger(Number(value))&&Number(value)>=1&&Number(value)<=4)return Number(value);
-   const match=String(value??"").match(/^(?:LL\\s*|loyalty\\s*level\\s*)?([1-4])$/i);
+   const match=String(value??"").match(/^(?:LL\s*|loyalty\\s*level\s*)?([1-4])$/i);
    if(match)return Number(match[1]);
   }
   for(const requirement of asList(task?.traderRequirements)){
    const value=requirement?.traderLevel??requirement?.loyaltyLevel??requirement?.requiredLevel??requirement?.level;
    if(Number.isInteger(Number(value))&&Number(value)>=1&&Number(value)<=4)return Number(value);
-   const match=String(value??"").match(/^(?:LL\\s*|loyalty\\s*level\\s*)?([1-4])$/i);
+   const match=String(value??"").match(/^(?:LL\s*|loyalty\\s*level\s*)?([1-4])$/i);
    if(match)return Number(match[1]);
   }
   return null;
