@@ -93,6 +93,7 @@ select,input,button{font:inherit}
 .badge-lightkeeper{background:#17373b;border:1px solid #327d80;color:var(--teal)}
 .badge-trader-level{background:#152414;border:1px solid #315a27;color:#baff9d}
 .badge-essential{background:#172d36;border:1px solid #32677a;color:#9ee5ff}
+.badge-unclassified{background:#171a17;border:1px solid #454d43;color:#aeb7aa}
 .quest-meta{margin-top:6px;color:var(--muted);font-size:12px;line-height:1.6}
 .quest-other-maps{margin-top:5px;color:#9da99a;font-size:11px;line-height:1.5}
 .quest-map-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.quest-map-link{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid #172315;border-radius:4px;background:#101810;color:#39f000;text-decoration:none;font-size:10px;font-weight:850;letter-spacing:.35px}.quest-map-link:hover,.quest-map-link:focus-visible{border-color:var(--accent);background:#101810;color:#fff;outline:none}
@@ -188,7 +189,7 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
  const el=id=>document.getElementById(id);
  const safe=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
  const asList=value=>Array.isArray(value)?value:(value&&typeof value==="object"?Object.values(value):[]);
- const state={mode:"pve",tasks:[],maps:[],traders:{},traderIndex:{},items:[],itemIndex:{},completed:new Set(),loaded:false};
+ const state={mode:"pve",tasks:[],maps:[],traders:{},traderIndex:{},items:[],itemIndex:{},questClassificationsById:new Map(),questClassificationsByName:new Map(),classificationSourceDate:"",completed:new Set(),loaded:false};
  function unwrap(value){return value&&Object.prototype.hasOwnProperty.call(value,"data")?value.data:value}
  function applyTranslations(value,dictionary){
   if(Array.isArray(value)){for(let i=0;i<value.length;i++)value[i]=applyTranslations(value[i],dictionary);return value}
@@ -335,15 +336,48 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
    (id&&!/^[0-9a-f]{24}$/i.test(id)?id:"");
   return String(label||"Trader not listed");
  }
+ async function loadQuestClassifications(){
+  // CC0 readings transcribed from the in-game trader task tabs.
+  const source="https://szepiz.github.io/tarkov-quest-data/api/firstparty/quests.json";
+  try{
+   const payload=await requestJson(source,10000),records=asList(payload?.quests);
+   const byId=new Map(),byName=new Map();
+   const normalize=value=>String(value||"").replace(/\s*\[(?:PVE|PVP) ZONE\]\s*/ig,"").replace(/[’‘]/g,"'").replace(/\s+/g," ").trim().toLowerCase();
+   for(const record of records){
+    let classification=null;
+    if(String(record.category||"").toLowerCase()==="essential")classification={category:"essential"};
+    else if(Number.isInteger(Number(record.availableAtLoyalty))&&Number(record.availableAtLoyalty)>=1&&Number(record.availableAtLoyalty)<=4)classification={category:"level",level:Number(record.availableAtLoyalty)};
+    if(!classification)continue;
+    if(record.questId)byId.set(String(record.questId),classification);
+    if(record.name&&record.trader)byName.set(String(record.trader).toLowerCase()+"|"+normalize(record.name),classification);
+   }
+   state.questClassificationsById=byId;state.questClassificationsByName=byName;
+   state.classificationSourceDate=String(payload.generatedAt||"");
+   return true;
+  }catch(error){console.warn("In-game quest category reference unavailable:",error);return false}
+ }
+ function taskClassification(task){
+  if(!task||task.storyGuide)return null;
+  const exact=state.questClassificationsById.get(String(task.id||""));
+  if(exact)return exact;
+  const normalize=value=>String(value||"").replace(/\s*\[(?:PVE|PVP) ZONE\]\s*/ig,"").replace(/[’‘]/g,"'").replace(/\s+/g," ").trim().toLowerCase();
+  return state.questClassificationsByName.get(traderName(task).toLowerCase()+"|"+normalize(task.name))||null;
+ }
  function taskTraderLevel(task){
+  const classification=taskClassification(task);
+  if(classification?.category==="level")return classification.level;
+  const ownTrader=String(task?.trader?.name||task?.trader?.normalizedName||task?.traderName||traderName(task)).toLowerCase();
+  const requirements=[...asList(task?.traderLevelRequirements),...asList(task?.traderRequirements)];
+  for(const requirement of requirements){
+   const type=String(requirement?.requirementType||"").toLowerCase();
+   if(type&&type!=="loyaltylevel")continue;
+   const requiredTrader=String(requirement?.trader?.name||requirement?.trader?.normalizedName||requirement?.traderName||"").toLowerCase();
+   if(requiredTrader&&requiredTrader!==ownTrader)continue;
+   const value=requirement?.value??requirement?.level??requirement?.traderLevel??requirement?.loyaltyLevel;
+   if(Number.isInteger(Number(value))&&Number(value)>=1&&Number(value)<=4)return Number(value);
+  }
   const candidates=[task?.traderLevel,task?.loyaltyLevel,task?.traderLoyaltyLevel,task?.requiredTraderLevel,task?.requiredLoyaltyLevel];
   for(const value of candidates){
-   if(Number.isInteger(Number(value))&&Number(value)>=1&&Number(value)<=4)return Number(value);
-   const match=String(value??"").match(/^(?:LL\s*|loyalty\s*level\s*)?([1-4])$/i);
-   if(match)return Number(match[1]);
-  }
-  for(const requirement of asList(task?.traderRequirements)){
-   const value=requirement?.traderLevel??requirement?.loyaltyLevel??requirement?.requiredLevel??requirement?.level;
    if(Number.isInteger(Number(value))&&Number(value)>=1&&Number(value)<=4)return Number(value);
    const match=String(value??"").match(/^(?:LL\s*|loyalty\s*level\s*)?([1-4])$/i);
    if(match)return Number(match[1]);
@@ -352,17 +386,16 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
  }
  function isEssentialTask(task){
   if(task?.storyGuide)return false;
+  const classification=taskClassification(task);
+  if(classification?.category==="essential")return true;
   if(task?.isEssential===true||task?.essential===true||task?.is_essential===true)return true;
-  const category=String(task?.category??task?.taskCategory??task?.taskType??task?.type??"").toLowerCase();
-  if(category.includes("essential"))return true;
-  const rewards=task?.finishRewards;
-  if(rewards&&typeof rewards==="object"&&Array.isArray(rewards.traderStanding))return rewards.traderStanding.length===0;
-  return false;
+  return String(task?.category??task?.taskCategory??task?.taskType??"").toLowerCase()==="essential";
  }
  function taskProgressionBadge(task){
   if(isEssentialTask(task))return '<span class="badge badge-essential">ESSENTIAL</span>';
   const level=taskTraderLevel(task);
-  return level?'<span class="badge badge-trader-level">TRADER LL'+level+'</span>':"";
+  if(level)return '<span class="badge badge-trader-level">TRADER LL'+level+'</span>';
+  return '<span class="badge badge-unclassified">CATEGORY UNVERIFIED</span>';
  }
  function buildTraderIndex(){
   const index={};
@@ -663,6 +696,7 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
  });
  el("modeSelect").addEventListener("change",load);
  el("refreshButton").addEventListener("click",load);
+ loadQuestClassifications().then(loaded=>{if(loaded&&state.loaded)render()});
  load();
 })();
 </script>
