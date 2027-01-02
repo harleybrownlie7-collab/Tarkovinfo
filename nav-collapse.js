@@ -160,6 +160,20 @@
     nav.appendChild(install);
   }
 
+  // Shared Tarkov Trivia shortcut: available from every TarkovInfo page.
+  if (!nav.querySelector('.tarkov-trivia-nav')) {
+    const triviaLink = document.createElement('a');
+    triviaLink.className = 'tarkov-trivia-nav';
+    triviaLink.href = 'https://tarkov-trivia.onrender.com';
+    triviaLink.target = '_blank';
+    triviaLink.rel = 'noopener noreferrer';
+    triviaLink.textContent = 'TARKOV TRIVIA ↗';
+    triviaLink.setAttribute('aria-label', 'Open Tarkov Trivia in a new tab');
+    const installControl = nav.querySelector('.install-app-nav');
+    if (installControl) installControl.insertAdjacentElement('afterend', triviaLink);
+    else nav.appendChild(triviaLink);
+  }
+
   // Mobile uses the collapsible header navigation only; no fixed bottom tab dock.
   document.getElementById('ti-mobile-dock')?.remove();
 
