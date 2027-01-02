@@ -338,7 +338,7 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
  }
  async function loadQuestClassifications(){
   // CC0 readings transcribed from the in-game trader task tabs.
-  const source="https://szepiz.github.io/tarkov-quest-data/api/firstparty/quests.json";
+  const source="quest-categories.json";
   try{
    const payload=await requestJson(source,10000),records=asList(payload?.quests);
    const byId=new Map(),byName=new Map();
@@ -668,7 +668,10 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   if(state.maps.some(map=>map.name===previous))el("questMap").value=previous;
   populateTraderFilter();
   state.loaded=true;
-  el("loadStatus").innerHTML="<strong>"+(mode==="pve"?"PvE":mode==="pvp-season"?"PvP Season":"PvP")+" QUEST DATA LOADED</strong> · "+state.tasks.length+" tasks · "+new Set(state.tasks.map(traderName).filter(name=>name!=="Trader not listed")).size+" traders"+(errors.length?" · "+safe(errors.join(" · ")):"");
+   const statusLabel=mode==="pve"?"PvE":mode==="pvp-season"?"PvP Season":"PvP";
+   const categoryCount=state.tasks.filter(task=>!task.storyGuide&&taskClassification(task)).length;
+   const categoryTotal=state.tasks.filter(task=>!task.storyGuide).length;
+   el("loadStatus").innerHTML="<strong>"+statusLabel+" QUEST DATA LOADED</strong> · "+state.tasks.length+" tasks · "+new Set(state.tasks.map(traderName).filter(name=>name!=="Trader not listed")).size+" traders · "+categoryCount+"/"+categoryTotal+" trader categories verified"+(errors.length?" · "+safe(errors.join(" · ")):"");
   render();
   // Load the item catalogue in the background so quests appear immediately.
   fetchFeed(mode+"/items").then(payload=>{
@@ -696,7 +699,14 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
  });
  el("modeSelect").addEventListener("change",load);
  el("refreshButton").addEventListener("click",load);
- loadQuestClassifications().then(loaded=>{if(loaded&&state.loaded)render()});
+ loadQuestClassifications().then(loaded=>{
+  if(loaded&&state.loaded){
+   render();
+   const categoryCount=state.tasks.filter(task=>!task.storyGuide&&taskClassification(task)).length;
+   const categoryTotal=state.tasks.filter(task=>!task.storyGuide).length;
+   el("loadStatus").innerHTML+=" · "+categoryCount+"/"+categoryTotal+" trader categories verified";
+  }
+ });
  load();
 })();
 </script>
