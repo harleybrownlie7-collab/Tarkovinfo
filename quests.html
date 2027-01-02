@@ -98,6 +98,10 @@ select,input,button{font:inherit}
 .quest-detail-toggle{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:5px 9px;border:1px solid #172315;border-radius:4px;background:#080d08;color:#39f000;font-size:9px;font-weight:900;letter-spacing:.45px;cursor:pointer}
 .quest-detail-toggle:hover{border-color:var(--accent);background:#101810;color:#fff}
 .quest-detail-panel{grid-column:1/-1;margin-top:5px;padding:13px 14px;border:1px solid #101810;border-radius:5px;background:linear-gradient(145deg,#080d08,#080d08);color:#d7e2d2}
+/* The detail host is the fourth direct child of .quest-card. Make it span the full card grid so its content cannot collapse into an implicit narrow column. */
+.quest-detail-host{grid-column:1/-1;min-width:0;width:100%}
+.quest-detail-host[hidden]{display:none!important}
+.quest-detail-host>.quest-detail-panel{width:100%;min-width:0}
 .quest-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .quest-detail-section{min-width:0;padding:10px 11px;border:1px solid #101810;border-radius:4px;background:#080d08}
 .quest-detail-section.wide{grid-column:1/-1}
