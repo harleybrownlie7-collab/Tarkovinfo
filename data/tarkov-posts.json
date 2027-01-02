@@ -1,7 +1,7 @@
 {
   "account": "tarkov",
-  "source": "https://api.fxtwitter.com/2/profile/tarkov/statuses?count=20&with_replies=1",
-  "updated_at": "2027-01-02T12:32:07.005597+00:00",
+  "source": "https://api.fxtwitter.com/2/profile/tarkov/media?count=20",
+  "updated_at": "2027-01-02T14:59:04.162282+00:00",
   "posts": [
     {
       "text": "2026 has been a really eventful year in Tarkov!\n\nFirst and foremost, we want to thank every single player for this. Your feedback, emotions, and support inspire us along the way. It is your passion that keeps us moving forward.\n\n#EscapefromTarkov saw the transition to an updated engine version, the introduction of new locations, and the launch of the seasonal system. All of this was accompanied by numerous technical and QoL improvements that brought the gameplay experience to a new level of comfort.\n\nIn #TarkovArena, updated versions of ShootOut and BlastGang returned, new combat arenas opened, and a wide variety of events took place. Gladiators put on quite a show for the crowd!\n\n2027 is approaching, and we have massive plans for it. As for you, we wish you more reasons to be proud of yourselves, strength, drive, and good luck in all your endeavors. Thank you for continuing to return to the Norvinsk region.\n\nHappy New Year, Tarkov!",
