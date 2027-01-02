@@ -294,11 +294,14 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
   }
   return targets;
  }
- function questMapLinks(task){
-  const targets=taskLocationTargets(task);
+ function questMapLinks(task,currentMapName){
+  // A quest can be listed under several map headings. Only show the
+  // coordinates belonging to the heading currently being rendered.
+  const targets=taskLocationTargets(task).filter(target=>
+   !currentMapName||String(target.mapName).toLowerCase()===String(currentMapName).toLowerCase()
+  );
   if(!targets.length)return "";
-  // Number locations independently for each map so alternative spots are
-  // clearly distinguished without implying that different maps are duplicates.
+  // Number genuine alternative locations independently within this map.
   const mapLocationCounts=new Map();
   return '<div class="quest-map-links">'+targets.map(target=>{
    const mapKey=target.mapKey||target.mapName;
@@ -518,7 +521,7 @@ header{position:sticky;top:0;z-index:30;background:#080d08;border-bottom:1px sol
     const badges=(task.storyGuide?'<span class="badge" style="background:#173018;border:1px solid #397b2c;color:#9cff83">MAIN STORY</span>':"")+(isKappa(task)?'<span class="badge badge-kappa">KAPPA REQUIRED</span>':"")+(isLightkeeper(task)?'<span class="badge badge-lightkeeper">LIGHTKEEPER REQUIRED</span>':"");
     const allMaps=questMaps(task),otherMaps=allMaps.filter(name=>name!==mapName);
     const otherMapText=otherMaps.length?'<div class="quest-other-maps">Also appears on: '+safe(otherMaps.join(", "))+'</div>':"";
-    return '<article class="quest-card"><div class="quest-main"><div class="quest-title"><strong>'+safe(task.name||"Unnamed quest")+'</strong>'+badges+'</div><div class="quest-meta">'+safe(trader)+' · '+safe(objectiveText)+'</div>'+otherMapText+questMapLinks(task)+'<button class="quest-detail-toggle" type="button" aria-expanded="false">＋ FULL QUEST DETAILS</button></div><div class="quest-level">LEVEL '+safe(task.minPlayerLevel??"—")+'</div><div class="quest-detail-host" hidden>'+details+'</div></article>';
+    return '<article class="quest-card"><div class="quest-main"><div class="quest-title"><strong>'+safe(task.name||"Unnamed quest")+'</strong>'+badges+'</div><div class="quest-meta">'+safe(trader)+' · '+safe(objectiveText)+'</div>'+otherMapText+questMapLinks(task,mapName)+'<button class="quest-detail-toggle" type="button" aria-expanded="false">＋ FULL QUEST DETAILS</button></div><div class="quest-level">LEVEL '+safe(task.minPlayerLevel??"—")+'</div><div class="quest-detail-host" hidden>'+details+'</div></article>';
    }).join("");
    return '<section class="map-section"><header class="map-heading"><h3>'+safe(mapName)+'</h3><small>'+rows.length+' QUEST'+(rows.length===1?"":"S")+'</small></header><div class="quest-list">'+cards+'</div></section>';
   }).join("");
