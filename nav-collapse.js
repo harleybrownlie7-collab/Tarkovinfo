@@ -160,8 +160,8 @@
     nav.appendChild(install);
   }
 
-  // Shared Tarkov Trivia shortcut: available from every TarkovInfo page.
-  if (!nav.querySelector('.tarkov-trivia-nav')) {
+  // Shared Tarkov Trivia shortcut: add it to the actual page-link grid on every page.
+  if (!links.querySelector('.tarkov-trivia-nav')) {
     const triviaLink = document.createElement('a');
     triviaLink.className = 'tarkov-trivia-nav';
     triviaLink.href = 'https://tarkov-trivia.onrender.com';
@@ -169,20 +169,7 @@
     triviaLink.rel = 'noopener noreferrer';
     triviaLink.textContent = 'TARKOV TRIVIA ↗';
     triviaLink.setAttribute('aria-label', 'Open Tarkov Trivia in a new tab');
-    Object.assign(triviaLink.style, {
-      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-      minHeight: '31px', padding: '6px 10px', boxSizing: 'border-box',
-      border: '1px solid #31532b', borderRadius: '4px',
-      background: 'linear-gradient(180deg,#172016,#0d120c)',
-      color: '#c9f4bf', font: '800 9px/1.2 Arial,sans-serif',
-      letterSpacing: '.35px', textDecoration: 'none', whiteSpace: 'nowrap',
-      cursor: 'pointer', marginLeft: '8px'
-    });
-    triviaLink.addEventListener('mouseenter', () => { triviaLink.style.borderColor = '#65ff35'; triviaLink.style.color = '#fff'; });
-    triviaLink.addEventListener('mouseleave', () => { triviaLink.style.borderColor = '#31532b'; triviaLink.style.color = '#c9f4bf'; });
-    const installControl = nav.querySelector('.install-app-nav');
-    if (installControl) installControl.insertAdjacentElement('afterend', triviaLink);
-    else nav.appendChild(triviaLink);
+    links.appendChild(triviaLink);
   }
 
   // Mobile uses the collapsible header navigation only; no fixed bottom tab dock.
